@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- resist.c */
+/* Realmz 4.1.2 -- resist.c */
 
-/****************************** resist (CODE 8 + 0x545E, 1090B) ******************************/
+/****************************** resist (CODE 8 + 0x5358, 1090B) ******************************/
 /* Check spell resistance / DRV / magic screen / missile dodge. Returns 0, 1, or 2 (DRV). */
 short resist(who)
 char who;
@@ -47,7 +47,7 @@ char who;
 			reply = 0;
 			if (c[who].condition[8]) return 1;
 			if (Rand(100) <= c[who].dodge - spellinfo[3]) return 1;
-		} else if (Rand(100) <= c[who].magres + powerlevel * spellinfo[9]) {
+		} else if (Rand(100) <= (unsigned char)c[who].magres + powerlevel * spellinfo[9]) {
 			return 0;
 		}
 	} else {
@@ -58,7 +58,7 @@ char who;
 		if (abs(spellinfo[27]) == 9 && inspell) {
 			reply = 0;
 			if (monster[who - 10].condition[8]) return 1;
-			if (Rand(100) <= 5 * monster[who - 10].pad0_2 - c[charup].missile - 2 * c[charup].level - spellinfo[3]) return 1;
+			if (Rand(100) <= 5 * (unsigned char)monster[who - 10].pad0_2 - c[charup].missile - 2 * (unsigned char)c[charup].level - spellinfo[3]) return 1;
 		} else if (Rand(100) <= monster[who - 10].pad0_4[2] + powerlevel * spellinfo[9]) {
 			reply = 1;
 		}

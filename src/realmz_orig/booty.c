@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- booty.c */
+/* Realmz 4.1.2 -- booty.c */
 /************************* updatebootymoney (CODE 2 + 0x372A, 254B) *************************/
 /* Redraws gold/gems/jewelry totals and swap button in the booty window */
 void updatebootymoney(r1, r2)
@@ -35,7 +35,7 @@ Rect r1, r2;
 		pict(167, r2);
 }
 
-/****************************** booty (CODE 2 + 0x3828, 12952B) *****************************/
+/****************************** booty (CODE 2 + 0x3A52, 12460B) *****************************/
 /* Post-combat / treasure distribution window: XP, money, item list, hover info, detect magic */
 void booty(mode)
 short mode;
@@ -45,11 +45,13 @@ short mode;
 	RGBColor tempcolor;
 	char flag[6];
 	float tempshare;
-	short list[332];
+	short list[1000];
 	short element, itemid, listindex, numtreasure, a;
 	long shareamount;
 	char make = 1;
 	char dropped_flag = 0;
+	char stacked = 0;
+	short ident_flag = 0;
 	Rect selrect, scroll_r, ic, temprect, moneyicon;
 	Rect hoverrect, itemsarea, msgrect, msgbox;
 	ControlHandle charb, downarrow, uparrow, done, detect, swapb, shareb, poolb;
@@ -58,7 +60,7 @@ short mode;
 	char dividers;
 	Rect magicrect;
 	unsigned char detectavial;
-	short t, tt, baseexp, inc, bonus;
+	short t, tt, baseexp, inc;
 	long grow;
 
 	incombat = 0;
@@ -70,7 +72,12 @@ short mode;
 	for (t = 0; t <= charnum; t++) {
 		c[t].traiter = 0;
 		c[t].bleeding = 0;
+		c[t].condition[1] = 0;
+		for (tt = 0; tt < 4; tt++) {
+			if (c[t].condition[tt] > 0) c[t].condition[tt] = 0;
+		}
 		if ((c[t].stamina < 1) || (c[t].condition[25] < 0)) killparty++;
+		if (c[t].condition[25] > 0) c[t].condition[25] = 0;
 	}
 
 	EnableItem(gFile, 3);
@@ -79,7 +86,7 @@ short mode;
 		spellfield33[t].active = 0;
 		spellfield33[t].phase = 0;
 	}
-	for (t = 0; t < 332; t++) list[t] = 0;
+	for (t = 0; t < 1000; t++) list[t] = 0;
 
 	EnableItem(gSpellMenu, 0);
 	EnableItem(gMenu2216, 0);
@@ -89,15 +96,24 @@ short mode;
 	if (partycondition[0]) loaddark((partycondition[0] / 30) + 1);
 	else loaddark(0);
 
-	if (mode == 2) {
+	if ((mode == 2) || (fled_flag)) {
 		inbooty = 0;
+		for (t = 0; t < 100; t++) {
+			if (MON[t].attacks[5][3] != -1) MON[t].stamina = 0;
+		}
+		bodycount();
+		updatenpcmenu();
+		PenSize(1, 1);
 		return;
 	}
+
+	bodycount();
 
 	if (make) sound(20);
 
 	SetMenuBar(copywright);
 	DrawMenuBar();
+	music(-2, 7);
 
 	leftindex = downindex = bootyitemindex = listindex = detectavial = numtreasure =
 		tempshare = shareamount = dividers = 0;
@@ -127,55 +143,46 @@ short mode;
 
 	if (nummon) {
 		for (t = 0; t < nummon; t++) {
+			MON[t].traiter = 1;
 			if ((MON[t].traiter) || (MON[t].stamina < 1)) {
 				moneypool[0] += randrange(0, *(short *)&MON[t].pad2b[0]);
 				moneypool[1] += randrange(0, *(short *)&MON[t].pad2b[2]);
 				moneypool[2] += randrange(0, *(short *)&MON[t].pad2b[4]);
 
+				/* Updated in 4.1.2: simplified XP table (bonus terms removed) */
 				switch (MON[t].pad0_0) {
-				case 0:  baseexp = 15;   inc = 3;  bonus = 55;   break;
-				case 1:  baseexp = 30;   inc = 5;  bonus = 65;   break;
-				case 2:  baseexp = 45;   inc = 7;  bonus = 75;   break;
-				case 3:  baseexp = 60;   inc = 9;  bonus = 85;   break;
-				case 4:  baseexp = 75;   inc = 11; bonus = 65;   break;
-				case 5:  baseexp = 90;   inc = 13; bonus = 95;   break;
-				case 6:  baseexp = 150;  inc = 15; bonus = 125;  break;
-				case 7:  baseexp = 225;  inc = 17; bonus = 175;  break;
-				case 8:  baseexp = 375;  inc = 19; bonus = 275;  break;
-				case 9:  baseexp = 600;  inc = 21; bonus = 400;  break;
-				case 10: baseexp = 900;  inc = 23; bonus = 600;  break;
-				case 11: baseexp = 1300; inc = 25; bonus = 850;  break;
-				case 12: baseexp = 1800; inc = 30; bonus = 1200; break;
-				case 13: baseexp = 2300; inc = 35; bonus = 1600; break;
-				case 14: baseexp = 2800; inc = 40; bonus = 2000; break;
-				case 15: baseexp = 3200; inc = 45; bonus = 2400; break;
-				case 16: baseexp = 3700; inc = 50; bonus = 2800; break;
-				case 17: baseexp = 4200; inc = 55; bonus = 3200; break;
-				case 18: baseexp = 4700; inc = 60; bonus = 3600; break;
-				case 19: baseexp = 5200; inc = 65; bonus = 4000; break;
-				case 20: baseexp = 5700; inc = 70; bonus = 4400; break;
-				default: baseexp = 6200; inc = 75; bonus = 4800; break;
+				case 0:  baseexp = 15;   inc = 3;  break;
+				case 1:  baseexp = 30;   inc = 6;  break;
+				case 2:  baseexp = 45;   inc = 9;  break;
+				case 3:  baseexp = 65;   inc = 12; break;
+				case 4:  baseexp = 80;   inc = 15; break;
+				case 5:  baseexp = 100;  inc = 18; break;
+				case 6:  baseexp = 140;  inc = 21; break;
+				case 7:  baseexp = 200;  inc = 24; break;
+				case 8:  baseexp = 300;  inc = 27; break;
+				case 9:  baseexp = 450;  inc = 30; break;
+				case 10: baseexp = 700;  inc = 33; break;
+				case 11: baseexp = 1100; inc = 36; break;
+				case 12: baseexp = 1800; inc = 39; break;
+				case 13: baseexp = 2300; inc = 42; break;
+				case 14: baseexp = 2800; inc = 45; break;
+				case 15: baseexp = 3200; inc = 50; break;
+				case 16: baseexp = 3700; inc = 55; break;
+				case 17: baseexp = 4200; inc = 60; break;
+				case 18: baseexp = 4700; inc = 65; break;
+				case 19: baseexp = 5200; inc = 70; break;
+				case 20: baseexp = 5700; inc = 75; break;
+				default: baseexp = 6200; inc = 80; break;
 				}
 
-				for (tt = 0; tt < 6; tt++)
-					if (MON[t].items[tt]) list[listindex++] = MON[t].items[tt];
+				if (mode == 5) {
+					moneypool[0] = moneypool[1] = moneypool[2] = 0;
+				} else {
+					for (tt = 0; tt < 6; tt++)
+						if (MON[t].items[tt]) list[listindex++] = MON[t].items[tt];
+				}
 
-				for (tt = 0; tt < 5; tt++)
-					if (MON[t].attacks[tt][1]) totalexp += bonus;
-
-				for (tt = 7; tt < 25; tt++)
-					if (MON[t].condition[tt] < 0) totalexp += bonus / 2;
-
-				if (MON[t].attacks[5][2]) totalexp += bonus;
-				if (MON[t].pad0_4[2] > 15) totalexp += bonus;
-				if (MON[t].pad0_4[2] > 34) totalexp += bonus;
-				if (MON[t].pad0_4[1] < 20) totalexp += bonus;
-				if (MON[t].pad5) totalexp += bonus;
-				if (MON[t].pad1) totalexp += bonus;
-				if (MON[t].pad2a_0[6] > 3) totalexp += bonus;
-
-				if (MON[t].traiter)
-					totalexp += MON[t].staminamax * inc + baseexp + MON[t].pad64[1];
+				totalexp += MON[t].staminamax * inc + baseexp + MON[t].pad64[1];
 			}
 		}
 		for (tt = 0; tt < 40; tt++) MON[t].condition[tt] = 0;
@@ -185,10 +192,10 @@ short mode;
 
 	if (nummon) {
 		for (t = 0; t < nummon; t++) {
-			if ((!MON[t].pad2a_0[6]) && (!MON[t].type1) && (Rand(100) < 5) && (listindex < 330))
-				list[listindex++] = 877;
-			if ((MON[t].pad1) && (!MON[t].pad2a_0[6]) && (Rand(100) < 5) && (listindex < 330))
+			if ((MON[t].pad1) && (!MON[t].pad2a_0[6]) && (Rand(100) < 10) && (MON[t].attacks[5][3] != -1) && (listindex < 998))
 				list[listindex++] = 806;
+			if ((!MON[t].pad2a_0[6]) && (!MON[t].type1) && (Rand(100) < 10) && (MON[t].attacks[5][3] != -1) && (listindex < 998))
+				list[listindex++] = 877;
 		}
 	}
 
@@ -199,20 +206,28 @@ short mode;
 	nummon = 0;
 	numfoes = 0;
 
-	for (t = 0; t <= charnum; t++) dividers += c[t].inbattle;
+	for (t = 0; t <= charnum; t++) {
+		if ((c[t].stamina > 0) && (c[t].condition[25] >= 0) && (c[t].inbattle))
+			dividers++;
+	}
+	dividers += onlynpcs;
+	onlynpcs = 0;
 
 	if (dividers) {
 		tempshare = totalexp;
 		tempshare *= percent;
-		shareamount = (short)tempshare / dividers;
+		shareamount = (long)tempshare / dividers;
+		if (shareamount < 0) shareamount = -shareamount;
 	}
 
-	for (t = 0; t < 332; t++)
+	for (t = 0; t < 1000; t++)
 		if (list[t]) numtreasure++;
 
 	listindex = 0;
-	for (t = 0; t <= charnum; t++)
-		if (c[t].inbattle) *(long *)c[t].pad5_44 += shareamount;
+	for (t = 0; t <= charnum; t++) {
+		if ((c[t].stamina > 0) && (c[t].condition[25] >= 0) && (c[t].inbattle))
+			*(long *)c[t].pad5_44 += shareamount;
+	}
 
 	bootywindow = GetNewCWindow(130, 0L, (WindowPtr)-1L);
 	SetPort(bootywindow);
@@ -222,7 +237,7 @@ short mode;
 	ShowWindow(bootywindow);
 	EraseRect(&bootywindow->portRect);
 
-	SetRect(&itemsarea, 8, 17, 308, 437);
+	SetRect(&itemsarea, 7, 10, 310, 425);
 
 update2:
 	SetPort(bootywindow);
@@ -232,7 +247,7 @@ update2:
 			temp = list[bootyitemindex * 6 + t * 6 + tt];
 			if (temp) {
 				loaditem(abs(temp));
-				iconhand = GetCIcon(item.icon);
+				iconhand = GetCIcon(lookupicon(item.icon, (temp < 0) ? 1 : ident_flag));
 				ic.top = t * 60 + 25;
 				ic.left = tt * 50 + 16;
 				ic.right = ic.left + 32;
@@ -762,21 +777,35 @@ iteminfoupdate:
 						}
 						if ((c[charselectnew].numitems < 30) &&
 							((unsigned short)(c[charselectnew].load + item.pad1a[0]) < c[charselectnew].loadmax)) {
-							list[element] = 0;
-							if ((item.pad1a[1] < 0) && (checkforitem(item.itemid, 0, -1))) {
-								warn(79);
+							if ((item.pad1a[1] < 0) && (checkforitem(abs(list[element]), 0, -1))) {
+								warn(116);
+								make = 0;
 							} else {
+								stacked = 0;
+								if (item.pad60[0]) {
+									for (t = 0; t < c[charselectnew].numitems; t++) {
+										if (c[charselectnew].items[t].id == item.itemid) {
+											c[charselectnew].items[t].charge += item.pad1a[2];
+											stacked = 1;
+											break;
+										}
+									}
+								}
 								c[charselectnew].load += item.pad1a[0] + item.pad60[0] * item.pad1a[2];
-								c[charselectnew].items[c[charselectnew].numitems].id = itemid;
-								c[charselectnew].items[c[charselectnew].numitems].charge = item.pad1a[2];
-								c[charselectnew].items[c[charselectnew].numitems].equip = 0;
-								c[charselectnew].items[c[charselectnew].numitems].ident = 0;
-								if (abs(item.type) == 24)
-									c[charselectnew].items[c[charselectnew].numitems].ident = 1;
-								c[charselectnew].numitems++;
+								if (!stacked) {
+									c[charselectnew].items[c[charselectnew].numitems].id = itemid;
+									c[charselectnew].items[c[charselectnew].numitems].charge = item.pad1a[2];
+									c[charselectnew].items[c[charselectnew].numitems].equip = 0;
+									c[charselectnew].items[c[charselectnew].numitems].ident = 0;
+									if ((abs(item.type) == 24) || (ident_flag) || (list[element] < 0))
+										c[charselectnew].items[c[charselectnew].numitems].ident = 1;
+									c[charselectnew].numitems++;
+								}
+								stacked = 0;
 								movecalc(charselectnew);
 								updatebooty(charselectnew);
 							}
+							list[element] = 0;
 							PenSize(4, 4);
 							ic.top = (downindex - bootyitemindex) * 60 + 17;
 							ic.left = leftindex * 50 + 8;

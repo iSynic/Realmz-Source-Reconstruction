@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- centercursor.c */
+/* Realmz 4.1.2 -- centercursor.c */
 /*************************** centercursor (CODE 12 + 0x0004, 48B) ****************************/
 /* Added in 3.3: warps the mouse cursor to (176, 176) in local coordinates via low-mem globals */
 void centercursor(void)
@@ -240,10 +240,11 @@ void ToolBoxInit(void)
 	TextFont(font);
 	DialogStr(2, (char *)"\pLoading......Please wait.");
 
+	customnames_ref = OpenResFile("\p:Data Files:Custom Names");
 	OpenResFile("\p:Realmz Portraits");
 	OpenResFile("\p:Realmz Sounds");
 	if (development)
-		OpenResFile("\p:Scenario Development Kit:Bag of Holding");
+		OpenResFile("\p:Lost Realmz:Lost Realmz Data:Bag of Holding");
 	OpenResFile("\p:Data Files:Data 1");
 	OpenResFile("\p:Data Files:Data ID");
 	OpenResFile("\p:Realmz Aux A");
@@ -259,7 +260,7 @@ void ToolBoxInit(void)
 	fclose(fp);
 
 	if (!reducesound) sound(20003);
-	if (!reducesound) delay(60);
+	if (!reducesound && !development) delay(60);
 
 	if (checkdemo())
 	{
@@ -276,7 +277,7 @@ void ToolBoxInit(void)
 		fadeinout(1, 1);
 
 	SetCCursor(sword);
-	if (!reducesound) delay(200);
+	if (!reducesound && !development) delay(200);
 
 	FlushEvents(everyEvent, 0);
 	SystemTask();

@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- save-direction-order.c */
-/****************************** savegame (CODE 9 + 0x0004, 2892B) ****************************/
+/* Realmz 4.1.2 -- save-direction-order.c */
+/****************************** savegame (CODE 9 + 0x0004, 2876B) ****************************/
 /* Copies active :Data Files: working files and party state into :Save:Game A..J: */
 /* Changed in 3.3: checks free disk space, drops Journal, saves extra state & land seen map. */
 void savegame(short mode)
@@ -10,7 +10,8 @@ void savegame(short mode)
 	char hold[80];
 
 	choice = CountResources('RLMZ') - 1;
-	if ((choice != currentscenario) && (choice)) {
+	/* Changed in 4.1.2: unconditional scenario check */
+	if (choice != currentscenario && choice != 0) {
 		warn(92);
 		scratch(-501);
 	}
@@ -132,7 +133,8 @@ void savegame(short mode)
 	fwrite(var_3560, 6, 1, op);
 	fwrite(charrects, 0x1E0, 1, op);
 	fwrite(var_081c, 3000, 1, op);
-	if (flag_50e5 == 'B') fwrite(var_41da, 0x28, 1, op);
+	/* Changed in 4.1.2: unconditionally write var_41da */
+	fwrite(var_41da, 0x28, 1, op);
 	fclose(op);
 	setfiletype(filename, "save");
 

@@ -57,75 +57,67 @@ void chooseclass(void)
 	DisposDialog(gGeneration);
 }
 
-/* Realmz 3.3 -- class_seg08.c */
+/* Realmz 4.1.2 -- class_seg08.c */
 
-/****************************** pickclass (CODE 8 + 0x4DF6, 742B) ****************************/
-/* Character generation social/background class selection dialog (DLOG 130, STR# 130). */
-void pickclass(void)
+/****************************** pickclass (CODE 8 + 0x4726, 460B) ****************************/
+/* Changed in 4.1.2: 3.3 pickclass() was removed from CharacterGen; this CODE 8 / jt_099_seg08
+ * slot is repurposed as a 2-option Pascal-string choice dialog (DLOG 136/200) with keyboard
+ * shortcuts (ESC -> 0, s2[1] -> 1, s1[1] -> 2). Returns itemHit (0, 1, or 2). */
+short pickclass(StringPtr s1, StringPtr s2)
 {
-	short olditem = 2;
-	char canclass[8][7] = {
-		{0, 0, 0, 0, 0, 0, 0},
-		{1, 0, 0, 0, 0, 0, 1},
-		{0, 1, 1, 1, 1, 1, 0},
-		{0, 0, 0, 0, 1, 1, 1},
-		{1, 1, 1, 0, 0, 0, 0},
-		{0, 0, 0, 0, 0, 0, 0},
-		{0, 0, 0, 1, 0, 0, 0},
-		{0, 0, 0, 0, 0, 0, 0}
-	};
+	long grow;
+	short dlog = 200;
+	GrafPtr oldport;
+	char keyhit = 0;
+	char key1 = 0, key2 = 0;
+	DialogPtr dlg, unused;
 
-	gGeneration = GetNewDialog(130, 0L, (WindowPtr)-1L);
-	gStop = 0;
-	SetPort(gGeneration);
-	/* Added in 3.3: patterned dialog background */
+	templong = MaxMem(&grow);
+	sound(20005);
+	GetPort(&oldport);
+	SetCCursor(mouse);
+	if (s1) {
+		ParamText(s1, s2, "\p", "\p");
+		dlog = 136;
+	}
+	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
+	SetPort(dlg);
 	BackPixPat(gBackPat);
-	TextSize(18);
-	ForeColor(yellowColor);
 	TextFont(font);
-	MoveWindow(gGeneration, GlobalLeft + 240, GlobalTop + 72, FALSE);
-	ShowWindow(gGeneration);
+	ForeColor(yellowColor);
+	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);
+	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
-	for (t = 2; t < 9; t++) {
-		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
-		SetIText(itemHandle, "\p");
-		GetIndString(tempstr, 130, t - 1);
-		DrawPicture(picButton, &itemRect);
-		MoveTo(itemRect.left + 30, itemRect.top + 25);
-		DrawString(tempstr);
-		if (canclass[characterl.caste - 1][t - 2]) {
-			GetDItem(gGeneration, t + 8, &itemType, &itemHandle, &itemRect);
-			DrawPicture(picLightRed, &itemRect);
-		}
-	}
-	while (!gStop) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		if (itemHit != 17 && itemHit != 1) {
-			if (!canclass[characterl.caste - 1][itemHit - 2]) {
-				GetDItem(gGeneration, itemHit + 16, &itemType, &itemHandle, &buttonrect);
-				downbutton(0);
-				sound(130);
-				GetDItem(gGeneration, olditem + 8, &itemType, &itemHandle, &itemRect);
-				DrawPicture(picLightYellow, &itemRect);
-				characterl.pad3c_b = itemHit - 1;
-				GetDItem(gGeneration, itemHit + 8, &itemType, &itemHandle, &itemRect);
-				DrawPicture(picLightGreen, &itemRect);
-				olditem = itemHit;
-				upbutton(0);
-			} else {
-				sound(6000);
+	if (s1) key1 = tolower(s1[1]);
+	if (s2) key2 = tolower(s2[1]);
+	FlushEvents(everyEvent, 0);
+	for (;;) {
+		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
+		if (IsDialogEvent(&gTheEvent) && DialogSelect(&gTheEvent, &unused, &itemHit)) goto done;
+		if (gTheEvent.what == keyDown) {
+			keyhit = BitAnd(gTheEvent.message, charCodeMask);
+			if (keyhit == 0x1b) {
+				itemHit = 0;
+				goto done;
 			}
-		} else {
-			if (characterl.pad3c_b) {
-				GetDItem(gGeneration, 17, &itemType, &itemHandle, &buttonrect);
-				ploticon3(133, buttonrect);
-				gStop = 1;
-				sound(6001);
-			} else {
-				sound(6000);
+			if (keyhit == key2) {
+				itemHit = 1;
+				goto done;
+			}
+			if (keyhit == key1) {
+				itemHit = 2;
+				goto done;
 			}
 		}
 	}
-	DisposDialog(gGeneration);
+done:
+	SetCCursor(sword);
+	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
+	downbutton(0);
+	itemRect = thePort->portRect;
+	DisposDialog(dlg);
+	SetPort(oldport);
+	if (!incombat) updatechar3(1, 0, 0);
+	else updatechar3(0, 0, 1);
+	return itemHit;
 }

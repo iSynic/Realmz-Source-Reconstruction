@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- moveicon.c */
-/****************************** moveicon (0xA007034C, 5720B) ***************************/
+/* Realmz 4.1.2 -- moveicon.c */
+/****************************** moveicon (0xA007034C, 5760B) ***************************/
 /* Handles drag-and-drop and shift-click item transfers between shop and party inventories. */
 short moveicon(void)
 {
@@ -66,7 +66,7 @@ short moveicon(void)
 	} else if (logloaded) {
 		if (item.pad1a[2] > 0) charge1 = item.pad1a[2];
 		else charge1 = 0;
-		item.pad1a[1] /= 2;
+		/* Changed in 4.1.2: removed item.pad1a[1] /= 2 before charge scaling */
 		charge2 = item.pad1a[2] / charge2;
 		item.pad1a[1] = item.pad1a[1] * charge2;
 		if (cr == -1) {
@@ -103,7 +103,8 @@ short moveicon(void)
 	TextSize(13);
 	GetIndString(tempstr, getselection(item.itemid) + identified, item.itemid - tempselection + 1);
 	if (item.pad1a[3]) {
-		GetIndString(tempstr, getselection(item.itemid) + identified, item.pad1a[3]);
+		/* Changed in 4.1.2: item.pad1a[3] + 1 */
+		GetIndString(tempstr, getselection(item.itemid) + identified, item.pad1a[3] + 1);
 		if ((cr == -1) && (point.h > 320))
 			GetIndString(tempstr, getselection(item.itemid) + identified, item.itemid - tempselection + 1);
 	}
@@ -129,15 +130,18 @@ short moveicon(void)
 		else
 			showiteminfo(item.itemid, identified, item.pad1a[2], 0);
 		SetPort(gshop);
+		/* Changed in 4.1.2: restore shopbgpat before/after Showitems, set TextMode(1), guard eraseshopstats */
+		BackPixPat(shopbgpat);
 		Showitems(2);
-		/* Changed in 3.3: uses eraseshopname(0) and eraseshopstats(1) */
+		BackPixPat(shopbgpat);
 		TextSize(16);
 		ForeColor(yellowColor);
 		eraseshopname(0);
+		TextMode(1);
 		CtoPstr(c[cl].name);
 		DrawString((StringPtr)c[cl].name);
 		PtoCstr((unsigned char *)c[cl].name);
-		eraseshopstats(1);
+		if (cr == -1) eraseshopstats(1);
 		return 0;
 	}
 

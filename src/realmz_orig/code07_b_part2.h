@@ -23,15 +23,15 @@
 				break;
 
 			case 82:
-				/* Added in 3.3: disable clerical abilities */
+				/* Changed in 4.1.2: updated turn-undead loss message */
 				clerical_ok = 0;
-				flashmessage((char *)"\pYou lose your clerical abilities.", 50, 34, 0, 10105);
+				flashmessage((char *)"\pYou loose your ability to turn undead and nether spawn.", 50, 34, 0, 10105);
 				break;
 
 			case 83:
-				/* Added in 3.3: restore clerical abilities */
+				/* Changed in 4.1.2: updated turn-undead regain message */
 				clerical_ok = 1;
-				flashmessage((char *)"\pYou regain your clerical abilities.", 50, 34, 0, 20004);
+				flashmessage((char *)"\pYou regain your ability to turn undead and nether spawn.", 50, 34, 0, 20004);
 				break;
 
 			case 84:
@@ -301,10 +301,9 @@
 				break;
 
 			case 106:
-				/* Added in 3.3: change land look index */
+				/* Changed in 4.1.2: guard early return on extracode[1] */
 				loadextracode(i);
-				if (!extracode[0]) return 0;
-				if (land_look_idx == extracode[0] - 1) return land_look_idx;
+				if (extracode[1] && (land_look_idx == extracode[0] - 1)) return land_look_idx;
 				land_look_idx = (char)(extracode[0] - 1);
 				centerpict();
 				break;

@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- files.c */
+/* Realmz 4.1.2 -- files.c */
 
-/****************************** savechar (0xA00B1B26, 414B) ****************************/
-/* Strips scenario-only/cursed items and writes character to :Character Files:<name>. */
+/****************************** savechar (0xA00B1B86, 402B) ****************************/
+/* Strips scenario-only/cursed items (reverse loop in 4.1.2) and writes :Character Files:<name>. */
 void savechar(who)
 char who;
 {
@@ -13,12 +13,11 @@ char who;
 		tempchar = characterl;
 	} else {
 		tempsave = c[who];
-		for (t = 0; t < c[who].numitems; t++) {
+		for (t = c[who].numitems - 1; t >= 0; t--) {
 			loaditem(c[who].items[t].id);
 			if (item.type == 25 || item.type == 23 || item.type < 0) {
 				item.type = abs(item.type);
 				dropitem(who, c[who].items[t].id, t, 0);
-				t--;
 			}
 		}
 		tempchar = c[who];

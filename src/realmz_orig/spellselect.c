@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- spellselect.c */
-/****************************** Spellselect (CODE 10 + 0x1F6E, 4832B) ****************************/
+/* Realmz 4.1.2 -- spellselect.c */
+/****************************** Spellselect (CODE 11 + 0x2FDA, 5322B) ****************************/
 short Spellselect(short who, short special)
 {
 	FILE *fp = NULL;
@@ -36,14 +36,13 @@ short Spellselect(short who, short special)
 		return (0);
 	}
 
-	/* Added in 3.3: aging (68) and de-aging (69) spells */
-	if ((special == 68) && (who < 9)) {
-		c[who].age += damage * 30;
-		damage = 0;
-	}
-	if ((special == 69) && (who < 9)) {
-		c[who].age -= damage * 30;
-		damage = 0;
+	/* Changed in 4.1.2: special 68 reduces party fatigue (aging/de-aging removed) */
+	if (special == 68) {
+		fat -= powerlevel * 3;
+		if (fat < 1)
+			fat = 1;
+		updatefat(0, 0, 0);
+		return (0);
 	}
 
 	/* Added in 3.3: disarm / fumble weapon (67) */
@@ -91,26 +90,16 @@ short Spellselect(short who, short special)
 			damage = adjdam = 10 + monster[who - 10].stamina;
 	}
 
+	/* Changed in 4.1.2: resurrection always succeeds (removed spec[1] roll) */
 	if ((special == 64) && ((c[who].stamina < -9) || (c[who].condition[25]))) {
-		if (Rand(100) <= c[who].spec[1]) {
-			c[who].condition[25] = 0;
-			c[who].stamina = -9;
-			c[who].spec[1] -= 2;
-			needupdate = TRUE;
-			updatecharshort(who, 1);
-		} else {
-			/* Changed in 3.3: spec[1] = 0 and savechar instead of killchar */
-			c[who].spec[1] = 0;
-			characterl = c[who];
-			savechar(who, 0);
-			warn(24);
-			return (0);
-		}
+		c[who].condition[25] = 0;
+		c[who].stamina = -9;
+		c[who].spec[1] -= 2;
+		needupdate = TRUE;
+		updatecharshort(who, 1);
 	}
 
 	if ((special == 53) || (special == 54)) {
-		if ((special == 53) && (who > 9) && (monster[who - 10].pad2a_0[5]))
-			return (0);
 		if (who < 9) {
 			c[who].condition[1] += duration;
 			c[who].pad3b_odd = 0;
@@ -144,7 +133,7 @@ short Spellselect(short who, short special)
 		c[who].condition[3] = 0;
 		for (t = 0; t < c[who].numitems; t++) {
 			loaditem(c[who].items[t].id);
-			if (item.pad1a[3])
+			if ((item.pad1a[3]) && (c[who].items[t].equip))
 				removeitem(who, t, FALSE, TRUE);
 		}
 	}
@@ -303,13 +292,6 @@ short Spellselect(short who, short special)
 
 		if (!too) {
 			if (who > 9) {
-				if ((monster[who - 10].pad2a_0[5]) && (special == 51)) {
-					sound(133);
-					bodyground(who, 0);
-					drawbody(who, 0, 0);
-					showresults(who, -4);
-					return (0);
-				}
 				if (monster[who - 10].traiter) {
 					monster[who - 10].target = -1;
 					monster[who - 10].traiter = 0;
@@ -331,13 +313,6 @@ short Spellselect(short who, short special)
 					c[who].traiter = too;
 				}
 			} else {
-				if ((monster[who - 10].pad2a_0[5]) && (special == 51)) {
-					sound(133);
-					bodyground(who, 0);
-					drawbody(who, 0, 0);
-					showresults(who, -4);
-					return (0);
-				}
 				if (!monster[who - 10].traiter)
 					numenemy++;
 				monster[who - 10].traiter = too;

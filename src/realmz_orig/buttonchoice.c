@@ -1,9 +1,9 @@
-/* Realmz 3.3 -- buttonchoice.c */
-/************************** buttonchoice (CODE 15 + 0x0A30, 5728B) ***********************/
+/* Realmz 4.1.2 -- buttonchoice.c */
+/************************** buttonchoice (CODE 15 + 0x0A48, 6042B) ***********************/
 short buttonchoice(short skipin)
 {
 	short hit, t, tt, temp;
-	Boolean usedscroll = 0, nosound = 0;
+	Boolean usedscroll = 0, nosound = 0, npcspell = 0;
 	Point test;
 	short reply_v;
 
@@ -174,7 +174,8 @@ move_done:
 					for (tt = 0; tt <= charnum; tt++) {
 						if ((c[tt].stamina < c[tt].staminamax) && (c[tt].stamina > -10) &&
 							(c[t].spellpoints > 9) &&
-							((c[t].caste != 6) || (c[t].spellbook[4][2]))) {
+							(((c[t].caste == 6) && (c[t].spellbook[4][5] || c[t].spellbook[5][3] || c[t].spellbook[6][4])) ||
+							 ((c[t].caste != 6) && (c[t].spellbook[0][4] || c[t].spellbook[1][6] || c[t].spellbook[3][3] || c[t].spellbook[4][4])))) {
 							c[t].spellpoints -= 10;
 							updatecharshort(t, 0);
 							heal(tt, Rand(8), 0);
@@ -441,22 +442,37 @@ godooritem:
 	} else {
 		if (!usedscroll) updatemain(1, -1);
 		updatecharshort(charselectnew, 0);
-		updateprep();
+		prep_spell();
 		t = 0;
 		if (spellinfo[23] > 2) t = charnum;
 		if (spellinfo[23] == 0) t = powerlevel - 1;
+		npcspell = 0;
 		if (spellinfo[23] == 5) {
 			track[charselectnew] = 1;
 		} else if (t < charnum) {
 			textbox(3, 47, 0, 0, &textrect);
 			if (!getchoice(t, 0, 1)) return 0;
 		} else {
-			for (t = 0; t <= charnum; t++) track[t] = 1;
+			for (tt = 0; tt <= charnum; tt++) track[tt] = 1;
+			if ((t > charnum) || (spellinfo[23] == 3) || (spellinfo[23] == 7) || (spellinfo[23] == 9)) {
+				for (t = 0; t < heldover; t++) {
+					monster33[t] = holdover[t];
+					track[t + 10] = 1;
+					npcspell = 1;
+				}
+			}
 		}
+		SetPort(mainwin);
 		EraseRect(&textrect);
 		sound(-(spellinfo[21] + 600));
 		resolvespell();
+		if (npcspell) {
+			for (t = 0; t < heldover; t++) {
+				holdover[t] = monster33[t];
+			}
+		}
 		if (spellinfo[23] == 11) sound(spellinfo[22] + 600);
+		delay(20);
 		EraseRect(&textrect);
 		inspell33 = 0;
 		updatecontrols();

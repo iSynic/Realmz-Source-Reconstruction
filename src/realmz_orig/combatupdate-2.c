@@ -1,4 +1,5 @@
-/* Realmz 3.3 -- combatupdate-2.c */
+/* Realmz 4.1.2 -- combatupdate-2.c */
+/* Verified against 4.1.2 CODE 05 @ 0x0ED2 (2276B, delta 0B, sim 0.9984): functionally identical to 3.3. */
 
 /************************* combatupdate (CODE 05 + 0x0DBE, 290B) *************/
 /* Changed in 3.3: added RGBBackColor(&greycolor) and stamina redraw. */

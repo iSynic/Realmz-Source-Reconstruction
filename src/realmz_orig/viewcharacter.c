@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- viewcharacter.c */
+/* Realmz 4.1.2 -- viewcharacter.c */
 
-/****************************** viewcharacter (CODE 11 + 0x4A2E, 1760B) **********************/
+/****************************** viewcharacter (CODE 11 + 0x602E, 1744B) **********************/
 /* Modal character sheet viewer (DLOG 138) with portrait strip, stat validation, & popups */
 void viewcharacter(view, mode)
 char view, mode;
@@ -41,28 +41,26 @@ recheck:
 	statptr = &characterl.st;
 	for (t = 0; t < 7; t++) {
 		holdval = *statptr++;
-		if ((holdval < 3) || (holdval > 25)) {
+		/* Changed in 4.1.2: skip t == 5 (Charisma removed), renamed attributes */
+		if (((holdval < 3) || (holdval > 25)) && (t != 5)) {
 			switch (t) {
 				case 0:
-					flashmessage("\pThis characters strength is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Brawn is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 				case 1:
-					flashmessage("\pThis characters intelligence is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Knowledge is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 				case 2:
-					flashmessage("\pThis characters wisdom is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Judgment is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 				case 3:
-					flashmessage("\pThis characters dexterity is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Agility is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 				case 4:
-					flashmessage("\pThis characters constitution is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
-					break;
-				case 5:
-					flashmessage("\pThis characters karisma is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Vitality is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 				case 6:
-					flashmessage("\pThis characters luck is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					flashmessage("\pThis characters Luck is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
 					break;
 			}
 			getnumber();

@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- resolvespell.c */
-/****************************** resolvespell (CODE 8 + 0x58A0, 4564B) ************************/
+/* Realmz 4.1.2 -- resolvespell.c */
+/****************************** resolvespell (CODE 8 + 0x579A, 4624B) ************************/
 /* Resolve active spell effects (light, buffs, phase, summon, damage, conditions) on targets. */
 short resolvespell(void)
 {
@@ -113,7 +113,8 @@ short resolvespell(void)
 							if (c[i].wi > 15) c[i].magres++;
 							break;
 						case 4:
-							if (c[i].de > 14) c[i].ac--;
+							/* Changed in 4.1.2: ascending AC (+2 per agility > 14) */
+							if (c[i].de > 14) c[i].ac += 2;
 							break;
 						case 5:
 							if (c[i].co > 18) {
@@ -204,6 +205,8 @@ doagain:
 				}
 			}
 			doesresist = resist(i);
+			/* Added in 4.1.2: skip if collide_idx already resolved this spellfield */
+			if (collide_idx && collide_skip[collide_idx]) goto out;
 			if (!doesresist || !incombat) {
 				if (i < 9) {
 					if (damagetype < 8 && damagetype) {
@@ -216,6 +219,8 @@ doagain:
 							}
 						}
 						if (damage && c[i].condition[damagetype + 10]) damage /= 2;
+						/* Added in 4.1.2: mark spellfield collision resolved */
+						collide_skip[collide_idx] = 1;
 					}
 				} else if (damagetype < 8 && damagetype) {
 					if (savevs(damagetype, i)) {
@@ -227,6 +232,8 @@ doagain:
 						}
 					}
 					if (damage && monst.condition[damagetype + 10]) damage /= 2;
+					/* Added in 4.1.2: mark spellfield collision resolved */
+					collide_skip[collide_idx] = 1;
 					if (monst.immune[spellclass] && spellclass < 6) {
 						damage = 0;
 						showresults(i, -4, q[lightthresh]);

@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- temple.c */
-/****************************** temple (CODE 10 + 0x47E4, 2640B) ****************************/
+/* Realmz 4.1.2 -- temple.c */
+/****************************** temple (CODE 10 + 0x419A, 2640B) ****************************/
 /* Modal temple dialog for healing, curing conditions, and resurrection */
 short temple(void)
 {
@@ -107,7 +107,7 @@ update:
 		if ((itemHit > 14) && (itemHit < 24)) {
 			downbutton(0);
 			sound(10129);
-			if (cost[itemHit - 15] < (c[charselectnew].money[0] + moneypool[0])) {
+			if (cost[itemHit - 15] <= (c[charselectnew].money[0] + moneypool[0])) {
 				templong = cost[itemHit - 15];
 				moneypool[0] -= templong;
 				if (moneypool[0] < 0) {

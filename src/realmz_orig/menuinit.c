@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- menuinit.c */
+/* Realmz 4.1.2 -- menuinit.c */
 
-/****************************** MenuInit (0xA00B004A, 1488B) ***************************/
-/* Changed in 3.3: populates version info for app, scenarios, Data S, and PC Editor. */
+/****************************** MenuInit (0xA00B004A, 1584B) ***************************/
+/* Changed in 4.1.2: prefer items shifted +2 (9..12), scenario loop 5..15, Arcana Data check, PC Editor 4.0/DEMO */
 void MenuInit(void)
 {
 	register short t = 0;
@@ -37,13 +37,13 @@ void MenuInit(void)
 		AppendMenu(gScenario, "\p------------");
 		DisableItem(gScenario, t + 3);
 	}
-	GetItem(prefer, 7, tempstr);
+	GetItem(prefer, 9, tempstr);
 	PtoCstr(tempstr);
 	PtoCstr(versionstr);
 	strcat((char *)tempstr, (char *)versionstr);
 	CtoPstr((char *)tempstr);
 	CtoPstr((char *)versionstr);
-	SetItem(prefer, 7, tempstr);
+	SetItem(prefer, 9, tempstr);
 
 	if (doreg()) {
 		regmenu();
@@ -52,7 +52,7 @@ void MenuInit(void)
 		seenit = 1;
 	}
 
-	for (t = 5; t < 20; t++) {
+	for (t = 5; t < 16; t++) {
 		GetIndString(tempstr, 3, 1);
 		GetItem(gGame, t, tempstr);
 		if (StringWidth(tempstr)) {
@@ -78,27 +78,32 @@ void MenuInit(void)
 				strcat((char *)tempstr, "Not Installed");
 				CtoPstr((char *)tempstr);
 				AppendMenu(prefer, tempstr);
-				DisableItem(prefer, t + 7);
+				DisableItem(prefer, t + 9);
 			}
 		}
 	}
 
-	for (t = 1; t < 100; t++) {
-		GetIndString(tempstr, 6003, t);
-		if (StringWidth(tempstr)) {
-			AppendMenu(gGame, tempstr);
+	/* Changed in 4.1.2: gate STR# 6003 scenario list on :Data Files:Arcana Data */
+	if ((fp = fopen(":Data Files:Arcana Data", "rb")) != NULL) {
+		fclose(fp);
+		AppendMenu(gGame, "\pRealmz of Arcana Scenarios");
+		for (t = 1; t < 100; t++) {
+			GetIndString(tempstr, 6003, t);
+			if (StringWidth(tempstr)) {
+				AppendMenu(gGame, tempstr);
+			}
 		}
 	}
 
-	GetItem(prefer, 8, tempstr);
+	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
 	getversion(5);
 	PtoCstr(versionstr);
 	strcat((char *)tempstr, (char *)versionstr);
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 8, tempstr);
+	SetItem(prefer, 10, tempstr);
 
-	GetItem(prefer, 9, tempstr);
+	GetItem(prefer, 11, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Data Files:Data S");
 	if (temp != -1) {
@@ -109,14 +114,16 @@ void MenuInit(void)
 		strcat((char *)tempstr, (char *)versionstr);
 	} else {
 		strcat((char *)tempstr, "Unknown ???");
-		DisableItem(prefer, 9);
+		DisableItem(prefer, 11);
 	}
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 9, tempstr);
+	SetItem(prefer, 11, tempstr);
 
-	GetItem(prefer, 10, tempstr);
+	GetItem(prefer, 12, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Realmz PC Editor");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.0 (DEMO)");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.0");
 	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.2");
 	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.0");
 	if (temp != -1) {
@@ -129,7 +136,7 @@ void MenuInit(void)
 		strcat((char *)tempstr, "Not Installed");
 	}
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 10, tempstr);
+	SetItem(prefer, 12, tempstr);
 
 	strcpy((char *)versionstr, savedver);
 	DisableItem(gScenario, 0);

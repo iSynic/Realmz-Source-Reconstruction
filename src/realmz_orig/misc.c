@@ -32,7 +32,7 @@ char newport;
 	SetPort(oldport);
 }
 
-/* Realmz 3.3 -- misc_seg11.c */
+/* Realmz 4.1.2 -- misc_seg11.c */
 
 /****************************** getexp (0xA00B09D4, 116B) ******************************/
 /* Changed in 3.3: expanded table from 8x12 to 8x16 and level cap from 12 to 16. */
@@ -130,7 +130,7 @@ short randrange(register short low, register short high)
 	return Rand(high - low + 1) - 1 + low;
 }
 
-/****************************** updateprep (0xA00B0BB0, 324B) **************************/
+/****************************** updateprep (0xA00B0C10, 324B) **************************/
 /* Changed in 3.3: highlights active portrait boxes and erases unused strip with BackPixPat. */
 void updateprep(void)
 {

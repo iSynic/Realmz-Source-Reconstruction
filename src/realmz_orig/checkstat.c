@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- checkstat.c */
+/* Realmz 4.1.2 -- checkstat.c */
 
-/****************************** checkstat (CODE 11 + 0x29BC, 240B) ***************************/
-/* Rolls a d100 attribute check against 4x the character's effective stat (0..6) */
+/****************************** checkstat (CODE 11 + 0x2A10, 220B) ***************************/
+/* Rolls a d100 attribute check against 4x the character's effective stat (case 5 removed in 4.1.2) */
 short checkstat(short stat, short who)
 {
 	short val;
@@ -13,7 +13,6 @@ short checkstat(short stat, short who)
 		case 2: val = c[who].wi; break;
 		case 3: val = c[who].de; break;
 		case 4: val = c[who].co + c[who].magco; break;
-		case 5: val = c[who].lu; break;
 		case 6: val = c[who].ch + c[who].maglu; break;
 	}
 	val *= 4;

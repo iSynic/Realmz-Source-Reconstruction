@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- showitems-showspecial.c */
+/* Realmz 4.1.2 -- showitems-showspecial.c */
 
-/****************************** showspecial (CODE 9 + 0x3378, 268B) **************************/
+/****************************** showspecial (CODE 9 + 0x34D0, 302B) **************************/
 /* Displays a character's non-zero special abilities (STR# 1201) in DLOG 160 */
 void showspecial(void)
 {
@@ -17,8 +17,11 @@ void showspecial(void)
 	for (t = 17; t < 31; t++) {
 		if (characterl.spec[t - 17]) {
 			GetIndString(tempstr, 1201, t - 16);
-			DialogStr(count + 16, tempstr);
-			DialogNum(count++ + 29, characterl.spec[t - 17]);
+			/* Added in 4.1.2: skip empty special ability strings */
+			if (StringWidth(tempstr)) {
+				DialogStr(count + 16, tempstr);
+				DialogNum(count++ + 29, characterl.spec[t - 17]);
+			}
 		}
 	}
 	SizeWindow(dlg, 300, count * 32, false);
@@ -65,13 +68,13 @@ void drawspellfields(void)
 	}
 }
 
-/* Realmz 3.3 -- showitems-showspecial_seg12.c */
+/* Realmz 4.1.2 -- showitems-showspecial_seg12.c */
 
-/****************************** showitemstats (CODE 12 + 0x2BBA, 354B) ***********************/
-/* Added in 3.3: draws compact inline item damage/hit/AC summary below item icon */
-void showitemstats(void)
+/****************************** showitemstats (CODE 16 + 0x0924, 368B) ***********************/
+/* Updated in 4.1.2 (moved CODE 12 -> CODE 16): takes `ident` flag, shows positive AC */
+void showitemstats(short ident)
 {
-	if (!iteminfo33) return;
+	if ((!iteminfo33) || (!ident)) return;
 
 	MoveTo(iconrect33.left + 34, iconrect33.top + 30);
 	ForeColor(blackColor);
@@ -113,7 +116,7 @@ void showitemstats(void)
 		DrawString("\p  ");
 	}
 
-	if (item33.ac < 0)
+	if (item33.ac > 0)
 	{
 		ForeColor(blueColor);
 		DrawString("\pAC ");

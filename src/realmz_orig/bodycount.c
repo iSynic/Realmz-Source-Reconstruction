@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- bodycount.c */
+/* Realmz 4.1.2 -- bodycount.c */
 /************************** bodycount (CODE 15 + 0x0004, 2080B) **************************/
 void bodycount(void)
 {
@@ -171,7 +171,7 @@ out:
 	DisposDialog(bodyc);
 }
 
-/************************** monsterupdate (CODE 15 + 0x0824, 316B) ***********************/
+/************************** monsterupdate (CODE 15 + 0x0824, 340B) ***********************/
 short monsterupdate(short who, Rect where)
 {
 	ForeColor(yellowColor);
@@ -189,6 +189,8 @@ short monsterupdate(short who, Rect where)
 	if (monster33[who].cansum == -1) {
 		icon.top = where.top;
 		icon.left = where.left;
+		icon.right = where.left + 64;
+		icon.bottom = where.top + 64;
 		ploticon2(2003);
 	}
 
@@ -207,7 +209,7 @@ short monsterupdate(short who, Rect where)
 	return 0;
 }
 
-/************************** updatenpcmenu (CODE 15 + 0x0960, 208B) ***********************/
+/************************** updatenpcmenu (CODE 15 + 0x0978, 208B) ***********************/
 void updatenpcmenu(void)
 {
 	short t;
@@ -227,6 +229,8 @@ void updatenpcmenu(void)
 		SetItem(gNPC, t, tempstr);
 		if (holdover[t - 1].iconid < 512)
 			SetItemIcon(gNPC, t, holdover[t - 1].iconid);
-		holdover[t - 1].beenattacked = holdover[t - 1].guarding = holdover[t - 1].target = 0;
+		/* Realmz 4.1.2: clears target & beenattacked (does not clear guarding) */
+		holdover[t - 1].target = 0;
+		holdover[t - 1].beenattacked = 0;
 	}
 }

@@ -1,15 +1,14 @@
-/* Realmz 3.3 -- loadland-loadpixmap.c */
+/* Realmz 4.1.2 -- loadland-loadpixmap.c */
 
-/****************************** loadland (CODE 06 + 0x4B80, 308B) ****************************/
+/****************************** loadland (CODE 06 + 0x49A4, 290B) ****************************/
 /* Load land (:Data Files:CL) or dungeon (:Data Files:CD) level `id` and optional tileset. */
-/* Changed in 3.3: id > 10 guard + 90x90 landmap block for land levels. */
+/* Changed in 4.1.2: removed `if (id > 10) scratch2(8)` guard. */
 void loadland(id, mode)
 long id;
 Boolean mode;
 {
 	FILE *fp = NULL;
 
-	if (id > 10) scratch2(8);
 	if (indung) {
 		if ((fp = fopen(":Data Files:CD", "rb")) == NULL) scratch(106);
 		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel)), SEEK_SET);

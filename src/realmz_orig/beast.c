@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- beast.c */
-/**************************** beast (CODE 14 + 0x0004, 2352B) ****************************/
+/* Realmz 4.1.2 -- beast.c */
+/**************************** beast (CODE 14 + 0x0004, 2302B) ****************************/
 void beast(short who, short mode, short specific)
 {
 	FILE *fp;
@@ -101,13 +101,12 @@ backup:
 	if (monpick.weapon > 0) {
 		loaditem(monpick.weapon);
 		for (t = 11; t < 23; t++) DialogStr(t, (StringPtr)"\p");
-		DialogStr(8, (StringPtr)"\pVs. Sm/Md");
-		DialogStr(9, (StringPtr)"\pVs. Large");
+		/* Changed in 4.1.2: single Weapon damage line instead of Vs. Sm/Md + Vs. Large */
+		DialogStr(8, (StringPtr)"\pWeapon");
+		DialogStr(9, (StringPtr)"\p");
 		DialogStr(10, (StringPtr)"\p");
 		DialogNum(18, item_vssmall + monpick.damplus);
-		DialogNum(19, item_vslarge + monpick.damplus);
 		DialogNum(13, monpick.damplus + 1);
-		DialogNum(14, monpick.damplus + 1);
 	} else if (monpick.weapon) {
 		DialogStr(8, (StringPtr)"\p    By");
 		DialogStr(9, (StringPtr)"\pWeapon");
@@ -140,11 +139,13 @@ backup:
 	DialogNum(43, monpick.hd);
 	DialogNum(25, monpick.ac);
 	DialogNum(24, monpick.movementmax);
-	DialogNum(23, abs(monpick.condition[10]));
+	/* Changed in 4.1.2: display monpick.noofmagattacks directly (was abs(condition[10])) */
+	DialogNum(23, monpick.noofmagattacks);
 
 	if (mode) {
 		GetDItem(gGeneration, 29, &itemType, &itemHandle, &itemRect);
-		for (t = 0; t < 7; t++) {
+		/* Changed in 4.1.2: 6 type lights instead of 7 */
+		for (t = 0; t < 6; t++) {
 			if (monpick.type[t]) DrawPicture(picLightGreen, &itemRect);
 			else DrawPicture(picLightYellow, &itemRect);
 			OffsetRect(&itemRect, 0, 17);

@@ -1,5 +1,6 @@
-/* Realmz 3.3 -- combat.c */
-/****************************** combat (CODE 4 + 0x0004, 10,062B) ******************************/
+/* Realmz 4.1.2 -- combat.c */
+/****************************** combat (CODE 12 + 0x2BCC, 10,062B) ******************************/
+/* Moved from CODE 04 to CODE 12 in 4.1.2 (logic identical to 3.3) */
 void combat(short suprise, short mode)
 {
 	FILE *fp = NULL;

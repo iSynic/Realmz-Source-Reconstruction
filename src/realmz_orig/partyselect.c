@@ -142,8 +142,8 @@ void iconselect(short mode)
 	SetPort(oldport);
 }
 
-/* Realmz 3.3 -- partyselect_seg08.c */
-/****************************** partyselect (CODE 8 + 0x1744, 5780B) *********************/
+/* Realmz 4.1.2 -- partyselect_seg08.c */
+/****************************** partyselect (CODE 8 + 0x1766, 5784B) *********************/
 /* Party selection and difficulty dialog (DLOG 145): add/drop/import/inspect characters. */
 void partyselect(short mode)
 {
@@ -403,6 +403,8 @@ charerror:
 			if (charnum > -1) sound(26260);
 			for (i = 0; i <= charnum; i++) addcharlist(c[i].name, c[i].level);
 			DisposDialog(party);
+			/* Added in 4.1.2: convert old-format characters and delete invalid items */
+			convertchars();
 			return;
 		}
 		if (itemHit < 14) {
@@ -604,10 +606,10 @@ void updatepartyselect(void)
 	}
 }
 
-/* Realmz 3.3 -- partyselect_seg12.c */
+/* Realmz 4.1.2 -- partyselect_seg12.c */
 
-/****************************** selectportrait (CODE 12 + 0x149C, 466B) **********************/
-/* Changed in 3.3: BackPixPat(base), EraseRect, and demo gate for portraits > 3 */
+/****************************** selectportrait (CODE 12 + 0x14BC, 480B) **********************/
+/* Changed in 4.1.2: records characterl.level = itemHit - 3 on selection */
 short selectportrait(void)
 {
 	register short sel = 0;
@@ -637,6 +639,7 @@ short selectportrait(void)
 			}
 			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
 			downbutton(0);
+			characterl.level = itemHit - 3;
 			if (sel != itemHit && !first)
 			{
 				GetDItem(gGeneration, sel, &itemType, &itemHandle, &buttonrect);

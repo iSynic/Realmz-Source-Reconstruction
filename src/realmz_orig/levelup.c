@@ -1,8 +1,8 @@
-/* Realmz 3.3 -- levelup.c */
+/* Realmz 4.1.2 -- levelup.c */
 
-/****************************** levelup (CODE 06 + 0x30B2, 1962B) ***************************/
+/****************************** levelup (CODE 06 + 0x2F72, 1802B) ***************************/
 /* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150. */
-/* Changed in 3.3: demo cap at level 7, BackPixPat + EraseRect on DLOG 150, no age death check. */
+/* Changed in 4.1.2: removed addspells() calls and MA lvl-15 regen, simplified stamina/CO bonus, ForeColor after plotportrait. */
 short levelup(character, mode)
 char character;
 char mode;
@@ -57,8 +57,6 @@ char mode;
 				case 11: characterl.normattacks++; break;
 				case 15:
 					characterl.normattacks++;
-					if (characterl.condition[10] > 0) characterl.condition[10] = -1;
-					else characterl.condition[10]--;
 					break;
 				case 19: characterl.normattacks++; break;
 				case 23: characterl.normattacks++; break;
@@ -69,7 +67,6 @@ char mode;
 			characterl.dodge++;
 			characterl.spec[2] += randrange(0, 1);
 			if (characterl.level > 6) spellpoints = characterl.level + Rand(characterl.wi + 3);
-			addspells(3, characterl.level);
 			switch (characterl.level) {
 				case 6: characterl.normattacks++; break;
 				case 12: characterl.normattacks++; break;
@@ -97,18 +94,15 @@ char mode;
 		case 6: /* Sorcerer */
 			tohit = 2;
 			characterl.missile += Rand(2);
-			addspells(6, characterl.level);
 			spellpoints = characterl.level + Rand(characterl.in + (characterl.wi / 2));
 			break;
 		case 7: /* Priest */
 			tohit = 4;
-			addspells(7, characterl.level);
 			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
 			break;
 		case 8: /* Enchanter */
 			tohit = 3;
 			characterl.missile += Rand(2);
-			addspells(8, characterl.level);
 			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
 			break;
 	}
@@ -119,14 +113,13 @@ char mode;
 
 	/********** roll stamina gain + Constitution bonuses **********/
 	stamina = 10;
-	if (characterl.caste == 8 || characterl.caste == 6) stamina = 4;
-	if (characterl.caste == 4 || characterl.caste == 7) stamina = 8;
-	if (characterl.caste == 5 || characterl.caste == 2) stamina = 6;
+	if (characterl.caste > 3) stamina = 8;
+	if (characterl.caste > 5) stamina = 6;
 	stamina = Rand(stamina);
 	if (characterl.co > 15) stamina++;
 	if (characterl.co > 16) stamina++;
-	if (characterl.co > 17 && characterl.caste != 8 && characterl.caste != 6) stamina++;
-	if (characterl.co > 18 && characterl.caste < 5) {
+	if (characterl.co > 17) stamina++;
+	if (characterl.co > 18 && characterl.caste < 6) {
 		stamina += characterl.co - 18;
 	}
 	characterl.stamina += stamina;
@@ -154,6 +147,7 @@ char mode;
 		EndUpdate(levelup);
 		GetDItem(levelup, 2, &itemType, &itemHandle, &itemRect);
 		plotportrait(characterl.portrait, itemRect, characterl.caste);
+		ForeColor(yellowColor);
 		CtoPstr(characterl.name);
 		DialogStr(4, characterl.name);
 		PtoCstr((StringPtr)characterl.name);

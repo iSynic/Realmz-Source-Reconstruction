@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- showstats.c */
+/* Realmz 4.1.2 -- showstats.c */
 
-/****************************** ShowStats (CODE 10 + 0x0F42, 1322B) ****************************/
+/****************************** ShowStats (CODE 10 + 0x1E5E, 1634B) ****************************/
 void ShowStats(void)
 {
 	short t;
@@ -20,19 +20,33 @@ void ShowStats(void)
 	DialogNum(21, characterl.wi);
 	DialogNum(22, characterl.de);
 	DialogNum(23, characterl.co + characterl.magco);
-	DialogNum(24, characterl.lu);
-	DialogNum(25, characterl.ch + characterl.maglu);
-	DialogNum(26, characterl.movementmax + characterl.movebonus);
+	/* Changed in 4.1.2: 6 attributes (lu omitted); items 25 & 26 show effective hit/AC */
+	DialogNum(24, characterl.ch + characterl.maglu);
+	temp = 0;
+	if (characterl.condition[21]) temp = 15;
+	if (characterl.condition[6]) temp -= 15;
+	if (characterl.condition[4]) temp += 5;
+	if (characterl.condition[3]) temp -= 5;
+	if (characterl.condition[2]) temp -= characterl.condition[2];
+	if (characterl.condition[36]) temp -= characterl.condition[36];
+	temp += (unsigned char)characterl.damage * 5;
+	if (temp > 99) TextSize(16);
+	DialogNum(25, temp);
+	TextSize(20);
+	temp = 0;
+	if (characterl.condition[24]) temp = 10;
+	if (characterl.condition[6]) temp -= 15;
+	if (characterl.condition[4]) temp += 5;
+	if (characterl.condition[3]) temp -= 5;
+	if (characterl.condition[37]) temp -= characterl.condition[37];
+	if (characterl.condition[38]) temp += characterl.condition[38];
+	temp += (unsigned char)characterl.ac;
+	if (temp > 99) TextSize(16);
+	DialogNum(26, temp);
+	TextSize(20);
 	templong = characterl.age / 365;
 	DialogNumLong(71, templong);
 
-	TextSize(14);
-	/* Changed in 3.3: clamp level to 19 for title lookup */
-	t = characterl.level;
-	if (t > 19)
-		t = 19;
-	GetIndString(tempstr, 900 + characterl.caste, t);
-	DialogStr(33, tempstr);
 	TextSize(20);
 	ForeColor(yellowColor);
 	DialogNum(64, characterl.money[0]);
@@ -45,8 +59,8 @@ void ShowStats(void)
 	DialogStr(46, tempstr);
 	GetIndString(tempstr, 129, characterl.race);
 	DialogStr(47, tempstr);
-	GetIndString(tempstr, 130, characterl.pad3c_b);
-	DialogStr(48, tempstr);
+	/* Changed in 4.1.2: item 48 shows movement instead of alignment */
+	DialogNum(48, characterl.movementmax + characterl.movebonus);
 	if (characterl.gender == 1)
 		DialogStr(49, "\pMale");
 	else
@@ -60,7 +74,12 @@ void ShowStats(void)
 	DialogNum(36, characterl.pad0c);
 
 	RGBForeColor(&cyancolor);
-	DialogNum(32, characterl.level);
+	DialogNum(32, (unsigned char)characterl.level);
+	/* Changed in 4.1.2: item 33 shows spell points/picks from getnumspells (was title) */
+	if (characterl.spellpointsmax == 0)
+		DialogStr(33, "\p");
+	else
+		DialogNum(33, getnumspells(characterl.caste, (unsigned char)characterl.level));
 	for (t = 0; t < 8; t++)
 		DialogNum(t + 37, characterl.save[t]);
 
@@ -69,7 +88,7 @@ void ShowStats(void)
 	PtoCstr((unsigned char *)characterl.name);
 
 	RGBForeColor(&cyancolor);
-	DialogNum(52, characterl.damage);
+	DialogNum(52, (unsigned char)characterl.damage);
 	DialogNum(53, characterl.tohit);
 
 	if (((characterl.caste == 3) || (characterl.caste > 5)) && (characterl.spellpointsmax)) {
@@ -85,8 +104,8 @@ void ShowStats(void)
 	TextSize(20);
 	DialogNum(56, characterl.stamina);
 	DialogNum(57, characterl.staminamax);
-	DialogNum(58, characterl.ac);
-	DialogNum(59, characterl.magres);
+	DialogNum(58, (unsigned char)characterl.ac);
+	DialogNum(59, (unsigned char)characterl.magres);
 
 	TextSize(13);
 	ForeColor(yellowColor);

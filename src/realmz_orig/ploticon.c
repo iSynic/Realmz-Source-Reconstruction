@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- ploticon.c */
+/* Realmz 4.1.2 -- ploticon.c */
 
 /****************************** ploticon (CODE 8 + 0x315E, 86B) ******************************/
 /* Draw 32x32 cicn `id` at global `icon` rect (top, left). */
@@ -26,7 +26,7 @@ void ploticon3(short id, Rect r)
 	}
 }
 
-/****************************** plotitem (CODE 8 + 0x31EC, 476B) *****************************/
+/****************************** plotitem (CODE 8 + 0x3212, 480B) *****************************/
 /* Draw item icon and name in the shop/swap list (unidentified items use outline TextFace). */
 void plotitem(short id, short showcurse)
 {
@@ -61,8 +61,9 @@ void plotitem(short id, short showcurse)
 		ForeColor(blackColor);
 		/* Changed in 3.3: string index relative to itemstr_offset */
 		GetIndString(tempstr, getitemstr(item.itemid) + identified, item.itemid - itemstr_offset + 1);
+		/* Changed in 4.1.2: cursed/hidden name index is item.pad1a[3] + 1 */
 		if (item.pad1a[3] && !inshop && !showcurse) {
-			GetIndString(tempstr, getitemstr(item.itemid) + identified, item.pad1a[3]);
+			GetIndString(tempstr, getitemstr(item.itemid) + identified, item.pad1a[3] + 1);
 		}
 		if (!identified) TextFace(outline);
 		if (initems) SetPort(itemswindow);
@@ -71,8 +72,9 @@ void plotitem(short id, short showcurse)
 	TextFace(0);
 }
 
-/****************************** plotportrait (CODE 8 + 0x33C8, 326B) *************************/
+/****************************** plotportrait (CODE 8 + 0x33F2, 274B) *************************/
 /* Draw character portrait cicn (insetting 44px portraits) and optional caste label overlay. */
+/* Changed in 4.1.2: loads caste name from STR# 131 and truncates to 7 chars (Custom Names). */
 void plotportrait(id, where, caste)
 short id;
 Rect where;
@@ -81,6 +83,7 @@ char caste;
 	short oldfont;
 	Style oldstyle;
 	short oldmode, oldsize;
+	char buf[256];
 
 	where.right = where.left + 32;
 	where.bottom = where.top + 32;
@@ -102,16 +105,12 @@ char caste;
 		TextFace(bold);
 		TextSize(10);
 		ForeColor(whiteColor);
-		switch (caste) {
-			case 1: DrawString("\pFighter"); break;
-			case 2: DrawString("\pMonk"); break;
-			case 3: DrawString("\pPaladin"); break;
-			case 4: DrawString("\pRanger"); break;
-			case 5: DrawString("\pThief"); break;
-			case 6: DrawString("\pMagic User"); break;
-			case 7: DrawString("\pCleric"); break;
-			case 8: DrawString("\pEnchanter"); break;
-		}
+		GetIndString(tempstr, 131, caste);
+		PtoCstr(tempstr);
+		strcpy(buf, (char *)tempstr);
+		buf[7] = 0;
+		CtoPstr(buf);
+		DrawString((StringPtr)buf);
 		TextFont(oldfont);
 		TextFace(oldstyle);
 		TextSize(oldsize);

@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- checkforenemy.c */
+/* Realmz 4.1.2 -- checkforenemy.c */
 
-/****************************** checkforenemy (CODE 3 + 0x3722, 1656B) ***********************/
+/****************************** checkforenemy (CODE 3 + 0x3722, 1672B) ***********************/
 /* Scan adjacent tiles for hostile combatants; trigger opportunity/guarding attacks and melee. */
 short checkforenemy(code)
 char code;
@@ -15,6 +15,8 @@ char code;
 	behind = 0;
 
 newenemy:
+	/* Added in 4.1.2: exit immediately if all enemies are already dead */
+	if (killmon == numenemy) return killmon;
 	if (q[lightthresh] > 9) {
 		monx = monpos[monsterup][0];
 		mony = monpos[monsterup][1];

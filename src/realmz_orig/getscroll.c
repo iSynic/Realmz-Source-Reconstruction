@@ -1,7 +1,8 @@
-/* Realmz 3.3 -- getscroll.c */
+/* Realmz 4.1.2 -- getscroll.c */
 
-/************************ getscroll (CODE 05 + 0x19E2, 2198B) ****************/
+/************************ getscroll (CODE 05 + 0x304C, 1980B) ****************/
 /* Scroll-case dialog (DLOG 154) allowing a character to cast from a scroll. */
+/* Changed in 4.1.2: ForeColor(yellowColor) after plotportrait; removed Rogue/Crusader scroll-use check. */
 short getscroll(void)
 {
 	GrafPtr oldport;
@@ -58,6 +59,7 @@ over:
 	pict(0, itemRect);
 	DialogStr(16, "\p");
 	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	ForeColor(yellowColor);
 	cleartarget();
 
 	iconhand = 0L;
@@ -185,34 +187,6 @@ backup:
 	}
 
 out:
-	if (inspell204) {
-		switch (c[charselectnew].caste) {
-		case 5:
-			if (Rand(100) > c[charselectnew].spec[12]) {
-				inspell204 = FALSE;
-				if (!initems) SetPort(look);
-				else SetPort(itemswindow);
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(73);
-				goto over;
-			}
-			break;
-		case 3:
-			if (c[charselectnew].level < 7) {
-				inspell204 = FALSE;
-				c[charselectnew].scrollcase[loc_hit - 7].powerlevel = powerlevel;
-				if (!initems) SetPort(look);
-				else SetPort(itemswindow);
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(74);
-				goto over;
-			}
-			break;
-		}
-	}
-
 	DisposDialog(scroll);
 	if (!initems) updatemain(TRUE, -1);
 	SetPort(oldport);

@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- checkpiratename.c */
+/* Realmz 4.1.2 -- checkpiratename.c */
 
-/**************************** checkpiratename (CODE 2 + 0x6D28, 1228B) **********************/
-/* Added in 3.3: checks registration name against 41-entry piracy blacklist */
+/**************************** checkpiratename (CODE 10 + 0x0294, 1204B) *********************/
+/* Moved from CODE 2 to CODE 10 in 4.1.2: 40-entry piracy blacklist ("tsrinc" removed) */
 void checkpiratename(void)
 {
 	short t;
@@ -10,8 +10,7 @@ void checkpiratename(void)
 	for (t = 0; t < 40; t++)
 		gotword_33[t] = tolower(gotword_33[t]);
 
-	if ((!strcmp(gotword_33, "tsrinc")) ||
-		(!strcmp(gotword_33, "anonymouse")) ||
+	if ((!strcmp(gotword_33, "anonymouse")) ||
 		(!strcmp(gotword_33, "anonymous")) ||
 		(!strcmp(gotword_33, "reverse engineering")) ||
 		(!strcmp(gotword_33, "doom")) ||

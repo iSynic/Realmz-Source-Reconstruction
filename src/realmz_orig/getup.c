@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- getup.c */
-/**************** getup (CODE 05 + 0x3B38, 4464B) ****************************/
-/* Changed in 3.3: 110-slot q[], 60-slot que[], 100 monsters, special_enc, haste. */
+/* Realmz 4.1.2 -- getup.c */
+/**************** getup (CODE 05 + 0x3824, 4524B) ****************************/
+/* Changed in 4.1.2: clear collide_skip[0..60] before emptyque() and before each collide() pass. */
 short getup(short skip)
 {
 	float top, bottom, loc_percent = 0;
@@ -54,6 +54,7 @@ getnew:
 	}
 	if (killmon >= numenemy) return (0);
 
+	for (loc_t = 0; loc_t < 61; loc_t++) collide_skip[loc_t] = 0;
 	check_combat_hook();
 	aimindex = up;
 
@@ -77,6 +78,7 @@ getnew:
 		for (loc_t = 0; loc_t <= charnum; loc_t++) {
 			updatelight(loc_t, 0);
 			c[loc_t].pad1a = FALSE;
+			for (loc_tt = 0; loc_tt < 61; loc_tt++) collide_skip[loc_tt] = 0;
 			if (c[loc_t].stamina > 0) collide(loc_t, FALSE, FALSE);
 			if (c[loc_t].bleeding) {
 				if (c[loc_t].stamina > -10) {
@@ -138,6 +140,7 @@ getnew:
 				monster[loc_t].spellpoints += monster[loc_t].condition[34];
 			}
 
+			for (loc_tt = 0; loc_tt < 61; loc_tt++) collide_skip[loc_tt] = 0;
 			if (monster[loc_t].stamina > 0) collide(loc_t + 10, FALSE, FALSE);
 		}
 

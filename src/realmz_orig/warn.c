@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- warn.c */
+/* Realmz 4.1.2 -- warn.c */
 
-/****************************** warn (CODE 9 + 0x3856, 626B) *********************************/
+/****************************** warn (CODE 9 + 0x3E96, 650B) *********************************/
 /* Saves screen rect into gbuff2, shows modal warning DLOG 140 (STR# 3), and restores screen */
 void warn(short str)
 {
@@ -58,7 +58,8 @@ void warn(short str)
 	}
 	DisposDialog(warning);
 	SetCCursor(sword);
-	itemHit = inspell204 = flag_67d2 = 0;
+	/* Changed in 4.1.2: no longer clears inspell204 */
+	itemHit = flag_67d2 = 0;
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	SetPort(oldport);

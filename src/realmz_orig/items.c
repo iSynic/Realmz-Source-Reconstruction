@@ -1,6 +1,7 @@
-/* Realmz 3.3 -- items.c */
-/****************** items (CODE 06 + 0x0004, 10412B) *************************/
+/* Realmz 4.1.2 -- items.c */
+/****************** items (CODE 06 + 0x0004, 10392B) *************************/
 /* Full-screen character inventory, equipment, and item-use window (WIND 129). */
+/* Changed in 4.1.2: removed STR# 130 DialogStr(26), removed Rogue/Crusader scroll-use check, drop updates DialogNum(26) movementmax+movebonus. */
 short items(void)
 {
 	Boolean updatelist;
@@ -154,8 +155,6 @@ backup:
 	DialogNumLong(21, *(long *)c[charselectnew].pad5_44);
 	if (c[charselectnew].gender == 1) DialogStr(27, "\pMale");
 	else DialogStr(27, "\pFemale");
-	GetIndString(tempstr, 130, c[charselectnew].pad3c_b);
-	DialogStr(26, tempstr);
 	calcw(charselectnew);
 	updatecharinfo();
 
@@ -460,32 +459,6 @@ backup:
 						itemused = 0;
 						goto backup;
 					}
-					if (abs(item.type) == 20) {
-						switch (c[charselectnew].caste) {
-						case 5:
-							if (Rand(100) > c[charselectnew].spec[12]) {
-								SetPort(itemswindow);
-								warn(73);
-								SetPort(itemswindow);
-								itemused = 0;
-								dropitem(charselectnew,
-								         c[charselectnew].items[itemselectnew + incr_w].id,
-								         itemselectnew + incr_w, 0);
-								updateitems(itemselectnew, 10);
-								goto backup;
-							}
-							break;
-						case 3:
-							if (c[charselectnew].level < 7) {
-								SetPort(itemswindow);
-								warn(74);
-								SetPort(itemswindow);
-								itemused = 0;
-								goto backup;
-							}
-							break;
-						}
-					}
 				}
 
 				ploticon3(134, (**use).contrlRect);
@@ -787,9 +760,9 @@ backup:
 				dropitem(charselectnew, c[charselectnew].items[itemselectnew + incr_w].id,
 				         itemselectnew + incr_w, play);
 				SetPort(charstat);
-				RGBForeColor(&greencolor);
+				ForeColor(yellowColor);
 				TextSize(20);
-				DialogNum(12, c[charselectnew].movementmax);
+				DialogNum(26, c[charselectnew].movementmax + c[charselectnew].movebonus);
 				DialogNum(25, c[charselectnew].load);
 
 				SetPort(itemswindow);
@@ -949,9 +922,9 @@ void itemcost(short mode)
 	item.pad1a[1] = newcost;
 }
 
-/* Realmz 3.3 -- items_seg09.c */
+/* Realmz 4.1.2 -- items_seg09.c */
 
-/***************************** iteminfo (CODE 9 + 0x35C2, 1290B) ****************************/
+/***************************** iteminfo (CODE 9 + 0x35FE, 1284B) ****************************/
 /* Show item properties, bonuses, and class/race restrictions in DLOG 149. */
 /* Changed in 3.3: moved from CODE 6; adds BackPixPat, spell/special-ability display, icon lookup. */
 void iteminfo(short id, short ident, short charge, short flag)
@@ -963,6 +936,10 @@ void iteminfo(short id, short ident, short charge, short flag)
 
 	info = GetNewDialog(149, 0L, (WindowPtr)-1L);
 	SetPort(info);
+	/* Added in 4.1.2: set explicit font/size/face */
+	TextSize(12);
+	TextFace(0);
+	TextFont(3);
 	gCurrent = info;
 	ForeColor(yellowColor);
 
@@ -974,7 +951,8 @@ void iteminfo(short id, short ident, short charge, short flag)
 	DrawDialog(info);
 
 	if (item.pad1a[3] && !flag) {
-		textbox(getselection(item.itemid) + (2 * ident), item.pad1a[3], 0, 1, icon);
+		/* Changed in 4.1.2: cursed/hidden name index is item.pad1a[3] + 1 */
+		textbox(getselection(item.itemid) + (2 * ident), item.pad1a[3] + 1, 0, 1, icon);
 	} else {
 		getselection(item.itemid);
 		textbox(tempselection + (2 * ident), item.itemid - tempselection + 1, 0, 1, icon);
@@ -985,8 +963,8 @@ void iteminfo(short id, short ident, short charge, short flag)
 	if (item.nohands) DialogNum(19, item.nohands);
 
 	RGBForeColor(&cyancolor);
+	/* Changed in 4.1.2: removed item.caste[10] DialogNum(6, ...) */
 	if (item.caste[9]) DialogNum(5, item.caste[9]);
-	if (item.caste[10]) DialogNum(6, item.caste[10]);
 
 	if (ident && !item.pad1a[3]) {
 		ForeColor(yellowColor);
@@ -1022,9 +1000,10 @@ void iteminfo(short id, short ident, short charge, short flag)
 		if (item.damage) DialogNum(13, item.damage);
 
 		RGBForeColor(&cyancolor);
-		if (item.caste[14]) DialogNum(11, item.caste[14]);
-		if (item.caste[15]) DialogNum(12, item.caste[15]);
-		if (item.caste[16]) DialogNum(10, item.caste[16]);
+		/* Changed in 4.1.2: dialog item IDs reordered to 10, 11, 12 */
+		if (item.caste[14]) DialogNum(10, item.caste[14]);
+		if (item.caste[15]) DialogNum(11, item.caste[15]);
+		if (item.caste[16]) DialogNum(12, item.caste[16]);
 		if (item.caste[11]) DialogNum(7, item.caste[11]);
 		if (item.caste[12]) DialogNum(8, item.caste[12]);
 		if (item.caste[13]) DialogNum(9, item.caste[13]);

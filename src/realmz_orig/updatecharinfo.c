@@ -1,11 +1,12 @@
-/* Realmz 3.3 -- updatecharinfo.c */
+/* Realmz 4.1.2 -- updatecharinfo.c */
 
-/****************************** updatecharinfo (CODE 11 + 0x3766, 972B) **********************/
-/* Populates attributes, combat stats, load, and top 5 conditions in the charstat dialog */
+/****************************** updatecharinfo (CODE 11 + 0x4C7A, 1190B) *********************/
+/* Populates 6 attributes, effective attack/AC, movement, load, and top 5 conditions */
 void updatecharinfo(void)
 {
 	GrafPtr oldport;
 	char conditionindex = 0;
+	short mod;
 
 	GetPort(&oldport);
 	SetPort(charstat);
@@ -18,12 +19,32 @@ void updatecharinfo(void)
 	DialogNum(7, c[charselectnew].wi);
 	DialogNum(8, c[charselectnew].de);
 	DialogNum(9, c[charselectnew].co + c[charselectnew].magco);
-	DialogNum(10, c[charselectnew].lu);
-	DialogNum(11, c[charselectnew].ch + c[charselectnew].maglu);
-	/* Changed in 3.3: include movebonus, shrink SP font for >999 SP */
-	DialogNum(12, c[charselectnew].movementmax + c[charselectnew].movebonus);
+	/* Changed in 4.1.2: 6 attributes (lu omitted); items 11 & 12 show effective hit/AC */
+	DialogNum(10, c[charselectnew].ch + c[charselectnew].maglu);
+	mod = 0;
+	if (characterl.condition[21]) mod = 15;
+	if (characterl.condition[6]) mod -= 15;
+	if (characterl.condition[4]) mod += 5;
+	if (characterl.condition[3]) mod -= 5;
+	if (characterl.condition[2]) mod -= characterl.condition[2];
+	if (characterl.condition[36]) mod -= characterl.condition[36];
+	mod += (unsigned char)characterl.damage * 5;
+	if (mod > 99) TextSize(16);
+	DialogNum(11, mod);
+	TextSize(20);
+	mod = 0;
+	if (characterl.condition[24]) mod = 10;
+	if (characterl.condition[6]) mod -= 15;
+	if (characterl.condition[4]) mod += 5;
+	if (characterl.condition[3]) mod -= 5;
+	if (characterl.condition[37]) mod -= characterl.condition[37];
+	if (characterl.condition[38]) mod += characterl.condition[38];
+	if ((short)((unsigned char)characterl.ac + mod) > 99) TextSize(16);
+	DialogNum(12, (unsigned char)characterl.ac + mod);
+	TextSize(20);
 	ForeColor(yellowColor);
-	DialogNum(13, c[charselectnew].damage);
+	DialogNum(26, c[charselectnew].movementmax + c[charselectnew].movebonus);
+	DialogNum(13, (unsigned char)c[charselectnew].damage);
 	DialogNum(16, c[charselectnew].stamina);
 	DialogNum(17, c[charselectnew].staminamax);
 	if (c[charselectnew].spellpointsmax) {
@@ -35,8 +56,8 @@ void updatecharinfo(void)
 		DialogStr(15, "\p");
 	}
 	TextSize(20);
-	DialogNum(18, c[charselectnew].ac);
-	DialogNum(19, c[charselectnew].magres);
+	DialogNum(18, (unsigned char)c[charselectnew].ac);
+	DialogNum(19, (unsigned char)c[charselectnew].magres);
 	DialogNum(20, c[charselectnew].tohit);
 	DialogNum(25, c[charselectnew].load);
 	DialogNum(28, c[charselectnew].loadmax);

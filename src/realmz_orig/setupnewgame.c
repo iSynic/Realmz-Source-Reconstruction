@@ -1,9 +1,16 @@
-/* Realmz 3.3 -- setupnewgame.c */
-/****************************** initscenario (CODE 9 + 0x1166, 2492B) ************************/
+/* Realmz 4.1.2 -- setupnewgame.c */
+/****************************** initscenario (CODE 9 + 0x12E8, 2748B) ************************/
 /* Stages fresh scenario map/shop/treasure/encounter files into :Data Files: and resets state */
 void initscenario(void)
 {
 	FILE *fp1 = NULL, *fp2 = NULL, *fp3 = NULL, *fp4 = NULL;
+
+	/* Added in 4.1.2: verify active scenario resource matches currentscenario */
+	t = CountResources('RLMZ') - 1;
+	if (t != currentscenario) {
+		warn(92);
+		scratch(-502);
+	}
 
 	DrawDialog(background);
 	gCurrent = background;
@@ -33,7 +40,8 @@ void initscenario(void)
 	map_e808[0] = 1;
 	var_3b48 = 1;
 	seg09_2396(0);
-	loadpixmap();
+	/* Changed in 4.1.2: calls setspellsmenu() instead of loadpixmap() */
+	setspellsmenu();
 
 	if ((fp1 = fopen(":Data Files:DN", "w+b")) == NULL) scratch2(156);
 	fclose(fp1);

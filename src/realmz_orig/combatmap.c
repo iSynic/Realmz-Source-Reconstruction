@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- combatmap.c */
-/********************************* combatmap (CODE 05 + 0x0004, 3514B) *******/
-/* Changed in 3.3: added land_tileset == 4 custom 3x3 tile expansion path. */
+/* Realmz 4.1.2 -- combatmap.c */
+/********************************* combatmap (CODE 05 + 0x0004, 3500B) *******/
+/* Changed in 4.1.2: dungeon BitClr(2) + !fullcolor tile 60; tiles 169..183 set -5 directly. */
 void combatmap(void)
 {
 	char unused_b, rowtoggle, count;
@@ -42,7 +42,9 @@ void combatmap(void)
 				if (count == 2) count = 0;
 				if (temp2 == 54) temp2 = 52;
 				if (BitTst(&temp, 15)) temp2 = 51;
+				BitClr(&temp, 2L);
 				if (BitAnd(temp, 20238)) temp2 = 52;
+				if (!fullcolor && temp2 > 51) temp2 = 60;
 				for (ttt = 0; ttt < 3; ttt++)
 				{
 					for (tttt = 0; tttt < 3; tttt++)
@@ -137,7 +139,7 @@ retry_tile:
 						else if (twixt(temp, 169, 183))
 						{
 							temp -= 169;
-							tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_spec1[temp][tttt][ttt];
+							tempfield[t * 3 + ttt][tt * 3 + tttt] = -5;
 						}
 						else if (twixt(temp, 184, 185))
 						{

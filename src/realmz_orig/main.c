@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- main.c */
-/**************************** shopchoice (CODE 3 + 0x4B38, 4270B) ****************************/
+/* Realmz 4.1.2 -- main.c */
+/**************************** shopchoice (CODE 3 + 0x4B48, 4266B) ****************************/
 /* Handles all shop/inventory window button clicks, scrollbar tracking, and item actions     */
 short shopchoice(short key)
 {
@@ -334,7 +334,7 @@ short shopchoice(short key)
 					if (c[cr].items[itemidx - 1].equip)
 						removeitem(cr, itemidx - 1, TRUE, FALSE);
 					else
-						wear(cr, itemidx - 1, TRUE, FALSE);
+						wear(cr, itemidx - 1, TRUE);
 					characterr = c[cr];
 					gCurCtrl = rightarrow;
 					change(FALSE, TRUE);
@@ -370,7 +370,7 @@ short shopchoice(short key)
 				}
 				else
 				{
-					wear(cl, itemidx - 1, TRUE, FALSE);
+					wear(cl, itemidx - 1, TRUE);
 					characterl = c[cl];
 					gCurCtrl = leftarrow;
 					change(FALSE, TRUE);

@@ -481,14 +481,14 @@ out:
 	return (encsuccess);
 }
 
-/* Realmz 3.3 -- encounters_seg16.c */
-/******************* thiefenc (CODE 16 + 0x0004, 2432 B) *********************/
+/* Realmz 4.1.2 -- encounters_seg16.c */
+/******************* thiefenc (CODE 16 + 0x0D3E, 2450 B) *********************/
 short thiefenc(void)
 {
 	FILE *fp = NULL;
 	DialogPtr win;
 	char type, try = 0;
-	Boolean first = 0;
+	Boolean first = 0, drawn = 0;
 
 	SetCCursor(sword);
 	needdungeonupdate = TRUE;
@@ -515,6 +515,7 @@ bigupdate:
 	goto tryover;
 
 update:
+	drawn = TRUE;
 	SelectWindow(win);
 	SetPort(win);
 	gCurrent = win;
@@ -526,9 +527,11 @@ update:
 	EraseRect(&thePort->portRect);
 	DialogStr(2, "\p");
 	DrawDialog(win);
+update_char:
 	pict(0, itemRect);
 	GetDItem(win, 7, &itemType, &itemHandle, &itemRect);
 	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	ForeColor(yellowColor);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(41, (unsigned char *)c[charselectnew].name);
 	PtoCstr((unsigned char *)c[charselectnew].name);
@@ -669,6 +672,7 @@ update:
 			if (charselectnew < 0) charselectnew = charnum;
 			if (c[charselectnew].stamina < 1 || c[charselectnew].condition[25]) goto tryover;
 			ploticon3(136, buttonrect);
+			if (drawn) goto update_char;
 			goto update;
 		}
 

@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- updatecontrols.c */
+/* Realmz 4.1.2 -- updatecontrols.c */
 
-/****************************** updatecontrols (CODE 11 + 0x3D7C, 890B) **********************/
+/****************************** updatecontrols (CODE 11 + 0x536E, 890B) **********************/
 /* Redraws active character marker and context-sensitive action buttons (cast/shop/camp/turn) */
 void updatecontrols(void)
 {

@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- registergame.c */
+/* Realmz 4.1.2 -- registergame.c */
 
-/**************************** registergame (CODE 2 + 0x71F4, 1306B) *************************/
-/* Added in 3.3: scenario registration name/number verification dialog */
+/**************************** registergame (CODE 10 + 0x0748, 1306B) ************************/
+/* Moved from CODE 2 to CODE 10 in 4.1.2 (byte-identical to 3.3) */
 short registergame(short mode)
 {
 	long hash, bonus;

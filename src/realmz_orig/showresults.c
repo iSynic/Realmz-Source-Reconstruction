@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- showresults.c */
+/* Realmz 4.1.2 -- showresults.c */
 
-/****************************** showpartyinfo (CODE 9 + 0x2832, 956B) ************************/
+/****************************** showpartyinfo (CODE 9 + 0x2944, 986B) ************************/
 /* Popup menu (MENU 131) showing conditions (0), inventory (1), or special abilities (2) */
 short showpartyinfo(start, end, mode)
 char start;
@@ -49,7 +49,8 @@ char mode;
 						if ((!item.pad1a[3]) || (c[tt].items[t].equip)) {
 							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.itemid - tempselection + 1);
 						} else {
-							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.pad1a[3]);
+							/* Changed in 4.1.2: cursed/hidden name index is item.pad1a[3] + 1 */
+							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.pad1a[3] + 1);
 						}
 						AppendMenu(menu, tempstr);
 						if (c[tt].items[t].equip) SetItemMark(menu, count, 19);
@@ -230,8 +231,8 @@ void seg09_2396(short id)
 	SetRect(&maskbits.bounds, 0, 0, 288, 288);
 }
 
-/* Realmz 3.3 -- showresults_seg10.c */
-/****************************** showresults (CODE 10 + 0x0004, 2548B) **************************/
+/* Realmz 4.1.2 -- showresults_seg10.c */
+/****************************** showresults (CODE 10 + 0x0C62, 3250B) **************************/
 void showresults(short tar, short special, short from)
 {
 	short t = 0;
@@ -280,7 +281,33 @@ void showresults(short tar, short special, short from)
 	TextSize(21);
 	TextFont(font);
 	if (incombat) MoveTo(420, 440);
-	else MoveTo(30, 400);
+	else {
+		/* Changed in 4.1.2: draw target icon in out-of-combat results area */
+		MoveTo(30, 420);
+		icon.top = 340;
+		icon.left = 24;
+		icon.bottom = 404;
+		icon.right = 88;
+		EraseRect(&icon);
+		if (tar < 6) {
+			icon.top = 356;
+			icon.left = 40;
+			icon.bottom = 388;
+			icon.right = 72;
+			ploticon3(c[tar].iconid, icon);
+		} else {
+			size = monster[tar - 10].size;
+			if ((size == 2) || (size == 0)) {
+				icon.top = 356;
+				icon.bottom = 388;
+			}
+			if ((size == 1) || (size == 0)) {
+				icon.left += 16;
+				icon.right -= 16;
+			}
+			ploticon3(monster[tar - 10].f62, icon);
+		}
+	}
 	ForeColor(yellowColor);
 
 	switch (special) {
@@ -329,13 +356,13 @@ void showresults(short tar, short special, short from)
 					}
 				} else {
 					if (behind > 0) {
-						if (behind == 2) DrawString("\p Pts Critical Hit");
-						else DrawString("\p Pts From Behind");
+						if (behind == 2) DrawString("\p Pts Major Wound");
+						else DrawString("\p Pts from Behind");
 						behind = 0;
 					} else if (behind < 0) {
 						switch (behind) {
-							case -1: DrawString("\p Pts Backstabing"); break;
-							case -2: DrawString("\p Pts Critical Hit"); break;
+							case -1: DrawString("\p Pts Sneak Attack"); break;
+							case -2: DrawString("\p Pts Major Wound"); break;
 							default: behind = 0; goto dmg_text;
 						}
 					}
@@ -343,7 +370,7 @@ void showresults(short tar, short special, short from)
 					if (c[from].armor[2]) type = 160;
 					else type = 161;
 					if (behind == 1) {
-						DrawString("\p Pts From Behind");
+						DrawString("\p Pts from Behind");
 						goto bypass;
 					}
 				}
@@ -429,7 +456,7 @@ void showresults(short tar, short special, short from)
 			if (!incombat) EraseRect(&textrect);
 			break;
 		case -24:
-			DrawString("\pSave Vs Successful");
+			DrawString("\pDRVs Successful");
 			sound(133);
 			bodyground(tar, 0);
 			drawbody(tar, 0, 0);
@@ -468,7 +495,7 @@ void showresults(short tar, short special, short from)
 			type = 162;
 			break;
 		case -18:
-			DrawString("\p Lost Experience");
+			DrawString("\p Lost Victory Points");
 			sound(693);
 			delay(40);
 			break;
@@ -484,6 +511,12 @@ void showresults(short tar, short special, short from)
 			sound(684);
 			if (tar < 9) updatecharshort(tar, 1);
 			delay(0);
+			break;
+		/* Added in 4.1.2: creature disarms weapon */
+		case -52:
+			DrawString("\pCreature Disarms");
+			sound(655);
+			delay(60);
 			break;
 		/* Added in 3.3: weapon requirement and combat status messages */
 		case -51:
@@ -554,7 +587,7 @@ void showresults(short tar, short special, short from)
 			DrawString("\p Spell Failed");
 			break;
 		case -8:
-			DrawString("\p Flees From Battle");
+			DrawString("\p Flees from Battle");
 			break;
 		case -7:
 			DrawString("\p Surrenders");
@@ -585,7 +618,7 @@ void showresults(short tar, short special, short from)
 			DrawString("\p Miss");
 			if (behind) {
 				ForeColor(redColor);
-				DrawString("\p From Behind");
+				DrawString("\p from Behind");
 				ForeColor(blackColor);
 			}
 			sound(650);
@@ -594,8 +627,7 @@ void showresults(short tar, short special, short from)
 			if (!initems) {
 				GetIndString(tempstr, 134, special);
 				DrawString(tempstr);
-				delay(0);
-				if (!incombat) EraseRect(&textrect);
+				delay(2);
 			}
 			break;
 	}

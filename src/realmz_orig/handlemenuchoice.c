@@ -1,7 +1,8 @@
-/* Realmz 3.3 -- handlemenuchoice.c */
+/* Realmz 4.1.2 -- handlemenuchoice.c */
 
-/***************************** HandleMenuChoice (CODE 05 + 0x35F8, 5622B) ****/
+/***************************** HandleMenuChoice (CODE 05 + 0x4D64, 6672B) ****/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */
+/* Changed in 4.1.2: Apple case 9/10 help IDs, Music help 1135, Prefs cases 5/6 (editspellnames/editracenames). */
 short HandleMenuChoice(void)
 {
 	CCrsrHandle edit;
@@ -32,7 +33,7 @@ short HandleMenuChoice(void)
 			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			break;
 		case 5:
-			characterl.race = characterl.caste = characterl.gender = characterl.pad3c_b = 0;
+			characterl.race = characterl.caste = characterl.gender = 0;
 			CharacterGen();
 			break;
 		case 7:
@@ -66,7 +67,7 @@ short HandleMenuChoice(void)
 			CheckItem(gMusic, 1, music_on);
 			return (0);
 		case 2:
-			show_help(1134, 129, 0);
+			show_help(1135, 129, 0);
 			return (0);
 		}
 		if (theItem > 7) {
@@ -118,7 +119,10 @@ short HandleMenuChoice(void)
 			show_help(1132, 129, 0);
 			break;
 		case 9:
-			show_help(1133, 128, 1);
+			show_help(1133, 129, 0);
+			break;
+		case 10:
+			show_help(1134, 128, 1);
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
@@ -187,6 +191,38 @@ short HandleMenuChoice(void)
 			if (indung && viewtype == 1) {
 				updatemain(FALSE, 0);
 				UpdateWindow(FALSE);
+			}
+			break;
+		case 5:
+			in_func();
+			editspellnames();
+			if (indung && viewtype == 1) {
+				updatemain(FALSE, 0);
+				UpdateWindow(FALSE);
+			}
+			if (incombat204) {
+				out_func();
+				centerstage(0);
+				combatupdate2(lastshown);
+				updatecontrols();
+			} else if (FrontWindow() != background) {
+				updatemain(FALSE, -1);
+			}
+			break;
+		case 6:
+			in_func();
+			editracenames();
+			if (indung && viewtype == 1) {
+				updatemain(FALSE, 0);
+				UpdateWindow(FALSE);
+			}
+			if (incombat204) {
+				out_func();
+				centerstage(0);
+				combatupdate2(lastshown);
+				updatecontrols();
+			} else if (FrontWindow() != background) {
+				updatemain(FALSE, -1);
 			}
 			break;
 		}

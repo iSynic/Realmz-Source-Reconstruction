@@ -44,11 +44,11 @@ char *destname;
 	}
 }
 
-/* Realmz 3.3 -- loadsavedgame_seg06.c */
+/* Realmz 4.1.2 -- loadsavedgame_seg06.c */
 
-/****************************** loadsavedgame (CODE 06 + 0x385C, 4192B) **********************/
+/****************************** loadsavedgame (CODE 06 + 0x367C, 4196B) **********************/
 /* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */
-/* Changed in 3.3: disk-space check, extended Data I1 state + registration check, 10-level cap, landmap copy. */
+/* Changed in 4.1.2: calls convertchars() after loading saved game. */
 short loadsavedgame(void)
 {
 	FILE *fp = NULL, *op = NULL;
@@ -352,6 +352,7 @@ short loadsavedgame(void)
 	} else {
 		if (showing) flashmessage("", 25, 350, -1, 0);
 	}
+	convertchars();
 	if (splash) DisposeWindow(splash);
 	return 1;
 }

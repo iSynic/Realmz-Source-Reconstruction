@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- removeitem.c */
+/* Realmz 4.1.2 -- removeitem.c */
 
-/****************************** removeitem (CODE 8 + 0x50DC, 898B) ***************************/
+/****************************** removeitem (CODE 8 + 0x4FB8, 928B) ***************************/
 /* Unequip item slot `itemnum` from `character`, reversing stat/condition/armor bonuses. */
 short removeitem(character, itemnum, play, force)
 short character;
@@ -64,7 +64,9 @@ char force;
 	c[character].magst -= item.st;
 	c[character].maglu -= item.lu;
 	c[character].magres -= item.magres;
-	c[character].ac -= item.ac;
+	/* Changed in 4.1.2: clamp ascending AC at 0 */
+	if ((short)((unsigned char)c[character].ac) - item.ac < 1) c[character].ac = 0;
+	else c[character].ac -= item.ac;
 	c[character].spellpointsmax -= item.spellpoints;
 	c[character].spellpoints -= item.spellpoints;
 	c[character].damage -= item.damage;

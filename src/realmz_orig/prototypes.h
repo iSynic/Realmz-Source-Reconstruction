@@ -217,6 +217,9 @@ extern void deletechar(); /* addcharlist.c */
 extern void destroymonster(); /* destroymonster.c */
 extern short direction(); /* save-direction-order.c */
 extern void dividemoney(); /* save-direction-order_seg09.c */
+extern void convertchars(); /* charconvert_412.c */
+extern short editracenames(); /* charconvert_412.c */
+extern short editspellnames(); /* charconvert_412.c */
 extern void downbutton(); /* misc_seg10.c */
 extern void drawbody(); /* drawbody.c */
 extern short drawline(); /* GWorldInit.c */
@@ -239,7 +242,7 @@ extern void getbattleorder(); /* getbattleorder.c */
 extern void getcharrange(); /* misc_seg11.c */
 extern short getchoice(); /* getchoice.c */
 extern void getexp(); /* misc_seg11.c */
-extern void getnumspells(); /* getnumspells.c */
+extern short getnumspells(); /* getnumspells.c */
 extern void getpref(); /* pref.c */
 extern short getrange(); /* getrange.c */
 extern short getscroll(); /* getscroll.c */
@@ -292,7 +295,7 @@ extern short order(); /* save-direction-order.c */
 extern void orderform(); /* orderform.c */
 extern short partyloss(); /* partyloss.c */
 extern void partyselect(); /* partyselect_seg08.c */
-extern void pickclass(); /* class_seg08.c */
+extern short pickclass(); /* class_seg08.c */
 extern short picklock(); /* portrait-picklock.c */
 extern void pickportrait(); /* portrait-picklock.c */
 extern void pickrace(); /* race.c */
@@ -504,7 +507,7 @@ extern short yesno(); /* question.c */
 #define loadpref_aux getpref
 #define loadspell3 loadspell2
 #define mainscreeninit openmain
-#define monhasatt(m, a) (MON2[(m) - 10].attacks[0][2] == (a))
+#define monhasatt twixt
 #define moveparty_hook selectmusic
 #define music_init() ((void)0)
 #define music_play() music(-2, 0)

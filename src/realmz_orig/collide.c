@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- collide.c */
+/* Realmz 4.1.2 -- collide.c */
 
-/****************************** collide (CODE 3 + 0x5E4C, 516B) ******************************/
+/****************************** collide (CODE 3 + 0x5E58, 544B) ******************************/
 /* Test combatant `who` against all 60 active spell fields and trigger spell effects on hit. */
 short collide(who, checkcontrol)
 char who, checkcontrol;
@@ -31,9 +31,10 @@ char who, checkcontrol;
 		}
 	}
 
-	/* Changed in 3.3: 60 queued spell fields (was 20), caster flag, spell_f45 check */
+	/* Changed in 4.1.2: track current que index in collide_idx and respect collide_skip[] */
 	for (ttt = 0; ttt < 60; ttt++) {
-		if (que[ttt].active) {
+		collide_idx = (char)(ttt + 1);
+		if (que[ttt].active && !collide_skip[ttt]) {
 			boxrect = que[ttt].bounds;
 			if (PtInRect(point, &boxrect) || PtInRect(tall, &boxrect) ||
 			    PtInRect(wide, &boxrect) || PtInRect(hugePoint, &boxrect)) {
@@ -54,5 +55,6 @@ char who, checkcontrol;
 			}
 		}
 	}
+	collide_idx = 0;
 	if (checkcontrol && q[lightthresh] == charup) updatecontrols();
 }

@@ -52,7 +52,7 @@ void printstat(short dlog_item, short text_y)
 	DrawString(line_string);
 }
 
-/************************* orderform (CODE 14 + 0x29C4, 2712B) ***************************/
+/************************* orderform (CODE 14 + 0x2992, 2740B) ***************************/
 void orderform(void)
 {
 	THPrint Print_Record;
@@ -159,7 +159,13 @@ update:
 			total = disk = temp = 0;
 
 			GetDItem(regscreen, 12, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) total += 25;
+			if (GetCtlValue((ControlHandle)itemHandle)) {
+				total += 25;
+			} else if (!doreg()) {
+				/* Added in 4.1.2: keep registration checked when unregistered */
+				SetCtlValue((ControlHandle)itemHandle, TRUE);
+				total += 25;
+			}
 
 			GetDItem(regscreen, 13, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) total += 15;
@@ -181,13 +187,15 @@ update:
 
 			GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
-				total += 5;
+				/* Changed in 4.1.2: $7 (was $5) */
+				total += 7;
 				disk = TRUE;
 			}
 
 			GetDItem(regscreen, 17, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
-				total += 5;
+				/* Changed in 4.1.2: $15 (was $5) */
+				total += 15;
 				disk = TRUE;
 			}
 

@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- textbox-time.c */
+/* Realmz 4.1.2 -- textbox-time.c */
 
 /****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */
@@ -287,10 +287,10 @@ char checkforrandom;
 									saveland(landlevel);
 							}
 							incamp = intemple = inshop = logloaded = currentlog = templeavail = 0;
-							deltax = deltay = 0;
 							moveparty(0);
 							updatecontrols();
 							reply = newland(0L, 0L, 1, rl->randdoor[t][tt], 0);
+							deltax = deltay = 0;
 							return (reply);
 						}
 					}

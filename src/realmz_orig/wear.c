@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- wear.c */
+/* Realmz 4.1.2 -- wear.c */
 
-/****************************** wear (CODE 11 + 0x510E, 1978B) *******************************/
+/****************************** wear (CODE 11 + 0x66FE, 2036B) *******************************/
 /* Equips an inventory item if unique/race/caste/slot/hands allow and applies bonuses */
 short wear(character, itemnum, play)
 short character, itemnum;
@@ -11,14 +11,10 @@ char play;
 	short holdtype;
 	Rect box2;
 
-	if ((incombat) && (character != q[lightthresh])) {
+	if ((incombat) && (character != q[lightthresh]) && (play)) {
 		warn(10);
 		return 0;
 	}
-	box2.right = 640;
-	box2.bottom = 460;
-	box2.left = box2.right - 356;
-	box2.top = box2.bottom - 119;
 	reply = false;
 	loaditem(c[character].items[itemnum].id);
 	item.type = holdtype = abs(item.type);
@@ -54,7 +50,7 @@ char play;
 				if ((abs(item.type) == holdtype) && (c[character].items[t].equip)) correct = true;
 			}
 			if (correct) {
-				warn(9);
+				if (play) warn(9);
 				goto out;
 			} else {
 				loaditem(c[character].items[itemnum].id);
@@ -110,12 +106,12 @@ char play;
 					goto out;
 				}
 			} else {
-				warn(9);
+				if (play) warn(9);
 				goto out;
 			}
 			break;
 		default:
-			c[character].armor[item.type] = item.itemid;
+			if (item.type < 20) c[character].armor[item.type] = item.itemid;
 			reply = true;
 			break;
 	}
@@ -123,7 +119,11 @@ char play;
 		c[character].items[itemnum].equip = true;
 		characterr = c[character];
 		c[character].magst += item.st;
-		c[character].ac += item.ac;
+		/* Changed in 4.1.2: clamp unsigned AC at 0 */
+		if ((short)(item.ac + (unsigned char)c[character].ac) < 0)
+			c[character].ac = 0;
+		else
+			c[character].ac += item.ac;
 		c[character].maglu += item.lu;
 		c[character].magres += item.magres;
 		c[character].spellpointsmax += item.spellpoints;

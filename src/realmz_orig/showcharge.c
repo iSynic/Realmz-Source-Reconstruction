@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- showcharge.c */
+/* Realmz 4.1.2 -- showcharge.c */
 
-/****************************** showcharge2 (CODE 9 + 0x28E4, 54B) ***************************/
-/* Changed in 3.3: takes (ch, ident); draws red "  X N" when ident && ch > 0. */
+/****************************** showcharge2 (CODE 9 + 0x290A, 58B) ***************************/
+/* Changed in 4.1.2: passes ident to showitemstats(ident). */
 void showcharge2(short ch, short ident)
 {
 	if (ident) {
@@ -11,6 +11,6 @@ void showcharge2(short ch, short ident)
 			string(ch);
 		}
 		ForeColor(blackColor);
-		showitemstats();
+		showitemstats(ident);
 	}
 }

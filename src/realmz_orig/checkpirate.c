@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- checkpirate.c */
-/****************************** checkpirate (CODE 2 + 0x6AC0, 616B) *************************/
-/* Added in 3.3: checks serial number against 100-entry piracy blacklist */
+/* Realmz 4.1.2 -- checkpirate.c */
+/****************************** checkpirate (CODE 10 + 0x0004, 656B) ************************/
+/* Moved from CODE 2 to CODE 10 in 4.1.2; updated version list for 4.0/4.0.1/4.1 */
 void checkpirate(long serial)
 {
 	Boolean found = 0;
@@ -43,10 +43,14 @@ void checkpirate(long serial)
 		reg_flag_33 = 0;
 		save_prefs_a();
 		remove(":Realmz PC Editor");
+		remove(":Realmz PC Editor 4.0");
 		remove(":Realmz PC Editor 3.2");
 		remove(":Realmz PC Editor 3.0");
 		remove(":Realmz PC Editor copy");
-		remove(":Realmz 3.3 copy");
+		remove(":Realmz 4.1 copy");
+		remove(":Realmz 4.0.1");
+		remove(":Realmz 4.0");
+		remove(":Realmz 3.3");
 		remove(":Realmz 3.2.2");
 		remove(":Realmz 3.2.1");
 		remove(":Realmz 3.2");

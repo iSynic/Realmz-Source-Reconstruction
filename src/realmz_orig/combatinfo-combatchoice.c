@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- combatinfo-combatchoice.c */
+/* Realmz 4.1.2 -- combatinfo-combatchoice.c */
 void combatchoice(void)
 {
 FILE *fp=NULL,*pickfile;
@@ -85,7 +85,7 @@ else centerfield(pos[charup][0],pos[charup][1]);
 if(!C[charup].condition[25]) C[charup].condition[25]=TRUE;
 FlushEvents(everyEvent,0);
 }
-if(G==viewspellsbut)
+if((G==viewspellsbut)&&(C[charup].armor[13]))
 {
 ploticon3(129,(*viewspellsbut)->contrlRect);
 if(incombat33) charselectnew=Q[lightthresh];
@@ -114,19 +114,21 @@ C[charup].pad3b_odd=0; return;
 }
 }
 forceturn:
-if((undead33)&&(!C[charup].traiter)&&(!C[charup].hasturned)&&
+if((undead33)&&(turnundead_avail)&&(!C[charup].traiter)&&(!C[charup].hasturned)&&
 ((C[charup].caste==7)||((C[charup].caste==3)&&(C[charup].level>3))))
 {
-B.top=333; B.bottom=B.top+50; B.left=526; B.right=B.left+33;
-ploticon3(135,B); C[charup].hasturned=TRUE;
+B.top=366; B.bottom=404; B.left=522; B.right=555;
+downbutton(TRUE); C[charup].hasturned=TRUE;
 temptemp=C[charup].level;
 if(C[charup].caste==3) temptemp-=3;
-flashmessage("Attempting to turn any undead.",30,100,120,659);
+flashmessage("Attempting to turn any undead or nether spawn.",30,100,120,659);
 for(t=0;t<nummon33;t++)
 {
-if(((M[t].m.type1)||(M[t].m.pad2a_0[0]))&&(M[t].m.traiter)&&(M[t].m.attacks[5][3])&&(M[t].m.stamina>0))
+if(((M[t].m.type1)||(M[t].m.pad2a_0[0]))&&(M[t].m.traiter)&&(M[t].m.attacks[5][3]!=-1)&&(M[t].m.stamina>0))
 {
-tempid=70-temptemp*10+5*(unsigned char)M[t].m.pad0_0;
+tempid=90-temptemp*10+5*(unsigned char)M[t].m.pad0_0;
+if(tempid<25) tempid=25;
+tempid+=M[t].m.pad0_4[2];
 temp=Rand(100)-tempid;
 if(temp>0)
 {
@@ -166,22 +168,33 @@ C[charup].toggle=1;
 if((G==combatitem)&&(lastshown==Q[lightthresh]))
 {
 FlushEvents(everyEvent,0);
+B.top=346; B.bottom=364; B.left=522; B.right=566;
+downbutton(TRUE);
 if(!C[charup].toggle) loaditem(C[charup].armor[2]);
+else if(C[charup].armor[10])
+{
+loaditem(C[charup].armor[10]);
+if(item.sp2>1100) loadspell2(item.sp2);
+else loaditem(C[charup].armor[15]);
+}
 else loaditem(C[charup].armor[15]);
 if(item.sp2>1100)
 {
 usescroll=TRUE; loadspell2(item.sp2);
-if(C[charup].toggle) loaditem(C[charup].armor[10]);
-if((item.sp2>1100)&&(C[charup].toggle)) { loadspell2(item.sp2); arrowused=TRUE; }
-else if(C[charup].toggle) { loaditem(C[charup].armor[15]); loadspell2(item.sp2); arrowused=FALSE; }
-if((SP[27]==9)&&(SP[26]==9))
+if((C[charup].toggle)&&(item.sp2>1100)&&(item.pad1a[2]!=-1)&&(item.type==10)) arrowused=TRUE;
+else if(C[charup].toggle) arrowused=FALSE;
+if((SP[27]==9)||(SP[26]==9))
 {
-if(checkforenemy(1)) { SetPort(look); ForeColor(blackColor); BackColor(whiteColor); warn(39); return; }
+if(checkforenemy(1)) { upbutton(TRUE); SetPort(look); ForeColor(blackColor); BackColor(whiteColor); warn(39); return; }
 }
 for(t=0;t<C[charup].numitems;t++) if(C[charup].items[t].id==item.itemid) break;
-if((!C[charup].items[t].charge)&&(!C[charup].condition[25]))
+if(!C[charup].items[t].charge)
 {
-SetPort(look); ForeColor(blackColor); BackColor(whiteColor); warn(85); inspell33=0; return;
+if(!C[charup].condition[25])
+{
+upbutton(TRUE); SetPort(look); ForeColor(blackColor); BackColor(whiteColor); warn(85); inspell33=0; return;
+}
+inspell33=0; G=movelook; goto forcemove;
 }
 if(!C[charup].toggle) itemused=C[charup].armor[2];
 else if(arrowused) itemused=C[charup].armor[10];
@@ -224,6 +237,7 @@ if(SP[27]==9) C[charup].pad3b_odd-=2;
 else C[charup].pad3b_odd=0;
 cast(targetnum,charup);
 if(C[charup].pad3b_odd>1) combatupdate(charup);
+if(C[charup].stamina<1) C[charup].pad3b_odd=0;
 return;
 }
 else { getnew: C[charup].target=randrange(0,109); goto tryover; }
@@ -246,9 +260,8 @@ combatupdate2(charup); centerfield(pos[charup][0],pos[charup][1]); updatecontrol
 SetMenuBar(myMenuBar); InsertMenu(gSound,-1); InsertMenu(gSpeed,-1); DrawMenuBar();
 FlushEvents(everyEvent,0);
 }
-if(itemused)
+if((itemused)&&(inspell33))
 {
-if((twixt(itemused,104,108))&&(!C[charup].armor[10])) { inspell33=0; itemused=0; warn(40); return; }
 combatupdate(lastshown);
 skipload=inspell33=TRUE; combatupdate2(lastshown); goto wand;
 }
@@ -297,7 +310,7 @@ summonid=randrange(0,200);
 else summonid=randrange(0,200);
 fseek(pickfile,(long)summonid*sizeof(MP),SEEK_SET);
 } while((!fread(&MP,sizeof(MP),1,pickfile))||(!MP.m.attacks[5][3])||
-((unsigned char)MP.m.pad0_0<sumsizelow)||((unsigned char)MP.m.pad0_0>sumsize)||((unsigned char)MP.m.pad0_0==0));
+((unsigned char)MP.m.pad0_0<sumsizelow)||((unsigned char)MP.m.pad0_0>sumsize)||((unsigned char)MP.m.pad0_0==0)||(MP.m.attacks[5][3]!=1));
 fclose(pickfile);
 SP[24]=MP.m.size+1;
 }
@@ -335,6 +348,7 @@ if(SP[27]==9) C[charup].pad3b_odd-=2;
 else C[charup].pad3b_odd=0;
 resolvespell(); cleartarget();
 if(C[charup].pad3b_odd>1) combatupdate2(charup);
+if(C[charup].stamina<1) { C[charup].pad3b_odd=0; return; }
 return;
 }
 GetMouse(&point);
@@ -523,7 +537,7 @@ downbutton(TRUE); drawspell();
 inspell33=infocombat=FALSE; gQuit33=TRUE; SetCCursor(sword);
 C[charup].pad3d-=3; cleartarget();
 if(C[charup].pad3d<0) C[charup].pad3d=0;
-if(!usescroll) C[charup].spellpoints+=SP[10]*powerlevel;
+if(!usescroll) C[charup].spellpoints+=(short)(0.66*(SP[10]*powerlevel));
 usescroll=FALSE; combatupdate2(charup); updatecharshort2(charup,FALSE);
 updatecontrols(); centerstage(0); return;
 case 0x0f72:
@@ -569,6 +583,7 @@ if(SP[27]==9) C[charup].pad3b_odd-=2;
 else C[charup].pad3b_odd=0;
 cast(targetnum,charup); cleartarget();
 if(C[charup].pad3b_odd>1) combatupdate2(charup);
+if(C[charup].stamina<1) { C[charup].pad3b_odd=0; return; }
 return;
 case 0x1174:
 B.top=327; B.bottom=B.top+18; B.left=364; B.right=B.left+49;
@@ -803,8 +818,41 @@ combatupdate(charup); attack(charup,hit);
 if(C[charup].stamina<1) C[charup].pad3b_odd=0;
 SetPort(mainwin); pict(207,spellrect); return;
 }
-if((poss)||(C[charup].condition[25])) goto loopposs;
 if(hit==Q[lightthresh]) return;
+/* Added in 4.1.2: Swap Positions vs Attack Friend dialog */
+if((((hit<10)||((hit>10)&&(M[hit-10].m.size==0)))&&(C[charup].pad3d>0)))
+{
+if((!poss)&&(!C[charup].condition[25]))
+{
+if(pickclass("\pAttack Friend","\pSwap Positions")!=1)
+{
+if(!itemHit) return;
+if((hit>10)&&(!M[hit-10].m.traiter)) { M[hit-10].m.traiter++; numenemy++; }
+goto attackfriendhere;
+}
+}
+deltax=deltay=0;
+if(hit<10)
+{
+temptemp=pos[charup][0]; pos[charup][0]=pos[hit][0]; pos[hit][0]=temptemp;
+temptemp=pos[charup][1]; pos[charup][1]=pos[hit][1]; pos[hit][1]=temptemp;
+temp=C[charup].pad2_10; C[charup].pad2_10=C[hit].pad2_10; C[hit].pad2_10=temp;
+field[pos[charup][0]+fieldx][pos[charup][1]+fieldy]=charup;
+field[pos[hit][0]+fieldx][pos[hit][1]+fieldy]=hit;
+}
+else
+{
+temptemp=pos[charup][0]; pos[charup][0]=MN[hit-10][0]; MN[hit-10][0]=temptemp;
+temptemp=pos[charup][1]; pos[charup][1]=MN[hit-10][1]; MN[hit-10][1]=temptemp;
+temp=C[charup].pad2_10; C[charup].pad2_10=M[hit-10].m.underneath[1][1]; M[hit-10].m.underneath[1][1]=temp;
+field[pos[charup][0]+fieldx][pos[charup][1]+fieldy]=charup;
+field[MN[hit-10][0]+fieldx][MN[hit-10][1]+fieldy]=hit;
+}
+sound(654); deltax=deltay=0; centerfield(5,5);
+}
+else
+{
+if((poss)||(C[charup].condition[25])) goto loopposs;
 if(noattackfriend) return;
 if(question(2,1))
 {
@@ -812,6 +860,7 @@ if((hit>10)&&(!M[hit-10].m.traiter)) { M[hit-10].m.traiter++; numenemy++; }
 goto attackfriendhere;
 }
 return;
+}
 }
 if(twixt(hit,land_solid_min,land_solid_max))
 {

@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- updatecharshort.c */
+/* Realmz 4.1.2 -- updatecharshort.c */
 
-/****************************** updatecharshort (CODE 11 + 0x3B32, 586B) *********************/
+/****************************** updatecharshort (CODE 11 + 0x5120, 590B) *********************/
 /* Fast partial redraw of a character's AC, stamina, and spell points in mainwin */
 void updatecharshort(who, forcebox)
 char who, forcebox;
@@ -25,12 +25,12 @@ char who, forcebox;
 	}
 	box.top = who * 50 + 8;
 	box.bottom = box.top + 15;
-	box.left = 610;
-	box.right = 634;
+	/* Changed in 4.1.2: widened AC rect (600..635), x=605, unsigned char AC */
+	box.left = 600;
+	box.right = 635;
 	ForeColor(yellowColor);
-	if (c[who].ac > -1) MoveTo(614, box.top + 11);
-	else MoveTo(600, box.top + 11);
-	NumToString(c[who].ac, tempstr);
+	MoveTo(605, box.top + 11);
+	NumToString((unsigned char)c[who].ac, tempstr);
 	EraseRect(&box);
 	DrawString(tempstr);
 	box.top = who * 50 + 29;

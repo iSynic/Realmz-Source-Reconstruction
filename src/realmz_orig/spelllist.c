@@ -1,9 +1,12 @@
-/* Realmz 3.3 -- spelllist.c */
+/* Realmz 4.1.2 -- spelllist.c */
 
-/****************************** spelllist (CODE 10 + 0x1626, 1772B) ****************************/
+/****************************** spelllist (CODE 10 + 0x267E, 2056B) ****************************/
+/* Changed in 4.1.2: point-buy spell selection using getnumspells(caste, level) and cost[7] */
 void spelllist(lockflag)
 Boolean lockflag;
 {
+	short cost[7] = { 1, 3, 6, 10, 15, 21, 28 };
+	short points;
 	short spelllevel, oldlevel;
 	short oldhit, t;
 	Rect light;
@@ -12,6 +15,7 @@ Boolean lockflag;
 	Boolean skiptest;
 
 	sound(3000);
+	points = getnumspells(characterl.caste, (unsigned char)characterl.level);
 	oldlevel = 0;
 	lock = characterl;
 	spellwin = GetNewDialog(135, 0L, (WindowPtr)-1L);
@@ -37,7 +41,7 @@ Boolean lockflag;
 	TextFont(defaultfont);
 
 	for (t = 0; t < 7; t++)
-		DialogNum(24 + t, characterl.pad3b[t]);
+		DialogNum(24 + t, cost[t]);
 
 	spelllevel = 0;
 	oldhit = 10;
@@ -61,29 +65,41 @@ Boolean lockflag;
 		if (characterl.spellbook[spelllevel][t]) {
 			DrawPicture(picLightGreen, &light);
 			downbutton(FALSE);
-			if (lockflag)
-				DrawPicture(picLightRed, &light);
 		} else {
 			upbutton(FALSE);
 			ForeColor(yellowColor);
 		}
-		GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
+		if (characterl.caste < 6)
+			GetIndString(tempstr, 2000 + spelllevel, t + 1);
+		else
+			GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
 		DialogStr(10 + t, tempstr);
 		light.top += 17;
 		light.bottom += 17;
 	}
 
+	/* Added in 4.1.2: deduct already-known spells from point pool */
+	for (t = 0; t < 7; t++) {
+		for (oldhit = 0; oldhit < 12; oldhit++) {
+			if ((characterl.spellbook[t][oldhit]) && (points - cost[t] >= 0)) {
+				points -= cost[t];
+			} else if (characterl.spellbook[t][oldhit]) {
+				characterl.spellbook[t][oldhit] = 0;
+			}
+		}
+	}
+	DialogNum(40, points);
+
 	for (;;) {
 over:
+		SetPort(spellwin);
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(spellwin, itemHit, &itemType, &itemHandle, &buttonrect);
 		if ((itemHit == 1) || (itemHit == 32)) {
-			for (t = 0; t < 7; t++) {
-				if (characterl.pad3b[t]) {
-					sound(6000);
+			if (points != 0) {
+				if (!question(17))
 					goto over;
-				}
 			}
 			ploticon3(129, buttonrect);
 			goto out;
@@ -111,30 +127,37 @@ over:
 					upbutton(FALSE);
 					ForeColor(yellowColor);
 				}
-				if ((lock.spellbook[spelllevel][t]) && (lockflag))
-					DrawPicture(picLightRed, &light);
-				else if (characterl.spellbook[spelllevel][t])
+				if (characterl.spellbook[spelllevel][t])
 					DrawPicture(picLightGreen, &light);
 				light.top += 17;
 				light.bottom += 17;
-				GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
+				if (characterl.caste < 6)
+					GetIndString(tempstr, 2000 + spelllevel, t + 1);
+				else
+					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
 				DialogStr(10 + t, tempstr);
 			}
 		}
 		if ((itemHit > 9) && (itemHit < 22)) {
 			ForeColor(yellowColor);
-			GetIndString(tempstr, -(1000 * (characterl.caste - 5) + spelllevel), itemHit - 9);
+			if (characterl.caste < 6)
+				GetIndString(tempstr, -(2000 + spelllevel), itemHit - 9);
+			else
+				GetIndString(tempstr, -(1000 * (characterl.caste - 5) + spelllevel), itemHit - 9);
 			DialogStr(39, tempstr);
 			GetIText(itemHandle, tempstr);
 			skiptest = FALSE;
 			if (((!lock.spellbook[spelllevel][itemHit - 10]) &&
-				(characterl.spellbook[spelllevel][itemHit - 10]) && (lockflag)) ||
-				((!lockflag) && (characterl.spellbook[spelllevel][itemHit - 10]))) {
+				(characterl.spellbook[spelllevel][itemHit - 10])) ||
+				(characterl.spellbook[spelllevel][itemHit - 10])) {
 				buttonrect.left -= 2;
 				buttonrect.top--;
 				upbutton(FALSE);
 				ForeColor(yellowColor);
-				GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
+				if (characterl.caste < 6)
+					GetIndString(tempstr, 2000 + spelllevel, itemHit - 9);
+				else
+					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
 				DialogStr(itemHit, tempstr);
 				sound(144);
 				light.top = 204 + (itemHit - 10) * 17;
@@ -143,16 +166,20 @@ over:
 				light.bottom = light.top + 9;
 				DrawPicture(picLightYellow, &light);
 				characterl.spellbook[spelllevel][itemHit - 10] = 0;
+				points += cost[spelllevel];
+				DialogNum(40, points);
 				characterl.pad3b[spelllevel]++;
-				DialogNum(24 + spelllevel, characterl.pad3b[spelllevel]);
 				skiptest = TRUE;
 			}
 			if ((characterl.spellbook[spelllevel][itemHit - 10] == 0) &&
-				(characterl.pad3b[spelllevel] > 0) && (!skiptest)) {
+				(points >= cost[spelllevel]) && (!skiptest)) {
 				buttonrect.left -= 2;
 				buttonrect.top--;
 				downbutton(FALSE);
-				GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
+				if (characterl.caste < 6)
+					GetIndString(tempstr, 2000 + spelllevel, itemHit - 9);
+				else
+					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
 				DialogStr(itemHit, tempstr);
 				ForeColor(yellowColor);
 				sound(145);
@@ -161,9 +188,10 @@ over:
 				light.left = 152;
 				light.right = 161;
 				DrawPicture(picLightGreen, &light);
+				points -= cost[spelllevel];
+				DialogNum(40, points);
 				characterl.spellbook[spelllevel][itemHit - 10] = 1;
 				characterl.pad3b[spelllevel]--;
-				DialogNum(24 + spelllevel, characterl.pad3b[spelllevel]);
 			}
 		}
 	}

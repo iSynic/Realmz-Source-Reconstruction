@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- newcharacter.c */
+/* Realmz 4.1.2 -- newcharacter.c */
 
-/****************************** newcharacter (CODE 8 + 0x0A42, 3244B) ********************/
+/****************************** newcharacter (CODE 8 + 0x0A42, 3278B) ********************/
 /* Interactive character stat roller dialog (race/caste tables, saves, levelup). */
 void newcharacter(register short level)
 {
@@ -45,6 +45,8 @@ void newcharacter(register short level)
 	ShowWindow(gGeneration);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	/* Added in 4.1.2: patterned dialog background */
+	BackPixPat(gBackPat);
 	EraseRect(&thePort->portRect);
 	DialogStr(15, "\p");
 	pict(154, itemRect);
@@ -59,6 +61,8 @@ void newcharacter(register short level)
 		characterl.nohands = 0;
 		characterl.missile = 0;
 		characterl.magres = 0;
+		/* Added in 4.1.2: reset movebonus */
+		characterl.movebonus = 0;
 		characterl.inbattle = 1;
 		characterl.level = 1;
 		characterl.f1ef = 2;
@@ -90,7 +94,6 @@ void newcharacter(register short level)
 				case 2: characterl.wi = statval; break;
 				case 3: characterl.de = statval; break;
 				case 4: characterl.co = statval; break;
-				case 5: characterl.lu = statval; break;
 				case 6: characterl.ch = statval; break;
 			}
 		}
@@ -112,16 +115,16 @@ void newcharacter(register short level)
 		if (Rand(100) > 85) characterl.special[randrange(0, 7)]++;
 		if (Rand(100) > 92) characterl.special[randrange(0, 7)]++;
 
+		/* Changed in 4.1.2: lu = -1 (0xff) marker; simplified stamina dice & con bonus */
+		characterl.lu = -1;
 		staminadice = 10;
-		if ((characterl.caste == 8) || (characterl.caste == 6)) staminadice = 4;
-		if ((characterl.caste == 4) || (characterl.caste == 7)) staminadice = 8;
-		if ((characterl.caste == 5) || (characterl.caste == 2)) staminadice = 6;
+		if (characterl.caste > 3) staminadice = 8;
+		if (characterl.caste > 5) staminadice = 6;
 		characterl.staminamax = Rand(staminadice);
 		if (characterl.co > 15) characterl.staminamax++;
 		if (characterl.co > 16) characterl.staminamax++;
-		if ((characterl.co > 17) && (characterl.caste != 8) && (characterl.caste != 6))
-			characterl.staminamax++;
-		if ((characterl.co > 18) && (characterl.caste < 5))
+		if (characterl.co > 17) characterl.staminamax++;
+		if ((characterl.co > 18) && (characterl.caste < 6))
 			characterl.staminamax += characterl.co - 18;
 
 		strength(characterl.st);
@@ -130,12 +133,12 @@ void newcharacter(register short level)
 		characterl.magres = (characterl.wi + characterl.in) / 10;
 		if (characterl.caste > 5) characterl.magres *= 2;
 
-		characterl.ac = 20;
-		if (characterl.de < 6) characterl.ac = 26 - characterl.de;
-		else if (characterl.de > 14) characterl.ac = 34 - characterl.de;
+		/* Changed in 4.1.2: ascending AC starting at 0 */
+		characterl.ac = 0;
+		if (characterl.de > 14) characterl.ac = (14 - characterl.de) * -2;
 		characterl.dodge = characterl.de * 2;
 
-		/* Changed in 3.3: wider starting age ranges */
+		/* Changed in 4.1.2: updated racial saving throw modifiers */
 		switch (characterl.race) {
 			case 1:
 				characterl.age = randrange(15, 45);
@@ -145,8 +148,13 @@ void newcharacter(register short level)
 				characterl.magres += 3;
 				characterl.age = randrange(75, 200);
 				for (i = 0; i < level; i++) characterl.age += Rand(24);
-				characterl.save[0] += 25;
-				characterl.save[2] -= 10;
+				characterl.save[0] += 35;
+				characterl.save[1] -= 10;
+				characterl.save[2] -= 5;
+				characterl.save[3] += 5;
+				characterl.save[4] -= 5;
+				characterl.save[5] += 5;
+				characterl.save[6] += 10;
 				break;
 			case 3:
 				characterl.missile += 5;
@@ -154,19 +162,25 @@ void newcharacter(register short level)
 				characterl.magres += 3;
 				characterl.age = randrange(75, 200);
 				for (i = 0; i < level; i++) characterl.age += Rand(24);
-				characterl.save[0] += 25;
-				characterl.save[2] -= 5;
+				characterl.save[0] += 45;
+				characterl.save[1] -= 5;
+				characterl.save[2] -= 10;
+				characterl.save[3] -= 5;
 				characterl.save[4] -= 5;
+				characterl.save[5] += 10;
+				characterl.save[6] += 5;
 				break;
 			case 4:
 				characterl.missile = -5;
 				characterl.pad0c = 10;
 				characterl.age = randrange(15, 40);
 				for (i = 0; i < level; i++) characterl.age += Rand(2);
-				characterl.save[0] -= 10;
+				characterl.save[0] -= 15;
 				characterl.save[1] += 5;
-				characterl.save[2] += 5;
-				characterl.save[4] += 5;
+				characterl.save[2] += 10;
+				characterl.save[3] += 10;
+				characterl.save[4] += 10;
+				characterl.save[5] -= 5;
 				characterl.save[6] -= 5;
 				break;
 			case 5:
@@ -175,8 +189,12 @@ void newcharacter(register short level)
 				characterl.magres += 6;
 				characterl.age = randrange(25, 90);
 				for (i = 0; i < level; i++) characterl.age += Rand(6);
+				characterl.save[0] += 10;
+				characterl.save[1] -= 5;
 				characterl.save[2] += 10;
-				characterl.save[6] += 5;
+				characterl.save[4] += 5;
+				characterl.save[5] -= 10;
+				characterl.save[6] -= 5;
 				break;
 			case 6:
 				characterl.missile -= 5;
@@ -184,10 +202,7 @@ void newcharacter(register short level)
 				characterl.magres += 4;
 				characterl.age = randrange(80, 155);
 				for (i = 0; i < level; i++) characterl.age += Rand(10);
-				characterl.save[2] += 10;
-				characterl.save[3] -= 10;
-				characterl.save[4] += 5;
-				characterl.save[6] += 5;
+				characterl.save[0] += 25;
 				break;
 			case 7:
 				characterl.missile -= 5;
@@ -195,15 +210,21 @@ void newcharacter(register short level)
 				characterl.magres += 5;
 				characterl.age = randrange(100, 185);
 				for (i = 0; i < level; i++) characterl.age += Rand(16);
-				characterl.save[6] += 10;
-				characterl.save[4] += 15;
-				characterl.save[3] -= 10;
+				characterl.save[0] += 5;
+				characterl.save[1] += 5;
+				characterl.save[2] += 5;
+				characterl.save[4] += 5;
+				characterl.save[5] += 15;
+				characterl.save[6] += 5;
 				break;
 			case 8:
 				characterl.magres += 2;
 				characterl.age = randrange(30, 100);
 				for (i = 0; i < level; i++) characterl.age += Rand(6);
-				characterl.save[0] = 45;
+				characterl.save[0] += 25;
+				characterl.save[1] -= 5;
+				characterl.save[2] -= 10;
+				characterl.save[3] -= 5;
 				break;
 			case 9:
 				characterl.age = randrange(13, 30);
@@ -211,11 +232,14 @@ void newcharacter(register short level)
 				characterl.save[0] -= 10;
 				characterl.save[1] += 5;
 				characterl.save[2] += 5;
+				characterl.save[3] += 5;
 				characterl.save[4] += 5;
+				characterl.save[5] -= 5;
 				characterl.save[6] -= 5;
 				break;
 		}
 
+		/* Changed in 4.1.2: removed extra stamina rolls (cases 2,4), condition[22] (case 3), addspells (cases 6-8) */
 		switch (characterl.caste) {
 			case 1:
 				characterl.missile += 5;
@@ -227,19 +251,16 @@ void newcharacter(register short level)
 				characterl.save[5] += 10;
 				characterl.tohit += 4;
 				characterl.f1ef = 4;
-				characterl.staminamax += Rand(staminadice);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[1][i];
 				break;
 			case 3:
 				characterl.missile = 0;
-				characterl.condition[22] = -1;
 				characterl.tohit += 5;
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
 				break;
 			case 4:
 				characterl.tohit += 5;
 				characterl.missile += 15;
-				characterl.staminamax += Rand(staminadice);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
 				break;
 			case 5:
@@ -251,21 +272,18 @@ void newcharacter(register short level)
 				characterl.tohit = 2;
 				characterl.missile += 3;
 				characterl.spellpointsmax = Rand(characterl.wi) + characterl.in + 4;
-				addspells(6, 1);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[2][i];
 				break;
 			case 7:
 				characterl.tohit += 4;
 				characterl.missile = 0;
 				characterl.spellpointsmax = Rand(characterl.in) + characterl.wi + 4;
-				addspells(7, 1);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[3][i];
 				break;
 			case 8:
 				characterl.tohit += 3;
 				characterl.missile += 3;
 				characterl.spellpointsmax = Rand(characterl.in + characterl.wi) + 10;
-				addspells(8, 1);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[4][i];
 				break;
 		}
@@ -313,10 +331,10 @@ void newcharacter(register short level)
 	}
 }
 
-/* Realmz 3.3 -- newcharacter_seg12.c */
+/* Realmz 4.1.2 -- newcharacter_seg12.c */
 
-/****************************** newcharacter (CODE 12 + 0x166E, 350B) ************************/
-/* Changed in 3.3: starts character-creation music(5) and always calls selectportrait() */
+/****************************** newcharacter (CODE 12 + 0x169C, 322B) ************************/
+/* Changed in 4.1.2: removed pickclass() call and caste != 3/7 filter on spelllist */
 short CharacterGen(void)
 {
 	register short race;
@@ -334,7 +352,6 @@ short CharacterGen(void)
 	Gender();
 	chooseclass();
 	pickrace();
-	pickclass();
 	flag_4010 = 1;
 	flag_50e9 = 0;
 	characterl.iconid = 9000;
@@ -343,7 +360,7 @@ short CharacterGen(void)
 	characterl.portrait = 257;
 	pickportrait();
 	newcharacter();
-	if (characterl.spellpoints && characterl.caste != 3 && characterl.caste != 7)
+	if (characterl.spellpoints)
 	{
 		for (t = 0; t < 7; t++)
 		{

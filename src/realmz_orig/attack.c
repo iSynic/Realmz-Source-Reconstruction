@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- attack.c */
-/******************************** attack2 (CODE 2 + 0x1120, 9022B) ********************/
+/* Realmz 4.1.2 -- attack.c */
+/******************************** attack2 (CODE 2 + 0x1236, 9298B) ********************/
 /* Monster melee/weapon/special attack resolution against character or monster */
 short attack2(mon, chare, attacknum)
 char mon;
@@ -72,11 +72,16 @@ trynewweapon:
 		ITEM_MAT = 0;
 	}
 
-	att += (5 * monst.f00) + (5 * monst.damplus) + 20 * behind;
+	att += (5 * monst.f00) + (5 * monst.damplus) + 20 * behind + 50;
+	if (monst.condition[29]) att -= 10;
+	if (monst.condition[27]) att -= 15;
+	if (monst.condition[22]) att += 10;
+	if (monst.condition[21]) att += 15;
+	if (monst.condition[2]) att -= abs(monst.condition[2]);
 	if (monst.condition[4]) att += 5;
 	if (monst.condition[3]) att -= 5;
 	if (monst.condition[6]) att -= 15;
-	if (monst.condition[36]) att -= monst.condition[36];
+	if (monst.condition[36]) att -= abs(monst.condition[36]);
 	att += tyme_yday / 70;
 
 	if (chare < 9) {
@@ -92,11 +97,14 @@ trynewweapon:
 		if (character.condition[24]) att -= 10;
 		if (character.condition[6]) att += 15;
 		if (character.condition[4]) att -= 5;
+		if (character.condition[27]) att += 15;
+		if (character.condition[29]) att += 10;
 		if (character.condition[3]) att += 5;
-		if (character.condition[37]) att += character.condition[37];
-		if (character.condition[38]) att -= character.condition[38];
-		att += Rand(character.ch + character.maglu);
-		att += (3 * character.ac - 2 * character.condition[7]);
+		if (character.condition[2]) att += abs(character.condition[2]);
+		if (character.condition[37]) att += abs(character.condition[37]);
+		if (character.condition[38]) att -= abs(character.condition[38]);
+		att -= Rand(character.ch + character.maglu);
+		att -= (unsigned char)character.ac + 2 * abs(character.condition[7]);
 		if (((monst.type[4]) || (monst.type[5])) && (character.condition[22])) att -= 10;
 	} else {
 		if ((monpos[chare - 10][0] > monpos[mon - 10][0]) && (monst.lr == 0)) {
@@ -111,13 +119,17 @@ trynewweapon:
 		if (MON2[chare - 10].condition[6]) att += 15;
 		if (MON2[chare - 10].condition[4]) att -= 5;
 		if (MON2[chare - 10].condition[3]) att += 5;
-		if (MON2[chare - 10].condition[37]) att += MON2[chare - 10].condition[37];
-		if (MON2[chare - 10].condition[38]) att -= MON2[chare - 10].condition[38];
-		att += (3 * MON2[chare - 10].ac - 2 * MON2[chare - 10].condition[7]);
+		if (MON2[chare - 10].condition[27]) att += 15;
+		if (MON2[chare - 10].condition[29]) att += 10;
+		if (MON2[chare - 10].condition[24]) att -= 10;
+		if (MON2[chare - 10].condition[2]) att += abs(MON2[chare - 10].condition[2]);
+		if (MON2[chare - 10].condition[37]) att += abs(MON2[chare - 10].condition[37]);
+		if (MON2[chare - 10].condition[38]) att -= abs(MON2[chare - 10].condition[38]);
+		att -= MON2[chare - 10].ac + 2 * abs(MON2[chare - 10].condition[7]);
 		if (((monst.type[4]) || (monst.type[5])) && (MON2[chare - 10].condition[22])) att -= 10;
 	}
 
-	if (att < 5) att = 5;
+	if (att < 10) att = 10;
 	if (Rand(100) <= att) success = 1;
 
 	/* Added in 3.3: monster weapon fumble check */
@@ -143,18 +155,32 @@ trynewweapon:
 		showresults(chare, -45, mon);
 		return 0;
 	}
+	/* Changed in 4.1.2: monster disarms itself when weapon fails -1/-2 immunity check */
 	if (success && (chare > 9) && (MON2[chare - 10].weaponimmune == -1) &&
-	    (((ITEM_MAT != -1) && monst.weapon) || ((!monst.weapon) && monhasatt(mon, 33)))) {
+	    (ITEM_MAT != -1) && monst.weapon) {
 		damage = 0;
+		success = 0;
 		showresults(chare, -50, mon);
-		return 0;
+		if (monst.weapon) {
+			monst.weapon = 0;
+			MON2[mon - 10].weapon = 0;
+			combatupdate2(charup);
+			showresults(chare, -52, mon);
+			return 0;
+		}
 	}
 	if (success && (chare > 9) && (MON2[chare - 10].weaponimmune == -2) &&
-	    (((ITEM_MAT != -2) && monst.weapon) ||
-	     ((!monst.weapon) && (!monhasatt(mon, 33)) && (monst.attacks[attackloop][2] != 40)))) {
+	    (ITEM_MAT != -2) && monst.weapon) {
 		damage = 0;
+		success = 0;
 		showresults(chare, -51, mon);
-		return 0;
+		if (monst.weapon) {
+			monst.weapon = 0;
+			MON2[mon - 10].weapon = 0;
+			combatupdate2(charup);
+			showresults(chare, -52, mon);
+			return 0;
+		}
 	}
 
 	if ((chare < 9) && (c[chare].condition[31]) && (Rand(100) < 34) && (!MON2[mon - 10].weaponimmune))
@@ -583,9 +609,9 @@ finish:
 	return kill;
 }
 
-/* Realmz 3.3 -- attack_seg02.c */
+/* Realmz 4.1.2 -- attack_seg02.c */
 
-/******************************** attack (CODE 2 + 0x03B0, 3440B) *********************/
+/******************************** attack (CODE 2 + 0x03B0, 3718B) *********************/
 /* Party character melee/weapon attack resolution against monster or character */
 short attack(short chare, short mon)
 {
@@ -668,15 +694,17 @@ short attack(short chare, short mon)
 	}
 
 moveon:
-	att += (character.tohit + 20 * behind);
+	att += (character.tohit + 20 * behind + 50);
+	if (character.condition[2]) att -= abs(character.condition[2]);
 	if (character.condition[21]) att += 15;
 	if (character.condition[6]) att -= 15;
+	if (character.condition[29]) att -= 10;
+	if (character.condition[27]) att -= 15;
 	if (character.condition[4]) att += 5;
 	if (character.condition[3]) att -= 5;
+	if (character.condition[36]) att -= abs(character.condition[36]);
+	if (((monst.type[4]) || (monst.type[5])) && (character.condition[22])) att += 10;
 	att += Rand(character.ch + character.maglu);
-	if (character.condition[2]) att -= character.condition[2];
-	/* Changed in 3.3: fixed condition[36] (was condition[2] in 2.0.4) */
-	if (character.condition[36]) att -= character.condition[36];
 
 	if (mon > 9) {
 		for (t = 0; t < 8; t++) {
@@ -687,26 +715,31 @@ moveon:
 		}
 	}
 
-	/* Defense modifiers */
+	/* Defense modifiers (updated in 4.1.2: -ac - 2*abs(cond[7]) + cond[27/29/24/22]) */
 	if (mon > 9) {
-		att += (3 * monst.ac - 2 * monst.condition[7]);
+		att -= monst.ac + 2 * abs(monst.condition[7]);
+		if (monst.condition[29]) att += 10;
+		if (monst.condition[27]) att += 15;
 		if (monst.condition[6]) att += 15;
 		if (monst.condition[4]) att -= 5;
 		if (monst.condition[3]) att += 5;
 		if (monst.condition[24]) att -= 10;
-		if (monst.condition[2]) att += monst.condition[2];
-		if (monst.condition[37]) att += monst.condition[37];
-		if (monst.condition[38]) att -= monst.condition[38];
+		if (monst.condition[2]) att += abs(monst.condition[2]);
+		if (monst.condition[37]) att += abs(monst.condition[37]);
+		if (monst.condition[38]) att -= abs(monst.condition[38]);
+		if (monst.condition[22]) att -= 10;
 		att -= tyme_yday / 120;
 	} else {
-		att += (3 * c[mon].ac - 2 * c[mon].condition[7]);
+		att -= (unsigned char)c[mon].ac + 2 * abs(c[mon].condition[7]);
+		if (c[mon].condition[29]) att += 10;
+		if (c[mon].condition[27]) att += 15;
 		if (c[mon].condition[6]) att += 15;
 		if (c[mon].condition[4]) att -= 5;
 		if (c[mon].condition[3]) att += 5;
-		if (c[mon].condition[2]) att += c[mon].condition[2];
-		/* Changed in 3.3: fixed c[mon].condition[37/38] */
-		if (c[mon].condition[37]) att += c[mon].condition[37];
-		if (c[mon].condition[38]) att -= c[mon].condition[38];
+		if (c[mon].condition[24]) att -= 10;
+		if (c[mon].condition[2]) att += abs(c[mon].condition[2]);
+		if (c[mon].condition[37]) att += abs(c[mon].condition[37]);
+		if (c[mon].condition[38]) att -= abs(c[mon].condition[38]);
 	}
 
 	if (att < 5) att = 5;
@@ -736,34 +769,32 @@ moveon:
 		}
 	}
 
-	/* Changed in 3.3: unarmed level/8 can hit +N immune monsters */
+	/* Changed in 4.1.2: weapon immunity failures disable auto-combat via immune_fail */
 	if ((mon > 9) && (monst.pad79 > 0)) {
 		if ((success && (monst.pad79 > item.damage) && c[chare].armor[2]) ||
 		    ((!c[chare].armor[2]) && (monst.pad79 > c[chare].level / 8))) {
 			success = damage = 0;
 			showresults(mon, -15, chare);
-			return 0;
+			goto immune_fail;
 		}
 	}
 
-	/* Added in 3.3: silver / bludgeoning / specific weapon immunity */
+	/* Added in 3.3 / updated in 4.1.2: silver / bludgeoning / specific weapon immunity */
 	if ((mon > 9) && (monst.weaponimmune == -1) && success && (ITEM_MAT != -1) && c[chare].armor[2]) {
 		success = damage = 0;
 		showresults(mon, -50, chare);
-		return 0;
+		goto immune_fail;
 	}
-	if ((mon > 9) && (monst.weaponimmune == -2)) {
-		if ((success && (ITEM_MAT != -2) && c[chare].armor[2]) || (!c[chare].armor[2])) {
-			success = damage = 0;
-			showresults(mon, -51, chare);
-			return 0;
-		}
+	if ((mon > 9) && (monst.weaponimmune == -2) && success && (ITEM_MAT != -2) && c[chare].armor[2]) {
+		success = damage = 0;
+		showresults(mon, -51, chare);
+		goto immune_fail;
 	}
 	if ((mon > 9) && (monst.weaponimmune != 0) && (monst.weaponimmune != -1) &&
 	    (monst.weaponimmune != -2) && success && ((ITEM_ID - 1024) != monst.weaponimmune)) {
 		success = damage = 0;
 		showresults(mon, -45, chare);
-		return 0;
+		goto immune_fail;
 	}
 
 	if (item.sp1 == 120) success = 1;
@@ -882,4 +913,17 @@ moveon:
 		showresults(mon, -1, chare);
 	}
 	return kill;
+
+immune_fail:
+	c[chare].condition[25] = 1;
+	combat_flag_auto = 0;
+	c[chare].condition[25] = 0;
+	ploticon3(130, (**campbut).contrlRect);
+	sound(141);
+	combatupdate2(charup);
+	if (autocombat[chare]) {
+		theControl = autoctrl[chare];
+	}
+	checkcomputer();
+	return 0;
 }
