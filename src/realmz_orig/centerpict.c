@@ -1,6 +1,7 @@
-/* Realmz 3.3 -- centerpict.c */
-/****************************** centerpict (CODE 3 + 0x29B0, 2044B) **************************/
+/* Realmz 5.1.5 -- centerpict.c */
+/****************************** centerpict (CODE 3 + 0x1002, 2102B) **************************/
 /* Center and redraw the overland 10x10 tile viewport (or dungeon walls if indung). */
+/* Changed in 5.1.5: 4-arg fastplot, fog_flag_515, base_tile_515[], custom_party_icon_515[]. */
 void centerpict(void)
 {
 	Boolean isnote = 0;
@@ -79,9 +80,9 @@ void centerpict(void)
 		for (t = partyx; t < partyx + 10; t++) {
 			icon.left += 32;
 			icon.right += 32;
-			/* Added in 3.3: fog-of-war unexplored tile in mode 4 */
-			if (!explored[t][tt] && cur_mode == 4) {
-				fastplot(52, icon, 0, 1, 1);
+			/* Changed in 5.1.5: fog-of-war unexplored tile gated by fog_flag_515, icon 252 */
+			if (!explored[t][tt] && fog_flag_515) {
+				fastplot(252, icon, 0, 1);
 				continue;
 			}
 			tempicon = field[t][tt];
@@ -113,15 +114,15 @@ void centerpict(void)
 					source.bottom = source.top + 32;
 					CopyBits((BitMap *)*gthePixels, *gbuff1, &source, &icon, 0, 0L);
 					if (issecret) {
-						fastplot(51, icon, 36, 1, 1);
+						fastplot(251, icon, 36, 1);
 						issecret = 0;
 					}
 					if (isnote) {
-						fastplot(168, icon, 36, 1, 0);
+						fastplot(231, icon, 36, 1);
 						isnote = 0;
 					}
 					if (isflag3) {
-						if (cur_mode != 4) fastplot(53, icon, 36, 1, 1);
+						fastplot(253, icon, 36, 1);
 						isflag3 = 0;
 					}
 					continue;
@@ -130,7 +131,7 @@ void centerpict(void)
 				if (tempicon < -1999) tempicon += 2000;
 				else if (tempicon < -999) tempicon += 1000;
 			}
-			fastplot(155, icon, 0, 1, 0);
+			fastplot(base_tile_515[land_type_515], icon, 0, 1);
 			iconhand = GetCIcon(tempicon);
 			if (iconhand) {
 				SetPort(mainwin);
@@ -171,10 +172,14 @@ void centerpict(void)
 	if (charnum > 5) charnum = 5;
 	if (charnum < 0) charnum = 0;
 	if (party_icon_9927) iconhand = GetCIcon(145);
-	else if (in_horse) iconhand = GetCIcon(13006 - killparty);
+	else if (in_horse) {
+		iconhand = GetCIcon(13006 - killparty);
+	}
 	else if (inboat) iconhand = GetCIcon(178);
-	else if (cur_mode == 4) iconhand = GetCIcon(9000 + party_pict);
-	else iconhand = GetCIcon(175);
+	else if (custom_party_icon_515[land_type_515] == 0)
+		iconhand = GetCIcon((unsigned short)party_icon_alt_515 * 11 + 175);
+	else
+		iconhand = GetCIcon(party_pict + 9500 - (unsigned short)party_icon_alt_515 * 500);
 
 	icon.top = looky * 32;
 	icon.left = lookx * 32;

@@ -1,33 +1,31 @@
-/* Realmz 4.1.2 -- showresults.c */
+/* Realmz 5.1.5 -- showresults.c */
 
-/****************************** showpartyinfo (CODE 9 + 0x2944, 986B) ************************/
-/* Popup menu (MENU 131) showing conditions (0), inventory (1), or special abilities (2) */
-short showpartyinfo(start, end, mode)
-char start;
-char end;
-char mode;
+/****************************** showpartyinfo (CODE 9 + 0x5890, 1478B) ************************/
+/* Popup menu (MENU 131): conditions (0), inventory (1), specials (2), item types (3), usable PCs (4) */
+short showpartyinfo(unused_start, mode, who)
+short unused_start;
+short mode;
+short who;
 {
 	short count = 0;
-	Boolean changed = 0;
-	Boolean single = 1;
+	short defitem = 0;
 	MenuHandle menu;
 	short mark;
 	char buf[50];
 
+	(void)unused_start;
 	sound(609);
-	if (BitAnd(gTheEvent.modifiers, cmdKey)) {
-		start = 0;
-		end = charnum;
-		single = 0;
-	}
+	BitAnd(gTheEvent.modifiers, cmdKey);
 	menu = GetMenu(131);
 	InsertMenu(menu, -1);
-	for (tt = start; tt <= end; tt++) {
-		CtoPstr(c[tt].name);
-		AppendMenu(menu, (StringPtr)c[tt].name);
-		PtoCstr((StringPtr)c[tt].name);
-		count++;
-		SetItemIcon(menu, count, c[tt].portrait);
+	for (tt = 0; tt <= charnum; tt++) {
+		if (mode != 4 && mode != 3) {
+			CtoPstr(c[tt].name);
+			AppendMenu(menu, (StringPtr)c[tt].name);
+			PtoCstr((StringPtr)c[tt].name);
+			count++;
+			SetItemIcon(menu, count, c[tt].portrait);
+		}
 		switch (mode) {
 			case 0:
 				for (t = 0; t < 40; t++) {
@@ -44,12 +42,11 @@ char mode;
 				for (t = 0; t < 30; t++) {
 					if (c[tt].items[t].id) {
 						count++;
-						loaditem(c[tt].items[t].id);
+						loaditem_515(c[tt].items[t].id);
 						getselection(item.itemid);
 						if ((!item.pad1a[3]) || (c[tt].items[t].equip)) {
 							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.itemid - tempselection + 1);
 						} else {
-							/* Changed in 4.1.2: cursed/hidden name index is item.pad1a[3] + 1 */
 							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.pad1a[3] + 1);
 						}
 						AppendMenu(menu, tempstr);
@@ -62,8 +59,8 @@ char mode;
 					if (c[tt].special[t]) {
 						strcpy(buf, "");
 						count++;
-						if (c[tt].special[t] > 0) strcpy(buf, "+ ");
-						else strcpy(buf, "- ");
+						if (c[tt].special[t] > 0) strcpy(buf, " +");
+						else strcpy(buf, " ");
 						NumToString(c[tt].special[t], tempstr);
 						PtoCstr(tempstr);
 						strcat(buf, (char *)tempstr);
@@ -75,38 +72,53 @@ char mode;
 					}
 				}
 				break;
+			case 3:
+				load_race_caste_515(c[who].race, c[who].caste);
+				AppendMenu(menu, "\pThis character can use items of type:");
+				SetItemIcon(menu, 1, c[who].portrait);
+				defitem = 1;
+				for (t = 0; t < 58; t++) {
+					GetIndString(tempstr, 6, t + 1);
+					if (StringWidth(tempstr)) {
+						if (BitTst(&caste_rec_515[0x1B4], (long)t) && BitTst(&race_rec_515[0x150], (long)t)) {
+							AppendMenu(menu, tempstr);
+						}
+						if (BitTst(&((char *)&item)[0x24], (long)t)) {
+							defitem = t + 2;
+							SetItemIcon(menu, defitem, 379);
+						}
+					}
+				}
+				break;
+			case 4:
+				defitem = 1;
+				gTheEvent.where.v = GlobalTop - 5;
+				gTheEvent.where.h = GlobalLeft + 335;
+				AppendMenu(menu, "\pCharacters Who Can Use This Item.");
+				SetItemIcon(menu, 1, 379);
+				for (tt = 0; tt <= charnum; tt++) {
+					CtoPstr(c[tt].name);
+					AppendMenu(menu, (StringPtr)c[tt].name);
+					SetItemIcon(menu, tt + 2, c[tt].portrait);
+					PtoCstr((StringPtr)c[tt].name);
+					if (!canuseitem(item.itemid, c[tt].race, c[tt].caste)) {
+						DisableItem(menu, tt + 2);
+					}
+				}
+				SetItemMark(menu, who + 2, 19);
+				break;
 		}
-		AppendMenu(menu, "\p(-");
-		count++;
 	}
-	count = PopUpMenuSelect(menu, 50, 400, 0);
+	if (mode == 3 || mode == 4) {
+		count = PopUpMenuSelect(menu, gTheEvent.where.v, gTheEvent.where.h - 50, defitem);
+	} else {
+		count = PopUpMenuSelect(menu, 50, 400, defitem);
+	}
 	GetItemMark(menu, count, &mark);
 	DeleteMenu(131);
 	ReleaseResource((Handle)menu);
-	temp = c[start].armor[2];
-	if ((mode == 1) && (count > 1) && (single)) {
-		switch (mark) {
-			case 19:
-				if (removeitem(start, count - 2, 1, 0)) {
-					updatecharshort(start, 3);
-					changed = 1;
-				}
-				break;
-			case 0:
-				if (wear(start, count - 2, 1)) {
-					c[start].items[count - 2].equip = 1;
-					updatecharshort(start, 3);
-					changed = 1;
-				}
-				break;
-		}
-	} else {
-		sound(607);
-	}
-	if (incombat && changed) {
-		combatupdate2(start);
-		updatecontrols(start);
-	}
+	temp = c[0].armor[2];
+	sound(607);
 	return count - 2;
 }
 
@@ -193,12 +205,15 @@ void showresult(register short target, short iconid, short val)
 			sound(686);
 			break;
 		case 164:
+			ForeColor(blackColor);
 			sound(681);
 			break;
 		case 165:
+			ForeColor(whiteColor);
 			sound(640);
 			break;
 		case 166:
+			ForeColor(whiteColor);
 			sound(630);
 			break;
 		case 167:
@@ -231,8 +246,9 @@ void seg09_2396(short id)
 	SetRect(&maskbits.bounds, 0, 0, 288, 288);
 }
 
-/* Realmz 4.1.2 -- showresults_seg10.c */
-/****************************** showresults (CODE 10 + 0x0C62, 3250B) **************************/
+/* Realmz 5.1.5 -- showresults_seg10.c */
+/****************************** showresults (CODE 10 + 0x069C, 3496B) **************************/
+/* Changed in 5.1.5: PlotCIcon for out-of-combat icon; updatechar(tar, 3) on status changes. */
 void showresults(short tar, short special, short from)
 {
 	short t = 0;
@@ -282,8 +298,8 @@ void showresults(short tar, short special, short from)
 	TextFont(font);
 	if (incombat) MoveTo(420, 440);
 	else {
-		/* Changed in 4.1.2: draw target icon in out-of-combat results area */
-		MoveTo(30, 420);
+		/* Changed in 5.1.5: MoveTo(30, 425); GetCIcon/PlotCIcon for out-of-combat target */
+		MoveTo(30, 425);
 		icon.top = 340;
 		icon.left = 24;
 		icon.bottom = 404;
@@ -294,18 +310,24 @@ void showresults(short tar, short special, short from)
 			icon.left = 40;
 			icon.bottom = 388;
 			icon.right = 72;
-			ploticon3(c[tar].iconid, icon);
+			iconhand = GetCIcon(c[tar].iconid);
 		} else {
+			iconhand = GetCIcon(monster[tar - 10].f62);
 			size = monster[tar - 10].size;
 			if ((size == 2) || (size == 0)) {
 				icon.top = 356;
 				icon.bottom = 388;
 			}
 			if ((size == 1) || (size == 0)) {
-				icon.left += 16;
-				icon.right -= 16;
+				icon.left = 40;
+				icon.right = 72;
 			}
-			ploticon3(monster[tar - 10].f62, icon);
+			ForeColor(yellowColor);
+			MoveTo(30, 425);
+		}
+		if (iconhand) {
+			PlotCIcon(&icon, iconhand);
+			DisposCIcon(iconhand);
 		}
 	}
 	ForeColor(yellowColor);
@@ -403,46 +425,55 @@ void showresults(short tar, short special, short from)
 			break;
 		case -34:
 			DrawString("\pDiseased");
+			if (tar < 9) updatechar(tar, 3);
 			sound(684);
 			type = 165;
 			break;
 		case -33:
 			DrawString("\pFrightened!");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -32:
 			DrawString("\pParalyzed!");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -31:
 			DrawString("\pCursed");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -30:
 			DrawString("\pStupid");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -29:
 			DrawString("\pEntangled");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -28:
 			DrawString("\pYou are poisoned");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 165;
 			break;
 		case -27:
 			DrawString("\pConfused");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
 		case -26:
 			DrawString("\pCharmed");
+			if (tar < 9) updatechar(tar, 3);
 			sound(651);
 			type = 166;
 			break;
@@ -509,7 +540,7 @@ void showresults(short tar, short special, short from)
 			ForeColor(redColor);
 			DrawString("\p Pts from Disease");
 			sound(684);
-			if (tar < 9) updatecharshort(tar, 1);
+			if (tar < 9) updatechar(tar, 3);
 			delay(0);
 			break;
 		/* Added in 4.1.2: creature disarms weapon */
@@ -541,6 +572,7 @@ void showresults(short tar, short special, short from)
 			break;
 		case -47:
 			DrawString("\pGoes Blind");
+			if (tar < 9) updatechar(tar, 3);
 			sound(631);
 			break;
 		case -48:
@@ -551,6 +583,7 @@ void showresults(short tar, short special, short from)
 		case -49:
 			sound(686);
 			DrawString("\pTurned to Stone");
+			if (tar < 9) updatechar(tar, 3);
 			delay(60);
 			break;
 		case -15:
@@ -559,8 +592,9 @@ void showresults(short tar, short special, short from)
 			delay(60);
 			break;
 		case -14:
-			sound(132);
 			DrawString("\p Destroyed");
+			sound(132);
+			if (tar < 9) updatecharshort(tar, 1);
 			break;
 		case -13:
 			DrawString("\p Turned");
@@ -594,6 +628,7 @@ void showresults(short tar, short special, short from)
 			break;
 		case -6:
 			DrawString("\p Running Away");
+			if (tar < 9) updatechar(tar, 3);
 			break;
 		case -5:
 			DrawString("\p Guarding");

@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- spellanim.c */
-/**************************** spellanim (CODE 3 + 0x1D00, 2498B) ****************************/
+/* Realmz 5.1.5 -- spellanim.c */
+/**************************** spellanim (CODE 3 + 0x03B0, 2488B) ****************************/
 /* Animates spell projectile travel across the combat field and resolves hits */
 void spellanim(tnum, who)
 char tnum;
@@ -12,11 +12,11 @@ unsigned char who;
 	float deltx, delty, stepx, stepy, partx, party;
 	Boolean first, bad;
 
-	/* Changed in 3.3: scratch store rect at (0, 32, 32, 64) in gstorePixels */
+	/* Changed in 5.1.5: scratch store rect at (0, 352, 32, 384) in gthePixels */
 	store.left = 0;
-	store.top = 32;
+	store.top = 352;
 	store.right = 32;
-	store.bottom = 64;
+	store.bottom = 384;
 
 	SetCCursor(sword);
 	SetRect(&copyrect, 33, 33, 287, 287);
@@ -114,7 +114,7 @@ bypass:
 			newhit = abs(field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32]);
 
 			if ((spellinfo[23] == 6) && (spellinfo[0] + spellinfo[1] > 0)) {
-				if (check_43a(newhit, f70e_a, f70f_b)) {
+				if (twixt(newhit, f70e_a, f70f_b)) {
 					sound(-10082);
 					if (target_g[loop_g][1] < 3) {
 						bodyground(target_g[loop_g][0]);
@@ -166,7 +166,7 @@ bypass:
 returncalc:
 			if (SectRect(&orig, &copyrect, &test)) {
 				CopyBits(&look->portBits, *gstorePixels, &orig, &store, 0, 0L);
-				fastplot(spellinfo[19], orig, 36, 0, 0);
+				fastplot(spellinfo[19], orig, 36, 0);
 			}
 pushon:
 			oldorig = orig;

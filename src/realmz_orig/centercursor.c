@@ -1,4 +1,4 @@
-/* Realmz 4.1.2 -- centercursor.c */
+/* Realmz 5.1.5 -- centercursor.c */
 /*************************** centercursor (CODE 12 + 0x0004, 48B) ****************************/
 /* Added in 3.3: warps the mouse cursor to (176, 176) in local coordinates via low-mem globals */
 void centercursor(void)
@@ -12,8 +12,8 @@ void centercursor(void)
 	*(short *)0x8ce = 0xffff;
 }
 
-/*************************** ToolBoxInit (CODE 12 + 0x0034, 4232B) ***************************/
-/* Changed in 3.3: PixPats, gamma fade, pref migration, Data ID/AD/S/Combat Data preload, music */
+/*************************** ToolBoxInit (CODE 17 + 0x0034, 4044B) ***************************/
+/* Updated in 5.1.5: 3 PixMaps, Data NI bank 5, 10 OpenResFile, Data Races, Combat Data BD */
 void ToolBoxInit(void)
 {
 	register GDHandle dev;
@@ -48,30 +48,13 @@ void ToolBoxInit(void)
 
 	hasGamma = gama_setup();
 	if (hasGamma)
-		gama_fade();
-
-	if ((fp = fopen(":Data Files:Data D", "rb")) != 0L)
-	{
-		fclose(fp);
-		getpref();
-		fp = fopen(":Data Files:Data D", "rb");
-		fread(&serial33, 4, 1, fp);
-		fread(regname33, 40, 1, fp);
-		fclose(fp);
-		BitSet(&serial33, 8);
-		checkpirate(appnum33, &appnum33);
-		savepref();
-		remove(":Data Files:Data D");
-		checkserial();
-	}
+		ansi_gama_setup();
 
 	GetPort(&savedPortGlobal);
 	oldmcinfo = (MCEntryPtr)GetMCInfo();
 	HLock((Handle)oldmcinfo);
 	monsterset = 1;
 	charnum = -1;
-
-	/* 4.3.4: legacy :Data Files:Realmz Preferences migration removed */
 
 	getpref();
 	checkserial();
@@ -137,19 +120,6 @@ void ToolBoxInit(void)
 	}
 	fclose(fp);
 
-	if ((fp = fopen(":Data Files:Data CD", "rb")) != 0L)
-	{
-		ParamText("\pWe made a change!  Please move the file named DATA CD, from the DATA FILES folder to the CHARACTER FILES folder and restart.", "\p", "\p", "\p");
-		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
-		SetPort(background);
-		ForeColor(yellowColor);
-		SysBeep(20);
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		SetDepth(dev, currentDepth, 4, 8);
-		exit(0);
-	}
-
 	maxchan = -1;
 	if ((numchannel < 0) || (numchannel > 1))
 		numchannel = 1;
@@ -178,7 +148,7 @@ void ToolBoxInit(void)
 	SetSoundVol(soundvol);
 	sound(20);
 
-	if (!development && !BitAnd(gTheEvent.modifiers, shiftKey))
+	if (!BitAnd(gTheEvent.modifiers, shiftKey))
 		showlogo(180);
 	else
 		nofade = TRUE;
@@ -217,18 +187,6 @@ void ToolBoxInit(void)
 	TextFont(font);
 	DialogStr(2, (char *)"\pLoading......Please wait.");
 
-	customnames_ref = OpenResFile("\p:Data Files:Custom Names");
-	OpenResFile("\p:Realmz Sounds");
-	if (development)
-		OpenResFile("\p:Divine Development X-tras");
-	OpenResFile("\p:Data Files:Data 1");
-	OpenResFile("\p:Realmz Aux A");
-	OpenResFile("\p:Realmz Aux B");
-	res_file_403a = OpenResFile("\p:Data Files:Portraits");
-	res_file_403c = OpenResFile("\p:Data Files:Tacticals");
-	OpenResFile("\p:Data Files:Data ID");
-	gScenRes = OpenResFile("\p:Divine Scenarios:City of Bywater:Scenario");
-
 	if ((fp = fopen(":Data Files:Data ID", "rb")) == 0L)
 		scratch2(1);
 	fread(allweapons33, 20000, 1, fp);
@@ -237,37 +195,63 @@ void ToolBoxInit(void)
 	fread(allmagic33, 20000, 1, fp);
 	fclose(fp);
 
-	if (!reducesound) sound(20003);
-	if (!reducesound && !development) delay(60);
+	if ((fp = fopen(":Scenarios:City of Bywater:Data NI", "rb")) == 0L)
+		scratch2(14);
+	fread((char *)allsupply, 20000, 1, fp);
+	fclose(fp);
 
-	if (checkdemo())
+	OpenResFile("\p:Data Files:Custom Names");
+	OpenResFile("\p:Realmz Sounds");
+	OpenResFile("\p:Data Files:Data 1");
+	OpenResFile("\p:Realmz Aux A");
+	OpenResFile("\p:Realmz Aux B");
+	res_file_4052 = OpenResFile("\p:Data Files:Portraits");
+	res_file_4054 = OpenResFile("\p:Data Files:Tacticals");
+	temp = OpenResFile("\p:Divine Development X-tras");
+	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
+
+	if (!reducesound) sound(20003);
+	if (!reducesound) delay(60);
+
+	if (checkreg_515())
 	{
 		showreg = TRUE;
 		PtoCstr((unsigned char *)regname33);
-		strcpy((char *)tempstr, "This copy is registered to                 ");
-		strcat((char *)tempstr, regname33);
-		CtoPstr((char *)tempstr);
-		CtoPstr(regname33);
-		flashmessage((char *)tempstr, 15, 60, -1, 0);
+		if ((short)strlen(regname33) < 1)
+		{
+			serial33 = (long)Rand(21987) * (long)Rand(666);
+			appnum33 = serial33 + Rand(32000);
+			serial33 = appnum33;
+			BitSet(&serial33, 6);
+			getappname();
+			if ((fp = fopen((char *)tempstr, "r+b")) != 0L)
+			{
+				fwrite(&appnum33, 4, 1, fp);
+				fclose(fp);
+			}
+			savepref();
+		}
+		else
+		{
+			strcpy((char *)tempstr, "This copy is registered to                 ");
+			strcat((char *)tempstr, regname33);
+			CtoPstr((char *)tempstr);
+			CtoPstr(regname33);
+			flashmessage((char *)tempstr, 15, 60, -1, 0);
+		}
 	}
 
 	if (hasGamma && !nofade)
 		fadeinout(1, 1);
 
 	SetCCursor(sword);
-	if (!reducesound && !development) delay(200);
+	if (!reducesound) delay(200);
 
 	FlushEvents(everyEvent, 0);
 	SystemTask();
 	t = GetNextEvent(everyEvent, &gTheEvent);
 	if (BitAnd(gTheEvent.modifiers, alphaLock))
 		warn(21);
-	if (BitAnd(gTheEvent.modifiers, controlKey))
-	{
-		rename(":Data Files: Data I1", ":Data Files:Data I1");
-		rename(":Data Files: Data  I2", ":Data Files:Data I2");
-		rename(":Data Files: Data  R1", ":Data Files:Data RI");
-	}
 
 	gMainPic1 = GetPicture(160);
 	HLock((Handle)gMainPic1);
@@ -293,9 +277,10 @@ void ToolBoxInit(void)
 	for (t = 0; t <= (**gColorTable).ctSize; t++)
 		(**gColorTable).ctTable[t].value = t;
 	(**gthePixels).pmTable = gColorTable;
-	(**gbuff1pm).pmTable = gColorTable;
 	(**gbuff2pm).pmTable = gColorTable;
 	(**gbuff3pm).pmTable = gColorTable;
+
+	OpenResFile("\p:Data Files:Data ID");
 
 	MenuInit();
 	if (nomusic)
@@ -310,6 +295,17 @@ void ToolBoxInit(void)
 	else
 	{
 		music(0, 0);
+	}
+
+	for (tt = 0; tt < 6; tt++)
+	{
+		for (t = 0; t < 4; t++)
+		{
+			tiny[t + tt * 4].top = tt * 16 + 320;
+			tiny[t + tt * 4].left = 576 + t * 16;
+			tiny[t + tt * 4].right = tiny[t + tt * 4].left + 16;
+			tiny[t + tt * 4].bottom = tiny[t + tt * 4].top + 16;
+		}
 	}
 
 	newmcinfo = (MCEntryPtr)GetMCInfo();
@@ -332,17 +328,6 @@ void ToolBoxInit(void)
 	HLock((Handle)showmagic);
 	bm288.baseAddr = NewPtrClear(288 * bm288.rowBytes);
 	oldCopyBits = (Ptr)GetTrapAddress(0xA85D);
-
-	for (tt = 0; tt < 6; tt++)
-	{
-		for (t = 0; t < 4; t++)
-		{
-			tiny[t + tt * 4].top = tt * 16;
-			tiny[t + tt * 4].left = 576 + t * 16;
-			tiny[t + tt * 4].right = tiny[t + tt * 4].left + 16;
-			tiny[t + tt * 4].bottom = tiny[t + tt * 4].top + 16;
-		}
-	}
 
 	strcpy((char *)&gFInfo.fdCreator, "RLMZ");
 
@@ -418,9 +403,24 @@ void ToolBoxInit(void)
 	fread(spelldata33, 12600, 1, fp);
 	fclose(fp);
 
+	race_caste_fp = fopen(":Data Files:Data Race", "rb");
+	for (t = 0; t < 30; t++)
+	{
+		fread(race_rec_515, 0x198, 1, race_caste_fp);
+		race_maxage_515[t] = (char)(*(short *)(race_rec_515 + 0xC4));
+	}
+	fclose(race_caste_fp);
+
 	if ((fp = fopen(":Data Files:Combat Data", "rb")) == 0L)
-		scratch2(9);
-	fread((**gbuff1pm).baseAddr, 0xF000, 1, fp);
+		scratch(411);
+	fread((**gthePixels).baseAddr + 0x32000L, 0x32000L, 1, fp);
+	fclose(fp);
+
+	if ((fp = fopen(":Data Files:Combat Data BD", "rb")) == 0L)
+		scratch(412);
+	fread(tiledef2_515, 0x1F68, 1, fp);
+	fread(&base_tile_515[2], 2, 1, fp);
+	fread(&tile_alt_515[2], 2, 1, fp);
 	fclose(fp);
 
 	GWorldInit();

@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- orderform.c */
+/* Realmz 5.1.5 -- orderform.c */
 /******************** Copy_Part_Of_String (CODE 14 + 0x28D8, 60B) ************************/
 void Copy_Part_Of_String(Str255 dst, Str255 src, short start_char, short end_char)
 {
@@ -84,7 +84,7 @@ void orderform(void)
 	if (!doreg()) {
 		GetDItem(regscreen, 12, &itemType, &itemHandle, &itemRect);
 		SetCtlValue((ControlHandle)itemHandle, TRUE);
-		DialogNum(33, 25);
+		DialogNum(33, 20);
 	}
 
 	BeginUpdate(regscreen);
@@ -96,6 +96,12 @@ keepgoing:
 		ModalDialog(0L, &itemHit);
 
 		if (itemHit == 49) {
+			GetDItem(regscreen, 53, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) {
+				warn(130);
+				warn(131);
+				goto update;
+			}
 			countryscreen = GetNewDialog(171, 0L, (WindowPtr)-1L);
 			FlushEvents(everyEvent, 0);
 			ModalDialog(0L, &itemHit);
@@ -105,24 +111,25 @@ keepgoing:
 			DialogStr(45, tempstr);
 			switch (itemHit) {
 				case 1:  exchange = 1.0;    break;
-				case 2:  exchange = 1.35;   break;
-				case 3:  exchange = 32.0;   break;
-				case 4:  exchange = 0.66;   break;
-				case 5:  exchange = 1.4;    break;
-				case 6:  exchange = 6.0;    break;
-				case 7:  exchange = 5.15;   break;
-				case 8:  exchange = 240.0;  break;
-				case 9:  exchange = 1.55;   break;
-				case 10: exchange = 1650.0; break;
+				case 2:  exchange = 1.6;    break;
+				case 3:  exchange = 38.0;   break;
+				case 4:  exchange = 0.75;   break;
+				case 5:  exchange = 1.5;    break;
+				case 6:  exchange = 7.2;    break;
+				case 7:  exchange = 6.3;    break;
+				case 8:  exchange = 290.0;  break;
+				case 9:  exchange = 1.9;    break;
+				case 10: exchange = 1850.0; break;
 				case 11: exchange = 0.0;    break;
-				case 12: exchange = 1.7;    break;
-				case 13: exchange = 1.5;    break;
-				case 14: exchange = 6.55;   break;
-				case 15: exchange = 1.45;   break;
-				case 16: exchange = 7.0;    break;
-				case 17: exchange = 1.25;   break;
-				case 18: exchange = 27.5;   break;
-				case 19: exchange = 25.55;  break;
+				case 12: exchange = 2.1;    break;
+				case 13: exchange = 1.8;    break;
+				case 14: exchange = 7.7;    break;
+				case 15: exchange = 1.9;    break;
+				case 16: exchange = 8.1;    break;
+				case 17: exchange = 1.55;   break;
+				case 18: exchange = 35.0;   break;
+				case 19: exchange = 55.0;   break;
+				case 20: exchange = 1.0;    break;
 			}
 			itemHit = 0;
 			goto update;
@@ -134,14 +141,14 @@ keepgoing:
 		GetDItem(regscreen, itemHit, &itemType, &itemHandle, &itemRect);
 
 		if (itemType == 6) {
-			GetDItem(regscreen, 20, &itemType, &itemHandle, &itemRect);
+			GetDItem(regscreen, 53, &itemType, &itemHandle, &itemRect);
 			SetCtlValue((ControlHandle)itemHandle, 0);
 			GetDItem(regscreen, 21, &itemType, &itemHandle, &itemRect);
 			SetCtlValue((ControlHandle)itemHandle, 0);
 			GetDItem(regscreen, itemHit, &itemType, &itemHandle, &itemRect);
 			SetCtlValue((ControlHandle)itemHandle, 1);
 
-			if (itemHit == 20) {
+			if (itemHit == 53) {
 				warn(94);
 				exchange = 1.0;
 				goto update;
@@ -158,26 +165,38 @@ keepgoing:
 update:
 			total = disk = temp = 0;
 
+			GetDItem(regscreen, 53, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) exchange = 1.0;
+
+			GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
+			if (!GetCtlValue((ControlHandle)itemHandle))
+				DialogStr(54, (StringPtr)"\p");
+
 			GetDItem(regscreen, 12, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
-				total += 25;
+				total += 20;
 			} else if (!doreg()) {
-				/* Added in 4.1.2: keep registration checked when unregistered */
 				SetCtlValue((ControlHandle)itemHandle, TRUE);
-				total += 25;
+				total += 20;
 			}
 
 			GetDItem(regscreen, 13, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) total += 15;
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
 
 			GetDItem(regscreen, 14, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) total += 15;
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
+
+			GetDItem(regscreen, 56, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 45;
 
 			GetDItem(regscreen, 19, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) total += 10;
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
 
 			GetDItem(regscreen, 52, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) total += 12;
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
+
+			GetDItem(regscreen, 20, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
 
 			GetDItem(regscreen, 15, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
@@ -185,17 +204,20 @@ update:
 				disk = TRUE;
 			}
 
-			GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
-			if (GetCtlValue((ControlHandle)itemHandle)) {
-				/* Changed in 4.1.2: $7 (was $5) */
-				total += 7;
-				disk = TRUE;
+			if (itemHit == 16) {
+				GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
+				if (GetCtlValue((ControlHandle)itemHandle)) {
+					countryscreen = GetNewDialog(176, 0L, (WindowPtr)-1L);
+					DrawDialog(countryscreen);
+					FlushEvents(everyEvent, 0);
+					ModalDialog(0L, &itemHit);
+					DisposDialog(countryscreen);
+				}
 			}
 
 			GetDItem(regscreen, 17, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
-				/* Changed in 4.1.2: $15 (was $5) */
-				total += 15;
+				total += 13;
 				disk = TRUE;
 			}
 
@@ -244,7 +266,7 @@ update:
 		}
 	}
 
-	GetDItem(regscreen, 20, &itemType, &item1, &itemRect);
+	GetDItem(regscreen, 53, &itemType, &item1, &itemRect);
 	GetDItem(regscreen, 21, &itemType, &item2, &itemRect);
 
 	if ((!GetCtlValue((ControlHandle)item1)) && (!GetCtlValue((ControlHandle)item2))) {

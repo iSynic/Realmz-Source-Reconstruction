@@ -1,12 +1,12 @@
-/* Realmz 4.1.2 -- spelllist.c */
+/* Realmz 5.1.5 -- spelllist.c */
 
-/****************************** spelllist (CODE 10 + 0x267E, 2056B) ****************************/
-/* Changed in 4.1.2: point-buy spell selection using getnumspells(caste, level) and cost[7] */
+/****************************** spelllist (CODE 10 + 0x23AC, 2104B) ****************************/
+/* Changed in 5.1.5: uses characterl.spellcaste, maxlvl from caste_rec_515, updates has_spec_spell & quickspell. */
 void spelllist(lockflag)
 Boolean lockflag;
 {
 	short cost[7] = { 1, 3, 6, 10, 15, 21, 28 };
-	short points;
+	short points, maxlvl;
 	short spelllevel, oldlevel;
 	short oldhit, t;
 	Rect light;
@@ -15,9 +15,10 @@ Boolean lockflag;
 	Boolean skiptest;
 
 	sound(3000);
-	points = getnumspells(characterl.caste, (unsigned char)characterl.level);
+	points = getnumspells(characterl.caste, characterl.spellcaste, characterl.level);
 	oldlevel = 0;
 	lock = characterl;
+	maxlvl = *(short *)(caste_rec_515 + 0x58) + *(short *)(caste_rec_515 + 0x5E) + *(short *)(caste_rec_515 + 0x64);
 	spellwin = GetNewDialog(135, 0L, (WindowPtr)-1L);
 	MoveWindow(spellwin, winx + 1, winy + 1, FALSE);
 	ShowWindow(spellwin);
@@ -31,7 +32,7 @@ Boolean lockflag;
 	BeginUpdate(spellwin);
 	EndUpdate(spellwin);
 	GetDItem(spellwin, 34, &itemType, &itemHandle, &itemRect);
-	plotportrait(characterl.portrait, itemRect, characterl.caste);
+	plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
 	TextSize(20);
 	TextFont(font);
 	CtoPstr(characterl.name);
@@ -69,10 +70,7 @@ Boolean lockflag;
 			upbutton(FALSE);
 			ForeColor(yellowColor);
 		}
-		if (characterl.caste < 6)
-			GetIndString(tempstr, 2000 + spelllevel, t + 1);
-		else
-			GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
+		GetIndString(tempstr, 1000 * characterl.spellcaste + spelllevel, t + 1);
 		DialogStr(10 + t, tempstr);
 		light.top += 17;
 		light.bottom += 17;
@@ -105,6 +103,10 @@ over:
 			goto out;
 		}
 		if ((itemHit < 9) && (itemHit > 1)) {
+			if (itemHit - 1 > maxlvl) {
+				warn(74);
+				goto over;
+			}
 			GetDItem(spellwin, 9, &itemType, &itemHandle, &itemRect);
 			pict(130, itemRect);
 			downbutton(FALSE);
@@ -131,19 +133,13 @@ over:
 					DrawPicture(picLightGreen, &light);
 				light.top += 17;
 				light.bottom += 17;
-				if (characterl.caste < 6)
-					GetIndString(tempstr, 2000 + spelllevel, t + 1);
-				else
-					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, t + 1);
+				GetIndString(tempstr, 1000 * characterl.spellcaste + spelllevel, t + 1);
 				DialogStr(10 + t, tempstr);
 			}
 		}
 		if ((itemHit > 9) && (itemHit < 22)) {
 			ForeColor(yellowColor);
-			if (characterl.caste < 6)
-				GetIndString(tempstr, -(2000 + spelllevel), itemHit - 9);
-			else
-				GetIndString(tempstr, -(1000 * (characterl.caste - 5) + spelllevel), itemHit - 9);
+			GetIndString(tempstr, -(1000 * characterl.spellcaste + spelllevel), itemHit - 9);
 			DialogStr(39, tempstr);
 			GetIText(itemHandle, tempstr);
 			skiptest = FALSE;
@@ -154,10 +150,7 @@ over:
 				buttonrect.top--;
 				upbutton(FALSE);
 				ForeColor(yellowColor);
-				if (characterl.caste < 6)
-					GetIndString(tempstr, 2000 + spelllevel, itemHit - 9);
-				else
-					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
+				GetIndString(tempstr, 1000 * characterl.spellcaste + spelllevel, itemHit - 9);
 				DialogStr(itemHit, tempstr);
 				sound(144);
 				light.top = 204 + (itemHit - 10) * 17;
@@ -176,10 +169,7 @@ over:
 				buttonrect.left -= 2;
 				buttonrect.top--;
 				downbutton(FALSE);
-				if (characterl.caste < 6)
-					GetIndString(tempstr, 2000 + spelllevel, itemHit - 9);
-				else
-					GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
+				GetIndString(tempstr, 1000 * characterl.spellcaste + spelllevel, itemHit - 9);
 				DialogStr(itemHit, tempstr);
 				ForeColor(yellowColor);
 				sound(145);
@@ -196,5 +186,26 @@ over:
 		}
 	}
 out:
+	characterl.canheal = 0;
+	characterl.canidentify = 0;
+	characterl.candetect = 0;
+	for (t = 0; t < 7; t++) {
+		for (oldhit = 0; oldhit < 12; oldhit++) {
+			if (characterl.spellbook[t][oldhit]) {
+				loadspell(characterl.spellcaste - 1, t, oldhit);
+				if (spellinfo[25] == 57) characterl.canheal = 1;
+				if (spellinfo[25] == 48) characterl.canidentify = 1;
+				if (spellinfo[25] == 63) characterl.candetect = 1;
+			}
+		}
+	}
+	for (t = 0; t < 10; t++) {
+		if (!characterl.spellbook[characterl.quickspell_515[t][1]][characterl.quickspell_515[t][2]]) {
+			characterl.quickspell_515[t][0] = 0;
+			characterl.quickspell_515[t][1] = 0;
+			characterl.quickspell_515[t][2] = 0;
+			characterl.quickspell_515[t][3] = 0;
+		}
+	}
 	DisposDialog(spellwin);
 }

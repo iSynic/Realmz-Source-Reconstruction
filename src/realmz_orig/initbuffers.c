@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- initbuffers.c */
+/* Realmz 5.1.5 -- initbuffers.c */
 
-/**************************** initbuffers (CODE 12 + 0x226E, 868B) ***************************/
-/* Changed in 3.3: configures 4 offscreen 8-bit Color QuickDraw PixMaps (added 640x96 gbuff1pm) */
+/**************************** initbuffers (CODE 02 + 0x3BFA, 700B) ***************************/
+/* Changed in 5.1.5: 3 offscreen 8-bit Color QuickDraw PixMaps (640x640 gthePixels, removed gbuff1pm) */
 void initbuffers(void)
 {
 	long unused;
@@ -11,21 +11,13 @@ void initbuffers(void)
 	r.top = 0;
 	r.left = 0;
 	r.right = 640;
-	r.bottom = 320;
+	r.bottom = 640;
 	gMainDevice = GetMainDevice();
 	gthePixels = NewPixMap();
-	gbuff1pm = NewPixMap();
 	gbuff2pm = NewPixMap();
 	gbuff3pm = NewPixMap();
 	(**gthePixels).bounds = r;
 	(**gthePixels).pixelSize = 8;
-
-	r.top = 0;
-	r.left = 0;
-	r.right = 640;
-	r.bottom = 96;
-	(**gbuff1pm).bounds = r;
-	(**gbuff1pm).pixelSize = 8;
 
 	r.top = 0;
 	r.left = 0;
@@ -47,8 +39,6 @@ void initbuffers(void)
 			(**gColorTable).ctTable[err].value = err;
 		DisposHandle((Handle)(**gthePixels).pmTable);
 		(**gthePixels).pmTable = gColorTable;
-		DisposHandle((Handle)(**gbuff1pm).pmTable);
-		(**gbuff1pm).pmTable = gColorTable;
 		DisposHandle((Handle)(**gbuff2pm).pmTable);
 		(**gbuff2pm).pmTable = gColorTable;
 		DisposHandle((Handle)(**gbuff3pm).pmTable);
@@ -64,14 +54,6 @@ void initbuffers(void)
 	(**gthePixels).packSize = 0;
 	(**gthePixels).planeBytes = 0;
 	(**gthePixels).pmVersion = 0;
-
-	(**gbuff1pm).pixelType = 0;
-	(**gbuff1pm).cmpCount = 1;
-	(**gbuff1pm).cmpSize = 8;
-	(**gbuff1pm).packType = 0;
-	(**gbuff1pm).packSize = 0;
-	(**gbuff1pm).planeBytes = 0;
-	(**gbuff1pm).pmVersion = 0;
 
 	(**gbuff2pm).pixelType = 0;
 	(**gbuff2pm).cmpCount = 1;
@@ -90,11 +72,9 @@ void initbuffers(void)
 	(**gbuff3pm).pmVersion = 0;
 
 	HNoPurge((Handle)gthePixels);
-	HNoPurge((Handle)gbuff1pm);
 	HNoPurge((Handle)gbuff2pm);
 	HNoPurge((Handle)gbuff3pm);
 	HLock((Handle)gthePixels);
-	HLock((Handle)gbuff1pm);
 	HLock((Handle)gbuff2pm);
 	HLock((Handle)gbuff3pm);
 }

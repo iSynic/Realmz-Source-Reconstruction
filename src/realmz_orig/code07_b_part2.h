@@ -467,10 +467,12 @@
 									monpos[nummon_w][0] = (char)(sx + dx);
 									monpos[nummon_w][1] = (char)(sy + dy);
 									placemonster(monpos[nummon_w][0], monpos[nummon_w][1], nummon_w);
-									if (((short)(monster33[nummon_w].f72 - 1000) > (short)f70f_solid) &&
-									    (((size != 1) && (size != 3)) || ((short)(monster33[nummon_w].f70 - 1000) > (short)f70f_solid)) &&
-									    ((size != 3) || ((short)(monster33[nummon_w].f6c - 1000) > (short)f70f_solid)) &&
-									    ((size < 2) || ((short)(monster33[nummon_w].f6e - 1000) > (short)f70f_solid))) {
+									if ((monster33[nummon_w].f72 > 999 &&
+									     (tiledef_515[monster33[nummon_w].f72 - 1000].solid == 0 || monster33[nummon_w].size != 0) &&
+									     tiledef_515[monster33[nummon_w].f72 - 1000].solid != 2) &&
+									    (((size != 1) && (size != 3)) || (monster33[nummon_w].f70 > 999 && tiledef_515[monster33[nummon_w].f70 - 1000].solid < 2)) &&
+									    ((size != 3) || (monster33[nummon_w].f6c > 999 && tiledef_515[monster33[nummon_w].f6c - 1000].solid < 2)) &&
+									    ((size < 2) || (monster33[nummon_w].f6e > 999 && tiledef_515[monster33[nummon_w].f6e - 1000].solid < 2))) {
 										if (extracode[3]) sound(extracode[3]);
 										update_cond2(nummon_w + 10, -12, nummon_w + 10);
 										update_cond1(nummon_w + 10);

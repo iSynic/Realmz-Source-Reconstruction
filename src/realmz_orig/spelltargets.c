@@ -120,5 +120,6 @@ passout:
 	inspell = TRUE;
 	resolvespell();
 	inspell = FALSE;
+	if (q[lightthresh] < 10) centerfield(5, 5);
 	return (0);
 }

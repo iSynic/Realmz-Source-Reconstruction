@@ -47,8 +47,8 @@ goback:
 		return FALSE;
 	}
 
-	/* Changed in 3.3: tile IDs offset by +1000 */
-	monhit[0] = monhit[1] = monhit[2] = monhit[3] = f710_base + 1000;
+	/* Changed in 5.1.5: uses base_tile_515[land_type_515] and tiledef_515[t].solid */
+	monhit[0] = monhit[1] = monhit[2] = monhit[3] = base_tile_515[land_type_515];
 	monhit[0] = abs(field[monx + fieldx + deltax][mony + fieldy + deltay]);
 	if ((size == 1) || (size == 3))
 		monhit[1] = abs(field[monx + fieldx + deltax][mony + fieldy + deltay - 1]);
@@ -60,13 +60,12 @@ goback:
 	for (idx = 0; idx <= size; idx++) {
 		if ((!deltax) && (!deltay)) goto doshift;
 		if ((size == 2) && (idx == 1)) idx++;
-		if (monhit[idx] == q[lightthresh]) monhit[idx] = f710_base + 1000;
-		if ((short)(monhit[idx] - 1000) <= (short)f70f_solid) {
-			if ((!size) || ((short)(monhit[idx] - 1000) <= (short)f70d_solid2)) {
+		if (monhit[idx] == q[lightthresh]) monhit[idx] = base_tile_515[land_type_515] + 1000;
+		if (((monhit[idx] > 999 && tiledef_515[monhit[idx] - 1000].solid != 0) || monhit[idx] < 1000) &&
+		    (!size || monhit[idx] < 1000 || (monhit[idx] > 1000 && tiledef_515[monhit[idx] - 1000].solid > 1))) {
 doshift:
-				shift(monpos[monsterup][0], monpos[monsterup][1], temptarget);
-				goto goback;
-			}
+			shift(monpos[monsterup][0], monpos[monsterup][1], temptarget);
+			goto goback;
 		}
 		tempcost = getmovecost(monhit[idx]);
 		if (tempcost > cost) cost = tempcost;

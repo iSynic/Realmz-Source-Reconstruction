@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- getup.c */
-/**************** getup (CODE 05 + 0x3824, 4524B) ****************************/
+/* Realmz 5.1.5 -- getup.c */
+/**************** getup (CODE 05 + 0x32B4, 4622B) ****************************/
 /* Changed in 4.1.2: clear collide_skip[0..60] before emptyque() and before each collide() pass. */
 short getup(short skip)
 {
@@ -85,12 +85,14 @@ getnew:
 					c[loc_t].stamina--;
 					if (c[loc_t].stamina < -9) {
 						c[loc_t].bleeding = 0;
-						updatepictbox(loc_t, 1);
+						c[loc_t].stat_unconscious--;
+						c[loc_t].stat_deaths++;
+						updatepictbox(loc_t, 1, 0);
 						sound(132);
 						flashmessage("\pYour friend has bled to death!", 30, 100, 180, 10122);
 					}
 				}
-				updatecharshort(loc_t, 0);
+				updatechar(loc_t, 3);
 			}
 		}
 
@@ -208,6 +210,7 @@ getnew:
 
 		movecalc(charup);
 		c[charup].pad3d = c[charup].movementmax;
+		c[charup].spells_cast_round = 0;
 		combatupdate2(charup);
 		updatecontrols();
 
@@ -247,9 +250,8 @@ getnew:
 		if (monster[monsterup].condition[6]) monster[monsterup].movement /= 2;
 		if (monster[monsterup].condition[23]) {
 			monster[monsterup].movement *= 2;
-			monster[monsterup].numattacks += 2;
-			if (monster[monsterup].numattacks > 5) monster[monsterup].numattacks = 5;
-			for (loc_t = 1; loc_t < monster[monsterup].numattacks; loc_t++) {
+			monster[monsterup].bonusattack = 2;
+			for (loc_t = 1; loc_t < monster[monsterup].noofattacks + monster[monsterup].bonusattack; loc_t++) {
 				if (!monster[monsterup].attacks[loc_t][0]) {
 					monster[monsterup].attacks[loc_t][0] = monster[monsterup].attacks[0][0];
 					monster[monsterup].attacks[loc_t][1] = monster[monsterup].attacks[0][1];
@@ -257,6 +259,8 @@ getnew:
 					monster[monsterup].attacks[loc_t][3] = monster[monsterup].attacks[0][3];
 				}
 			}
+		} else {
+			monster[monsterup].bonusattack = 0;
 		}
 
 		combatupdate2(q[up]);

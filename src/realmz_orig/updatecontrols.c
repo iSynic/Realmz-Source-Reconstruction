@@ -1,7 +1,8 @@
-/* Realmz 4.1.2 -- updatecontrols.c */
+/* Realmz 5.1.5 -- updatecontrols.c */
 
-/****************************** updatecontrols (CODE 11 + 0x536E, 890B) **********************/
+/****************************** updatecontrols (CODE 11 + 0x28E8, 890B) **********************/
 /* Redraws active character marker and context-sensitive action buttons (cast/shop/camp/turn) */
+/* Changed in 5.1.5: early return on monster turn; c[charup].spec[13] check; 2-arg cancast. */
 void updatecontrols(void)
 {
 	Rect controlrect;
@@ -10,18 +11,14 @@ void updatecontrols(void)
 	SetPort(mainwin);
 	ForeColor(blackColor);
 	DrawPicture(grey, &selectrect);
+	if (incombat && q[lightthresh] > 5) return;
 	if (incombat) {
+		SetRect(&controlrect, 522, 366, 556, 405);
 		charselectnew = charup;
-		/* Changed in 3.3: added turnundead_avail gate */
-		if (!inspell && undead && turnundead_avail && !c[charup].hasturned) {
-			/* Changed in 3.3: shifted turn-undead button rect */
-			controlrect.left = 522;
-			controlrect.right = controlrect.left + 34;
-			controlrect.top = 366;
-			controlrect.bottom = controlrect.top + 39;
-			if ((c[charselectnew].caste == 7) || (c[charselectnew].caste == 3 && c[charselectnew].level > 3)) {
-				pict(181, controlrect);
-			}
+		if (!inspell && undead && turnundead_avail && c[charup].spec[13] > 0 && !c[charup].hasturned) {
+			pict(181, controlrect);
+		} else if (!inspell) {
+			EraseRect(&controlrect);
 		}
 	}
 	controlrect.left = 308;

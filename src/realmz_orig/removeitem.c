@@ -18,7 +18,7 @@ char force;
 	box2.bottom = 460;
 	box2.left = box2.right - 356;
 	box2.top = box2.bottom - 119;
-	loaditem(c[character].items[itemnum].id);
+	loaditem_515(c[character].items[itemnum].id);
 	item.type = abs(item.type);
 	if (item.pad1a[3] && !force) {
 		warn(7);
@@ -45,27 +45,36 @@ char force;
 			if (c[character].armor[0] == item.itemid) c[character].armor[0] = 0;
 			else c[character].armor[1] = 0;
 			break;
+		case 10:
+			if (c[character].armor[15]) {
+				if (play) warn(90);
+				return 0;
+			}
+			c[character].armor[10] = 0;
+			break;
 		default:
 			/* Changed in 3.3: guard armor[] bounds < 20 */
 			if (item.type < 20) c[character].armor[abs(item.type)] = 0;
 			break;
 	}
+	/* Added in 5.1.5: special 122 reverses attackbonus */
+	if (item.sp1 == 122) c[character].attackbonus -= item.sp2;
 	if (item.sp3) {
 		if (item.sp3 < 0) c[character].special[abs(item.sp3) - 1] -= item.sp5;
-		else if (item.sp3 < 16) ((char *)&c[character].f1f1)[item.sp3 - 1] -= item.sp5;
-		else partycondition[item.sp3 - 30] -= item.sp5;
+		else if (item.sp3 < 16) c[character].spec[item.sp3 - 1] -= item.sp5;
+		else partycondition[item.sp3 - 30] = 0;
 	}
 	if (item.sp4) {
 		if (item.sp4 < 0) c[character].special[abs(item.sp4) - 1] -= item.sp5;
-		else if (item.sp4 < 16) ((char *)&c[character].f1f1)[item.sp4 - 1] -= item.sp5;
-		else partycondition[item.sp4 - 30] -= item.sp5;
+		else if (item.sp4 < 16) c[character].spec[item.sp4 - 1] -= item.sp5;
+		else partycondition[item.sp4 - 30] = 0;
 	}
 	c[character].items[itemnum].equip = 0;
 	c[character].magst -= item.st;
 	c[character].maglu -= item.lu;
 	c[character].magres -= item.magres;
-	/* Changed in 4.1.2: clamp ascending AC at 0 */
-	if ((short)((unsigned char)c[character].ac) - item.ac < 1) c[character].ac = 0;
+	/* Changed in 5.1.5: signed short AC clamped at 0 */
+	if ((short)(c[character].ac - item.ac) < 1) c[character].ac = 0;
 	else c[character].ac -= item.ac;
 	c[character].spellpointsmax -= item.spellpoints;
 	c[character].spellpoints -= item.spellpoints;

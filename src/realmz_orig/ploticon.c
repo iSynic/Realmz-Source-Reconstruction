@@ -1,4 +1,4 @@
-/* Realmz 4.1.2 -- ploticon.c */
+/* Realmz 5.1.5 -- ploticon.c */
 
 /****************************** ploticon (CODE 8 + 0x315E, 86B) ******************************/
 /* Draw 32x32 cicn `id` at global `icon` rect (top, left). */
@@ -67,56 +67,13 @@ void plotitem(short id, short showcurse)
 		}
 		if (!identified) TextFace(outline);
 		if (initems) SetPort(itemswindow);
+		TextSize(16);
 		DrawString(tempstr);
 	}
 	TextFace(0);
 }
 
-/****************************** plotportrait (CODE 8 + 0x33F2, 274B) *************************/
-/* Draw character portrait cicn (insetting 44px portraits) and optional caste label overlay. */
-/* Changed in 4.1.2: loads caste name from STR# 131 and truncates to 7 chars (Custom Names). */
-void plotportrait(id, where, caste)
-short id;
-Rect where;
-char caste;
-{
-	short oldfont;
-	Style oldstyle;
-	short oldmode, oldsize;
-	char buf[256];
-
-	where.right = where.left + 32;
-	where.bottom = where.top + 32;
-	iconhand = 0L;
-	iconhand = GetCIcon(id);
-	if ((**iconhand).iconBMap.bounds.bottom == 44) InsetRect(&where, -6, -6);
-	if (iconhand) {
-		PlotCIcon(&where, iconhand);
-		DisposCIcon(iconhand);
-	}
-	if (showcaste) {
-		oldfont = thePort->txFont;
-		oldstyle = thePort->txFace;
-		oldsize = thePort->txSize;
-		oldmode = thePort->txMode;
-		MoveTo(where.left, where.bottom - 3);
-		TextFont(1);
-		TextMode(1);
-		TextFace(bold);
-		TextSize(10);
-		ForeColor(whiteColor);
-		GetIndString(tempstr, 131, caste);
-		PtoCstr(tempstr);
-		strcpy(buf, (char *)tempstr);
-		buf[7] = 0;
-		CtoPstr(buf);
-		DrawString((StringPtr)buf);
-		TextFont(oldfont);
-		TextFace(oldstyle);
-		TextSize(oldsize);
-		TextMode(oldmode);
-	}
-}
+/* Note: 5.1.5 4-arg plotportrait (NEW_515_seg08_3F56) is now defined in race.c. */
 
 /****************************** updateport (CODE 8 + 0x350E, 296B) ***************************/
 /* Redraw left/right party portrait thumbnails in the shop/swap window. */

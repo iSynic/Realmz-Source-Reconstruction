@@ -1,6 +1,6 @@
-/* Realmz 4.3.4 -- flashmessage.c */
+/* Realmz 3.3 -- flashmessage.c */
 
-/************ flashmessage (CODE 05 + 0x299C, 536B) **************************/
+/************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
 /* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */
 short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 {
@@ -73,5 +73,4 @@ out:
 		BackColor(whiteColor);
 	}
 	CopyBits(*gbuff2, &screenBits, &blit, &locRect, 0, 0L);
-	return (0);
 }

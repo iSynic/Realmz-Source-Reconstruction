@@ -55,8 +55,8 @@ done:
 	return itemHit - 2;
 }
 
-/****************************** choice2 (CODE 8 + 0x44C0, 624B) ******************************/
-/* Two-option encounter choice dialog (DLOG 136/200) loading 25-byte labels from Data OD. */
+/****************************** choice2 (CODE 8 + 0x559A, 780B) ******************************/
+/* Two-option encounter choice dialog (DLOG 136/200) loading 25-byte Data OD or 256-byte Data SD2. */
 short choice2(short id1, short id2)
 {
 	long grow;
@@ -77,7 +77,7 @@ short choice2(short id1, short id2)
 		GetIndString(s2, 3, 1);
 		getfilename("Data OD");
 		if ((fp = fopen(filename, "rb")) == NULL) {
-			/* Added in 4.3.4: fallback to 256-byte records in Data SD2 */
+			/* Added in 5.1.5: fallback to 256-byte records in Data SD2 */
 			getfilename("Data SD2");
 			if ((fp = fopen(filename, "rb")) == NULL) scratch(134);
 			fseek(fp, abs(id1) * 256L, SEEK_SET);

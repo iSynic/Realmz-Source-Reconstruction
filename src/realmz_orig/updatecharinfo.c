@@ -1,7 +1,8 @@
-/* Realmz 4.1.2 -- updatecharinfo.c */
+/* Realmz 5.1.5 -- updatecharinfo.c */
 
-/****************************** updatecharinfo (CODE 11 + 0x4C7A, 1190B) *********************/
+/****************************** updatecharinfo (CODE 11 + 0x21F0, 1184B) *********************/
 /* Populates 6 attributes, effective attack/AC, movement, load, and top 5 conditions */
+/* Changed in 5.1.5: TextFont(font); TextSize(16) for staminamax > 999 and load/loadmax. */
 void updatecharinfo(void)
 {
 	GrafPtr oldport;
@@ -13,13 +14,13 @@ void updatecharinfo(void)
 	gCurrent = charstat;
 	RGBForeColor(&cyancolor);
 	TextSize(20);
+	TextFont(font);
 	DialogStr(4, "\p");
 	DialogNum(5, c[charselectnew].st + c[charselectnew].magst);
 	DialogNum(6, c[charselectnew].in);
 	DialogNum(7, c[charselectnew].wi);
 	DialogNum(8, c[charselectnew].de);
 	DialogNum(9, c[charselectnew].co + c[charselectnew].magco);
-	/* Changed in 4.1.2: 6 attributes (lu omitted); items 11 & 12 show effective hit/AC */
 	DialogNum(10, c[charselectnew].ch + c[charselectnew].maglu);
 	mod = 0;
 	if (characterl.condition[21]) mod = 15;
@@ -45,8 +46,10 @@ void updatecharinfo(void)
 	ForeColor(yellowColor);
 	DialogNum(26, c[charselectnew].movementmax + c[charselectnew].movebonus);
 	DialogNum(13, (unsigned char)c[charselectnew].damage);
+	if (c[charselectnew].staminamax > 999) TextSize(16);
 	DialogNum(16, c[charselectnew].stamina);
 	DialogNum(17, c[charselectnew].staminamax);
+	TextSize(20);
 	if (c[charselectnew].spellpointsmax) {
 		if (c[charselectnew].spellpointsmax > 999) TextSize(16);
 		DialogNum(14, c[charselectnew].spellpoints);
@@ -59,6 +62,7 @@ void updatecharinfo(void)
 	DialogNum(18, (unsigned char)c[charselectnew].ac);
 	DialogNum(19, (unsigned char)c[charselectnew].magres);
 	DialogNum(20, c[charselectnew].tohit);
+	TextSize(16);
 	DialogNum(25, c[charselectnew].load);
 	DialogNum(28, c[charselectnew].loadmax);
 	TextSize(14);

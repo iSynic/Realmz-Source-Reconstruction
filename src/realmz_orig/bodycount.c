@@ -1,13 +1,13 @@
-/* Realmz 4.1.2 -- bodycount.c */
-/************************** bodycount (CODE 15 + 0x0004, 2080B) **************************/
+/* Realmz 5.1.5 -- bodycount.c */
+/************************** bodycount (CODE 15 + 0x0004, 2114B) **************************/
 void bodycount(void)
 {
 	DialogPtr bodyc;
 	short count = 0;
 	short maxtochose = 4;
 	CCrsrHandle compassnew;
-	char sel[110];
-	char chosen = 0;
+	short sel[110];
+	short chosen = 0;
 
 	for (t = 0; t < 110; t++) sel[t] = 0;
 
@@ -16,13 +16,15 @@ void bodycount(void)
 			monster33[t].condition[2] = monster33[t].condition[5] = monster33[t].condition[29] =
 			monster33[t].condition[38] = 0;
 		if (monster33[t].cansum < 0) monster33[t].traiter = 0;
-		if ((monster33[t].stamina > 0) && (!monster33[t].traiter) && (monster33[t].cansum) &&
-			(((onlynpcs) && (monster33[t].cansum == -1)) || (!onlynpcs))) {
+		if ((monster33[t].stamina > 0) && (!monster33[t].traiter) && (monster33[t].cansum)) {
 			sel[count++] = t + 1;
 		}
 	}
 
-	if (!count) return;
+	if (!count) {
+		updatenpcmenu();
+		return;
+	}
 
 	MaxMem(&grow_g);
 
@@ -60,7 +62,7 @@ void bodycount(void)
 			upbutton(0);
 			monsterupdate(sel[t] - 1, buttonrect);
 
-			if ((monster33[abs(sel[t]) - 1].cansum == -1) && (chosen < 6)) {
+			if ((monster33[abs(sel[t]) - 1].cansum == -1) && (chosen < 18)) {
 				downbutton(0);
 				sel[t] = -abs(sel[t]);
 				chosen++;
@@ -70,7 +72,7 @@ void bodycount(void)
 
 	for (t = 0; t < 32; t++)
 		if (sel[t] < 0) maxtochose++;
-	if (maxtochose > 6) maxtochose = 6;
+	if (maxtochose > 18) maxtochose = 18;
 
 	for (t = 0; t < 10; t++) {
 		if (sel[t] > 0) {
@@ -92,7 +94,10 @@ over:
 	BeginUpdate(bodyc);
 	EndUpdate(bodyc);
 
-	compassnew = GetCCursor(147 - chosen + maxtochose);
+	if (((147 - chosen + maxtochose) < 147) || ((147 - chosen + maxtochose) > 154))
+		compassnew = GetCCursor(147);
+	else
+		compassnew = GetCCursor(147 - chosen + maxtochose);
 	if (compassnew) {
 		SetCCursor(compassnew);
 		DisposCCursor(compassnew);
@@ -113,7 +118,7 @@ toomany:
 				ForeColor(yellowColor);
 				DialogStr(41, (StringPtr)"\pYou have already bagged your limit -OR- there is no monster here.");
 				sound(6000);
-				delay(120);
+				delay(80);
 				DialogStr(41, (StringPtr)"\p");
 				goto over;
 			} else if (sel[itemHit - 3] < 0) {
@@ -123,13 +128,13 @@ toomany:
 					sel[itemHit - 3] = abs(sel[itemHit - 3]);
 					chosen--;
 
-					TextMode(0);
+					TextMode(1);
 					TextSize(12);
 					ForeColor(yellowColor);
 					RGBBackColor(&greycolor);
-					DialogStr(41, (StringPtr)"\pThis NPC may be important to the scenario.  Leave behind at your own risk.");
+					DialogStr(41, (StringPtr)"\pThis creature may be important to the scenario.  Leave behind at your own risk.");
 					sound(6000);
-					delay(120);
+					delay(80);
 					DialogStr(41, (StringPtr)"\p");
 					goto over;
 				}
@@ -147,16 +152,19 @@ toomany:
 			}
 		}
 
-		compassnew = GetCCursor(147 - chosen + maxtochose);
+		if (((147 - chosen + maxtochose) < 147) || ((147 - chosen + maxtochose) > 154))
+			compassnew = GetCCursor(147);
+		else
+			compassnew = GetCCursor(147 - chosen + maxtochose);
 		SetCCursor(compassnew);
 		DisposCCursor(compassnew);
 	}
 
 out:
+	if (chosen > 18) chosen = 18;
 	heldover = chosen;
 	for (t = 0; t < 32; t++) {
-		if (sel[t] < 0) {
-			chosen--;
+		if ((sel[t] < 0) && (--chosen >= 0)) {
 			holdover[chosen] = monster33[abs(sel[t]) - 1];
 			for (tt = 0; tt < 4; tt++)
 				if (holdover[chosen].condition[tt] > 0) holdover[chosen].condition[tt] = 0;
@@ -166,9 +174,9 @@ out:
 			for (tt = 0; tt < 3; tt++) monster33[abs(sel[t]) - 1].money[tt] = 0;
 		}
 	}
-	updatenpcmenu();
 	for (t = 0; t < 100; t++) monster33[t].stamina = 0;
 	DisposDialog(bodyc);
+	updatenpcmenu();
 }
 
 /************************** monsterupdate (CODE 15 + 0x0824, 340B) ***********************/
@@ -209,14 +217,14 @@ short monsterupdate(short who, Rect where)
 	return 0;
 }
 
-/************************** updatenpcmenu (CODE 15 + 0x0978, 208B) ***********************/
+/************************** updatenpcmenu (CODE 15 + 0x099A, 198B) ***********************/
 void updatenpcmenu(void)
 {
 	short t;
 
 	EnableItem(gNPC, 0);
 
-	for (t = 1; t < 7; t++) {
+	for (t = 1; t <= 20; t++) {
 		SetItem(gNPC, t, (StringPtr)"\p ");
 		DisableItem(gNPC, t);
 		SetItemIcon(gNPC, t, 0);

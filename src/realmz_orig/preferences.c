@@ -21,9 +21,12 @@ refresh:
 
 	needdungeonupdate = TRUE;
 
-	MoveWindow(preferwindow, GlobalLeft + 70, GlobalTop, FALSE);
+	MoveWindow(preferwindow, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(preferwindow);
 	EraseRect(&thePort->portRect);
+	DrawDialog(preferwindow);
+	BeginUpdate(preferwindow);
+	EndUpdate(preferwindow);
 	gCurrent = preferwindow;
 
 	GetDItem(preferwindow, 5, &litemType, &litemHandle, &litemRect);
@@ -111,24 +114,14 @@ refresh:
 	GetDItem(preferwindow, 32, &litemType, &litemHandle, &litemRect);
 	SetCtlValue((ControlHandle)litemHandle, allowunique);
 
+	GetDItem(preferwindow, 33, &litemType, &litemHandle, &litemRect);
+	SetCtlValue((ControlHandle)litemHandle, pref_extra_515);
+
 backup:
 	SetPort(preferwindow);
+	RGBBackColor(&greycolor);
 	ForeColor(yellowColor);
-
-	GetDItem(preferwindow, 15, &litemType, &litemHandle, &litemRect);
-	usedefaultfont = GetCtlValue((ControlHandle)litemHandle);
-
-	temp = defaultfont;
-	if (usedefaultfont) defaultfont = 0;
-	else defaultfont = 3;
 	TextFont(defaultfont);
-
-	if (temp != defaultfont) {
-		DrawDialog(preferwindow);
-		GetDItem(preferwindow, 34, &litemType, &litemHandle, &litemRect);
-		DialogStr(34, (StringPtr)"\p");
-		ploticon3(9000 + horseicon, litemRect);
-	}
 
 	GetDItem(preferwindow, 5, &litemType, &litemHandle, &litemRect);
 	defaultspell = GetCtlValue((ControlHandle)litemHandle);
@@ -156,6 +149,9 @@ backup:
 
 	GetDItem(preferwindow, 14, &litemType, &litemHandle, &litemRect);
 	autoid = GetCtlValue((ControlHandle)litemHandle);
+
+	GetDItem(preferwindow, 15, &litemType, &litemHandle, &litemRect);
+	usedefaultfont = GetCtlValue((ControlHandle)litemHandle);
 
 	GetDItem(preferwindow, 16, &litemType, &litemHandle, &litemRect);
 	colormenus = GetCtlValue((ControlHandle)litemHandle);
@@ -208,6 +204,9 @@ backup:
 	GetDItem(preferwindow, 32, &litemType, &litemHandle, &litemRect);
 	allowunique = GetCtlValue((ControlHandle)litemHandle);
 
+	GetDItem(preferwindow, 33, &litemType, &litemHandle, &litemRect);
+	pref_extra_515 = GetCtlValue((ControlHandle)litemHandle);
+
 	for (;;) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &litemHit);
@@ -225,7 +224,7 @@ backup:
 		}
 
 		if (litemHit == 32) {
-			if (!doreg()) {
+			if (!checkreg_515()) {
 				GetIndString(tempstr, 6001, litemHit - 4);
 				DialogStr(3, tempstr);
 				allowunique = FALSE;
@@ -243,7 +242,7 @@ backup:
 		}
 
 		if (litemHit == 31) {
-			if (!doreg()) {
+			if (!checkreg_515()) {
 				GetIndString(tempstr, 6001, litemHit - 4);
 				DialogStr(3, tempstr);
 				allowfumble = FALSE;
@@ -260,7 +259,7 @@ backup:
 			}
 		}
 
-		if (litemHit != 8) {
+		if (litemHit != 8 && litemHit < 66) {
 			if (GetCtlValue((ControlHandle)litemHandle))
 				SetCtlValue((ControlHandle)litemHandle, FALSE);
 			else
@@ -268,17 +267,8 @@ backup:
 
 			GetIndString(tempstr, 6001, litemHit - 4);
 			DialogStr(3, tempstr);
-
-			if (litemHit == 30) {
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(113);
-				if (incombat33) {
-					warn(119);
-				}
-			}
 			goto backup;
-		} else {
+		} else if (litemHit == 8) {
 			sound(141);
 			ParamText((StringPtr)"\pSelect New Indoor Party Icon", (StringPtr)"\p", (StringPtr)"\p", (StringPtr)"\p");
 			iconpicture(2);

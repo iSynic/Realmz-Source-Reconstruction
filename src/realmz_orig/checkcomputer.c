@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- checkcomputer.c */
-/************************ checkcomputer (CODE 15 + 0x2090, 208B) *************************/
+/* Realmz 5.1.5 -- checkcomputer.c */
+/************************ checkcomputer (CODE 02 + 0x3174, 226B) *************************/
 void checkcomputer(void)
 {
 	short t, tt, count = 0;
@@ -7,17 +7,19 @@ void checkcomputer(void)
 	for (t = 0; t < 6; t++) {
 		if (gCurCtrl == compbut[t]) {
 			buttonrect = (**compbut[t]).contrlRect;
-			sound(141);
 			if (!compctrl[t]) {
+				sound(141);
 				compctrl[t] = 1;
+				updatechar(t, 3);
 				downbutton(1);
 				if ((incombat33) && (q[up_g] == t))
 					gCurCtrl = campbut;
 				for (tt = 0; tt <= charnum; tt++)
 					if (compctrl[tt]) count++;
 			} else {
+				sound(141);
 				compctrl[t] = 0;
-				upbutton(1);
+				updatechar(t, 3);
 			}
 		}
 	}

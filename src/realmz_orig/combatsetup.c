@@ -1,5 +1,6 @@
-/* Realmz 3.3 -- combatsetup.c */
-/************************* combatsetup (CODE 15 + 0x2616, 4982B) *************************/
+/* Realmz 5.1.5 -- combatsetup.c */
+/************************* combatsetup (CODE 15 + 0x25F4, 5646B) *************************/
+/* Changed in 5.1.5: load_race_caste_515 for max_spells_round; tiledef_515 passability. */
 short combatsetup(short mode, short suprise, short combatmode)
 {
 	FILE *fp = NULL;
@@ -67,15 +68,20 @@ short combatsetup(short mode, short suprise, short combatmode)
 	for (t = 0; t <= charnum; t++) {
 		start = -1;
 		stop = 1;
+		NEW_515_seg02_355C(0, c[t].caste);
+		c[t].pad1a = 0;
+		c[t].spells_cast_round = 0;
+		c[t].max_spells_round = *(short *)(&caste_rec_515[0x1BE]);
+		c[t].pad1b = 0;
 		c[t].traiter = 0;
-		c[t].f1ef = 0;
 		c[t].bleeding = 0;
+		c[t].canidentify = 0;
 
 		if (c[t].armor[2]) {
-			loaditem(c[t].armor[2]);
+			NEW_515_seg06_6478(c[t].armor[2]);
 			c[t].weaponsound = item.sound;
 		} else if (c[t].armor[15]) {
-			c[t].f1ef = 1;
+			c[t].canidentify = 1;
 			c[t].weaponsound = 30 + c[t].gender * 8;
 		} else {
 			c[t].weaponsound = 30 + c[t].gender * 8;
@@ -96,8 +102,9 @@ tryagain2:
 				point.v = pos[t][1] + fieldy;
 
 				if (PtInRect(point, &goodrect)) {
-					if ((field[pos[t][0] + fieldx][pos[t][1] + fieldy] - 1000) > (short)mapstats2[12][1]) {
-						charunder[t] = field[pos[t][0] + fieldx][pos[t][1] + fieldy];
+					temp = field[pos[t][0] + fieldx][pos[t][1] + fieldy];
+					if (temp > 999 && tiledef_515[temp - 1000].solid == 0) {
+						charunder[t] = temp;
 						field[pos[t][0] + fieldx][pos[t][1] + fieldy] = t;
 						goto good2;
 					}
@@ -142,16 +149,21 @@ tryagain3:
 						monpos[nummon33][1] = ud;
 						placemonster(lr, ud, nummon33);
 
-						if ((monster33[nummon33].underneath[1][1] - 1000) <= (short)mapstats2[12][1])
+						if (monster33[nummon33].underneath[1][1] < 1000 ||
+							(tiledef_515[monster33[nummon33].underneath[1][1] - 1000].solid != 0 && !monster33[nummon33].size) ||
+							tiledef_515[monster33[nummon33].underneath[1][1] - 1000].solid == 2)
 							goto yep2;
 						if (((size == 1) || (size == 3)) &&
-							((monster33[nummon33].underneath[1][0] - 1000) <= (short)mapstats2[12][1]))
+							(monster33[nummon33].underneath[1][0] < 1000 ||
+							 tiledef_515[monster33[nummon33].underneath[1][0] - 1000].solid > 1))
 							goto yep2;
 						if ((size == 3) &&
-							((monster33[nummon33].underneath[0][0] - 1000) <= (short)mapstats2[12][1]))
+							(monster33[nummon33].underneath[0][0] < 1000 ||
+							 tiledef_515[monster33[nummon33].underneath[0][0] - 1000].solid > 1))
 							goto yep2;
 						if ((size > 1) &&
-							((monster33[nummon33].underneath[0][1] - 1000) <= (short)mapstats2[12][1]))
+							(monster33[nummon33].underneath[0][1] < 1000 ||
+							 tiledef_515[monster33[nummon33].underneath[0][1] - 1000].solid > 1))
 							goto yep2;
 
 						goto good3;
@@ -184,9 +196,9 @@ onemoretime:
 
 	for (tt = 0; tt < 13; tt++) {
 		for (t = 0; t < 13; t++) {
-			if ((battle.battle[t][tt]) && (nummon33 < 100)) {
+			if ((battle.grid[t][tt]) && (nummon33 < 100)) {
 				monster33[nummon33].magtohit = 0;
-				fseek(fp, abs(battle.battle[t][tt]) * sizeof(monster33[0]), SEEK_SET);
+				fseek(fp, abs(battle.grid[t][tt]) * sizeof(monster33[0]), SEEK_SET);
 				fread(&monster33[nummon33], sizeof(monster33[0]), 1, fp);
 
 				if (!monster33[nummon33].hd) goto skipmonster;
@@ -206,16 +218,21 @@ tryagain:
 							monpos[nummon33][1] = tt + mony + ud;
 							placemonster(t + monx + lr, tt + mony + ud, nummon33);
 
-							if ((monster33[nummon33].underneath[1][1] - 1000) <= (short)mapstats2[12][1])
+							if (monster33[nummon33].underneath[1][1] < 1000 ||
+								(tiledef_515[monster33[nummon33].underneath[1][1] - 1000].solid != 0 && !monster33[nummon33].size) ||
+								tiledef_515[monster33[nummon33].underneath[1][1] - 1000].solid == 2)
 								goto yep;
 							if (((size == 1) || (size == 3)) &&
-								((monster33[nummon33].underneath[1][0] - 1000) <= (short)mapstats2[12][1]))
+								(monster33[nummon33].underneath[1][0] < 1000 ||
+								 tiledef_515[monster33[nummon33].underneath[1][0] - 1000].solid > 1))
 								goto yep;
 							if ((size == 3) &&
-								((monster33[nummon33].underneath[0][0] - 1000) <= (short)mapstats2[12][1]))
+								(monster33[nummon33].underneath[0][0] < 1000 ||
+								 tiledef_515[monster33[nummon33].underneath[0][0] - 1000].solid > 1))
 								goto yep;
 							if ((size > 1) &&
-								((monster33[nummon33].underneath[0][1] - 1000) <= (short)mapstats2[12][1]))
+								(monster33[nummon33].underneath[0][1] < 1000 ||
+								 tiledef_515[monster33[nummon33].underneath[0][1] - 1000].solid > 1))
 								goto yep;
 
 							goto good;
@@ -237,7 +254,7 @@ good:
 				temp = monster33[nummon33].spellpoints / 10;
 				monster33[nummon33].spellpoints += randrange(-temp, temp);
 
-				if (battle.battle[t][tt] < 0) monster33[nummon33].traiter = 0;
+				if (battle.grid[t][tt] < 0) monster33[nummon33].traiter = 0;
 
 				monster33[nummon33].stamina = monster33[nummon33].bonus;
 				for (loop = 0; loop < monster33[nummon33].hd; loop++)
@@ -255,7 +272,7 @@ good:
 
 				monster33[nummon33].stamina *= (1 + (howhard * 0.40));
 				if (monster33[nummon33].stamina < 1) monster33[nummon33].stamina = 1;
-				monster33[nummon33].stamina += (tm_yday / (180 - (30 * howhard)));
+				monster33[nummon33].stamina += (tyme_day / (180 - (30 * howhard)));
 				monster33[nummon33].staminamax = monster33[nummon33].stamina;
 
 				if (weapon < 0) {

@@ -32,7 +32,7 @@ char newport;
 	SetPort(oldport);
 }
 
-/* Realmz 4.1.2 -- misc_seg11.c */
+/* Realmz 5.1.5 -- misc_seg11.c */
 
 /****************************** getexp (0xA00B09D4, 116B) ******************************/
 /* Changed in 3.3: expanded table from 8x12 to 8x16 and level cap from 12 to 16. */
@@ -57,9 +57,9 @@ char who;
 	if (level > 16) level = 16;
 	val = table[casteid - 1][level - 1];
 	if (who == -1)
-		*(long *)characterl.pad5_44 = val;
+		characterl.exp = val;
 	else
-		*(long *)c[who].pad5_44 += val;
+		c[who].exp += val;
 }
 
 /****************************** cleartarget (0xA00B0A48, 68B) **************************/
@@ -104,13 +104,14 @@ void loadextracode(short id)
 	fclose(fp);
 }
 
-/****************************** tween (0xA00B0B30, 40B) ********************************/
+/****************************** tween (0xA0021488, 46B) ********************************/
 /* Exclusive range test: returns 1 if left < val < right. */
 short tween(register short val, register short left, register short right)
 {
 	register Boolean reply = FALSE;
 
 	if ((val > left) && (val < right)) return TRUE;
+	return reply;
 }
 
 /****************************** twixt (0xA00B0B58, 44B) ********************************/
@@ -130,25 +131,16 @@ short randrange(register short low, register short high)
 	return Rand(high - low + 1) - 1 + low;
 }
 
-/****************************** updateprep (0xA00B0C10, 324B) **************************/
-/* Changed in 3.3: highlights active portrait boxes and erases unused strip with BackPixPat. */
+/****************************** updateprep (0xA002150E, 242B) **************************/
+/* Changed in 5.1.5: picks frame 189/192 by spellpointsmax == 0, draws frame before updatepictbox. */
 void updateprep(void)
 {
 	SetRect(&itemRect, 380, 0, 640, 50);
 	for (t = 0; t <= charnum; t++) {
-		updatepictbox(t, 0);
-		switch (c[t].caste) {
-			case 1: temp = 189; break;
-			case 2: temp = 190; break;
-			case 3:
-				if (c[t].level > 6) temp = 192;
-				else temp = 189;
-				break;
-			case 4: temp = 189; break;
-			case 5: temp = 191; break;
-			default: temp = 192; break;
-		}
+		if (c[t].spellpointsmax == 0) temp = 189;
+		else temp = 192;
 		pict(temp, itemRect);
+		updatepictbox(t, 0, 1);
 		itemRect.top += 50;
 		itemRect.bottom += 50;
 		if (charactive[t]) {
@@ -234,24 +226,33 @@ short strength(register short st)
 	}
 }
 
-/****************************** getcharrange (0xA00B111C, 210B) ************************/
-/* Computes combat distance from body to each living party member and stores min in range[6]. */
-void getcharrange(body)
-char body;
+/****************************** getcharrange (0xA0021600, 576B) ************************/
+/* Changed in 5.1.5: computes tohit (temp) & damage bonuses for strength stat (up to 25),
+ * capping damage bonus at caste_rec_515 + 0xDE. */
+void getcharrange(short stat)
 {
-	char i;
-	char r;
+	short maxbonus;
 
-	range[6] = 127;
-	for (i = 0; i <= charnum; i++) {
-		range[i] = 127;
-		if (c[i].stamina > 0) {
-			checkrange(body, pos[i][0], pos[i][1]);
-			r = currange;
-			range[i] = r;
-			if (currange < range[6]) range[6] = r;
-		}
+	temp = 0;
+	damage = 0;
+	if (stat < 4) { temp = -20; damage = 0; }
+	else switch (stat) {
+		case 4:  temp = -15; damage = -1; break;
+		case 5:  temp = -10; damage = -1; break;
+		case 6:  temp = -5;  damage = 0;  break;
+		case 16: temp = 5;   damage = 1;  break;
+		case 17: temp = 5;   damage = 2;  break;
+		case 18: temp = 10;  damage = 2;  break;
+		case 19: temp = 10;  damage = 3;  break;
+		case 20: temp = 15;  damage = 3;  break;
+		case 21: temp = 15;  damage = 4;  break;
+		case 22: temp = 20;  damage = 4;  break;
+		case 23: temp = 20;  damage = 5;  break;
+		case 24: temp = 25;  damage = 5;  break;
+		case 25: temp = 25;  damage = 6;  break;
 	}
+	maxbonus = *(short *)(caste_rec_515 + 0xDE);
+	if (damage > maxbonus) damage = maxbonus;
 }
 
 /****************************** GetDialogNum (0xA00B11EE, 74B) *************************/
@@ -264,8 +265,7 @@ short GetDialogNum(short number)
 	return (short)tempvalue;
 }
 
-/****************************** xy (0xA00B1238, 336B) **********************************/
-/* Changed in 3.3: uses BackPixPat + EraseRect and TextMode(1) instead of space padding. */
+/****************************** xy (0xA002188A, 336B) **********************************/
 void xy(short mode)
 {
 	Rect r;
@@ -282,8 +282,8 @@ void xy(short mode)
 	TextSize(16);
 	TextMode(1);
 	EraseRect(&r);
-	r.left += 50;
-	r.right += 50;
+	r.left = 400;
+	r.right = 425;
 	EraseRect(&r);
 	MoveTo(352, 314);
 	if (mode) {
@@ -310,8 +310,8 @@ void xy(short mode)
 	}
 }
 
-/****************************** scratch (0xA00B1388, 1088B) ****************************/
-/* Changed in 3.3: builds detailed diagnostic string (PC Editor, Data I1/I2, scenario, coords, version). */
+/****************************** scratch (0xA0021A22, 714B) ****************************/
+/* Changed in 5.1.5: checks Divinity, Divine Right, PC Editor / 5.0; omits Data I1/I2 & LL/XY. */
 void scratch(short location)
 {
 	register DialogPtr dlg;
@@ -323,19 +323,18 @@ void scratch(short location)
 	if (!BitTst(&regflags, 8)) strcat(loc, "G");
 	if (isbeta == 'B') strcat(loc, "S");
 
+	if ((errfp = fopen("::Divinity:Divinity", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "D");
+	}
+	if ((errfp = fopen(":Divine Right", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "DR");
+	}
 	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 3.2", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 3.0", "rb")) != NULL) {
+	} else if ((errfp = fopen(":Realmz PC Editor 5.0", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
@@ -344,15 +343,6 @@ void scratch(short location)
 	NumToString(abs(location), (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
-
-	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
-		strcat(loc, "B");
-		fclose(errfp);
-	}
-	if ((errfp = fopen(":Data Files: Data  I2", "rb")) != NULL) {
-		strcat(loc, "B");
-		fclose(errfp);
-	}
 
 	strcat(loc, " CS");
 	NumToString(currentscenario - 5, (StringPtr)numbuf);
@@ -364,36 +354,17 @@ void scratch(short location)
 	strcat(loc, (char *)versionstr);
 	CtoPstr((char *)versionstr);
 
-	strcat(loc, " LL");
-	NumToString(landlevel, (StringPtr)numbuf);
-	PtoCstr((StringPtr)numbuf);
-	strcat(loc, numbuf);
-
-	strcat(loc, " XY");
-	NumToString(lookx + partyx, (StringPtr)numbuf);
-	PtoCstr((StringPtr)numbuf);
-	strcat(loc, numbuf);
-	strcat(loc, "/");
-	NumToString(looky + partyy, (StringPtr)numbuf);
-	PtoCstr((StringPtr)numbuf);
-	strcat(loc, numbuf);
-	strcat(loc, "/");
-
-	BitSet(&errflags, 8);
+	strcat(loc, " - ");
+	errflags = regflags;
+	BitClr(&errflags, 8);
 	NumToString(errflags, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
-	strcat(loc, " ");
+	strcat(loc, " - ");
 
 	PtoCstr(regname);
 	strcat(loc, (char *)regname);
 	CtoPstr((char *)regname);
-	strcat(loc, " ");
-
-	getversion(1);
-	PtoCstr(versionstr);
-	strcat(loc, (char *)versionstr);
-	CtoPstr((char *)versionstr);
 	CtoPstr(loc);
 
 	sound(10141);
@@ -411,8 +382,8 @@ void scratch(short location)
 	myexit();
 }
 
-/****************************** scratch2 (0xA00B17C8, 862B) ****************************/
-/* Added in 3.3: fatal error dialog with STR# 5 error message and diagnostic footer. */
+/****************************** scratch2 (0xA0021CEC, 606B) ****************************/
+/* Changed in 5.1.5: checks Divinity, PC Editor / 5.0; omits Data I1/I2 & getversion(1). */
 void scratch2(short location)
 {
 	register DialogPtr dlg;
@@ -422,47 +393,34 @@ void scratch2(short location)
 
 	PtoCstr((StringPtr)loc);
 	strcpy(loc, "");
-	errcode = abs(location) + 1000;
+	errcode = abs(location);
 	if (!BitTst(&regflags, 8)) strcat(loc, "G");
 	if (isbeta == 'B') strcat(loc, "S");
 
+	if ((errfp = fopen("::Divinity:Divinity", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "D");
+	}
 	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 3.2", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 3.0", "rb")) != NULL) {
+	} else if ((errfp = fopen(":Realmz PC Editor 5.0", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
 
 	strcat(loc, " EL");
-	NumToString(errcode, (StringPtr)numbuf);
+	NumToString(errcode + 1000, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
 
-	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
-		strcat(loc, "B");
-		fclose(errfp);
-	}
-	if ((errfp = fopen(":Data Files: Data  I2", "rb")) != NULL) {
-		strcat(loc, "B");
-		fclose(errfp);
-	}
-
-	strcat(loc, " ");
-	BitSet(&errflags, 8);
+	strcat(loc, " - ");
+	errflags = regflags;
+	BitClr(&errflags, 8);
 	NumToString(errflags, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
-	strcat(loc, " ");
+	strcat(loc, " - ");
 
 	PtoCstr(versionstr);
 	strcat(loc, (char *)versionstr);
@@ -472,14 +430,9 @@ void scratch2(short location)
 	PtoCstr(regname);
 	strcat(loc, (char *)regname);
 	CtoPstr((char *)regname);
-	strcat(loc, " ");
-
-	getversion(1);
-	PtoCstr(versionstr);
-	strcat(loc, (char *)versionstr);
 	CtoPstr(loc);
 
-	GetIndString(tempstr, 5, errcode - 1000);
+	GetIndString(tempstr, 5, errcode);
 	sound(10141);
 	ParamText((StringPtr)loc, tempstr, "\p", "\p");
 	dlg = GetNewDialog(168, 0L, (WindowPtr)-1L);

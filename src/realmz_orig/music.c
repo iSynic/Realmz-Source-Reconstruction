@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- music.c */
+/* Realmz 5.1.5 -- music.c */
 
-/****************************** music (CODE 12 + 0x261C, 1012B) ******************************/
-/* Added in 3.3: PlayerPRO/MADF/STrk background music driver initialization and playback */
+/****************************** music (CODE 17 + 0x11EA, 1024B) ******************************/
+/* Updated in 5.1.5: inverted musictoggle polarity (0 = stop, 1 = play), CleanDriver on stop */
 void music(short mode, short song)
 {
 	long resp;
@@ -23,16 +23,16 @@ void music(short mode, short song)
 	if (Stopmusic) return;
 	if (nodispose) return;
 
-	if (musictoggle[song] && mode != 0)
+	if (musicplaying && !musictoggle[song])
 	{
-		if (!musicplaying) return;
-		currentplay = 0;
 		musicplaying = FALSE;
 		MADStop();
+		CleanDriver();
 		MADDisposeMusic();
-		MADReset();
+		currentplay = -1;
 		return;
 	}
+	if (musictoggle[song] != 1 && mode != 0) return;
 
 	if (song != 0)
 	{
@@ -50,8 +50,8 @@ void music(short mode, short song)
 	{
 		musicplaying = FALSE;
 		MADStop();
+		CleanDriver();
 		MADDisposeMusic();
-		MADReset();
 	}
 
 	compactResult = CompactMem(0);

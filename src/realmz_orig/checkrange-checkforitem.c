@@ -23,8 +23,9 @@ Boolean checkrange(short body, short targetx, short targety)
 	else return true;
 }
 
-/****************************** checkforitem (CODE 3 + 0x4A26, 274B) *************************/
+/****************************** checkforitem (CODE 3 + 0x3352, 288B) *************************/
 /* Search party (or single character `who`) for item `id`, optionally consuming 1 charge. */
+/* Changed in 5.1.5: records found_item_slot_515, returns 0 if use && charge < 1, uses loaditem_515/dropitem. */
 short checkforitem(short id, short use, short who)
 {
 	short start = 0;
@@ -35,14 +36,14 @@ short checkforitem(short id, short use, short who)
 	for (i = start; i <= end; i++) {
 		for (j = 0; j < c[i].numitems; j++) {
 			if (c[i].items[j].id == id) {
+				found_item_slot_515 = j;
 				if (!use) return i + 1;
-				if (c[i].items[j].charge > 0) {
-					loaditem(id);
-					c[i].items[j].charge--;
-					if (item_weight) c[i].load -= item_weight;
-					if (c[i].items[j].charge == 0 && item_drop) {
-						removeitem(i, id, j, 1);
-					}
+				if (c[i].items[j].charge < 1) return 0;
+				loaditem_515(id);
+				c[i].items[j].charge--;
+				if (item_weight) c[i].load -= item_weight;
+				if (c[i].items[j].charge == 0 && item_drop) {
+					dropitem(i, id, j, 1);
 				}
 				return i + 1;
 			}

@@ -1,6 +1,6 @@
-/* Realmz 4.3.4 -- addcharlist.c */
+/* Realmz 5.1.5 -- addcharlist.c */
 
-/****************************** addcharlist (CODE 8 + 0x2BEC, 230B) **************************/
+/****************************** addcharlist (CODE 8 + 0x4322, 230B) **************************/
 /* Append (name[30], race) into the first empty 32-byte slot of :Character Files:Data CD. */
 void addcharlist(char *name, short race)
 {
@@ -9,7 +9,7 @@ void addcharlist(char *name, short race)
 	char tempname[30];
 	short zero = 0;
 
-	/* Changed in 4.3.4: fallback to w+b if Data CD is missing, scratch2(10) on failure */
+	/* Changed in 5.1.5: fallback to w+b if Data CD is missing, scratch2(10) on failure */
 	if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
 		if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch2(10);
 	}
@@ -28,7 +28,7 @@ void addcharlist(char *name, short race)
 	fclose(fp);
 }
 
-/****************************** deletechar (CODE 8 + 0x2CD2, 328B) ***************************/
+/****************************** deletechar (CODE 8 + 0x3704, 304B) ***************************/
 /* Remove character from :Character Files:Data CD and (if mode == 0) delete character file. */
 void deletechar(name, mode)
 char *name;
@@ -42,7 +42,10 @@ char mode;
 	strcpy(filename, ":Character Files:");
 	strcat(filename, name);
 	if (!mode) remove(filename);
-	if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) scratch(2);
+	/* Changed in 5.1+: fallback to w+b if Data CD is missing, scratch2(10) on failure */
+	if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
+		if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch2(10);
+	}
 	for (t = 0; t < 500; t++) {
 		strcpy(tempname, "");
 		fseek(fp, (long)(t * 32), SEEK_SET);

@@ -1,38 +1,32 @@
-/* Realmz 4.1.2 -- getnumspells.c */
+/* Realmz 5.1.5 -- getnumspells.c */
 
-/********************************** getnumspells (CODE 05 + 0x2C42, 230B) ****/
-/* Rewritten in 4.1.2: compute total spell picks for (caste, level) and return short. */
-short getnumspells(short caste, short level)
+/********************************** getnumspells (CODE 05 + 0x2710, 152B) ****/
+/* Rewritten in 5.1.5 (NEW_515_seg05_2710): loads caste record via load_race_caste_515(0, caste)
+ * and computes total spell picks using caste min-level offsets and characterl.in / characterl.wi. */
+short getnumspells(short spelltype, short caste, short level)
 {
 	short num;
 	short t;
+	short minlvl;
 
 	num = 0;
-	switch (caste) {
-	case 3:
-		if ((unsigned char)characterl.level < 7) return num;
-		level -= 6;
-		if (characterl.wi > 15) num += (characterl.wi - 15) * level;
-		num += level * 2;
-		break;
-	case 6:
+	load_race_caste_515(0, caste);
+	/* caste_rec_515 offsets: 0x7fff4258 (+0x56), 0x7fff425e (+0x5C), 0x7fff4264 (+0x62) */
+	minlvl = *(short *)(caste_rec_515 + 0x5C) +
+	         *(short *)(caste_rec_515 + 0x56) +
+	         *(short *)(caste_rec_515 + 0x62) - 1;
+	level -= minlvl;
+	if (level < 1) return 0;
+
+	if (spelltype < 0 || spelltype != 2) {
 		if (characterl.in > 15) num += (characterl.in - 15) * level;
-		num += level * 3;
-		break;
-	case 7:
+	} else {
 		if (characterl.wi > 15) num += (characterl.wi - 15) * level;
-		num += level * 3;
-		break;
-	case 8:
-		if (characterl.in > 15) num += (characterl.in - 15) * level;
-		num += level * 3;
-		break;
 	}
 
-	if (caste == 3 || caste > 5) {
-		for (t = 1; t < level; t++) {
-			num += t;
-		}
+	num += level * 3;
+	for (t = 1; t < level; t++) {
+		num += t;
 	}
 	return num;
 }

@@ -442,7 +442,7 @@ extern short yesno(); /* question.c */
 #define aboutrealmz shareware
 #define addspells getnumspells
 #define buttonchoice204 buttonchoice
-#define canuse(a, r, cs) (item.caste[(cs)])
+#define canuse canuseitem
 #define cast spellanim
 #define castspell_anim spellanim
 #define center centeronwho
@@ -460,7 +460,7 @@ extern short yesno(); /* question.c */
 #define checkpref_flag openpref
 #define checkpref_path getappname
 #define checkscenario_file openscenario
-#define checksolid(t) twixt((t), land_solid_min, land_solid_max)
+#define checksolid twixt
 #define combaterrors combaterror
 #define compactheap() CompactMem(0)
 #define confirm yesno
@@ -469,7 +469,7 @@ extern short yesno(); /* question.c */
 #define do_enc_macro(a, b, c, d) newland((a), (b), (c), (d), 0)
 #define do_equip swap
 #define do_order order
-#define doreg checkdemo
+#define doreg NEW_515_seg02_3256
 #define draw_dungeon updatewalls
 #define drawbody1(b) drawbody((b), 0, 0)
 #define drawmap UpdateWindow
@@ -483,7 +483,7 @@ extern short yesno(); /* question.c */
 #define fatalerr scratch2
 #define flashmessage5 flashmessage
 #define flee_helper combaterror
-#define gama_fade() fade_gamma(1, 5)
+#define gama_fade fade_gamma
 #define getfilename makepath
 #define getitemicon lookupicon
 #define getitemstr getselection
@@ -589,6 +589,55 @@ extern short yesno(); /* question.c */
 #define strip_done updatechar
 #define disarm_update combatupdate2
 #define MADDriverInitMode MADStubZero
+
+/* Realmz 5.1.5 new cross-segment prototypes & canonical aliases */
+extern short getmovecost_515(); /* new_515_seg09.c */
+extern short popup_strlist(); /* new_515_seg09.c */
+extern short canuseitem(); /* new_515_seg09.c */
+extern short showiteminfo_515(); /* new_515_seg09.c */
+extern short clamp_515(); /* new_515_seg08.c */
+extern void equip_start_items_515(); /* new_515_seg08.c */
+extern void pickrace_515(); /* new_515_seg08.c */
+extern short NEW_515_seg08_36C6(); /* code08_b_segment.c */
+extern short NEW_515_seg02_0C4E(); /* new_515_seg02.c */
+extern short NEW_515_seg02_1348(); /* new_515_seg02.c */
+extern short NEW_515_seg02_3256(); /* new_515_seg02.c */
+extern void NEW_515_seg02_329C(); /* new_515_seg02.c */
+extern short NEW_515_seg02_3320(); /* new_515_seg02.c */
+extern short NEW_515_seg02_3472(); /* new_515_seg02.c */
+extern short NEW_515_seg02_3502(); /* new_515_seg02.c */
+extern short NEW_515_seg02_355C(); /* new_515_seg02.c */
+extern short NEW_515_seg02_35F4(); /* new_515_seg02.c */
+extern short NEW_515_seg02_373A(); /* new_515_seg02.c */
+extern short NEW_515_seg02_388C(); /* new_515_seg02.c */
+extern void NEW_515_seg02_3F00(); /* new_515_seg02.c */
+extern short NEW_515_seg03_2748(); /* new_515_seg03.c */
+extern short NEW_515_seg03_3472(); /* new_515_seg03.c */
+extern short NEW_515_seg03_4598(); /* new_515_seg03.c */
+extern short NEW_515_seg03_4FC4(); /* new_515_seg03.c */
+extern short NEW_515_seg03_506C(); /* new_515_seg03.c */
+extern short NEW_515_seg03_535A(); /* new_515_seg03.c */
+extern void NEW_515_seg06_6478(); /* loadland-loadpixmap.c */
+extern short loadtileset_515(); /* new_515_seg06.c */
+extern short NEW_515_seg14_28A6(); /* new_515_seg14.c */
+#define checkreg_515 NEW_515_seg02_3256
+#define selectmusic NEW_515_seg02_3F00
+#define DialogSignedNum NEW_515_seg02_329C
+#define load_race_caste_515 NEW_515_seg02_355C
+#define loaditem_515 NEW_515_seg06_6478
+#define NEW_515_seg05_2710 getnumspells
+#define NEW_515_seg08_0A96 clamp_515
+#define NEW_515_seg08_0ABC equip_start_items_515
+#define NEW_515_seg08_3F56 plotportrait
+#define NEW_515_seg08_5A9E pickrace_515
+#define NEW_515_seg09_566C getmovecost_515
+#define NEW_515_seg09_5E56 popup_strlist
+#define NEW_515_seg09_6950 canuseitem
+#define NEW_515_seg09_6B16 showiteminfo_515
+#undef getmovecost
+#define getmovecost getmovecost_515
+#define NEW_515_seg06_6798 loadtileset_515
+#define NEW_515_seg11_3E34 viewcharacter
 
 
 #endif /* REALMZ_PROTOTYPES_H */

@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- setupnewgame.c */
-/****************************** initscenario (CODE 9 + 0x12E8, 2748B) ************************/
+/* Realmz 5.1.5 -- setupnewgame.c */
+/****************************** initscenario (CODE 9 + 0x48CC, 2812B) ************************/
 /* Stages fresh scenario map/shop/treasure/encounter files into :Data Files: and resets state */
 void initscenario(void)
 {
@@ -158,6 +158,8 @@ void initscenario(void)
 	getfilename((char *)tempstr);
 	if ((fp1 = fopen(filename, "rb")) == NULL) scratch(189);
 	fread(reclevel, 4, 5, fp1);
+	fread(scen_extra1_515, 20, 1, fp1);
+	fread(scen_extra2_515, 20, 1, fp1);
 	fclose(fp1);
 
 	for (t = 0; t < 128; t++) {
@@ -170,6 +172,7 @@ void initscenario(void)
 	flag_07cc = 1;
 	flag_07c1 = 1;
 	campavail = 1;
+	save_flag_88ec = 0;
 	var_56a6[0] = 0;
 	indung = 0;
 	editon = 0;

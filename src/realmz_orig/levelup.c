@@ -1,132 +1,85 @@
-/* Realmz 4.1.2 -- levelup.c */
+/* Realmz 5.1.5 -- levelup.c */
 
-/****************************** levelup (CODE 06 + 0x2F72, 1802B) ***************************/
-/* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150. */
-/* Changed in 4.1.2: removed addspells() calls and MA lvl-15 regen, simplified stamina/CO bonus, ForeColor after plotportrait. */
+/****************************** levelup (CODE 06 + 0x4C4E, 1412B) ***************************/
+/* Advance `character` by one level. Data-driven in 5.1.5 via load_race_caste_515(). */
 short levelup(character, mode)
 char character;
 char mode;
 {
 	DialogPtr levelup;
-	char tohit, spellpoints, stamina, magres;
+	short tohit, spellpoints, stamina, co_bonus, magres;
+	short i;
+	short *c_cond_lvl;
 
 	if (!mode) sound(3002);
-	/* Added in 3.3: unregistered demo level cap */
 	if (c[character].level > 6) {
-		if (!checkdemo()) {
+		if (!checkreg_515()) {
 			warn(40);
 			return 0;
 		}
 	}
 	c[character].level++;
 	characterl = c[character];
-	spellpoints = tohit = stamina = magres = 0;
+	spellpoints = 0;
 	needupdate = 1;
 
-	/********** award caste-specific bonuses, attacks, and spells **********/
-	switch (characterl.caste) {
-		case 1: /* Fighter */
-			tohit = 5;
-			characterl.missile += Rand(4);
-			characterl.dodge++;
-			characterl.spec[2] += randrange(0, 1);
-			switch (characterl.level) {
-				case 5: characterl.normattacks++; break;
-				case 10: characterl.normattacks++; break;
-				case 15: characterl.normattacks++; break;
-				case 20: characterl.normattacks++; break;
-			}
-			break;
-		case 2: /* Martial Artist */
-			tohit = 4;
-			characterl.missile += Rand(3);
-			characterl.f1ef += 2;
-			characterl.dodge++;
-			characterl.spec[2] += randrange(0, 2);
-			switch (characterl.level) {
-				case 4: characterl.normattacks++; break;
-				case 5:
-					if (characterl.condition[15] > 0) characterl.condition[15] = -1;
-					else characterl.condition[15]--;
-					break;
-				case 7: characterl.normattacks++; break;
-				case 10:
-					if (characterl.condition[14] > 0) characterl.condition[14] = -1;
-					else characterl.condition[14]--;
-					break;
-				case 11: characterl.normattacks++; break;
-				case 15:
-					characterl.normattacks++;
-					break;
-				case 19: characterl.normattacks++; break;
-				case 23: characterl.normattacks++; break;
-			}
-			break;
-		case 3: /* Crusader */
-			tohit = 5;
-			characterl.dodge++;
-			characterl.spec[2] += randrange(0, 1);
-			if (characterl.level > 6) spellpoints = characterl.level + Rand(characterl.wi + 3);
-			switch (characterl.level) {
-				case 6: characterl.normattacks++; break;
-				case 12: characterl.normattacks++; break;
-				case 18: characterl.normattacks++; break;
-				case 24: characterl.normattacks++; break;
-			}
-			break;
-		case 4: /* Archer */
-			tohit = 5;
-			characterl.spec[2] += randrange(0, 1);
-			characterl.dodge++;
-			characterl.missile += Rand(6) + 1;
-			switch (characterl.level) {
-				case 5: characterl.normattacks++; break;
-				case 11: characterl.normattacks++; break;
-				case 17: characterl.normattacks++; break;
-				case 23: characterl.normattacks++; break;
-			}
-			break;
-		case 5: /* Rogue */
-			tohit = 3;
-			characterl.dodge++;
-			characterl.missile += Rand(4);
-			break;
-		case 6: /* Sorcerer */
-			tohit = 2;
-			characterl.missile += Rand(2);
-			spellpoints = characterl.level + Rand(characterl.in + (characterl.wi / 2));
-			break;
-		case 7: /* Priest */
-			tohit = 4;
-			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
-			break;
-		case 8: /* Enchanter */
-			tohit = 3;
-			characterl.missile += Rand(2);
-			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
-			break;
+	load_race_caste_515(c[character].race, c[character].caste);
+
+	characterl.normattacks = *(short *)(caste_rec_515 + 0x104) + *(short *)(race_rec_515 + 0xCC);
+	for (i = 0; i < 10; i++) {
+		if (caste_rec_515[0x1AA + i] != 0 && (char)caste_rec_515[0x1AA + i] <= characterl.level) {
+			characterl.normattacks++;
+		}
 	}
 
+	c_cond_lvl = (short *)(caste_rec_515 + 0x84);
+	for (i = 0; i < 40; i++) {
+		if (c_cond_lvl[i] == characterl.level) {
+			if (characterl.condition[i] < 0) characterl.condition[i]--;
+			else characterl.condition[i] = -1;
+		}
+	}
+
+	if (characterl.normattacks > *(short *)(race_rec_515 + 0xCE) * 2) {
+		characterl.normattacks = *(short *)(race_rec_515 + 0xCE) * 2;
+	}
+
+	tohit = *(short *)(caste_rec_515 + 0xE6);
 	characterl.tohit += tohit;
+	characterl.dodge += *(short *)(caste_rec_515 + 0xE2);
+	characterl.pad6a2 += *(short *)(caste_rec_515 + 0xEE);
+	if (*(short *)(caste_rec_515 + 0xEA) != 0) {
+		characterl.missile += Rand(*(short *)(caste_rec_515 + 0xEA));
+	}
+
+	if (characterl.spellcaste == 1) {
+		if (characterl.level >= *(short *)(caste_rec_515 + 0x56) && characterl.level > 1) {
+			spellpoints = characterl.level + Rand(characterl.in + (characterl.wi / 2));
+		}
+	} else if (characterl.spellcaste == 2) {
+		if (characterl.level >= *(short *)(caste_rec_515 + 0x5C) && characterl.level > 1) {
+			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
+		}
+	} else if (characterl.spellcaste == 3) {
+		if (characterl.level >= *(short *)(caste_rec_515 + 0x62) && characterl.level > 1) {
+			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
+		}
+	}
 	characterl.spellpoints += spellpoints;
 	characterl.spellpointsmax += spellpoints;
 
-	/********** roll stamina gain + Constitution bonuses **********/
-	stamina = 10;
-	if (characterl.caste > 3) stamina = 8;
-	if (characterl.caste > 5) stamina = 6;
-	stamina = Rand(stamina);
-	if (characterl.co > 15) stamina++;
-	if (characterl.co > 16) stamina++;
-	if (characterl.co > 17) stamina++;
-	if (characterl.co > 18 && characterl.caste < 6) {
-		stamina += characterl.co - 18;
+	stamina = Rand(*(short *)(caste_rec_515 + 0xDA));
+	co_bonus = 0;
+	if (characterl.co > 16) {
+		co_bonus = characterl.co - 16;
+		if (co_bonus > *(short *)(caste_rec_515 + 0x102)) {
+			co_bonus = *(short *)(caste_rec_515 + 0x102);
+		}
 	}
-	characterl.stamina += stamina;
-	characterl.staminamax += stamina;
+	characterl.stamina += stamina + co_bonus;
+	characterl.staminamax += stamina + co_bonus;
 
-	/********** roll magic resistance increase **********/
-	if (Rand(100) <= (characterl.wi + characterl.in + characterl.co)) magres++;
+	magres = (Rand(100) <= (characterl.wi + characterl.in + characterl.co)) ? 1 : 0;
 	characterl.magres += magres;
 
 	/********** display level-up summary dialog (DLOG 150) **********/
@@ -146,30 +99,33 @@ char mode;
 		BeginUpdate(levelup);
 		EndUpdate(levelup);
 		GetDItem(levelup, 2, &itemType, &itemHandle, &itemRect);
-		plotportrait(characterl.portrait, itemRect, characterl.caste);
+		plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
 		ForeColor(yellowColor);
 		CtoPstr(characterl.name);
 		DialogStr(4, characterl.name);
 		PtoCstr((StringPtr)characterl.name);
-		DialogNum(5, stamina);
+		DialogNum(5, stamina + co_bonus);
 		DialogNum(6, spellpoints);
 		DialogNum(7, magres);
-		DialogNum(8, 5);
-		if (characterl.normattacks > 8) characterl.normattacks = 8;
+		DialogNum(8, tohit);
+		if (characterl.normattacks > 12) characterl.normattacks = 12;
 		switch (characterl.normattacks) {
-			case 0: DialogStr(9, "0 / 1"); break;
-			case 1: DialogStr(9, "1 / 2"); break;
-			case 2: DialogStr(9, "1 / 1"); break;
-			case 3: DialogStr(9, "3 / 2"); break;
-			case 4: DialogStr(9, "2 / 1"); break;
-			case 5: DialogStr(9, "5 / 2"); break;
-			case 6: DialogStr(9, "3 / 1"); break;
-			case 7: DialogStr(9, "7 / 2"); break;
-			case 8: DialogStr(9, "4 / 1"); break;
+			case 0: DialogStr(9, "0   1"); break;
+			case 1: DialogStr(9, "1   2"); break;
+			case 2: DialogStr(9, "1   1"); break;
+			case 3: DialogStr(9, "3   2"); break;
+			case 4: DialogStr(9, "2   1"); break;
+			case 5: DialogStr(9, "5   2"); break;
+			case 6: DialogStr(9, "3   1"); break;
+			case 7: DialogStr(9, "7   2"); break;
+			case 8: DialogStr(9, "4   1"); break;
+			case 9: DialogStr(9, "9   2"); break;
+			case 10: DialogStr(9, "5   1"); break;
+			case 11: DialogStr(9, "11  2"); break;
+			case 12: DialogStr(9, "6   1"); break;
 		}
 	}
 
-	characterl.dodge++;
 	updatespec(characterl.caste, 0);
 
 	if (!mode) {

@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- clearshoptext.c */
+/* Realmz 5.1.5 -- clearshoptext.c */
 
-/****************************** clearshoptext (CODE 11 + 0x26B0, 108B) ***********************/
-/* Added in 3.3: erases left (0) or right (1) status text strip in shop and positions pen */
+/****************************** clearshoptext (CODE 2 + 0x2AB4, 108B) ***********************/
+/* Updated in 5.1.5: wider erase strips (188px left, 195px right) */
 void clearshoptext(short side)
 {
 	Rect r;
@@ -13,14 +13,14 @@ void clearshoptext(short side)
 	if (!side)
 	{
 		r.left = 68;
-		r.right = r.left + 183;
+		r.right = r.left + 188;
 		EraseRect(&r);
 		MoveTo(71, 449);
 	}
 	else
 	{
 		r.left = 420;
-		r.right = r.left + 183;
+		r.right = r.left + 195;
 		EraseRect(&r);
 		MoveTo(423, 449);
 	}

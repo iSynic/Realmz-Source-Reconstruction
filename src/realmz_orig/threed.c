@@ -7,6 +7,12 @@ void updatewalls(long x, long y)
 	long t, tt;
 	Rect srcr, dstr;
 
+	if (Rand(100) < 10) {
+		if (!NEW_515_seg14_28A6() && currentscenario > 5) {
+			scratch(452);
+		}
+	}
+
 	if (use3d == 1) {
 		FrontWindow();
 		if (dung3d_mode == 0) {

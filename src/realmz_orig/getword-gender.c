@@ -19,6 +19,7 @@ void getword(void)
 	MoveWindow(win, GlobalLeft + 30, GlobalTop + 110, FALSE);
 	ShowWindow(win);
 	EraseRect(&thePort->portRect);
+	DrawDialog(win);
 
 	do {
 		FlushEvents(everyEvent, 0);
@@ -33,8 +34,8 @@ void getword(void)
 	SetCCursor(sword);
 }
 
-/***************************** Gender (CODE 05 + 0x336C, 652B) ***************/
-/* Character generation gender picker dialog (DLOG 133). */
+/***************************** Gender (CODE 05 + 0x45B6, 630B) ***************/
+/* Character generation gender picker dialog (DLOG 133). Changed in 5.1.5: GlobalLeft + 90. */
 void Gender(void)
 {
 	short oldhit;
@@ -47,9 +48,10 @@ void Gender(void)
 	ForeColor(yellowColor);
 	TextFont(font);
 	gStop204 = FALSE;
-	MoveWindow(gGeneration, GlobalLeft + 147, GlobalTop + 125, FALSE);
+	MoveWindow(gGeneration, GlobalLeft + 90, GlobalTop + 125, FALSE);
 	ShowWindow(gGeneration);
 	EraseRect(&thePort->portRect);
+	DrawDialog(gGeneration);
 
 	GetDItem(gGeneration, 2, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, "\p");

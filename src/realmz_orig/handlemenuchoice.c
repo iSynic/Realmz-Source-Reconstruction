@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- handlemenuchoice.c */
+/* Realmz 5.1.5 -- handlemenuchoice.c */
 
-/***************************** HandleMenuChoice (CODE 05 + 0x4D64, 6672B) ****/
+/***************************** HandleMenuChoice (CODE 05 + 0x482C, 7042B) ****/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */
 /* Changed in 4.1.2: Apple case 9/10 help IDs, Music help 1135, Prefs cases 5/6 (editspellnames/editracenames). */
 short HandleMenuChoice(void)
@@ -71,12 +71,16 @@ short HandleMenuChoice(void)
 			return (0);
 		}
 		if (theItem > 7) {
-			if (!track_disable[theItem - 8]) track_disable[theItem - 8] = 1;
-			else track_disable[theItem - 8] = 0;
-		}
-		for (t = 0; t < 10; t++) {
-			if (!track_disable[t]) CheckItem(gMusic, t + 8, TRUE);
-			else CheckItem(gMusic, t + 8, FALSE);
+			/* Updated in 5.1.5: 3-state track mode (0=off, 1=check, 2=diamond) + selectmusic */
+			music_track_mode_515[theItem - 8]++;
+			if (music_track_mode_515[theItem - 8] > 2)
+				music_track_mode_515[theItem - 8] = 0;
+			switch (music_track_mode_515[theItem - 8]) {
+			case 0: SetItemMark(gMusic, theItem, 0); break;
+			case 1: SetItemMark(gMusic, theItem, 19); break;
+			case 2: SetItemMark(gMusic, theItem, 0xD7); break;
+			}
+			NEW_515_seg02_3F00();
 		}
 		break;
 
@@ -122,7 +126,16 @@ short HandleMenuChoice(void)
 			show_help(1133, 129, 0);
 			break;
 		case 10:
-			show_help(1134, 128, 1);
+			show_help(1134, 129, 0);
+			break;
+		case 12:
+			show_help(1136, 128, 0);
+			break;
+		case 13:
+			show_help(1137, 128, 0);
+			break;
+		case 14:
+			show_help(1138, 128, 0);
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
@@ -159,7 +172,7 @@ short HandleMenuChoice(void)
 			SetItemMark(gSound, volume + 2, 0);
 			SetItemMark(gSound, theItem, 19);
 			volume = theItem - 2;
-			SetSoundVol_glue(volume);
+			set_sound_vol(volume);
 			sound(642);
 		} else if (inrange(theItem, 12, 19)) {
 			SetItemMark(gSound, musicvol + 12, 0);
@@ -224,6 +237,33 @@ short HandleMenuChoice(void)
 			} else if (FrontWindow() != background) {
 				updatemain(FALSE, -1);
 			}
+			break;
+		case 7:
+			pref_extra_515 = !pref_extra_515;
+			break;
+		case 15:
+			show_help(1136, 128, 0);
+			break;
+		case 17:
+			show_help(1128, 128, 0);
+			break;
+		case 18:
+			show_help(1130, 129, 0);
+			break;
+		case 19:
+			show_help(1129, 129, 0);
+			break;
+		case 20:
+			show_help(1132, 129, 0);
+			break;
+		case 21:
+			show_help(1131, 129, 0);
+			break;
+		case 22:
+			show_help(1134, 129, 0);
+			break;
+		case 23:
+			show_help(1133, 129, 0);
 			break;
 		}
 		break;
@@ -309,6 +349,7 @@ short HandleMenuChoice(void)
 			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
 			ShowWindow(info2);
 			EraseRect(&thePort->portRect);
+			DrawDialog(info2);
 
 			temppartyx = partyx;
 			temppartyy = partyy;
@@ -519,8 +560,11 @@ short HandleMenuChoice(void)
 			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
 			ShowWindow(info2);
 			GetIndString(tempstr, 3, 1);
-			makepath("Data MD");
-			if ((fp = fopen(filename, "rb")) == NULL) scratch(200);
+			makepath("Data SD2");
+			if ((fp = fopen(filename, "r")) == NULL) {
+				flashmessage((StringPtr)"\pCould not open the Journal File.  Sorry.", 50, 50, 0, 5000);
+				goto blownotes;
+			}
 			fseek(fp, abs(journal_idx) * 256L, SEEK_SET);
 			fread(tempstr, 256, 1, fp);
 			DialogStr(2, tempstr);
@@ -626,6 +670,14 @@ short HandleMenuChoice(void)
 			partyloss(0);
 			break;
 
+		case 17: /* Install Scenario (5.1.5) */
+			NEW_515_seg02_0C4E(1);
+			break;
+
+		case 18: /* Uninstall Scenario (5.1.5) */
+			NEW_515_seg02_0C4E(0);
+			break;
+
 		default: /* Select Scenario */
 			if (FrontWindow() != background) {
 				SetPort(look);
@@ -637,7 +689,7 @@ short HandleMenuChoice(void)
 				PtoCstr(tempstr);
 				strcpy(filename, (char *)tempstr);
 			}
-			if (doreg()) {
+			if (checkreg_515()) {
 				CheckItem(gGame, currentscenario, FALSE);
 				CheckItem(gGame, theItem, TRUE);
 				currentscenario = theItem;

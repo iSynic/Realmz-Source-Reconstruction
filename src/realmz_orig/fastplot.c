@@ -1,12 +1,11 @@
-/* Realmz 3.3 -- fastplot.c */
-/********************************* fastplot (CODE 05 + 0x17C4, 344B) *********/
-/* Changed in 3.3: added 5th param (set) for second tile sheet and >999 wrap. */
-short fastplot(id, destrect, mode, where, set)
+/* Realmz 5.1.5 -- fastplot.c */
+/********************************* fastplot (CODE 05 + 0x12D6, 232B) *********/
+/* Changed in 5.1.5: removed 5th param (set / gthePixels2); always draws from gthePixels. */
+short fastplot(id, destrect, mode, where)
 short id;
 Rect destrect;
 char mode;
 char where;
-char set;
 {
 	if (id < 0) return (0);
 	SetPort(look);
@@ -21,20 +20,9 @@ char set;
 	itemRect.right = itemRect.left + 32;
 	itemRect.bottom = itemRect.top + 32;
 
-	switch (set) {
-	case 0:
-		if (!where) {
-			CopyBits((BitMap *)*gthePixels, &look->portBits, &itemRect, &destrect, mode, 0L);
-		} else if (where == 1) {
-			CopyBits((BitMap *)*gthePixels, *gbuff, &itemRect, &destrect, mode, 0L);
-		}
-		break;
-	case 1:
-		if (!where) {
-			CopyBits((BitMap *)*gthePixels2, &look->portBits, &itemRect, &destrect, mode, 0L);
-		} else if (where == 1) {
-			CopyBits((BitMap *)*gthePixels2, *gbuff, &itemRect, &destrect, mode, 0L);
-		}
-		break;
+	if (!where) {
+		CopyBits((BitMap *)*gthePixels, &look->portBits, &itemRect, &destrect, mode, 0L);
+	} else if (where == 1) {
+		CopyBits((BitMap *)*gthePixels, *gbuff, &itemRect, &destrect, mode, 0L);
 	}
 }

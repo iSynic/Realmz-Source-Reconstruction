@@ -16,14 +16,11 @@ char play;
 		return 0;
 	}
 	reply = false;
-	loaditem(c[character].items[itemnum].id);
+	loaditem_515(c[character].items[itemnum].id);
 	item.type = holdtype = abs(item.type);
 	if ((incombat) && (c[character].condition[25])) play = false;
-	if (!item.race[c[character].race]) {
-		if (play) warn(30);
-		goto out;
-	}
-	if (!item.caste[c[character].caste]) {
+	/* Changed in 5.1.5: unified race/caste usability check via canuseitem */
+	if (!canuseitem(c[character].items[itemnum].id, c[character].race, c[character].caste)) {
 		if (play) warn(29);
 		goto out;
 	}
@@ -32,7 +29,7 @@ char play;
 		for (t = 0; t <= charnum; t++) {
 			if (t != character) {
 				if (checkforitem(item.itemid, false, t)) {
-					if (play) warn(79);
+					if (play) warn(116);
 					goto out;
 				}
 			}
@@ -46,14 +43,14 @@ char play;
 		if (c[character].armor[item.type]) {
 			correct = false;
 			for (t = 0; t <= c[character].numitems; t++) {
-				loaditem(c[character].items[t].id);
+				loaditem_515(c[character].items[t].id);
 				if ((abs(item.type) == holdtype) && (c[character].items[t].equip)) correct = true;
 			}
 			if (correct) {
 				if (play) warn(9);
 				goto out;
 			} else {
-				loaditem(c[character].items[itemnum].id);
+				loaditem_515(c[character].items[itemnum].id);
 				item.type = holdtype = abs(item.type);
 				c[character].armor[item.type] = 0;
 				if (item.nohands) c[character].nohands = 0;
@@ -117,10 +114,15 @@ char play;
 	}
 	if (reply) {
 		c[character].items[itemnum].equip = true;
+		/* Added in 5.1.5: cursed item auto-identifies and warns */
+		if (item.pad1a[3]) {
+			c[character].items[itemnum].ident = true;
+			warn(7);
+		}
 		characterr = c[character];
 		c[character].magst += item.st;
-		/* Changed in 4.1.2: clamp unsigned AC at 0 */
-		if ((short)(item.ac + (unsigned char)c[character].ac) < 0)
+		/* Changed in 5.1.5: signed short AC clamped at 0 */
+		if ((short)(item.ac + c[character].ac) < 0)
 			c[character].ac = 0;
 		else
 			c[character].ac += item.ac;
@@ -129,9 +131,11 @@ char play;
 		c[character].spellpointsmax += item.spellpoints;
 		c[character].spellpoints += item.spellpoints;
 		c[character].damage += item.damage;
+		if (c[character].damage > 110) c[character].damage = 110;
 		c[character].movebonus += item.movement;
 		movecalc(character);
 		if ((item.sp1 > 59) && (item.sp1 < 100)) c[character].condition[item.sp2] = 0;
+		if (item.sp1 == 122) c[character].attackbonus += item.sp2;
 		if ((item.sp1 > 19) && (item.sp1 < 60)) {
 			if (c[character].condition[item.sp1 - 20] > -1) c[character].condition[item.sp1 - 20] = 0;
 			c[character].condition[item.sp1 - 20] += item.sp2;
@@ -139,12 +143,12 @@ char play;
 		if (item.sp3) {
 			if (item.sp3 < 0) c[character].special[abs(item.sp3) - 1] += item.sp5;
 			else if (item.sp3 < 16) c[character].spec[item.sp3 - 1] += item.sp5;
-			else partycondition[item.sp3 - 30] -= item.sp5;
+			else partycondition[item.sp3 - 30] -= abs(item.sp5);
 		}
 		if (item.sp4) {
 			if (item.sp4 < 0) c[character].special[abs(item.sp4) - 1] += item.sp5;
 			else if (item.sp4 < 16) c[character].spec[item.sp4 - 1] += item.sp5;
-			else partycondition[item.sp4 - 30] -= item.sp5;
+			else partycondition[item.sp4 - 30] -= abs(item.sp5);
 		}
 	}
 	if (reply) if ((item.sound) && (play)) sound(600 + item.sound);

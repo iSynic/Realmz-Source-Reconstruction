@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- moveicon.c */
-/****************************** moveicon (0xA007034C, 5760B) ***************************/
+/* Realmz 5.1.5 -- moveicon.c */
+/****************************** moveicon (0xA007036C, 5708B) ***************************/
 /* Handles drag-and-drop and shift-click item transfers between shop and party inventories. */
 short moveicon(void)
 {
@@ -41,7 +41,7 @@ short moveicon(void)
 		}
 	}
 
-	loaditem(tempid);
+	loaditem_515(tempid);
 	item.pad1a[1] = abs(item.pad1a[1]);
 	charge2 = item.pad1a[2];
 
@@ -115,33 +115,27 @@ short moveicon(void)
 
 	if (point.h <= 320) {
 		if (cr != -1) {
-			if (!item.race[characterr.race - 1]) prob = 1;
-			if (!item.caste[characterr.caste - 1]) prob = 1;
+			if (!canuseitem(-1, characterr.race, characterr.caste)) prob = 1;
 		}
 	} else {
-		if (!item.race[characterl.race - 1]) prob = 1;
-		if (!item.caste[characterl.caste - 1]) prob = 1;
+		if (!canuseitem(-1, characterl.race, characterl.caste)) prob = 1;
 	}
 
 	if (BitAnd(gTheEvent.modifiers, optionKey)) {
 		ShowCursor();
-		if ((point.h > 320) && (cr == -1))
+		if ((point.h > 320) && (cr == -1)) {
+			charselectnew = cl;
 			showiteminfo(item.itemid, identified, item.pad1a[2], 1);
-		else
-			showiteminfo(item.itemid, identified, item.pad1a[2], 0);
-		SetPort(gshop);
-		/* Changed in 4.1.2: restore shopbgpat before/after Showitems, set TextMode(1), guard eraseshopstats */
-		BackPixPat(shopbgpat);
-		Showitems(2);
-		BackPixPat(shopbgpat);
-		TextSize(16);
-		ForeColor(yellowColor);
-		eraseshopname(0);
-		TextMode(1);
-		CtoPstr(c[cl].name);
-		DrawString((StringPtr)c[cl].name);
-		PtoCstr((unsigned char *)c[cl].name);
-		if (cr == -1) eraseshopstats(1);
+		} else if (point.h <= 320) {
+			charselectnew = cl;
+			temp = GetCtlValue(charitemsvert) + gshopitem - 1;
+			showiteminfo(item.itemid, identified, item.pad1a[2], characterl.items[temp].equip);
+		} else {
+			charselectnew = cr;
+			temp = GetCtlValue(shopitemsvert) + gshopitem - 1;
+			showiteminfo(item.itemid, identified, item.pad1a[2], characterr.items[temp].equip);
+		}
+		openshop(1);
 		return 0;
 	}
 

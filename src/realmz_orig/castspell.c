@@ -69,7 +69,7 @@ redraw_all:
 	}
 
 	GetDItem(spellwindow, 49, &itemType, &itemHandle, &itemRect);
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
 	ForeColor(yellowColor);
 
 	light.top = -50;
@@ -88,8 +88,8 @@ redraw_all:
 	BeginUpdate(spellwindow);
 	EndUpdate(spellwindow);
 
-	tempcaste = c[charselectnew].caste;
-	if (tempcaste == 3) tempcaste = 7;
+	/* Changed in 5.1.5: use 1-based c[].spellcaste directly */
+	tempcaste = c[charselectnew].spellcaste;
 
 	if (defaultspell) {
 		if (!fromquick) {
@@ -105,11 +105,11 @@ redraw_all:
 		GetDItem(spellwindow, 29 + powerlevel, &itemType, &itemHandle, &buttonrect);
 		downbutton(0);
 
-		if ((castnum > -1) || (lastcaste != tempcaste)) {
+		if ((castnum > -1) || (lastcaste != tempcaste - 1)) {
 			if (castnum > -1) SetPort(spellwindow);
 			showspelllist();
 			if (castnum > -1) {
-				loadspell(tempcaste - 6, castlevel, castnum);
+				loadspell(tempcaste - 1, castlevel, castnum);
 				GetDItem(spellwindow, 17, &itemType, &itemHandle, &light);
 
 				light.top += 17 * castnum + 1;
@@ -154,10 +154,7 @@ redraw_all:
 		TextFont(font);
 		BackPixPat(gBackPixPat);
 		ForeColor(yellowColor);
-		if (c[charselectnew].caste == 3)
-			GetIndString(tempstr, -(castlevel + 2000), castnum + 1);
-		else
-			GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 5) * 1000), castnum + 1);
+		GetIndString(tempstr, -(castlevel + tempcaste * 1000), castnum + 1);
 		GetDItem(spellhelp, 2, &itemType, &itemHandle, &itemRect);
 		MoveWindow(spellhelp, winx_a4c8 - 1, winy_a4c6 + 321, false);
 		ShowWindow(spellhelp);
@@ -188,13 +185,12 @@ eventloop:
 	}
 
 	GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &buttonrect);
-	tempcaste = c[charselectnew].caste;
-	if (tempcaste == 3) tempcaste = 7;
+	tempcaste = c[charselectnew].spellcaste;
 
 	if (itemHit == 37) {
 do_cast:
 		GetDItem(spellwindow, 37, &itemType, &itemHandle, &buttonrect);
-		loadspell(tempcaste - 6, castlevel, castnum);
+		loadspell(tempcaste - 1, castlevel, castnum);
 		if (castnum == -1) {
 			warn(12);
 			GetDItem(spellwindow, 37, &itemType, &itemHandle, &buttonrect);
@@ -223,7 +219,7 @@ do_cast:
 			DrawDialog(spellwindow);
 			goto redraw_all;
 		}
-		castcaste = tempcaste - 6;
+		castcaste = tempcaste - 1;
 		goto out;
 	}
 
@@ -261,7 +257,7 @@ do_cancel:
 		GetDItem(spellwindow, 55, &itemType, &itemHandle, &itemRect);
 		pict(154, itemRect);
 		GetDItem(spellwindow, 49, &itemType, &itemHandle, &itemRect);
-		plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+		plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
 		ForeColor(yellowColor);
 		CtoPstr(c[charselectnew].name);
 		DialogStr(43, (StringPtr)c[charselectnew].name);
@@ -379,18 +375,16 @@ do_spell:
 				buttonrect.left -= 2;
 				buttonrect.right += 2;
 				buttonrect.top--;
-				loadspell(tempcaste - 6, castlevel, itemHit - 1);
+				loadspell(tempcaste - 1, castlevel, itemHit - 1);
 				if (showspellhelp_a4a8 && spellhelp) {
-					if (c[charselectnew].caste == 3)
-						GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 1) * 1000), itemHit);
-					else
-						GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 5) * 1000), itemHit);
+					GetIndString(tempstr, -(castlevel + c[charselectnew].spellcaste * 1000), itemHit);
 					GetDItem(spellhelp, 2, &itemType, &itemHandle, &itemRect);
 					SetIText(itemHandle, tempstr);
 				}
 				if (((incombat_s) && (spellinfo[28])) || ((!incombat_s) && (spellinfo[29])) ||
 					(scribing_s == 2) || (encountflag)) {
-					sound(141);
+					if (!auto_sel) sound(141);
+					auto_sel = 0;
 					GetDItem(spellwindow, castnum + 1, &itemType, &itemHandle, &itemRect);
 					GetIText(itemHandle, tempstr);
 					if (oldred) RGBForeColor(&greycolor);
@@ -408,7 +402,7 @@ do_spell:
 					ForeColor(yellowColor);
 					DrawPicture(picLightGreen, &light);
 					RGBForeColor(&cyancolor);
-					GetIndString(tempstr, 1000 * (tempcaste - 5) + castlevel, itemHit);
+					GetIndString(tempstr, 1000 * tempcaste + castlevel, itemHit);
 					DialogStr(itemHit, tempstr);
 					ForeColor(yellowColor);
 					DialogNum(41, abs(spellinfo[10] * scribing_s));
@@ -499,7 +493,7 @@ handle_key:
 	if (quickslot_b) {
 		if (BitAnd(gTheEvent.modifiers, cmdKey)) {
 			sound(144);
-			castcaste = tempcaste - 6;
+			castcaste = tempcaste - 1;
 			quickspells[charselectnew][quickslot_b].caste = castcaste;
 			quickspells[charselectnew][quickslot_b].level = castlevel;
 			quickspells[charselectnew][quickslot_b].num = castnum;
@@ -561,5 +555,14 @@ out:
 	}
 	if (spellhelp) DisposDialog(spellhelp);
 	spellwindow = 0L;
+	if (castcaste * 1000 + castlevel * 100 + 1101 + castnum < 1101) {
+		last_cast_flag_515 = 0;
+	} else {
+		last_cast_flag_515 = 1;
+		if (incombat_s) {
+			c[charup].stat_spellscast++;
+			c[charup].spells_cast_round++;
+		}
+	}
 	return (castcaste * 1000 + castlevel * 100 + 1101 + castnum);
 }

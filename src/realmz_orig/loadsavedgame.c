@@ -44,15 +44,16 @@ char *destname;
 	}
 }
 
-/* Realmz 4.1.2 -- loadsavedgame_seg06.c */
+/* Realmz 5.1.5 -- loadsavedgame_seg06.c */
 
-/****************************** loadsavedgame (CODE 06 + 0x367C, 4196B) **********************/
+/****************************** loadsavedgame (CODE 06 + 0x51D2, 4318B) **********************/
 /* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */
-/* Changed in 4.1.2: calls convertchars() after loading saved game. */
+/* Changed in 5.1.5: 0x1470 c[6] first, 4 new save blocks + position checksum, 20 maps, 14 opts. */
 short loadsavedgame(void)
 {
 	FILE *fp = NULL, *op = NULL;
 	long serial = 0;
+	long checksum = 0;
 	WindowPtr splash = 0L;
 	PicHandle picturehandle;
 	short choice, t;
@@ -121,15 +122,15 @@ short loadsavedgame(void)
 		return 0;
 	}
 
+	moneypool[2] = moneypool[1] = moneypool[0] = 0;
+	fread(c, 0x1470, 1, fp);
 	fread(&currentscenario, 2, 13, fp);
 	fread(&percent, 4, 2, fp);
-	fread(&deltax, 1, 240, fp);
+	fread(&deltax, 1, 0x1BE, fp);
 	fread(&x, 4, 19, fp);
 	fread(&tyme, 18, 1, fp);
-	fread(c, 0xC30, 1, fp);
-	/* Changed in 3.3: expanded Data I1 state blocks */
 	fread(extra_save33, 1, 30, fp);
-	fread(save_extra2, 0x4EC, 1, fp);
+	fread(save_extra2, 0x1068, 1, fp);
 	fread(save_extra3, 2, 2, fp);
 	fread(&serial, 4, 1, fp);
 	fread(&save_flag_c1, 1, 1, fp);
@@ -137,33 +138,33 @@ short loadsavedgame(void)
 	fread(char_extra6, 6, 1, fp);
 	fread(char_extra_1e0, 0x1E0, 1, fp);
 	fread(save_buf_3000, 3000, 1, fp);
-
-	if (reg_flag == 'B') {
-		if (!fread(reg_name_buf, 0x28, 1, fp)) {
-			if (showing) flashmessage("", 25, 350, -1, 0);
-			showing = 0;
-			warn(125);
-			if (!registergame(1)) quitgame(0);
-		} else {
-			strcpy(reg_name_cur, reg_name_buf);
-			checkpiratename(0);
-		}
-	}
-	if (reg_override) reg_serial = serial;
-	if (serial != reg_serial && reg_flag == 'B') {
-		warn(110);
-		quitgame(0);
-	}
+	fread(save_block_88ec, 2, 10, fp);
+	fread(save_block_4442, 0x438, 1, fp);
+	fread(save_block_487a, 12, 1, fp);
+	fread(save_block_7f04, 0x28, 1, fp);
+	fread(&checksum, 4, 1, fp);
 	fclose(fp);
 
-	for (t = 0; t < 11; t++) {
-		if (!save_opts[t]) CheckItem(gOptionsMenu, t + 8, 1);
-		else CheckItem(gOptionsMenu, t + 8, 0);
+	if ((landlevel + floory + floorx + partyy + partyx + looky + lookx) != checksum) {
+		scratch2(6);
+	}
+	GetNextEvent(everyEvent, &gTheEvent);
+
+	if (!checkreg_515()) {
+		for (t = 0; t <= charnum; t++) {
+			if (c[t].level > 7) scratch(456);
+		}
+	}
+
+	for (t = 0; t < 14; t++) {
+		if (save_opts[t] == 0) SetItemMark(gOptionsMenu, t + 8, 0);
+		else if (save_opts[t] == 1) SetItemMark(gOptionsMenu, t + 8, 0x13);
+		else if (save_opts[t] == 2) SetItemMark(gOptionsMenu, t + 8, -41);
 	}
 
 	viewtype = 1;
 
-	if (!checkdemo() && currentscenario > 5) {
+	if (!checkreg_515() && currentscenario > 5) {
 		CheckItem(gGame, 5, 1);
 		currentscenario = 5;
 		strcpy(scenarioname, ":Scenarios:City of Bywater:");
@@ -268,30 +269,33 @@ short loadsavedgame(void)
 
 	strcpy(fname, hold);
 	strcat(fname, "Data D1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(80);
-	if ((op = fopen(":Data Files:DN", "w+b")) == NULL) scratch(81);
-	while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
-		if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(82);
-	}
-	fclose(op);
-	fclose(fp);
+	if ((fp = fopen(fname, "rb")) == NULL) {
+		warn(129);
+	} else {
+		if ((op = fopen(":Data Files:DN", "w+b")) == NULL) scratch(81);
+		while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
+			if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(82);
+		}
+		fclose(op);
+		fclose(fp);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data C1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(83);
-	if ((op = fopen(":Data Files:WN", "w+b")) == NULL) scratch(84);
-	while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
-		if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(85);
+		strcpy(fname, hold);
+		strcat(fname, "Data C1");
+		if ((fp = fopen(fname, "rb")) == NULL) scratch(83);
+		if ((op = fopen(":Data Files:WN", "w+b")) == NULL) scratch(84);
+		while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
+			if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(85);
+		}
+		fclose(op);
+		fclose(fp);
 	}
-	fclose(op);
-	fclose(fp);
 
 	t = 0;
 	strcpy(fname, hold);
 	strcat(fname, "Data B1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(86);
 	if ((op = fopen(":Data Files:CD", "w+b")) == NULL) scratch(87);
-	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 10) {
+	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 20) {
 		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
@@ -307,7 +311,7 @@ short loadsavedgame(void)
 	strcat(fname, "Data A1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(91);
 	if ((op = fopen(":Data Files:CL", "w+b")) == NULL) scratch(92);
-	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 10) {
+	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 20) {
 		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
@@ -352,7 +356,7 @@ short loadsavedgame(void)
 	} else {
 		if (showing) flashmessage("", 25, 350, -1, 0);
 	}
-	convertchars();
+	NEW_515_seg02_35F4();
 	if (splash) DisposeWindow(splash);
 	return 1;
 }

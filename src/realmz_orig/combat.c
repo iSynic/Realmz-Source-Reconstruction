@@ -29,7 +29,7 @@ void combat(short suprise, short mode)
 	fp = fopen(filename, "rb");
 	if (fp == NULL) scratch(7);
 	fseek(fp, abs(battlenum) * 0x15aL, 0);
-	fread(&battle, sizeof(BattleRecord), 1, fp);
+	fread(&battle, 0x15a, 1, fp);
 	fclose(fp);
 
 	if (battle.messagebefore) textbox(-1, battle.messagebefore, 0, 0, 0);
@@ -37,7 +37,7 @@ void combat(short suprise, short mode)
 	incombat_s = combatround = 1;
 
 	for (t = 0; t <= charnum; t++) {
-		if (c[t].stamina < 1) updatepictbox(t, 1);
+		if (c[t].stamina < 1) updatepictbox(t, 1, 0);
 	}
 
 	switch (suprise) {
@@ -51,13 +51,6 @@ void combat(short suprise, short mode)
 
 	if (!indung) saveland(landlevel);
 	else saveland(dunglevel);
-
-	/* Changed in 3.3: added case 4 for new terrain pixmap */
-	switch (randlevel.landlook) {
-		case 4: loadpixmap(4); break;
-		case 3: loadpixmap(2); break;
-		default: loadpixmap(1); break;
-	}
 
 	sound(10049);
 	updatefat(0, 0, 1);
@@ -106,7 +99,7 @@ void combat(short suprise, short mode)
 			if (Rand(100) <= monster[monsterup].attacks[5][2]) {
 				if (!checkforenemy(1)) {
 					monster[monsterup].weapon = monster[monsterup].items[1];
-					loaditem(monster[monsterup].weapon);
+					loaditem_515(monster[monsterup].weapon);
 					loadspell2(item.sp2);
 					goto missle;
 				} else {
@@ -157,7 +150,6 @@ good:
 						combatupdate2(monsterup + 10);
 						showspellinfo();
 						monster[monsterup].pad4_a = 0;
-						*(short *)(monster[monsterup].pad2b + 6 + spellpick * 2) = 0;
 						resolvespell();
 					} else if (spellinfo[23] == 10) {
 						for (t = 0; t <= charnum; t++) {
@@ -170,7 +162,6 @@ good:
 						combatupdate2(monsterup + 10);
 						showspellinfo();
 						monster[monsterup].pad4_a = 0;
-						*(short *)(monster[monsterup].pad2b + 6 + spellpick * 2) = 0;
 						resolvespell();
 					} else {
 missle:
@@ -275,8 +266,6 @@ nexttar:
 						if (spellinfo[27] == 9) {
 							finddxdy(monsterup + 10, target[0][0]);
 							powerlevel = 1;
-						} else {
-							*(short *)(monster[monsterup].pad2b + 6 + spellpick * 2) = 0;
 						}
 						showtargets(0);
 						showspellinfo();
@@ -297,38 +286,68 @@ domove:
 			}
 
 startmove:
-			if (numenemy - killmon < 1) goto endmonturn;
-			while (monster[monsterup].movement > 0 &&
-			       monster[monsterup].attacknum < monster[monsterup].pad2a_0[6] + monster[monsterup].pad6_a5[0] &&
-			       !monster[monsterup].condition[1]) {
+			{
+				short scanidx = 0;
+				Boolean scanning;
+				short tx, ty;
+
 				if (numenemy - killmon < 1) goto endmonturn;
-				if (monster[monsterup].target == -1 ||
-				    (monster[monsterup].target < 9 && (!c[monster[monsterup].target].inbattle || monster[monsterup].traiter == c[monster[monsterup].target].traiter)) ||
-				    (monster[monsterup].target > 9 && (monster[monsterup].traiter == monster[monster[monsterup].target - 10].traiter || monster[monster[monsterup].target - 10].stamina < 1))) {
+				while (monster[monsterup].movement > 0 &&
+				       monster[monsterup].attacknum < monster[monsterup].pad2a_0[6] + monster[monsterup].pad6_a5[0] &&
+				       !monster[monsterup].condition[1]) {
+					scanning = false;
+					if (numenemy - killmon < 1) goto endmonturn;
+					if (monster[monsterup].target == -1 ||
+					    (monster[monsterup].target < 9 && (!c[monster[monsterup].target].inbattle || monster[monsterup].traiter == c[monster[monsterup].target].traiter)) ||
+					    (monster[monsterup].target > 9 && (monster[monsterup].traiter == monster[monster[monsterup].target - 10].traiter || monster[monster[monsterup].target - 10].stamina < 1))) {
 picktarget:
-					temp = Rand(10 + nummon) - 1;
-					if (temp > charnum && temp < 10) goto picktarget;
-					if (temp > 9) {
-						if (monster[monsterup].traiter != monster[temp - 10].traiter && monster[temp - 10].stamina > 0) goto gottarget;
-						goto picktarget;
-					}
-					if (monster[monsterup].traiter == c[temp].traiter || !c[temp].inbattle) goto picktarget;
+						if (!scanning) temp = Rand(10 + nummon) - 1;
+checktarget:
+						if (temp > charnum && temp < 10) {
+							if (scanning) { monster[monsterup].target = (char)scanidx; temp = scanidx++; }
+							goto picktarget;
+						}
+						if (temp > 9) {
+							if (monster[monsterup].traiter != monster[temp - 10].traiter && monster[temp - 10].stamina > 0) goto gottarget;
+							if (scanning) { monster[monsterup].target = (char)scanidx; temp = scanidx++; }
+							goto picktarget;
+						}
+						if (monster[monsterup].traiter == c[temp].traiter || !c[temp].inbattle) {
+							if (scanning) { monster[monsterup].target = (char)scanidx; temp = scanidx++; }
+							goto picktarget;
+						}
 gottarget:
-					monster[monsterup].target = temp;
-				}
-				if (!movemonster()) {
+						monster[monsterup].target = temp;
+					}
+					if (monster[monsterup].target < 10) {
+						tx = pos[(short)monster[monsterup].target][0];
+						ty = pos[(short)monster[monsterup].target][1];
+					} else {
+						tx = monpos[(short)monster[monsterup].target - 10][0];
+						ty = monpos[(short)monster[monsterup].target - 10][1];
+					}
+					if (!cansee(monpos[monsterup][0], monpos[monsterup][1], tx, ty) && scanidx <= 109) {
+						monster[monsterup].target = (char)scanidx;
+						temp = scanidx++;
+						scanning = true;
+						if (scanidx > 110) monster[monsterup].target = -1;
+						goto checktarget;
+					}
+					if (monster[monsterup].target > 100) monster[monsterup].target = -1;
+					if (!movemonster()) {
+						checkforenemy(0);
+						if (monstercasting > 1 || !monster[monsterup].attacks[4][3] || monstercastblock) goto endmonturn;
+						monstercasting += 2;
+						monster[monsterup].movement = 0;
+						if (monster[monsterup].pad4_c || monster[monsterup].condition[5] ||
+						    monster[monsterup].condition[29] || monster[monsterup].condition[39] ||
+						    monster[monsterup].condition[1]) goto endmonturn;
+						goto tryspell;
+					}
+					if (monster[monsterup].condition[1]) goto endmonturn;
 					checkforenemy(0);
-					if (monstercasting > 1 || !monster[monsterup].attacks[4][3] || monstercastblock) goto endmonturn;
-					monstercasting += 2;
-					monster[monsterup].movement = 0;
-					if (monster[monsterup].pad4_c || monster[monsterup].condition[5] ||
-					    monster[monsterup].condition[29] || monster[monsterup].condition[39] ||
-					    monster[monsterup].condition[1]) goto endmonturn;
-					goto tryspell;
+					combatupdate(q[lightthresh]);
 				}
-				if (monster[monsterup].condition[1]) goto endmonturn;
-				checkforenemy(0);
-				combatupdate(q[lightthresh]);
 			}
 			if (monster[monsterup].condition[0]) checkforenemy(0);
 			if (monstercasting > 1 || !monster[monsterup].attacks[4][3] || monstercastblock) goto endmonturn;
@@ -586,7 +605,7 @@ gotkey:
 								for (t = 0; t <= charnum; t++) {
 									if (track[t]) {
 										c[t].bleeding = 0;
-										updatepictbox(t, 1);
+										updatepictbox(t, 1, 0);
 									}
 								}
 								getup(0);
@@ -687,11 +706,12 @@ gotkey:
 							} else if (!c[charup].condition[1] && !c[charup].traiter &&
 							           !c[charup].condition[29] && !c[charup].condition[2] &&
 							           !c[charup].condition[6]) {
-								if (choice2(5, 6)) {
+								if (pickclass("\pEmbrace Cowardice", "\pStay and Fight") == 2) {
 									bodyground(charup, 0);
 									bodyfield(charup);
 									pos[charup][0] = pos[charup][1] = c[charup].position = q[lightthresh] = -1;
 									c[charup].inbattle = 0;
+									c[charup].stat_s12 += 200;
 									updatelight(charup, 0);
 									party_fled = 0;
 									for (t = 0; t <= charnum; t++) {
@@ -747,11 +767,15 @@ gotkey:
 
 					/* Added in 3.3: quick-spell hotkey dispatch (1-0) */
 					if (quickspell) {
-						castcaste = quickspells[charup][quickspell].caste;
-						castlevel = quickspells[charup][quickspell].level;
-						castnum = quickspells[charup][quickspell].num;
-						powerlevel = quickspells[charup][quickspell].power;
-						loadspell(castcaste, castlevel, castnum);
+						if (charup < 6) {
+							castcaste = quickspells[charup][quickspell].caste;
+							castlevel = quickspells[charup][quickspell].level;
+							castnum = quickspells[charup][quickspell].num;
+							powerlevel = quickspells[charup][quickspell].power;
+							loadspell(castcaste, castlevel, castnum);
+							c[charup].stat_spellscast++;
+							last_cast_flag_515 = 1;
+						}
 						if (!BitAnd(gTheEvent.modifiers, 0x0100)) {
 							SetPort(mainwin);
 							MoveTo(330, 315);

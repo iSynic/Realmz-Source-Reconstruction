@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- change.c */
+/* Realmz 5.1.5 -- change.c */
 
-/****************************** change (CODE 3 + 0x32F4, 1070B) ******************************/
+/****************************** change (CODE 3 + 0x1980, 1072B) ******************************/
 /* Switch left/right character portraits and item scroll lists in the shop/trade window. */
 void change(short play, short mode)
 {
@@ -25,10 +25,9 @@ void change(short play, short mode)
 		if (!mode) {
 			SetCtlMax(shopitemsvert, 0);
 			SetCtlValue(shopitemsvert, 0);
-			/* Changed in 3.3: use TextSize/TextMode + show_shop_name_pos */
 			TextSize(16);
 			TextMode(srcOr);
-			show_shop_name_pos(1, 1);
+			show_shop_name_pos(1);
 			ForeColor(yellowColor);
 			if (cr == -1) {
 				SetCtlMax(shopitemsvert, 191);
@@ -47,7 +46,7 @@ void change(short play, short mode)
 			shop_s = 0;
 			shade = (**rightcharacter).contrlRect;
 			pict(0, shade);
-			plotportrait(characterr.portrait, chr, characterr.caste);
+			plotportrait(characterr.portrait, chr, characterr.caste, cr);
 			if (characterr.stamina < 1) ploticon3(2019, shade);
 			if (characterr.stamina < -9) ploticon3(2015, chr);
 			if (characterr.numitems > 9) SetCtlMax(shopitemsvert, characterr.numitems - 9);
@@ -57,7 +56,14 @@ void change(short play, short mode)
 		chr.right = chr.left + 32;
 		shade = (**leftcharacter).contrlRect;
 		pict(0, shade);
-		plotportrait(characterl.portrait, chr, characterl.caste);
+		TextSize(16);
+		TextMode(srcOr);
+		show_shop_name_pos(0);
+		ForeColor(yellowColor);
+		CtoPstr(characterl.name);
+		DrawString((StringPtr)characterl.name);
+		PtoCstr((StringPtr)characterl.name);
+		plotportrait(characterl.portrait, chr, characterl.caste, cl);
 		if (characterl.stamina < 1) ploticon3(2019, shade);
 		if (characterl.stamina < -9) ploticon3(2015, chr);
 		if (!mode) {
@@ -71,12 +77,6 @@ void change(short play, short mode)
 		theControl = charitemsvert;
 		first_s = 1;
 		skip_s = 1;
-		TextSize(16);
-		ForeColor(yellowColor);
-		show_shop_name_pos(0, 1);
-		CtoPstr(characterl.name);
-		DrawString((StringPtr)characterl.name);
-		PtoCstr((StringPtr)characterl.name);
 		Display(0);
 		skip_s = 0;
 		theControl = 0L;

@@ -36,7 +36,7 @@ char where;
 	else
 	{
 		if (c[body].stamina < 1) return;
-		iconhand = GetCIcon(c[body].iconid);
+		iconhand = GetCIcon(c[body].iconid + c[body].iconset * 500);
 		bodyrect.top = 32 * pos[body][1];
 		bodyrect.left = 32 * pos[body][0];
 		if (c[body].traiter)

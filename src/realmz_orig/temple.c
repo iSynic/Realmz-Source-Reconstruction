@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- temple.c */
-/****************************** temple (CODE 10 + 0x419A, 2640B) ****************************/
+/* Realmz 5.1.5 -- temple.c */
+/****************************** temple (CODE 10 + 0x414A, 2692B) ****************************/
 /* Modal temple dialog for healing, curing conditions, and resurrection */
 short temple(void)
 {
@@ -73,7 +73,8 @@ update:
 	DialogStr(5, "\p");
 	pict(0, itemRect);
 	DialogStr(14, "\p");
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, charselectnew);
+	ForeColor(yellowColor);
 
 	if (c[charselectnew].stamina < 1) {
 		InsetRect(&itemRect, -9, -9);
@@ -145,6 +146,7 @@ update:
 					c[charselectnew].condition[25] = c[charselectnew].condition[26] = 0;
 					break;
 				}
+				updatechar(charselectnew, 3);
 				upbutton(0);
 				goto update;
 			} else {

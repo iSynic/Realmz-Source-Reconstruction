@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- makescroll.c */
+/* Realmz 5.1.5 -- makescroll.c */
 
-/****************************** makescroll (CODE 06 + 0x4D06, 2140B) *************************/
+/****************************** makescroll (CODE 06 + 0x6AA0, 2140B) *************************/
 /* Interactive scroll-scribing dialog (DLOG 155): displays 5 scrollcase slots & parchment (ID 806). */
 /* Changed in 4.1.2: added ForeColor(yellowColor) after plotportrait. */
 void makescroll(void)
@@ -39,7 +39,7 @@ redraw:
 	DialogStr(19, "");
 	pict(0, itemRect);
 	DialogStr(26, "");
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
 	ForeColor(yellowColor);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(27, c[charselectnew].name);

@@ -1,19 +1,36 @@
-/* Realmz 4.1.2 -- showstats.c */
+/* Realmz 5.1.5 -- showstats.c */
 
-/****************************** ShowStats (CODE 10 + 0x1E5E, 1634B) ****************************/
-void ShowStats(void)
+/****************************** ShowStats (CODE 10 + 0x198E, 2148B) ****************************/
+void ShowStats(short show_score)
 {
 	short t;
 	char conditionindex = 0;
 	char special[50], specialindex;
+	long score;
 
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
 	/* Added in 3.3: set background pixpat */
 	BackPixPat(greyppat);
+	if (show_score) {
+		TextFont(defaultfont);
+		ForeColor(whiteColor);
+		TextSize(12);
+		TextFace(0);
+		DialogNumLong(103, characterl.stat_kills);
+		DialogNumLong(104, characterl.stat_damdealt);
+		score = ((characterl.stat_damdealt - characterl.stat_damtaken) / 20 +
+			characterl.stat_unconscious * -35 + characterl.stat_deaths * -75 +
+			characterl.stat_kills * 3 + characterl.stat_s10 * 2 +
+			characterl.stat_s11 * 3 + characterl.stat_spellscast * -3 +
+			characterl.stat_dodges + characterl.stat_misses * -2 +
+			characterl.stat_hits + characterl.stat_timeshit * -2) -
+			characterl.stat_s12;
+		DialogNumLong(101, score);
+	}
+	TextFont(font);
 	TextSize(20);
 	TextFace(bold);
-	TextFont(font);
 	RGBForeColor(&cyancolor);
 	DialogNum(19, characterl.st + characterl.magst);
 	DialogNum(20, characterl.in);
@@ -29,7 +46,7 @@ void ShowStats(void)
 	if (characterl.condition[3]) temp -= 5;
 	if (characterl.condition[2]) temp -= characterl.condition[2];
 	if (characterl.condition[36]) temp -= characterl.condition[36];
-	temp += (unsigned char)characterl.damage * 5;
+	temp += characterl.damage * 5;
 	if (temp > 99) TextSize(16);
 	DialogNum(25, temp);
 	TextSize(20);
@@ -40,7 +57,7 @@ void ShowStats(void)
 	if (characterl.condition[3]) temp -= 5;
 	if (characterl.condition[37]) temp -= characterl.condition[37];
 	if (characterl.condition[38]) temp += characterl.condition[38];
-	temp += (unsigned char)characterl.ac;
+	temp += characterl.ac;
 	if (temp > 99) TextSize(16);
 	DialogNum(26, temp);
 	TextSize(20);
@@ -54,7 +71,7 @@ void ShowStats(void)
 	DialogNum(66, characterl.money[2]);
 
 	TextSize(16);
-	DialogNumLong(45, *(long *)characterl.pad5_44);
+	DialogNumLong(45, characterl.exp);
 	GetIndString(tempstr, 131, characterl.caste);
 	DialogStr(46, tempstr);
 	GetIndString(tempstr, 129, characterl.race);
@@ -66,33 +83,31 @@ void ShowStats(void)
 	else
 		DialogStr(49, "\pFemale");
 
-	TextSize(20);
 	DialogNum(50, characterl.load);
 	DialogNum(51, characterl.loadmax);
+	TextSize(20);
 	DialogNum(34, characterl.missile);
 	DialogNum(35, characterl.dodge);
-	DialogNum(36, characterl.pad0c);
-
+	TextSize(16);
 	RGBForeColor(&cyancolor);
-	DialogNum(32, (unsigned char)characterl.level);
-	/* Changed in 4.1.2: item 33 shows spell points/picks from getnumspells (was title) */
+	DialogNum(36, characterl.pad6a2);
+
+	TextSize(20);
+	DialogNum(32, characterl.level);
 	if (characterl.spellpointsmax == 0)
-		DialogStr(33, "\p");
+		DialogStr(33, "\p----");
 	else
-		DialogNum(33, getnumspells(characterl.caste, (unsigned char)characterl.level));
-	for (t = 0; t < 8; t++)
-		DialogNum(t + 37, characterl.save[t]);
+		DialogNum(33, getnumspells(characterl.spellcaste, characterl.caste, characterl.level));
 
 	CtoPstr(characterl.name);
 	DialogStr(67, (unsigned char *)characterl.name);
 	PtoCstr((unsigned char *)characterl.name);
 
 	RGBForeColor(&cyancolor);
-	DialogNum(52, (unsigned char)characterl.damage);
+	DialogNum(52, characterl.damage);
 	DialogNum(53, characterl.tohit);
 
-	if (((characterl.caste == 3) || (characterl.caste > 5)) && (characterl.spellpointsmax)) {
-		/* Added in 3.3: shrink font for 4-digit spell points */
+	if (characterl.spellcaste && characterl.spellpointsmax) {
 		if (characterl.spellpointsmax > 999)
 			TextSize(16);
 		DialogNum(54, characterl.spellpoints);
@@ -102,13 +117,35 @@ void ShowStats(void)
 		DialogStr(55, "\p");
 	}
 	TextSize(20);
+	if (characterl.staminamax > 999)
+		TextSize(16);
 	DialogNum(56, characterl.stamina);
 	DialogNum(57, characterl.staminamax);
-	DialogNum(58, (unsigned char)characterl.ac);
-	DialogNum(59, (unsigned char)characterl.magres);
+	TextSize(20);
+	DialogNum(58, characterl.ac);
+	DialogNum(59, characterl.magres);
 
-	TextSize(13);
+	/* Added in 5.1.5: attacks per round display in items 82 & 83 */
+	switch (characterl.normattacks + characterl.attackbonus) {
+		case 2: DialogNum(82, 1); DialogNum(83, 1); break;
+		case 3: DialogNum(82, 3); DialogNum(83, 2); break;
+		case 4: DialogNum(82, 2); DialogNum(83, 1); break;
+		case 5: DialogNum(82, 5); DialogNum(83, 2); break;
+		case 6: DialogNum(82, 3); DialogNum(83, 1); break;
+		case 7: DialogNum(82, 7); DialogNum(83, 2); break;
+		case 8: DialogNum(82, 4); DialogNum(83, 1); break;
+		case 9: DialogNum(82, 9); DialogNum(83, 2); break;
+		case 10: DialogNum(82, 5); DialogNum(83, 1); break;
+		case 11: DialogNum(82, 11); DialogNum(83, 2); break;
+		case 12: DialogNum(82, 6); DialogNum(83, 1); break;
+		default: DialogNum(82, 1); DialogNum(83, 1); break;
+	}
+
+	TextSize(15);
 	ForeColor(yellowColor);
+	for (t = 0; t < 8; t++)
+		DialogNum(t + 37, characterl.save[t]);
+
 	specialindex = 0;
 	for (t = 0; t < 4; t++)
 		DialogStr(60 + t, "\p");
@@ -116,7 +153,7 @@ void ShowStats(void)
 		if (characterl.special[t]) {
 			strcpy(special, "");
 			if (characterl.special[t] > 0)
-				strcpy(special, "+ ");
+				strcpy(special, "+");
 			else
 				strcpy(special, "");
 			NumToString(characterl.special[t], tempstr);

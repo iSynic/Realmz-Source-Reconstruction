@@ -1,17 +1,17 @@
-/* Realmz 4.3.4 -- openscenario.c */
+/* Realmz 5.1.5 -- openscenario.c */
 
-/****************************** openscenario (CODE 02 + 0x74D2, 534B) ************************/
-/* Updated in 4.3.4: loads or initializes Data Solids (1024 B) */
+/****************************** openscenario (CODE 2 + 0x4ABA, 608B) ************************/
+/* Updated in 5.1.5: uses checkreg_515(), loads Data Solids (1024B) and Data Spell (3150B). */
 short openscenario(name, mode)
 char *name;
 char mode;
 {
 	FILE *fp = 0L;
-	char path[80];
-	char respath[80];
+	char path[512];
+	char respath[256];
 	short t;
 
-	if (!checkdemo() && !flag_e700)
+	if (!checkreg_515() && !flag_e700)
 	{
 		if (FrontWindow() == background)
 		{
@@ -24,7 +24,7 @@ char mode;
 		shareware();
 		return 0;
 	}
-	if (!checkdemo() && currentscenario > 5)
+	if (!checkreg_515() && currentscenario > 5)
 	{
 		if (mode) warn(65);
 		return 0;
@@ -47,19 +47,21 @@ char mode;
 		}
 		CtoPstr(respath);
 		gScenRes = OpenResFile((StringPtr)respath);
+		CountResources('RLMZ');
 
-		/* Added in 4.3.4: load or initialize Data Solids (1024 B) */
+		/* Load or initialize Data Solids (1024 B) */
 		strcpy(path, scenarioname);
 		strcat(path, "Data Solids");
 		if ((fp = fopen(path, "rb")) == 0L)
 		{
+			SysBeep(20);
 			fp = fopen(path, "w+b");
-			for (t = 0; t < 1024; t++) scen_solids_434[t] = 0;
-			if (fp) fwrite(scen_solids_434, 1024L, 1, fp);
+			for (t = 0; t < 1024; t++) scen_global_515[t] = 0;
+			if (fp) fwrite(scen_global_515, 1024L, 1, fp);
 		}
 		else
 		{
-			fread(scen_solids_434, 1024L, 1, fp);
+			fread(scen_global_515, 1024L, 1, fp);
 		}
 		if (fp) fclose(fp);
 

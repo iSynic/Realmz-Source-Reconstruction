@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- Display.c */
+/* Realmz 5.1.5 -- Display.c */
 
-/***************************** Display ****************************/
+/***************************** Display (CODE 04 + 0x771A, 530B) ****************************/
 void Display(short mode)
 {
 	short t, charge;
@@ -38,7 +38,7 @@ void Display(short mode)
 				if (tempid < 0) return;
 				if (tempid < 2000)
 				{
-					loaditem(tempid);
+					loaditem_515(tempid);
 					charge = item.pad1a[2];
 				}
 				lg = TRUE;
@@ -68,5 +68,4 @@ void Display(short mode)
 		if (tempid) showcharge2(charge, lg);
 		shopequip = FALSE;
 	}
-	if ((skiptest) || (skip)) return;
 }

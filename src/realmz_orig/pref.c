@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- pref.c */
+/* Realmz 5.1.5 -- pref.c */
 
-/************************* savepref (CODE 14 + 0x347E, 608B) *****************************/
+/************************* savepref (CODE 14 + 0x3658, 616B) *****************************/
 void savepref(void)
 {
 	short pref_ref_num;
@@ -70,7 +70,7 @@ void savepref(void)
 	(**(PrefHandle33)new_data_handle).blank10 = 0;
 
 	showserial = serial;
-	BitSet(&showserial, 8);
+	BitSet(&showserial, 6);
 
 	source_str = Name_String;
 	byte_count = Name_String[0] + 1;
@@ -90,7 +90,7 @@ void savepref(void)
 	UseResFile(oldresfile);
 }
 
-/************************* getpref (CODE 14 + 0x36DE, 638B) ******************************/
+/************************* getpref (CODE 14 + 0x38C0, 668B) ******************************/
 void getpref(void)
 {
 	short pref_ref_num;
@@ -160,10 +160,11 @@ void getpref(void)
 	blank9 = prefs->blank9;
 	blank10 = prefs->blank10;
 
-	if (!serial) {
-		serial = Rand(32000);
-		serial *= Rand(1000);
-		serial += Rand(30000);
+	if (!serial || !BitTst(&serial, 8)) {
+		serial = Rand(21987);
+		serial *= Rand(666);
+		serial += Rand(32000);
+		BitSet(&serial, 6);
 		BitSet(&serial, 8);
 		appnum = serial;
 
@@ -175,15 +176,15 @@ void getpref(void)
 	}
 
 	showserial = serial;
-	BitSet(&showserial, 8);
+	BitSet(&showserial, 6);
 
 	CloseResFile(pref_ref_num);
 	UseResFile(oldresfile);
 }
 
-/* Realmz 4.3.4 -- pref_seg14.c */
+/* Realmz 3.3 -- pref_seg14.c */
 
-/************************* createpref (CODE 14 + 0x3BC0, 194B) ***************************/
+/************************* createpref (CODE 14 + 0x3A6E, 194B) ***************************/
 short createpref(FSSpec pref_FSSpec, short mode)
 {
 	short file_ref_num;
@@ -218,22 +219,24 @@ short createpref(FSSpec pref_FSSpec, short mode)
 	return file_ref_num;
 }
 
-/************************* openpref (CODE 14 + 0x3C82, 214B) *****************************/
-/* Updated in 4.3.4: uses Finder Tag Preferences in Preferences folder; modes 0 and 6 */
+/************************* openpref (CODE 14 + 0x3D22, 214B) *****************************/
+/* Updated in 5.1.5: removed legacy C&N Prefs / Finder File Tags modes; handles modes 0 and 6 */
 short openpref(short mode)
 {
+	Str255 pref_file_name;
 	short vol_ref;
 	long dir_ID;
 	FSSpec pref_FSSpec;
 	short file_ref_num = -1;
 
+	GetIndString(pref_file_name, 6002, 3);
 	FindFolder(kOnSystemDisk, kPreferencesFolderType, kDontCreateFolder, &vol_ref, &dir_ID);
 
 	if (!mode) {
-		FSMakeFSSpec(vol_ref, dir_ID, "\pFinder Tag Preferences", &pref_FSSpec);
+		FSMakeFSSpec(vol_ref, dir_ID, pref_file_name, &pref_FSSpec);
 		file_ref_num = FSpOpenResFile(&pref_FSSpec, fsCurPerm);
 	} else if (mode == 6) {
-		FSMakeFSSpec(vol_ref, dir_ID, "\pFinder Tag Preferences", &pref_FSSpec);
+		FSMakeFSSpec(vol_ref, dir_ID, pref_file_name, &pref_FSSpec);
 		FSpDelete(&pref_FSSpec);
 		return 0;
 	}

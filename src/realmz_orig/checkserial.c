@@ -1,6 +1,6 @@
-/* Realmz 4.3.4 -- checkserial.c */
+/* Realmz 3.3 -- checkserial.c */
 
-/************************* checkserial (CODE 14 + 0x3AC8, 248B) **************************/
+/************************* checkserial (CODE 14 + 0x395C, 274B) **************************/
 void checkserial(void)
 {
 	Boolean same = FALSE;
@@ -18,7 +18,7 @@ void checkserial(void)
 	} else if (appnum > 0) {
 		same = FALSE;
 		serial = appnum;
-		BitSet(&serial, 8);
+		BitSet(&serial, 6);
 		regflag = 0;
 		appnum = serial;
 		showserial = serial;

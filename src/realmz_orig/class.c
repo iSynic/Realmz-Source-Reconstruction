@@ -17,6 +17,7 @@ void chooseclass(void)
 	MoveWindow(gGeneration, winx_a4c8 + 240, winy_a4c6 + 72, false);
 	ShowWindow(gGeneration);
 	EraseRect(&thePort->portRect);
+	DrawDialog(gGeneration);
 
 	for (t = 2; t < 10; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
@@ -97,15 +98,15 @@ short pickclass(StringPtr s1, StringPtr s2)
 		if (gTheEvent.what == keyDown) {
 			keyhit = BitAnd(gTheEvent.message, charCodeMask);
 			if (keyhit == 0x1b) {
-				itemHit = 0;
-				goto done;
-			}
-			if (keyhit == key2) {
 				itemHit = 1;
 				goto done;
 			}
-			if (keyhit == key1) {
+			if (keyhit == key2) {
 				itemHit = 2;
+				goto done;
+			}
+			if (keyhit == key1) {
+				itemHit = 3;
 				goto done;
 			}
 		}
@@ -119,5 +120,14 @@ done:
 	SetPort(oldport);
 	if (!incombat) updatechar3(1, 0, 0);
 	else updatechar3(0, 0, 1);
-	return itemHit;
+	if (keyhit == 0) {
+		if (itemHit == 1) {
+			itemHit = 2;
+			return 1;
+		} else {
+			itemHit = 3;
+			return 2;
+		}
+	}
+	return itemHit - 1;
 }

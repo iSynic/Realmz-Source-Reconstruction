@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- cansee.c */
+/* Realmz 5.1.5 -- cansee.c */
 
-/**************************** cansee (CODE 15 + 0x2160, 614B) ****************************/
+/**************************** cansee (CODE 15 + 0x213A, 602B) ****************************/
 short cansee(short fromx, short fromy, short tox, short toy)
 {
 	register short t;
@@ -26,7 +26,8 @@ short cansee(short fromx, short fromy, short tox, short toy)
 
 	for (t = 0; t < 128; t++) {
 		newhit = field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32];
-		if (twixt(newhit - 1000, mapstats2[12][0], mapstats2[12][1]))
+		/* Changed in 5.1.5: uses 40-byte tiledef_515[].opaque instead of mapstats2[12] */
+		if ((newhit > 999) && (tiledef_515[newhit - 1000].opaque != 0))
 			return 0;
 
 		party += stepy;
@@ -38,7 +39,7 @@ short cansee(short fromx, short fromy, short tox, short toy)
 	return 1;
 }
 
-/*************************** cansee2 (CODE 15 + 0x23C6, 592B) ****************************/
+/*************************** cansee2 (CODE 15 + 0x2394, 608B) ****************************/
 void cansee2(long fromx, long fromy)
 {
 	short t, tt, curx, cury, dx, dy, hit;
@@ -59,13 +60,13 @@ void cansee2(long fromx, long fromy)
 					if (hit > 999) hit -= 1000;
 					if (hit > 999) hit -= 1000;
 				}
-				if (!partycondition[4]) {
-					if ((hit <= (short)mapstats2[6][1]) ||
-						(twixt(hit, mapstats2[2][0], mapstats2[2][1]))) {
-						if ((tt != 0) && (hit > -1)) tt = 10;
-					}
+				if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
+					(hit > 0) && (cury != fromy)) {
+					tt = 10;
 				}
-				site_buf[partyx + curx][partyy + cury] = 1;
+				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
+					(partyy + cury >= 0) && (partyy + cury < 90))
+					site_buf[partyx + curx][partyy + cury] = 1;
 				curx += dx;
 				cury += dy;
 			}
@@ -88,13 +89,13 @@ void cansee2(long fromx, long fromy)
 					if (hit > 999) hit -= 1000;
 					if (hit > 999) hit -= 1000;
 				}
-				if (!partycondition[4]) {
-					if ((hit <= (short)mapstats2[6][1]) ||
-						(twixt(hit, mapstats2[2][0], mapstats2[2][1]))) {
-						if ((tt != 0) && (hit > -1)) tt = 10;
-					}
+				if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
+					(hit > 0) && (curx != fromx)) {
+					tt = 10;
 				}
-				site_buf[partyx + curx][partyy + cury] = 1;
+				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
+					(partyy + cury >= 0) && (partyy + cury < 90))
+					site_buf[partyx + curx][partyy + cury] = 1;
 				curx += dx;
 				cury += dy;
 			}

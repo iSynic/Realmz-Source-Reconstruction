@@ -1,7 +1,6 @@
-/* Realmz 4.1.2 -- registergame.c */
+/* Realmz 5.1.5 -- registergame.c */
 
-/**************************** registergame (CODE 10 + 0x0748, 1306B) ************************/
-/* Moved from CODE 2 to CODE 10 in 4.1.2 (byte-identical to 3.3) */
+/**************************** registergame (CODE 17 + 0x15EA, 1402B) ************************/
 short registergame(short mode)
 {
 	long hash, bonus;
@@ -14,8 +13,9 @@ short registergame(short mode)
 		bonus /= (long)(short)(currentscenario * 666);
 	}
 
-	flashmessage((char *)"\pEnter your registration name as it appears on your registration form for this scenario.", 40, 30, 0, -1);
+	flashmessage((char *)"\pEnter your registration name for this scenario.", 40, 30, 0, -1);
 	getword();
+	flashmessage((char *)"\p", 40, 30, 0, -1);
 	strcpy(regname_33, gotword_33);
 
 	if (currentscenario > 9) {
@@ -50,17 +50,20 @@ short registergame(short mode)
 	}
 
 	flashmessage((char *)"\p", 40, 30, 0, -1);
+	TickCount();
 	StringToNum((StringPtr)gotword_33, &reg_num_33);
 	GetItem(gScenMenu_33, currentscenario, tempstr);
 	PtoCstr(tempstr);
 	makepath((char *)tempstr);
-	if ((fp_global_33 = fopen(filename_33, "rb")) == NULL) scratch2(122);
-	fread(&scen_key1_33, 4, 1, fp_global_33);
-	fread(&scen_key2_33, 4, 1, fp_global_33);
-	fflush(fp_global_33);
+	TickCount();
+	if ((fp_global_33 = fopen(filename_33, "rb")) == NULL) scratch(122);
+	fread(&scen_key1_33, 4, 2, fp_global_33);
+	fclose(fp_global_33);
 
-	templong = scen_key2_33 * (reg_num_33 / scen_key1_33 + 24) - 256;
-	reg_num_33 = templong;
+	reg_num_33 = scen_key2_33 * (reg_num_33 / scen_key1_33 + 24) - 256;
+	templong = reg_num_33;
+	if (reg_num_33 < 0) templong = -reg_num_33;
+	templong += 100;
 
 	flashmessage((char *)"\pNow enter your registration number as it appears on your registration form for this scenario.", 40, 30, 0, -1);
 	getword();
@@ -70,29 +73,33 @@ short registergame(short mode)
 	if (FrontWindow() == look) {
 		SetPort(splash_win_33);
 		RGBBackColor(&greycolor);
-		EraseRect(&splash_rect_33);
+		EraseRect(&maprect);
 	}
 
-	if (bonus + templong == reg_num_33) {
+	if (reg_num_33 < 0) reg_num_33 = -reg_num_33;
+
+	if (bonus + templong - 100 == reg_num_33) {
+		flashmessage((char *)"\pIf you have registered your copy with Fantasoft, contact us to get your new codes for this version.", 150, 50, 0, 1101);
+		flashmessage((char *)"\pRead the document 'Re-Registration Request' that is in your Realmz folder for details.", 150, 50, 0, 1100);
+	} else if (bonus + templong == reg_num_33) {
 		FlushEvents(everyEvent, 0);
-		GetNextEvent(everyEvent, &gTheEvent);
+		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
 		if (!mode) {
-			flashmessage((char *)"\pPlease keep your registration name and number in a safe place.  We cannot stress this enough.", 150, 50, 1101, 0);
-			flashmessage((char *)"\pIf you begin a NEW ADVENTURE, you will need to re-enter these codes at this point in the future.", 150, 50, 1100, 0);
-			flashmessage((char *)"\pDo not distribute any saved game files beyond this point for any reason.  Thanks and have fun.", 150, 50, 1102, 0);
-			flashmessage((char *)"\pNow might be a good time to save the game.", 150, 50, 1102, 0);
+			flashmessage((char *)"\pPlease keep your registration name and numbers in a safe place.  We cannot stress this enough.", 150, 50, 0, 1101);
+			flashmessage((char *)"\pIf you begin a NEW ADVENTURE, you will need to re-enter these codes at this point in the future.", 150, 50, 0, 1100);
+			flashmessage((char *)"\pNow might be a good time to save the game.", 150, 50, 0, 1102);
 			centerpict();
 		}
 		checkpiratename(0);
 		reg_status_33 = 0x42;
 		return 1;
-	} else {
-		warn(78);
-		if (FrontWindow() == look) {
-			SetPort(splash_win_33);
-			RGBBackColor(&greycolor);
-			redraw_splash(-1);
-		}
-		return 0;
 	}
+
+	warn(78);
+	if (FrontWindow() == look) {
+		SetPort(splash_win_33);
+		RGBBackColor(&greycolor);
+		moveparty(-1);
+	}
+	return 0;
 }

@@ -1,11 +1,9 @@
-/* Realmz 3.3 -- quitgame.c */
+/* Realmz 5.1.5 -- quitgame.c */
 
-/****************************** quitgame (CODE 11 + 0x2B4A, 442B) ****************************/
-/* Changed in 3.3: disposes 5 GWorlds, stops music, gamma cleanup, ExitToShell */
+/****************************** quitgame (CODE 02 + 0x2E84, 452B) ****************************/
+/* Moved to CODE 02 in 5.1.5: calls show_splash(90) and removes 13 temp Data Files. */
 void quitgame(void)
 {
-	WindowPtr w;
-
 	DisposeGWorld(gw1);
 	DisposeGWorld(gw2);
 	DisposeGWorld(gw3);
@@ -20,11 +18,13 @@ void quitgame(void)
 		MADDisposeDriver();
 	}
 	sound(26260);
-	if (!fastquit) delay(90);
+	show_splash(90);
 	if (charnum > -1)
 	{
 		for (t = 0; t <= charnum; t++) savechar(t);
 	}
+	remove(":Data Files:Data I1");
+	remove(":Data Files:Data I2");
 	remove(":Data Files:CTD3");
 	remove(":Data Files:CE");
 	remove(":Data Files:CLD");
@@ -35,6 +35,7 @@ void quitgame(void)
 	remove(":Data Files:CD");
 	remove(":Data Files:CT");
 	remove(":Data Files:CS");
+	remove(":Data Files:CU");
 	temp = origvol;
 	SetSoundVol(temp);
 	FlushEvents(everyEvent, 0);

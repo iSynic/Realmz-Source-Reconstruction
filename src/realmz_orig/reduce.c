@@ -1,12 +1,14 @@
-/* Realmz 3.3 -- reduce.c */
+/* Realmz 5.1.5 -- reduce.c */
 
-/****************************** reduce (CODE 8 + 0x4A24, 978B) *******************************/
+/****************************** reduce (CODE 8 + 0x6276, 1018B) *******************************/
 /* Decrement party/character timed conditions and apply regeneration, disease, poison, drain. */
+/* Changed in 5.1.5: stamina>0 & !no_regen_515 guards on SP drain/regen; updatechar(i,3) on expiry. */
 void reduce(void)
 {
 	short i, j;
 	Boolean tag = 0;
 	Boolean had_lev = 0;
+	Boolean expired;
 	Rect flamerect;
 
 	if (partycondition[0] == 1) tag = 1;
@@ -55,7 +57,7 @@ void reduce(void)
 			spellinfo[20] = 7;
 			if (c[i].stamina < 1) {
 				killbody(i, 0);
-				flashmessage((StringPtr)"\pDisease takes it's toll!", 30, 100, 100, 10122);
+				flashmessage((StringPtr)"\pDisease takes its toll!", 30, 100, 100, 10122);
 			} else if (incombat && c[i].inbattle) {
 				showresults2(i, 29);
 			} else {
@@ -69,7 +71,7 @@ void reduce(void)
 			poisoned = 1;
 			if (c[i].stamina < 1) {
 				killbody(i, 0);
-				flashmessage((StringPtr)"\pPoison takes it's toll!", 30, 100, 100, 684);
+				flashmessage((StringPtr)"\pPoison takes its toll!", 30, 100, 100, 684);
 			} else if (incombat && c[i].inbattle) {
 				showresults2(i, 0);
 			} else {
@@ -77,12 +79,12 @@ void reduce(void)
 			}
 			poisoned = 0;
 		}
-		if (c[i].condition[34]) {
+		if (c[i].condition[34] && c[i].stamina > 0) {
 			c[i].spellpoints -= abs(c[i].condition[34]);
 			if (c[i].spellpoints < 0) c[i].spellpoints = 0;
 			updatecharshort(i, 0);
 		}
-		if (c[i].condition[33] && c[i].spellpointsmax) {
+		if (c[i].condition[33] && c[i].spellpointsmax && c[i].stamina > 0) {
 			c[i].spellpoints += abs(c[i].condition[33]);
 			if (c[i].spellpoints > c[i].spellpointsmax) c[i].spellpoints = c[i].spellpointsmax;
 			updatecharshort(i, 0);
@@ -92,9 +94,12 @@ void reduce(void)
 			killparty--;
 			traitorcount--;
 		}
+		expired = 0;
 		for (j = 0; j < 40; j++) {
+			if (c[i].condition[j] == 1) expired = 1;
 			if (c[i].condition[j] > 0) c[i].condition[j]--;
 		}
+		if (expired) updatechar(i, 3);
 		/* Added in 3.3: decrement 6 timed conditions on char_extra[i] */
 		for (j = 0; j < 6; j++) {
 			if (char_extra[i].condition[j] > 0) char_extra[i].condition[j]--;

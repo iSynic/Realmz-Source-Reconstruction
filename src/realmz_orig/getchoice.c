@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- getchoice.c */
+/* Realmz 5.1.5 -- getchoice.c */
 
-/************************** getchoice (CODE 05 + 0x0FF6, 992B) ***************/
+/************************** getchoice (CODE 05 + 0x232C, 996B) ***************/
 /* Interactive party-member picker using numbered target cursors. */
 short getchoice(short number, short in_items, short candead)
 {
@@ -88,7 +88,7 @@ bustout:
 		SetCCursor(compassnew);
 		DisposCCursor(compassnew);
 		for (t = 0; t <= charnum; t++) {
-			updatepictbox(t, FALSE);
+			updatepictbox(t, FALSE, TRUE);
 			if (track[t]) ploticon2(2200 + track[t]);
 		}
 		updatecontrols();
@@ -101,7 +101,7 @@ abort:
 	SetCCursor(sword);
 	if (!in_items) {
 		if (!incombat204) EraseRect(&textrect);
-		for (t = 0; t <= charnum; t++) updatepictbox(t, TRUE);
+		for (t = 0; t <= charnum; t++) updatepictbox(t, TRUE, TRUE);
 	}
 	updatecontrols();
 	return (itemHit + 1);

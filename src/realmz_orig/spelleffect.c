@@ -1,7 +1,7 @@
-/* Realmz 4.3.4 -- spelleffect.c */
+/* Realmz 5.1.5 -- spelleffect.c */
 
-/****************************** spelleffect (CODE 10 + 0x2B24, 1174B) ****************************/
-/* Updated in 4.3.4: simultaneous multi-target spell animation when multi != 0 && simspell_515 */
+/****************************** spelleffect (CODE 10 + 0x2BE4, 1174B) ****************************/
+/* Updated in 5.1.5: simultaneous multi-target spell animation when multi != 0 && simspell_515 */
 short spelleffect(short t, short multi)
 {
 	short start, tt, end, t2;

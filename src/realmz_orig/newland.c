@@ -25,6 +25,9 @@ short newland(long px, long py, short mode, short flag, short flag2)
 	(void)enc2_id;
 	(void)fp;
 
+	fastspell_515 = 0;
+	last_cast_flag_515 = 0;
+
 	if (mode != -1) {
 		keep_pos = 0;
 		enc_mode = 0;

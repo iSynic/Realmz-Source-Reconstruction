@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- killbody.c */
-/****************************** killbody (CODE 06 + 0x29DC, 1750B) ***************************/
+/* Realmz 5.1.5 -- killbody.c */
+/****************************** killbody (CODE 06 + 0x4558, 1782B) ***************************/
 /* Handle a party member (mon <= 9) or monster (mon > 9) falling unconscious or dying. */
 /* Changed in 3.3: takes defer_idx for monster death events, queues nested death events, draws pict 207. */
 void killbody(short mon, short defer_idx)
@@ -35,7 +35,13 @@ void killbody(short mon, short defer_idx)
 				c[mon].stamina = temp;
 				char_extra6[mon] = 0;
 				size = c[mon].inbattle = 0;
-				if (temp > -10) c[mon].bleeding = 1;
+				/* Added in 5.1.5: track career deaths / unconscious counts */
+				if (temp < -9) {
+					c[mon].stat_deaths++;
+				} else {
+					c[mon].bleeding = 1;
+					c[mon].stat_unconscious++;
+				}
 				c[mon].position = -1;
 				updatelight(mon, 0);
 				if (c[mon].traiter) killmon++;

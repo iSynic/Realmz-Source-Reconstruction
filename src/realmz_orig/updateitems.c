@@ -21,6 +21,7 @@ char top, bottom;
 			shopequip = characterl.items[t + incr].equip;
 			lg = characterl.items[t + incr].ident;
 			ploticon(characterl.items[t + incr].id, 0);
+			if (characterl.items[t + incr].equip) lg = 1;
 			/* Changed in 3.3: showcharge2 takes ident flag as 2nd param */
 			showcharge2(characterl.items[t + incr].charge, lg);
 		} else {

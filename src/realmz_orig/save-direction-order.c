@@ -114,37 +114,46 @@ void savegame(short mode)
 	fclose(op);
 	setfiletype(filename, "save");
 
-	/* Core game state & 6-character party array -> Data I1 */
-	strcpy(filename, hold);
-	strcat(filename, "Data I1");
-	if ((op = fopen(filename, "w+b")) == NULL) scratch(147);
-	fwrite(&currentscenario, 2, 13, op);
-	fwrite(&percent, 4, 2, op);
-	fwrite(&deltax, 1, 240, op);
-	fwrite(&x, 4, 19, op);
-	fwrite(&tyme, 18, 1, op);
-	fwrite(c, 0xC30, 1, op);
-	fwrite(var_5196, 1, 0x1E, op);
-	fwrite(var_51ba, 0x4EC, 1, op);
-	fwrite(var_56a6, 2, 2, op);
-	fwrite(&regserial, 4, 1, op);
-	fwrite(&flag_07c1, 1, 1, op);
-	fwrite(var_07d8, 0x28, 1, op);
-	fwrite(var_3560, 6, 1, op);
-	fwrite(charrects, 0x1E0, 1, op);
-	fwrite(var_081c, 3000, 1, op);
-	/* Changed in 4.1.2: unconditionally write var_41da */
-	fwrite(var_41da, 0x28, 1, op);
-	fclose(op);
-	setfiletype(filename, "save");
+	/* Core game state & 6-character party array -> Data I1 (5.1.5 format) */
+	{
+		long checksum;
+		short ci;
+		checksum = landlevel + floory + floorx + partyy + partyx + looky + lookx;
+		for (ci = 0; ci <= charnum; ci++) NEW_515_seg02_373A(ci);
+		strcpy(filename, hold);
+		strcat(filename, "Data I1");
+		if ((op = fopen(filename, "w+b")) == NULL) scratch(147);
+		fwrite(c, sizeof(CharRecord), 6, op);
+		fwrite(&currentscenario, 2, 13, op);
+		fwrite(&percent, 4, 2, op);
+		fwrite(&deltax, 1, 0x1BE, op);
+		fwrite(&x, 4, 19, op);
+		fwrite(&tyme, 18, 1, op);
+		fwrite(var_5196, 1, 0x1E, op);
+		fwrite(var_51ba, 0x1068, 1, op);
+		fwrite(var_56a6, 2, 2, op);
+		fwrite(&regserial, 4, 1, op);
+		fwrite(&flag_07c1, 1, 1, op);
+		fwrite(var_07d8, 0x28, 1, op);
+		fwrite(var_3560, 6, 1, op);
+		fwrite(charrects, 0x1E0, 1, op);
+		fwrite(var_081c, 3000, 1, op);
+		fwrite(save_block_88ec, 2, 10, op);
+		fwrite(save_block_4442, 0x438, 1, op);
+		fwrite(save_block_487a, 0x0C, 1, op);
+		fwrite(var_41da, 0x28, 1, op);
+		fwrite(&checksum, 4, 1, op);
+		fclose(op);
+		setfiletype(filename, "save");
+	}
 
-	/* Dungeon (CD->B1, max 10 levels) & land (CL->A1, with seen map) */
+	/* Dungeon (CD->B1, max 20 levels in 5.1.5) & land (CL->A1, with seen map) */
 	strcpy(filename, hold);
 	strcat(filename, "Data B1");
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(148);
 	if ((op = fopen(":Data Files:CD", "rb")) == NULL) scratch(149);
 	choice = 0;
-	while ((fread(&door, 4000, 1, op) == 1) && (choice < 10)) {
+	while ((fread(&door, 4000, 1, op) == 1) && (choice < 20)) {
 		fread(&field, 0x3F48, 1, op);
 		fread(&randlevel, sizeof(randlevel), 1, op);
 		fwrite(&door, 4000, 1, fp);
@@ -190,7 +199,7 @@ short saveland(long num)
 {
 	FILE *fp = NULL;
 
-	if (num > 10) scratch2(8);
+	if (num > 20) scratch2(8);
 	if (indung) {
 		if ((fp = fopen(":Data Files:CD", "r+b")) == NULL) scratch(152);
 	} else {
@@ -239,9 +248,21 @@ void order(void)
 		tempc[i] = c[i];
 		for (j = 0; j < 10; j++) {
 			charrects[i][j].top = charrects[i][j].left = charrects[i][j].bottom = charrects[i][j].right = 0;
+			quickspells[i][j].caste = 0;
+			quickspells[i][j].level = 0;
+			quickspells[i][j].num = 0;
+			quickspells[i][j].power = 0;
 		}
 	}
-	for (i = 0; i <= charnum; i++) c[orderlist[i] - 1] = tempc[i];
+	for (i = 0; i <= charnum; i++) {
+		c[orderlist[i] - 1] = tempc[i];
+		for (j = 0; j < 10; j++) {
+			quickspells[orderlist[i] - 1][j].caste = tempc[i].quickspell_515[j][0];
+			quickspells[orderlist[i] - 1][j].level = tempc[i].quickspell_515[j][1];
+			quickspells[orderlist[i] - 1][j].num = tempc[i].quickspell_515[j][2];
+			quickspells[orderlist[i] - 1][j].power = tempc[i].quickspell_515[j][3];
+		}
+	}
 	SetPort(mainwin);
 	EraseRect(&maprect);
 	drawparty(0);

@@ -79,6 +79,7 @@ update:
 		strcpy((char *)tempstr, "No saved game here.");
 		CtoPstr((char *)tempstr);
 	} else {
+		fseek(fp, 0x1470L, SEEK_SET);
 		fread(&savedscenario, sizeof(savedscenario), 1, fp);
 		fclose(fp);
 		GetItem(gGame, savedscenario, tempstr);

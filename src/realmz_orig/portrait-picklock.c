@@ -1,116 +1,186 @@
-/* Realmz 3.3 -- portrait-picklock.c */
-/****************************** pickportrait (CODE 8 + 0x3912, 1656B) ************************/
-/* Full character portrait gallery dialog (DLOG 170) with party member switcher. */
+/* Realmz 5.1.5 -- portrait-picklock.c */
+/****************************** pickportrait (CODE 8 + 0x4630, 2596B) ************************/
+/* Full character portrait gallery dialog (DLOG 170) with 24-icon paging & race icons. */
 void pickportrait(short mode)
 {
 	DialogPtr portrait;
-	short id, lastclick;
+	short page = 0, racebase, lastclick = 3;
+	Boolean endpage = FALSE;
 	GrafPtr oldport;
 	long grow;
 
 	templong = MaxMem(&grow);
-	id = characterl.portrait;
 	GetPort(&oldport);
 	ParamText("\pSelect Character Portrait", "\p", "\p", "\p");
 	portrait = GetNewDialog(170, 0L, (WindowPtr)-1L);
 	gCurrent = portrait;
 	SetPort(portrait);
-	/* Added in 3.3: patterned dialog background */
 	BackPixPat(gBackPat);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
 	ForeColor(yellowColor);
 	needdungeonupdate = 1;
-	MoveWindow(portrait, GlobalLeft + 15, GlobalTop, FALSE);
+	MoveWindow(portrait, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(portrait);
 	EraseRect(&gCurrent->portRect);
 	DrawDialog(portrait);
-	for (t = 3; t < 68; t++) {
-		GetDItem(portrait, t, &itemType, &itemHandle, &buttonrect);
-		iconhand = GetCIcon(t + 254);
-		if (iconhand != 0L) {
-			if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, 6, 6);
-			PlotCIcon(&buttonrect, iconhand);
-			if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, -6, -6);
-			DisposCIcon(iconhand);
-		}
-		upbutton(0);
-		if (t + 254 == characterl.portrait) {
-			downbutton(0);
-			lastclick = t;
-		}
-	}
-	gStop = 0;
-	if (!mode) {
-		for (t = 0; t <= charnum; t++) {
-			GetDItem(portrait, 81 + t, &itemType, &itemHandle, &itemRect);
-			plotportrait(c[t].portrait, itemRect, c[t].caste);
-			GetDItem(portrait, 87 + t, &itemType, &itemHandle, &itemRect);
-			ploticon3(c[t].iconid, itemRect);
-			if (t == charselectnew) {
-				GetDItem(portrait, 69 + t, &itemType, &itemHandle, &itemRect);
-				ploticon3(129, itemRect);
+
+	GetDItem(portrait, 72, &itemType, &itemHandle, &itemRect);
+	pict(213, itemRect);
+	GetDItem(portrait, 69, &itemType, &itemHandle, &buttonrect);
+	downbutton(0);
+	GetDItem(portrait, 70, &itemType, &itemHandle, &buttonrect);
+	downbutton(0);
+
+	for (;;) {
+		racebase = characterl.race * 6 - 6;
+		if (characterl.gender == 1) DialogStr(73, "\pMale");
+		else DialogStr(73, "\pFemale");
+		GetIndString(tempstr, 129, characterl.race);
+		DialogStr(74, tempstr);
+		GetIndString(tempstr, 131, characterl.caste);
+		DialogStr(75, tempstr);
+
+		for (t = 3; t < 9; t++) {
+			GetDItem(portrait, t, &itemType, &itemHandle, &buttonrect);
+			iconhand = GetCIcon(racebase + t + 254);
+			if (iconhand != 0L) {
+				if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, 6, 6);
+				PlotCIcon(&buttonrect, iconhand);
+				if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, -6, -6);
+				DisposCIcon(iconhand);
 			}
-			CtoPstr(c[t].name);
-			ForeColor(yellowColor);
-			DialogStr(t + 100, (StringPtr)c[t].name);
-			PtoCstr((StringPtr)c[t].name);
-			GetDItem(portrait, 93 + t, &itemType, &itemHandle, &buttonrect);
-			downbutton(0);
-		}
-	} else {
-		GetDItem(portrait, 69, &itemType, &itemHandle, &itemRect);
-		pict(154, itemRect);
-		GetDItem(portrait, 81, &itemType, &itemHandle, &itemRect);
-		plotportrait(characterl.portrait, itemRect, characterl.caste);
-		CtoPstr(characterl.name);
-		ForeColor(yellowColor);
-		DialogStr(100, (StringPtr)characterl.name);
-		PtoCstr((StringPtr)characterl.name);
-		GetDItem(portrait, 93, &itemType, &itemHandle, &buttonrect);
-		downbutton(0);
-	}
-	BeginUpdate(portrait);
-	EndUpdate(portrait);
-	while (!gStop) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		GetDItem(portrait, itemHit, &itemType, &itemHandle, &buttonrect);
-		if (itemHit < 3) {
-			GetDItem(portrait, 2, &itemType, &itemHandle, &buttonrect);
-			ploticon3(133, buttonrect);
-			gStop = 1;
-		}
-		if (itemHit > 2 && itemHit < 68) {
-			GetDItem(portrait, characterl.portrait - 254, &itemType, &itemHandle, &buttonrect);
 			upbutton(0);
-			GetDItem(portrait, itemHit, &itemType, &itemHandle, &buttonrect);
-			downbutton(0);
-			sound(130);
-			characterl.portrait = itemHit + 254;
-			GetDItem(portrait, charselectnew + 69, &itemType, &itemHandle, &itemRect);
+			if (racebase + t + 254 == characterl.portrait) {
+				downbutton(0);
+				lastclick = t;
+			}
+		}
+
+		gStop = 0;
+		if (!mode) {
+			for (t = 0; t <= charnum; t++) {
+				GetDItem(portrait, 45 + t, &itemType, &itemHandle, &itemRect);
+				plotportrait(c[t].portrait, itemRect, c[t].caste, -1);
+				GetDItem(portrait, 51 + t, &itemType, &itemHandle, &itemRect);
+				ploticon3(c[t].iconid, itemRect);
+				if (t == charselectnew) {
+					GetDItem(portrait, 33 + t, &itemType, &itemHandle, &itemRect);
+					ploticon3(129, itemRect);
+				}
+				CtoPstr(c[t].name);
+				ForeColor(yellowColor);
+				DialogStr(t + 63, (StringPtr)c[t].name);
+				PtoCstr((StringPtr)c[t].name);
+				GetDItem(portrait, 57 + t, &itemType, &itemHandle, &buttonrect);
+				downbutton(0);
+			}
+		} else {
+			GetDItem(portrait, 33, &itemType, &itemHandle, &itemRect);
 			pict(154, itemRect);
-			GetDItem(portrait, charselectnew + 81, &itemType, &itemHandle, &itemRect);
-			plotportrait(characterl.portrait, itemRect, characterl.caste);
-			lastclick = itemHit;
-		}
-		if (itemHit > 68 && itemHit < 75 && !mode) {
-			sound(141);
-			GetDItem(portrait, lastclick, &itemType, &itemHandle, &buttonrect);
-			upbutton(0);
-			GetDItem(portrait, charselectnew + 69, &itemType, &itemHandle, &itemRect);
-			ploticon3(130, itemRect);
-			GetDItem(portrait, itemHit, &itemType, &itemHandle, &itemRect);
-			ploticon3(129, itemRect);
-			c[charselectnew] = characterl;
-			charselectnew = itemHit - 69;
-			characterl = c[charselectnew];
-			GetDItem(portrait, characterl.portrait - 254, &itemType, &itemHandle, &buttonrect);
+			GetDItem(portrait, 45, &itemType, &itemHandle, &itemRect);
+			plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
+			CtoPstr(characterl.name);
+			ForeColor(yellowColor);
+			DialogStr(63, (StringPtr)characterl.name);
+			PtoCstr((StringPtr)characterl.name);
+			GetDItem(portrait, 57, &itemType, &itemHandle, &buttonrect);
 			downbutton(0);
-			lastclick = characterl.portrait - 254;
 		}
+
+draw_page:
+		for (tt = 76; tt < 80; tt++) {
+			GetIndString(tempstr, 129, tt + (page / 24) * 4 - 75);
+			DialogStr(tt, tempstr);
+		}
+		if (page == 96) DialogStr(79, "\pMisc. Humanoid");
+
+		for (t = 9; t < 33; t++) {
+			GetDItem(portrait, t, &itemType, &itemHandle, &buttonrect);
+			iconhand = GetCIcon(page + t + 248);
+			EraseRect(&buttonrect);
+			if (iconhand == 0L) {
+				endpage = TRUE;
+			} else {
+				if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, 6, 6);
+				PlotCIcon(&buttonrect, iconhand);
+				if ((**iconhand).iconBMap.bounds.bottom == 32) InsetRect(&buttonrect, -6, -6);
+				DisposCIcon(iconhand);
+			}
+			upbutton(0);
+			if (page + t + 248 == characterl.portrait) {
+				downbutton(0);
+				lastclick = t;
+			}
+		}
+
+		BeginUpdate(portrait);
+		EndUpdate(portrait);
+
+		while (!gStop) {
+			FlushEvents(everyEvent, 0);
+			ModalDialog(0L, &itemHit);
+			GetDItem(portrait, itemHit, &itemType, &itemHandle, &buttonrect);
+			if (itemHit < 3) {
+				GetDItem(portrait, 2, &itemType, &itemHandle, &buttonrect);
+				ploticon3(133, buttonrect);
+				gStop = 1;
+			}
+			if (itemHit > 2 && itemHit < 9) {
+				GetDItem(portrait, lastclick, &itemType, &itemHandle, &buttonrect);
+				upbutton(0);
+				GetDItem(portrait, itemHit, &itemType, &itemHandle, &buttonrect);
+				downbutton(0);
+				sound(130);
+				characterl.portrait = racebase + itemHit + 254;
+				GetDItem(portrait, charselectnew + 33, &itemType, &itemHandle, &itemRect);
+				pict(154, itemRect);
+				GetDItem(portrait, charselectnew + 45, &itemType, &itemHandle, &itemRect);
+				plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
+				lastclick = itemHit;
+			}
+			if (itemHit > 8 && itemHit < 33) {
+				GetDItem(portrait, lastclick, &itemType, &itemHandle, &buttonrect);
+				upbutton(0);
+				GetDItem(portrait, itemHit, &itemType, &itemHandle, &buttonrect);
+				downbutton(0);
+				sound(130);
+				characterl.portrait = page + itemHit + 248;
+				GetDItem(portrait, charselectnew + 33, &itemType, &itemHandle, &itemRect);
+				pict(154, itemRect);
+				GetDItem(portrait, charselectnew + 45, &itemType, &itemHandle, &itemRect);
+				plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
+				lastclick = itemHit;
+			}
+			if (itemHit == 71) {
+				sound(130);
+				if (endpage || page > 95) page = 0;
+				else page += 24;
+				endpage = FALSE;
+				goto draw_page;
+			}
+			if (itemHit > 32 && itemHit < 39 && !mode) {
+				sound(141);
+				GetDItem(portrait, lastclick, &itemType, &itemHandle, &buttonrect);
+				upbutton(0);
+				GetDItem(portrait, charselectnew + 33, &itemType, &itemHandle, &itemRect);
+				ploticon3(130, itemRect);
+				GetDItem(portrait, itemHit, &itemType, &itemHandle, &itemRect);
+				ploticon3(129, itemRect);
+				c[charselectnew] = characterl;
+				charselectnew = itemHit - 33;
+				characterl = c[charselectnew];
+				GetDItem(portrait, characterl.portrait - 254, &itemType, &itemHandle, &buttonrect);
+				downbutton(0);
+				lastclick = characterl.portrait - 254;
+				break;
+			}
+		}
+
+		if (gStop) break;
 	}
+
 	sound(141);
 	c[charselectnew] = characterl;
 	DisposDialog(portrait);
@@ -128,6 +198,7 @@ short picklock(short who, short type)
 	register short temp, tumblers, chance, yellow, green;
 
 	tumblers = thief_tumblers;
+	if (tumblers > 6) tumblers = 6;
 	chance = c[who].spec[type] + thief_mod[type];
 	jump = 20;
 	if (chance > 90) chance = 90;

@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- resolvespell.c */
-/****************************** resolvespell (CODE 8 + 0x579A, 4624B) ************************/
+/* Realmz 5.1.5 -- resolvespell.c */
+/****************************** resolvespell (CODE 8 + 0x6A6C, 5230B) ************************/
 /* Resolve active spell effects (light, buffs, phase, summon, damage, conditions) on targets. */
 short resolvespell(void)
 {
@@ -20,13 +20,14 @@ short resolvespell(void)
 	spellclass = spellinfo[27];
 	duration = randrange(spellinfo[15], spellinfo[16]);
 
-	/* Added in 3.3: remember last cast spell per character */
-	if (incombat && q[lightthresh] < 9) {
+	/* Changed in 5.1.5: remember last cast spell when last_cast_flag_515 == 1 */
+	if (incombat && q[lightthresh] <= 5 && q[lightthresh] >= 0 && last_cast_flag_515 == 1 &&
+	    charup <= 5 && !monsterturn) {
 		lastspell[charup].castcaste = castcaste;
 		lastspell[charup].castlevel = castlevel;
 		lastspell[charup].castnum = castnum;
 		lastspell[charup].powerlevel = powerlevel;
-	} else if (!incamp) {
+	} else if (!incombat && last_cast_flag_515 == 1) {
 		lastspell[charselectnew].castcaste = castcaste;
 		lastspell[charselectnew].castlevel = castlevel;
 		lastspell[charselectnew].castnum = castnum;
@@ -39,6 +40,15 @@ short resolvespell(void)
 		}
 	}
 	damage = randrange(spellinfo[11], spellinfo[12]);
+	if (damagetype == 9) {
+		damage += item.damage;
+		spellinfo[3] += item.damage * 5;
+	}
+	if (q[lightthresh] < 6 && q[lightthresh] >= 0 && spellclass == 9) {
+		load_race_caste_515(0, c[charup].caste);
+		if (*(short *)(caste_rec_515 + 0xD6))
+			damage += randrange(spellinfo[11], spellinfo[12]);
+	}
 	if (spellinfo[13]) {
 		for (i = 0; i < powerlevel; i++) {
 			damage += randrange(spellinfo[13], spellinfo[14]);
@@ -91,35 +101,41 @@ short resolvespell(void)
 		if (!spellinfo[24]) spellinfo[24] = Rand(7);
 		for (i = 0; i <= charnum; i++) {
 			if (track[i]) {
+				load_race_caste_515(0, c[i].caste);
 				attr = &c[i].st;
 				attr += (spellinfo[24] - 1);
-				/* Changed in 3.3: cap stat at 25, add tohit & con save bonuses */
 				if (*attr < 25) {
 					*attr += 1;
 					switch (spellinfo[24]) {
 						case 1:
-							if (c[i].st > 15 && c[i].st < 18) {
-								c[i].damage++;
-								c[i].tohit += 5;
-							} else if (c[i].caste == 1 || c[i].caste == 3 || (c[i].caste == 4 && c[i].st > 15)) {
-								c[i].damage++;
-								c[i].tohit += 5;
-							}
+							c[i].st--;
+							getcharrange(c[i].st);
+							c[i].damage -= damage;
+							c[i].tohit -= temp;
+							c[i].st++;
+							getcharrange(c[i].st);
+							c[i].damage += damage;
+							c[i].tohit += temp;
 							break;
 						case 2:
-							if (c[i].in > 15) c[i].magres++;
+							if (c[i].in > 15) c[i].magres += *(short *)(caste_rec_515 + 0xFE);
 							break;
 						case 3:
-							if (c[i].wi > 15) c[i].magres++;
+							if (c[i].wi > 15) c[i].magres += *(short *)(caste_rec_515 + 0xFE);
 							break;
 						case 4:
-							/* Changed in 4.1.2: ascending AC (+2 per agility > 14) */
 							if (c[i].de > 14) c[i].ac += 2;
 							break;
 						case 5:
 							if (c[i].co > 18) {
 								for (tt = 0; tt < 8; tt++) c[i].save[tt] += 5;
 							}
+							break;
+						case 10:
+							c[i].staminamax += Rand(4);
+							break;
+						case 11:
+							if (c[i].spellpointsmax > 0) c[i].spellpointsmax += Rand(4);
 							break;
 					}
 				} else {
@@ -144,8 +160,8 @@ short resolvespell(void)
 			centerfield(pos[charup][0], pos[charup][1]);
 			temp = field[pos[charup][0] + fieldx][pos[charup][1] + fieldy];
 			char_ground[charup] = temp;
-			/* Changed in 3.3: telefrag if destination tile is solid */
-			if (!checksolid(temp) && temp > 60) {
+			/* Changed in 5.1.5: check tiledef_515[].solid instead of checksolid() */
+			if ((temp < 1000 || tiledef_515[temp - 1000].solid == 0) && temp > 998) {
 				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
 				sound(658);
 				spelleffect(charup, 0);
@@ -189,6 +205,13 @@ short resolvespell(void)
 		flashmessage((StringPtr)"\pThis spell affects all enemies of the caster.", 305, 322, -1, 6001);
 		delay(60);
 	}
+	simspell_515 = 0;
+	if (quickshow && (spellinfo[23] == 3 || spellinfo[23] == 4 || spellinfo[23] > 8) &&
+	    !collide_idx && incombat) {
+		simspell_515 = 1;
+		sound(spellinfo[22] + 600);
+		if (incombat) spelleffect(-1, 0);
+	}
 	/* Changed in 3.3: target array expanded from 60 to 110 */
 	for (i = 0; i < 110; i++) {
 		if (track[i] > 0) {
@@ -198,6 +221,8 @@ doagain:
 			if (i < 9) {
 				if (i != q[lightthresh] && c[i].spellpointsmax && c[i].condition[35] && incombat && q[lightthresh] > 9) {
 					c[i].spellpoints += curControlValue;
+					if (c[i].spellpoints > c[i].spellpointsmax)
+						c[i].spellpoints = c[i].spellpointsmax;
 				}
 			} else {
 				if (i != q[lightthresh] && monster[i - 10].pad64[0] && monster[i - 10].condition[35] && incombat && q[lightthresh] < 9) {
@@ -253,19 +278,22 @@ doagain:
 							monster[i - 10].condition[special - 1] += duration;
 						}
 					} else {
-						if (c[i].condition[special - 1] + duration < 125 && c[i].condition[special - 1] > -1) {
+						if (c[i].condition[special - 1] + duration < 100 && c[i].condition[special - 1] > -1) {
 							c[i].condition[special - 1] += duration;
 						}
 					}
 				} else if (special > 99) {
 					if (i > 9) monster[i - 10].condition[special - 101] = 0;
-					else c[i].condition[special - 101] = 0;
+					else {
+						c[i].condition[special - 101] = 0;
+						updatechar(i, 3);
+					}
 				}
 				if (spelllist(i, special)) {
 					if (!adjdam && special) {
 						sound(spellinfo[22] + 600);
 						showresults(i, abs(special), q[lightthresh]);
-						spelleffect(i, 0);
+						if (!simspell_515) spelleffect(i, 0);
 					}
 				}
 				if (special == 49) adjdam = damage;
@@ -283,8 +311,9 @@ doagain:
 							killbody(i, 0);
 						} else {
 							showresults(i, abs(special), q[lightthresh]);
-							spelleffect(i, 0);
+							if (incombat && !simspell_515) spelleffect(i, 0);
 							if (!incombat) {
+								spelleffect(i, 0);
 								delay(0);
 								SetPort(mainwin);
 								EraseRect(&textrect);
@@ -295,11 +324,17 @@ doagain:
 					sound(spellinfo[22] + 600);
 					monster[i - 10].pad4_c = 1;
 					monster[i - 10].stamina -= damage;
+					if (q[lightthresh] < 6 && q[lightthresh] >= 0) {
+						c[charup].stat_damdealt += (long)damage;
+						if (spellclass == 9) c[charup].stat_hits++;
+					}
 					if (monster[i - 10].stamina <= 0) {
+						if (q[lightthresh] < 6 && q[lightthresh] >= 0)
+							c[charup].stat_kills++;
 						killbody(i, 0);
 					} else {
 						if (damage) showresults(i, 0, q[lightthresh]);
-						spelleffect(i, 0);
+						if (!simspell_515) spelleffect(i, 0);
 						if (spellclass == 9 && misslecount++ < spellinfo[5]) {
 							if (killmon == numenemy) return 0;
 							goto doagain;
@@ -307,6 +342,8 @@ doagain:
 					}
 				}
 			} else if (spellinfo[27] == 9) {
+				if (q[lightthresh] < 6 && q[lightthresh] >= 0)
+					c[charup].stat_misses++;
 				sound(652);
 				showresults(i, -10, q[lightthresh]);
 			} else if (doesresist == 1) {

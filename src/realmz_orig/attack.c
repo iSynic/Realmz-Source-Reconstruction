@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- attack.c */
-/******************************** attack2 (CODE 2 + 0x1236, 9298B) ********************/
+/* Realmz 5.1.5 -- attack.c */
+/******************************** attack2 (CODE 9 + 0x0EE4, 9710B) ********************/
 /* Monster melee/weapon/special attack resolution against character or monster */
 short attack2(mon, chare, attacknum)
 char mon;
@@ -37,7 +37,7 @@ char attacknum;
 
 trynewweapon:
 	if (monst.weapon) {
-		loaditem(monst.weapon);
+		loaditem_515(monst.weapon);
 		if (item.sp2) {
 			loadspell2(item.sp2);
 			if (spellinfo[14] == 9) {
@@ -579,6 +579,9 @@ doit:
 					c[chare].condition[cond_type] += cond_dur;
 				showresults(chare, -40, mon);
 			}
+			/* Added in 5.1.5: track career damage taken and times hit */
+			c[chare].stat_damtaken += (long)specialdam + (long)damage;
+			c[chare].stat_timeshit++;
 			c[chare].stamina -= specialdam;
 			c[chare].stamina -= damage;
 			if ((c[chare].stamina < 1) && (c[chare].stamina > -10)) c[chare].bleeding = 1;
@@ -597,6 +600,7 @@ doit:
 		showresults(chare, 0, mon);
 	} else {
 missed:
+		if (chare < 6) c[chare].stat_dodges++;
 		specdamage = damage = 0;
 		showresults(chare, -1, mon);
 	}
@@ -609,9 +613,9 @@ finish:
 	return kill;
 }
 
-/* Realmz 4.1.2 -- attack_seg02.c */
+/* Realmz 5.1.5 -- attack_seg02.c */
 
-/******************************** attack (CODE 2 + 0x03B0, 3718B) *********************/
+/******************************** attack (CODE 9 + 0x0004, 3808B) *********************/
 /* Party character melee/weapon attack resolution against monster or character */
 short attack(short chare, short mon)
 {
@@ -644,15 +648,18 @@ short attack(short chare, short mon)
 		return 0;
 	}
 
+	drawbody(chare, 1, 0);
+
 	if (character.armor[2]) {
-		loaditem(character.armor[2]);
+		loaditem_515(character.armor[2]);
 		if (item.sp2 > 1100) {
 			loadspell2(item.sp2);
 			if (spellinfo[14] == 9) {
 				if (character.condition[25]) {
+					if (character.caste > 7) return 0;
 					if (toweap(chare)) {
 						character = c[chare];
-						loaditem(character.armor[2]);
+						loaditem_515(character.armor[2]);
 						goto moveon;
 					} else
 						return 0;
@@ -807,7 +814,7 @@ moveon:
 
 		if (character.condition[21]) damage += 3;
 		if (!character.armor[2]) {
-			damage += Rand(character.f1ef);
+			damage += Rand(character.spec[0]);
 		} else {
 			if (mon > 9) {
 				MON2[mon - 10].pad77 = 1;
@@ -866,7 +873,7 @@ moveon:
 		damage += character.damage;
 		damage += character.condition[32];
 
-		if (Rand(100) <= character.f1f1) {
+		if (Rand(100) <= character.spec[0]) {
 			damage *= 3;
 			behind = -1;
 		}
@@ -885,8 +892,11 @@ moveon:
 			if (monst.condition[1]) damage = monst.stamina;
 			MON2[mon - 10].pad77 = 1;
 			MON2[mon - 10].stamina -= (damage + specialdam);
+			c[chare].stat_damdealt += (long)(damage + specialdam);
+			c[chare].stat_hits++;
 			if (MON2[mon - 10].stamina <= 0) {
 				showresults(mon, 0, chare);
+				c[chare].stat_kills++;
 				killbody(mon, 0);
 				monsterturn = 0;
 				kill = 1;
@@ -901,6 +911,7 @@ moveon:
 			if (c[mon].condition[1]) damage = c[mon].stamina;
 			c[mon].pad1a = 1;
 			c[mon].stamina -= (damage + specialdam);
+			c[mon].stat_damtaken += (long)(damage + specialdam);
 			if (c[mon].stamina <= 0) {
 				if (c[mon].stamina > -10) c[mon].bleeding = 1;
 				killbody(mon, 0);
@@ -911,6 +922,7 @@ moveon:
 		if (!kill) showresults(mon, 0, chare);
 	} else {
 		showresults(mon, -1, chare);
+		c[chare].stat_misses++;
 	}
 	return kill;
 

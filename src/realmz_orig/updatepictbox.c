@@ -1,9 +1,9 @@
-/* Realmz 3.3 -- updatepictbox.c */
+/* Realmz 5.1.5 -- updatepictbox.c */
 
-/****************************** updatepictbox (CODE 11 + 0x44CE, 338B) ***********************/
+/****************************** updatepictbox (CODE 11 + 0x306E, 386B) ***********************/
 /* Draws character portrait icon plus unconscious/dead/bleeding overlays (2019/2015/177) */
-void updatepictbox(mon, mode)
-char mon, mode;
+void updatepictbox(mon, mode, flag)
+short mon, mode, flag;
 {
 	if (mon > charnum) return;
 	icon.top = mon * 50;
@@ -18,7 +18,8 @@ char mon, mode;
 		icon.left += 10;
 		InsetRect(&icon, 9, 9);
 	}
-	plotportrait(c[mon].portrait, icon, c[mon].caste);
+	if (!flag) plotportrait(c[mon].portrait, icon, c[mon].caste, mon);
+	else plotportrait(c[mon].portrait, icon, c[mon].caste, -1);
 	if (c[mon].stamina < 1) {
 		InsetRect(&icon, -9, -9);
 		ploticon3(2019, icon);

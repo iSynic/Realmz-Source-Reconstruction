@@ -1,8 +1,6 @@
-/* Realmz 4.1.2 -- combatupdate-2.c */
-/* Verified against 4.1.2 CODE 05 @ 0x0ED2 (2276B, delta 0B, sim 0.9984): functionally identical to 3.3. */
-
-/************************* combatupdate (CODE 05 + 0x0DBE, 290B) *************/
-/* Changed in 3.3: added RGBBackColor(&greycolor) and stamina redraw. */
+/* Realmz 5.1.5 -- combatupdate-2.c */
+/************************* combatupdate (CODE 05 + 0x08D6, 286B) *************/
+/* Changed in 5.1.5: checks body < 6 (not < 10) and omits temp < 0 clamp. */
 void combatupdate(short body)
 {
 	short temp, tempmax;
@@ -14,7 +12,7 @@ void combatupdate(short body)
 	TextMode(1);
 	RGBBackColor(&greycolor);
 
-	if (body < 10)
+	if (body < 6)
 	{
 		temp = c[body].pad3d;
 		tempmax = c[body].movementmax;
@@ -38,7 +36,6 @@ void combatupdate(short body)
 	if (temp < tempmax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
 	MoveTo(169, 366);
-	if (temp < 0) temp = 0;
 	string(temp);
 
 	box.top = 329;

@@ -45,6 +45,7 @@ short shopchoice(short key)
 				bankmoney[2] += moneypool[2];
 			}
 			DisposeWindow(gshop);
+			gshop = 0L;
 			charselectnew = cl;
 			inshop = FALSE;
 			moneypool[0] = moneypool[1] = moneypool[2] = 0;
@@ -218,13 +219,14 @@ short shopchoice(short key)
 			itemRect.top = 402;
 			itemRect.left = 17;
 			itemRect.bottom = 434;
-			plotportrait(characterl.portrait, itemRect, characterl.caste);
 			TextSize(16);
 			ForeColor(yellowColor);
 			show_shop_name_pos(0);
+			TextMode(1);
 			CtoPstr_s(c[cl].name);
 			DrawString((ConstStr255Param)c[cl].name);
 			PtoCstr_s(c[cl].name);
+			plotportrait(characterl.portrait, itemRect, characterl.caste, cl);
 			gCurCtrl = rightarrow;
 			SetCtlValue(rightarrow, 0);
 			cr = -1;
@@ -261,6 +263,7 @@ short shopchoice(short key)
 		}
 		moneypool[0] = moneypool[1] = moneypool[2] = 0;
 		DisposeWindow(gshop);
+		gshop = 0L;
 		inshop = FALSE;
 		if (indung)
 		{

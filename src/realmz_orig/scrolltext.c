@@ -21,6 +21,7 @@ void scrolltext(short textid, short patid, short align)
 
 	r = backrect;
 	GetPort(&saveport);
+	SetRect(&backrect, 0, 0, 320, 320);
 	GetGWorld(&oldport, &olddev);
 	NewGWorld(&gw, 8, &backrect, 0L, 0L, 0L);
 	SetGWorld(gw, 0L);
@@ -80,9 +81,9 @@ void scrolltext(short textid, short patid, short align)
 			if (point.v < gTheEvent.where.v) TEScroll(0, -25, te);
 			else if (point.v > gTheEvent.where.v) TEScroll(0, 25, te);
 			gTheEvent.where.v = point.v;
-			EraseRect(&backrect);
+			EraseRect(&box);
 			TEUpdate(&r, te);
-			CopyBits((BitMap *)*pm, &win->portBits, &backrect, &backrect, srcCopy, 0L);
+			CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
 		}
 	}
 done:

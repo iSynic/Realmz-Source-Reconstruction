@@ -1,8 +1,8 @@
-/* Realmz 3.3 -- mapstuff.c */
+/* Realmz 5.1.5 -- mapstuff.c */
 
-/****************************** fastplotmap (CODE 06 + 0x574A, 404B) *************************/
+/****************************** fastplotmap (CODE 06 + 0x72FC, 344B) *************************/
 /* Blit 32x32 terrain tile `id` from gthePixels into `destrect` (negative id = overlay cicn). */
-/* Changed in 3.3: Data P4 (lastpix == 4) uses tile 111 base, BitClr(2), id > 200 guard. */
+/* Updated in 5.1.5: uses tile_base_515[lastpix] instead of hardcoded 111/155. */
 short fastplotmap(short id, Rect destrect)
 {
 	FILE *fp = NULL;
@@ -11,8 +11,7 @@ short fastplotmap(short id, Rect destrect)
 		if (id < -999) id += 1000;
 		if (id < -999) id += 1000;
 		if (id < -999) id += 1000;
-		if (lastpix == 4) fastplot(111, destrect, 0, 0L);
-		else fastplot(155, destrect, 0, 0L);
+		fastplot(tile_base_515[lastpix], destrect, 0, 0);
 		ploticon3(id, destrect);
 		return 0;
 	}
@@ -24,8 +23,7 @@ short fastplotmap(short id, Rect destrect)
 		if (id > 999) id -= 1000;
 	}
 	if (id > 200) {
-		if (lastpix == 4) fastplot(111, destrect, 0, 0L);
-		else fastplot(155, destrect, 0, 0L);
+		fastplot(tile_base_515[lastpix], destrect, 0, 0);
 		return 0;
 	}
 	tempid = (id - 1) / 20;
@@ -37,9 +35,8 @@ short fastplotmap(short id, Rect destrect)
 	CopyBits((BitMap *)*gthePixels, &look->portBits, &itemRect, &destrect, 0, 0L);
 }
 
-/****************************** setspellsmenu (CODE 06 + 0x58DE, 264B) ***********************/
-/* Update Spell menu items from haveitem[] and preload scenario Data NI (or Data A supply slice). */
-/* Changed in 3.3: loads Data NI into allsupply, falling back to Data A at offset 80000. */
+/****************************** setspellsmenu (CODE 02 + 0x390E, 226B) ***********************/
+/* Update Spell menu items from haveitem[] and preload scenario Data NI. */
 void setspellsmenu(void)
 {
 	FILE *fp = NULL;
@@ -53,14 +50,8 @@ void setspellsmenu(void)
 		if (haveitem[t]) EnableItem(gSpellMenu, t + 3);
 	}
 	getfilename("Data NI");
-	if ((fp = fopen(filename, "rb")) == NULL) {
-		getfilename("Data A");
-		if ((fp = fopen(filename, "rb")) == NULL) scratch(104);
-		fseek(fp, 80000L, SEEK_SET);
-		fread(allsupply, 20000L, 1, fp);
-	} else {
-		fread(allsupply, 20000L, 1, fp);
-	}
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(104);
+	fread(allsupply, 20000L, 1, fp);
 	fclose(fp);
 }
 
@@ -141,6 +132,7 @@ void showmap(short mapnumber)
 
 			for (t = 0; t < 10; t++) {
 				if (themap.icon[t][0]) {
+					if (!themap.iconsize) themap.iconsize = 32;
 					mtemp = themap.icon[t][2];
 					temprect.top = mtemp * themap.iconsize;
 					temprect.bottom = temprect.top + themap.iconsize;
@@ -149,6 +141,7 @@ void showmap(short mapnumber)
 					temprect.right = temprect.left + themap.iconsize;
 					iconhand = 0L;
 					iconhand = GetCIcon(themap.icon[t][0]);
+					InsetRect(&temprect, -((32 - themap.iconsize) / 2), -((32 - themap.iconsize) / 2));
 					if (iconhand) {
 						PlotCIcon(&temprect, iconhand);
 						DisposeCIcon(iconhand);

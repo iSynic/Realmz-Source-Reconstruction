@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- showitems-showspecial.c */
+/* Realmz 5.1.5 -- showitems-showspecial.c */
 
-/****************************** showspecial (CODE 9 + 0x34D0, 302B) **************************/
+/****************************** showspecial (CODE 9 + 0x6826, 298B) **************************/
 /* Displays a character's non-zero special abilities (STR# 1201) in DLOG 160 */
 void showspecial(void)
 {
@@ -25,21 +25,22 @@ void showspecial(void)
 		}
 	}
 	SizeWindow(dlg, 300, count * 32, false);
-	MoveWindow(dlg, leftshift + 150, topshift + 10, false);
+	MoveWindow(dlg, leftshift + 150, topshift + 100, false);
 	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
+	DrawDialog(dlg);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &temp);
 	sound(141);
 	DisposDialog(dlg);
 }
 
-/****************************** drawspellfields (CODE 9 + 0x3ACC, 326B) **********************/
+/****************************** drawspellfields (CODE 10 + 0x7554, 336B) *********************/
 /* Renders up to 60 active area-of-effect spell fields using in-memory 7x7 shape masks */
-/* Changed in 3.3: 60 spellfields (up from 20) and uses preloaded spellmask[][7][7] array. */
+/* Changed in 5.1.5: checks tiledef_515[tile - 1000].solid instead of check_43a(). */
 void drawspellfields(void)
 {
-	short t, sx, sy;
+	short t, sx, sy, tile;
 	char x, y;
 	Rect r;
 
@@ -58,7 +59,8 @@ void drawspellfields(void)
 					r.left += 32;
 					r.right += 32;
 					if (spellmask[spellfield[t].shape - 1][y][x]) {
-						if (!check_43a(field[sx + x][sy + y], f70e_a, f70f_b)) {
+						tile = field[sx + x][sy + y];
+						if (tile > 999 && !tiledef_515[tile - 1000].solid) {
 							fastplot(spellfield[t].icon, r, 36, 1);
 						}
 					}
@@ -68,13 +70,17 @@ void drawspellfields(void)
 	}
 }
 
-/* Realmz 4.1.2 -- showitems-showspecial_seg12.c */
+/* Realmz 5.1.5 -- showitems-showspecial_seg12.c */
 
-/****************************** showitemstats (CODE 16 + 0x0924, 368B) ***********************/
-/* Updated in 4.1.2 (moved CODE 12 -> CODE 16): takes `ident` flag, shows positive AC */
+/****************************** showitemstats (CODE 9 + 0x62F2, 400B) ************************/
+/* Updated in 5.1.5: resolves random/variant item via loaditem_515, shows "Armor +" */
 void showitemstats(short ident)
 {
 	if ((!iteminfo33) || (!ident)) return;
+
+	if (item.pad1a[3]) {
+		loaditem_515(item.pad1a[3] + getselection(item.itemid));
+	}
 
 	MoveTo(iconrect33.left + 34, iconrect33.top + 30);
 	ForeColor(blackColor);
@@ -119,7 +125,7 @@ void showitemstats(short ident)
 	if (item33.ac > 0)
 	{
 		ForeColor(blueColor);
-		DrawString("\pAC ");
+		DrawString("\pArmor +");
 		string(item33.ac);
 	}
 

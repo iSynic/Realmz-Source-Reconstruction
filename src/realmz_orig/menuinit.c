@@ -37,18 +37,20 @@ void MenuInit(void)
 		AppendMenu(gScenario, "\p------------");
 		DisableItem(gScenario, t + 3);
 	}
-	GetItem(prefer, 9, tempstr);
+	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
 	PtoCstr(versionstr);
 	strcat((char *)tempstr, (char *)versionstr);
 	CtoPstr((char *)tempstr);
 	CtoPstr((char *)versionstr);
-	SetItem(prefer, 9, tempstr);
+	SetItem(prefer, 10, tempstr);
 
-	if (doreg()) {
-		regmenu();
+	if (checkreg_515()) {
+		checkpirate(regserial);
+		checkpiratename(regserial);
+		checkscenarios();
 	} else {
-		if (!seenit) aboutrealmz();
+		if (!seenit) shareware();
 		seenit = 1;
 	}
 
@@ -78,22 +80,20 @@ void MenuInit(void)
 				strcat((char *)tempstr, "Not Installed");
 				CtoPstr((char *)tempstr);
 				AppendMenu(prefer, tempstr);
-				DisableItem(prefer, t + 9);
+				DisableItem(prefer, t + 12);
 			}
 		}
 	}
 
-	/* 4.3.4: removed :Data Files:Arcana Data scenario list block */
-
-	GetItem(prefer, 10, tempstr);
+	GetItem(prefer, 11, tempstr);
 	PtoCstr(tempstr);
 	getversion(5);
 	PtoCstr(versionstr);
 	strcat((char *)tempstr, (char *)versionstr);
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 10, tempstr);
+	SetItem(prefer, 11, tempstr);
 
-	GetItem(prefer, 11, tempstr);
+	GetItem(prefer, 12, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Data Files:Data S");
 	if (temp != -1) {
@@ -104,17 +104,58 @@ void MenuInit(void)
 		strcat((char *)tempstr, (char *)versionstr);
 	} else {
 		strcat((char *)tempstr, "Unknown ???");
-		DisableItem(prefer, 11);
+		DisableItem(prefer, 12);
 	}
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 11, tempstr);
+	SetItem(prefer, 12, tempstr);
 
-	GetItem(prefer, 12, tempstr);
+	GetItem(prefer, 13, tempstr);
 	PtoCstr(tempstr);
-	temp = OpenResFile("\p:Realmz Character Editor 4.3.2");
-	if (temp == -1) temp = OpenResFile("\p:Realmz Character Editor 4.3");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.2.1");
-	if (temp == -1) temp = OpenResFile("\p:Realmz Character Editor");
+	temp = OpenResFile("\p:Data Files:Data Race");
+	if (temp != -1) {
+		getversion(20);
+		if (temp > 0) CloseResFile(temp);
+		temp = -1;
+		PtoCstr(versionstr);
+		strcat((char *)tempstr, (char *)versionstr);
+	} else {
+		strcat((char *)tempstr, "Unknown ???");
+		DisableItem(prefer, 13);
+	}
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 13, tempstr);
+
+	GetItem(prefer, 14, tempstr);
+	PtoCstr(tempstr);
+	temp = OpenResFile("\p:Data Files:Data Caste");
+	if (temp != -1) {
+		getversion(21);
+		if (temp > 0) CloseResFile(temp);
+		temp = -1;
+		PtoCstr(versionstr);
+		strcat((char *)tempstr, (char *)versionstr);
+	} else {
+		strcat((char *)tempstr, "Unknown ???");
+		DisableItem(prefer, 14);
+	}
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 14, tempstr);
+
+	GetItem(prefer, 15, tempstr);
+	PtoCstr(tempstr);
+	temp = OpenResFile("\p:Character Editor 5.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.2");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.3");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.4");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.5");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.6");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.7");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.2");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.3");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor (DEMO)");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);
@@ -125,17 +166,19 @@ void MenuInit(void)
 		strcat((char *)tempstr, "Not Installed");
 	}
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 12, tempstr);
+	SetItem(prefer, 15, tempstr);
 
 	strcpy((char *)versionstr, savedver);
 	DisableItem(gScenario, 0);
 	SetItemMark(gSpeed, oldspeed, 19);
 	SetItemMark(gSound, volume + 2, 19);
 	SetItemMark(gSound, musicvol + 12, 19);
-	for (t = 0; t < 11; t++) {
-		CheckItem(gMenu145, t + 8, true);
+	for (t = 0; t < 14; t++) {
+		SetItemMark(gMenu145, t + 8, 19);
 	}
 	currentscenario = 5;
+	if (lastscenario_515 > 5) currentscenario = lastscenario_515;
+	CheckItem(gGame, currentscenario, true);
 }
 
 /****************************** updatemonstermenu (0xA00B061A, 954B) *******************/

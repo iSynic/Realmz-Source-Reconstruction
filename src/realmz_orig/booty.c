@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- booty.c */
-/************************* updatebootymoney (CODE 2 + 0x372A, 254B) *************************/
+/* Realmz 5.1.5 -- booty.c */
+/************************* updatebootymoney (CODE 13 + 0x0D1A, 254B) *************************/
 /* Redraws gold/gems/jewelry totals and swap button in the booty window */
 void updatebootymoney(r1, r2)
 Rect r1, r2;
@@ -35,8 +35,9 @@ Rect r1, r2;
 		pict(167, r2);
 }
 
-/****************************** booty (CODE 2 + 0x3A52, 12460B) *****************************/
+/****************************** booty (CODE 13 + 0x0E18, 13620B) *****************************/
 /* Post-combat / treasure distribution window: XP, money, item list, hover info, detect magic */
+/* Changed in 5.1.5: mode 10 vault recovery, 60 spellfields, auto-identify, age XP penalty. */
 void booty(mode)
 short mode;
 {
@@ -44,7 +45,7 @@ short mode;
 	WindowPtr whichWindow;
 	RGBColor tempcolor;
 	char flag[6];
-	float tempshare;
+	float tempshare, charxp;
 	short list[1000];
 	short element, itemid, listindex, numtreasure, a;
 	long shareamount;
@@ -68,6 +69,19 @@ short mode;
 	if (blankround > 5) mode = 2;
 	killparty = 0;
 	blankround = 0;
+	leftindex = downindex = bootyitemindex = listindex = detectavial = numtreasure =
+		tempshare = shareamount = dividers = 0;
+
+	if (mode == 10) {
+		moneypool[0] = save_block_487a[0];
+		moneypool[1] = save_block_487a[1];
+		moneypool[2] = save_block_487a[2];
+		save_block_487a[0] = save_block_487a[1] = save_block_487a[2] = 0;
+		for (t = 0; t < 1000; t++) list[t] = 0;
+		for (t = 0; t < 180; t++) list[t] = ((short *)save_block_4442)[t];
+		totalexp = 0;
+		goto skip_combat_booty;
+	}
 
 	for (t = 0; t <= charnum; t++) {
 		c[t].traiter = 0;
@@ -82,7 +96,7 @@ short mode;
 
 	EnableItem(gFile, 3);
 	EnableItem(gFile, 4);
-	for (t = 0; t < 20; t++) {
+	for (t = 0; t < 60; t++) {
 		spellfield33[t].active = 0;
 		spellfield33[t].phase = 0;
 	}
@@ -216,17 +230,26 @@ short mode;
 	if (dividers) {
 		tempshare = totalexp;
 		tempshare *= percent;
+		if (fumble_disabled) tempshare *= 0.95f;
+		if (pref_extra_515) tempshare *= 0.90f;
 		shareamount = (long)tempshare / dividers;
 		if (shareamount < 0) shareamount = -shareamount;
 	}
 
+skip_combat_booty:
 	for (t = 0; t < 1000; t++)
 		if (list[t]) numtreasure++;
 
 	listindex = 0;
 	for (t = 0; t <= charnum; t++) {
-		if ((c[t].stamina > 0) && (c[t].condition[25] >= 0) && (c[t].inbattle))
-			*(long *)c[t].pad5_44 += shareamount;
+		if ((c[t].stamina > 0) && (c[t].condition[25] >= 0) && (c[t].inbattle)) {
+			charxp = (float)shareamount;
+			NEW_515_seg02_355C(c[t].race, 0);
+			if ((c[t].age / 365L) >= *(short *)(&race_rec_515[0xC0])) {
+				charxp *= 0.6666666f;
+			}
+			c[t].exp += (long)charxp;
+		}
 	}
 
 	bootywindow = GetNewCWindow(130, 0L, (WindowPtr)-1L);
@@ -289,7 +312,7 @@ update2:
 		TextSize(15);
 
 		for (t = 0; t <= charnum; t++) {
-			updatepictbox(t, 0);
+			updatepictbox(t, 1, 0);
 			temprect.top += 50;
 			temprect.bottom += 50;
 			ForeColor(blackColor);
@@ -396,7 +419,7 @@ update2:
 	updatebootymoney(moneyicon, (**swapb).contrlRect);
 
 	for (t = 0; t <= charnum; t++) {
-		if ((c[t].spellbook[0][3]) && (c[t].spellpoints > 4)) {
+		if ((c[t].spellpoints > 4) && cancast(t) && c[t].canidentify) {
 			ic.left += 70;
 			ic.right += 50;
 			if (make) detect = NewControl(bootywindow, &ic, (StringPtr)"\p", 1, 0, 0, 0, 0, 0L);
@@ -486,7 +509,7 @@ update2:
 					temprect = ic;
 					TextSize(15);
 					for (t = 0; t <= charnum; t++) {
-						updatepictbox(t, 0);
+						updatepictbox(t, 1, 0);
 						temprect.top += 50;
 						temprect.bottom += 50;
 						ForeColor(blackColor);
@@ -535,9 +558,9 @@ update2:
 
 			for (t = 0; t <= charnum; t++) {
 				flag[t] = 0;
-				if ((*(long *)c[t].pad5_44 > 0) && (c[t].inbattle)) {
+				if ((c[t].exp > 0) && (c[t].inbattle)) {
 					if (!levelup(t, 0)) {
-						for (tt = 0; tt < 15; tt++) (&c[t].f1f1)[tt] = 0;
+						for (tt = 0; tt < 15; tt++) c[t].spec[tt] = 0;
 						for (tt = 0; tt < 40; tt++) c[t].condition[tt] = 0;
 						for (tt = 0; tt < c[t].numitems; tt++) c[t].items[tt].equip = 0;
 						c[t].spellpoints = 0;
@@ -547,7 +570,7 @@ update2:
 						killparty++;
 						if (killparty > charnum) partyloss(0);
 					} else {
-						getexp(c[t].level, c[t].caste, t);
+						NEW_515_seg02_1348(c[t].level, c[t].caste, t);
 						if ((c[t].caste == 6) || (c[t].caste == 8)) flag[t] = 1;
 					}
 				}
@@ -766,9 +789,9 @@ iteminfoupdate:
 							showiteminfo(itemid, 0, item.pad1a[2], 0);
 							goto iteminfoupdate;
 						}
-						if (check_43a(itemid, 800, 802)) {
+						if (twixt(itemid, 800, 802)) {
 							for (t = 0; t < c[charselectnew].numitems; t++) {
-								if (check_43a(c[charselectnew].items[t].id, 800, 802)) {
+								if (twixt(c[charselectnew].items[t].id, 800, 802)) {
 									warn(32);
 									make = 0;
 									goto update2;

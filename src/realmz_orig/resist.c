@@ -58,7 +58,7 @@ char who;
 		if (abs(spellinfo[27]) == 9 && inspell) {
 			reply = 0;
 			if (monster[who - 10].condition[8]) return 1;
-			if (Rand(100) <= 5 * (unsigned char)monster[who - 10].pad0_2 - c[charup].missile - 2 * (unsigned char)c[charup].level - spellinfo[3]) return 1;
+			if (Rand(100) <= 5 * (unsigned char)monster[who - 10].pad0_2 + 10 - c[charup].missile - spellinfo[3]) return 1;
 		} else if (Rand(100) <= monster[who - 10].pad0_4[2] + powerlevel * spellinfo[9]) {
 			reply = 1;
 		}

@@ -1,4 +1,4 @@
-/* Realmz 4.1.2 -- textbox-time.c */
+/* Realmz 5.1.5 -- textbox-time.c */
 
 /****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */
@@ -75,7 +75,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 				break;
 		}
 		if (BitAnd(gTheEvent.modifiers, cmdKey) && (gTheEvent.message == 0x21174L)) {
-			if ((fp = fopen(":Data Files:CTD3", "r+b")) != NULL) {
+			if ((fp = fopen(indung ? ":Data Files:DN" : ":Data Files:WN", "a+b")) != NULL) {
 				fwrite(tempstr, sizeof(tempstr), 1, fp);
 				fclose(fp);
 				flashmessage("\pNote Taken.", 30, 355, 20, 145);
@@ -92,8 +92,8 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	SetPort(oldport);
 }
 
-/****************************** timeclick (CODE 10 + 0x54D0, 2358B) ****************************/
-/* Advances game clock, regenerates SP/HP, checks timed events and random encounters */
+/****************************** timeclick (CODE 10 + 0x4E6A, 2610B) ****************************/
+/* Advances game clock, ages party, regenerates SP/HP, checks timed events and random encounters */
 short timeclick(number, checkforrandom)
 unsigned char number;
 char checkforrandom;
@@ -111,8 +111,8 @@ char checkforrandom;
 #define tmptr ((struct tm *)tyme)
 #define rl ((RandLevelFull *)&randlevel)
 
-	/* Added in 3.3: scale = 1 when lastpix == 4 */
-	if (lastpix == 4)
+	/* Changed in 5.1.5: scale = 1 when tile_alt_515[land_type_515] != 0 */
+	if (tile_alt_515[land_type_515] != 0)
 		scale = 1;
 	GetPort(&oldport);
 
@@ -135,7 +135,8 @@ char checkforrandom;
 			if (timeclick) updatefat(FALSE, 1, FALSE);
 
 			for (t = 0; t <= charnum; t++) {
-				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) && (!c[t].condition[25])) {
+				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) &&
+				    (!c[t].condition[25])) {
 					chunk = c[t].level / 2;
 					if (chunk < 1) chunk = 1;
 					c[t].spellpoints += chunk;
@@ -159,8 +160,23 @@ char checkforrandom;
 			if ((tmptr->tm_hour == 12) || (tmptr->tm_hour == 24)) {
 				if (tmptr->tm_hour == 24) {
 					tmptr->tm_yday++;
-					tmptr->tm_hour -= 24;
+					tmptr->tm_hour = 0;
 					timeindex = -1;
+
+					/* Added in 5.1.5: daily character aging & age-group transition */
+					for (t = 0; t <= charnum; t++) {
+						c[t].age++;
+						characterl = c[t];
+						temp = NEW_515_seg03_4FC4(c[t].age, c[t].race, c[t].agegroup);
+						c[t] = characterl;
+						if (temp) {
+							in_func();
+							NEW_515_seg03_506C(t, c[t].agegroup, (temp < 0) ? 1 : 0);
+							updatemain(1, -1);
+							centerpict(0);
+							updatecontrols();
+						}
+					}
 
 					if ((fp = fopen(":Data Files:CTD3", "r+b")) == NULL) scratch(201);
 					fseek(fp, (timeindex + 1) * sizeof(dotime204), SEEK_SET);
@@ -168,6 +184,7 @@ char checkforrandom;
 					do {
 						fread(&dotime204, sizeof(dotime204), 1, fp);
 						timeindex++;
+						if (timeindex > 150) goto ctd3_done;
 						if (dotime204.day == tmptr->tm_yday) {
 							dotime204.day += dotime204.increment;
 							if (Rand(100) > dotime204.percent) break;
@@ -203,6 +220,7 @@ char checkforrandom;
 					} while (dotime204.day);
 					fseek(fp, timeindex * sizeof(dotime204), SEEK_SET);
 					fwrite(&dotime204, sizeof(dotime204), 1, fp);
+ctd3_done:
 					fclose(fp);
 				}
 

@@ -1,4 +1,4 @@
-/* Realmz 3.3 -- tomissle-weap.c */
+/* Realmz 5.1.5 -- tomissle-weap.c */
 
 /****************************** finddxdy (CODE 10 + 0x67C4, 274B) ****************************/
 /* Computes unit direction vector between attacker and target and loads missile sprite */
@@ -72,7 +72,7 @@ char who;
 	return (1);
 }
 
-/****************************** missileset (CODE 10 + 0x6A46, 294B) ****************************/
+/****************************** missileset (CODE 10 + 0x6F48, 296B) ****************************/
 /* Loads directional missile CIcon and copies it into gthePixels offscreen sheet */
 void missileset(dx, dy)
 float dx, dy;
@@ -81,9 +81,9 @@ float dx, dy;
 
 	SetPort(mainwin);
 	targetrect.right = 0;
-	targetrect.top = 0;
+	targetrect.top = 320;
 	targetrect.left = -32;
-	targetrect.bottom = 32;
+	targetrect.bottom = 352;
 	OffsetRect(&targetrect, spelllook1 * 32, 0);
 	iconhand = 0L;
 	if (spelllook1 > 3)

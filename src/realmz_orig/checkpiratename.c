@@ -1,7 +1,7 @@
-/* Realmz 4.3.4 -- checkpiratename.c */
+/* Realmz 5.1.5 -- checkpiratename.c */
 
-/**************************** checkpiratename (CODE 10 + 0x012C, 1524B) *********************/
-/* Updated in 4.3.4: 57-entry piracy blacklist matching STRS 0 */
+/**************************** checkpiratename (CODE 10 + 0x00DE, 1470B) *********************/
+/* Updated in 5.1.5: 52-entry piracy blacklist + force flag; swaps Data Race / Data Caste. */
 void checkpiratename(short force)
 {
 	short t;
@@ -12,6 +12,7 @@ void checkpiratename(short force)
 
 	if ((!strcmp(gotword_33, "<Sharing Owner Name>")) ||
 		(!strcmp(gotword_33, "<Sharing Machine Name>")) ||
+		(!strcmp(gotword_33, "Jonathan Bryce")) ||
 		(!strcmp(gotword_33, "John Bennett")) ||
 		(!strcmp(gotword_33, "Nigel Davies")) ||
 		(!strcmp(gotword_33, "Stuart Amelio")) ||
@@ -39,6 +40,7 @@ void checkpiratename(short force)
 		(!strcmp(gotword_33, "beta tester")) ||
 		(!strcmp(gotword_33, "mac users")) ||
 		(!strcmp(gotword_33, "unregistered")) ||
+		(!strcmp(gotword_33, "macattic")) ||
 		(!strcmp(gotword_33, "macuser")) ||
 		(!strcmp(gotword_33, "macworld")) ||
 		(!strcmp(gotword_33, "macweek")) ||
@@ -56,27 +58,19 @@ void checkpiratename(short force)
 		(!strcmp(gotword_33, "fantasoft")) ||
 		(!strcmp(gotword_33, "apple")) ||
 		(!strcmp(gotword_33, "sean sayrs")) ||
-		(!strcmp(gotword_33, "pete hagen")) ||
 		(!strcmp(gotword_33, "tim phillips")) ||
 		(!strcmp(gotword_33, "jim foley")) ||
 		(!strcmp(gotword_33, "realmz")) ||
 		(!strcmp(gotword_33, "bratburdr")) ||
-		(!strcmp(gotword_33, "heidrichd")) ||
-		(!strcmp(gotword_33, "fieldr")) ||
-		(!strcmp(gotword_33, "waldmanb")) ||
-		(!strcmp(gotword_33, "ragonam")) ||
-		(!strcmp(gotword_33, "hillisj")) ||
-		(!strcmp(gotword_33, "fodorj")) ||
 		(force == 1)) {
-		BitSet(&reg_serial_33, 8L);
 		BitSet(&reg_serial_33, 6L);
 		reg_check_33 = reg_serial_33;
 		reg_flag_33 = 0;
 		reg_status_33 = 0;
 		savepref();
-		rename(":Data Files:Data I1", ":Data Files: Data I1");
-		rename(":Data Files:Data I2", ":Data Files: Data  I2");
-		rename(":Data Files:Data RI", ":Data Files: Data  R1");
+		rename(":Data Files:Data Caste", ":Data Files:Data Race ");
+		rename(":Data Files:Data Race", ":Data Files:Data Caste");
+		rename(":Data Files:Data Race ", ":Data Files:Data Race");
 		if (force == 0)
 			scratch(453);
 		else

@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- sound.c */
+/* Realmz 5.1.5 -- sound.c */
 
-/****************************** sound (CODE 12 + 0x2A6E, 332B) *******************************/
-/* Changed in 3.3: per-channel sndhandle33[curchan] array with inline quiet/flush commands */
+/****************************** sound (CODE 02 + 0x3FC0, 298B) *******************************/
+/* Moved to CODE 02 in 5.1.5: per-channel sndhandle33[curchan] array with inline quiet/flush */
 short sound(short id)
 {
 	SndCommand cmd;
@@ -24,12 +24,9 @@ short sound(short id)
 	cmd.param1 = 0;
 	cmd.param2 = 0L;
 	snderr33 = SndDoImmediate(sndchan[curchan], &cmd);
-	if (sndhandle33)
-	{
-		if (id > 0)
-			SndPlay(sndchan[curchan], sndhandle33[curchan], TRUE);
-		else
-			SndPlay(sndchan[curchan], sndhandle33[curchan], FALSE);
-		return 0;
-	}
+	if (id > 0)
+		SndPlay(sndchan[curchan], sndhandle33[curchan], TRUE);
+	else
+		SndPlay(sndchan[curchan], sndhandle33[curchan], FALSE);
+	return 0;
 }

@@ -195,10 +195,12 @@ refresh_list:
 	}
 }
 
-/******************* editracenames (CODE 16 + 0x070E, 534 B) *****************/
+/******************* editracenames (CODE 16 + 0x070E, 660 B) *****************/
+/* Updated in 5.1.5: supports 30 Race Names (STR# 129) and 30 Caste Names (STR# 131) via toggle item 65 */
 short editracenames(void)
 {
 	DialogPtr win;
+	short mode = 0;
 
 	if (customnames_ref == -1) {
 		warn(126);
@@ -207,42 +209,60 @@ short editracenames(void)
 
 	sound(3000);
 	win = GetNewDialog(172, 0L, (WindowPtr)-1L);
+	gStop = 0;
+	gCurrent = win;
 	SetPort(win);
 	BackPixPat(backpat);
 	ForeColor(yellowColor);
-	MoveWindow(win, GlobalLeft + 140, GlobalTop + 25, FALSE);
+	MoveWindow(win, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(win);
 	EraseRect(&thePort->portRect);
+	DrawDialog(win);
 
-	for (t = 2; t < 11; t++) {
-		GetDItem(win, t, &itemType, &itemHandle, &itemRect);
-		GetIndString(tempstr, 129, t - 1);
-		SetIText(itemHandle, tempstr);
-	}
-	for (t = 11; t < 19; t++) {
-		GetDItem(win, t, &itemType, &itemHandle, &itemRect);
-		GetIndString(tempstr, 131, t - 10);
-		SetIText(itemHandle, tempstr);
-	}
+	for (;;) {
+		if (mode == 0)
+			DialogStr(63, (StringPtr)"\pCurrent Race Names.");
+		else
+			DialogStr(63, (StringPtr)"\pCurrent Caste Names.");
 
-	do {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-	} while (itemHit != 1);
+		GetDItem(win, 63, &itemType, &itemHandle, &buttonrect);
+		downbutton(FALSE);
+		GetDItem(win, 64, &itemType, &itemHandle, &buttonrect);
+		downbutton(FALSE);
+		GetDItem(win, 65, &itemType, &itemHandle, &buttonrect);
+		upbutton(FALSE);
 
-	for (t = 2; t < 11; t++) {
-		GetDItem(win, t, &itemType, &itemHandle, &itemRect);
-		GetIText(itemHandle, tempstr);
-		SetIndString(tempstr, 129, t - 1);
-	}
-	for (t = 11; t < 19; t++) {
-		GetDItem(win, t, &itemType, &itemHandle, &itemRect);
-		GetIText(itemHandle, tempstr);
-		SetIndString(tempstr, 131, t - 10);
-	}
+		for (t = 3; t < 33; t++) {
+			GetDItem(win, t, &itemType, &itemHandle, &itemRect);
+			GetIndString(tempstr, mode * 2 + 129, t - 2);
+			SetIText(itemHandle, tempstr);
+		}
+		BeginUpdate(win);
+		EndUpdate(win);
 
-	DisposDialog(win);
-	return 0;
+		for (;;) {
+			FlushEvents(everyEvent, 0);
+			ModalDialog(0L, &itemHit);
+			if (itemHit == 65) break;
+			if (itemHit == 1 || itemHit == 2) {
+				for (t = 3; t < 33; t++) {
+					GetDItem(win, t, &itemType, &itemHandle, &itemRect);
+					GetIText(itemHandle, tempstr);
+					SetIndString(tempstr, mode * 2 + 129, t - 2);
+				}
+				DisposDialog(win);
+				return 0;
+			}
+		}
+
+		for (t = 3; t < 33; t++) {
+			GetDItem(win, t, &itemType, &itemHandle, &itemRect);
+			GetIText(itemHandle, tempstr);
+			SetIndString(tempstr, mode * 2 + 129, t - 2);
+		}
+		sound(141);
+		mode = (mode == 0) ? 1 : 0;
+	}
 }
 
 /******************* convertchars (CODE 16 + 0x0A94, 682 B) ******************/
@@ -278,8 +298,8 @@ void convertchars(void)
 			}
 		}
 
-		if (c[i].lu > 0) {
-			c[i].lu = -1;
+		if (c[i].version > 0) {
+			c[i].version = -1;
 			had_converted = TRUE;
 			for (j = 0; j <= c[i].numitems; j++) {
 				if (c[i].items[j].equip != 0) {
@@ -314,7 +334,7 @@ void convertchars(void)
 			c[i].tohit += temp;
 
 			characterl = c[i];
-			if (getnumspells(characterl.caste, (unsigned char)characterl.level)) {
+			if (getnumspells(characterl.spellcaste, characterl.caste, (unsigned char)characterl.level)) {
 				flashmessage((StringPtr)"\pThis character may choose new spells at this time.", 0, 345, -1, 6000);
 				spelllist(0);
 				flashmessage((StringPtr)"\p", 0, 345, -1, 0);

@@ -36,21 +36,22 @@ void modify(short mode)
 	updatemain(TRUE, -1);
 }
 
-/****************************** cancast (0xA007015E, 156B) *****************************/
+/****************************** cancast (0xA007015E, 158B) *****************************/
 /* Returns TRUE if party member who is able to cast spells right now. */
 short cancast(short who)
 {
-	char ok = TRUE;
+	short ok = TRUE;
 
-	if (who < 10) {
+	if (who < 0 || who > charnum) return FALSE;
+	if (who < 6) {
 		if (c[who].condition[29] || c[who].condition[39] || c[who].condition[1] ||
 		    c[who].condition[5] || c[who].condition[25] ||
 		    c[who].spellpoints < 1 || c[who].stamina < 1)
 			ok = FALSE;
-		if (incombat_w && c[who].pad1a)
-			ok = FALSE;
-		if (c[who].caste != 3 && c[who].caste < 6)
-			ok = FALSE;
+		if (incombat_w) {
+			if (c[who].pad1a) ok = FALSE;
+			if (c[who].spells_cast_round >= c[who].max_spells_round) ok = FALSE;
+		}
 	}
 	return ok;
 }

@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- name.c */
+/* Realmz 5.1.5 -- name.c */
 
-/****************************** Name (CODE 8 + 0x0654, 1006B) ****************************/
+/****************************** Name (CODE 8 + 0x06A8, 1006B) ****************************/
 /* Prompts for a new character name (mode 0) or generic string input (mode != 0). */
 short Name(short mode)
 {
@@ -17,7 +17,7 @@ tryagain:
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gStop = 0;
-	MoveWindow(namewindow, GlobalLeft + 162, GlobalTop + 125, FALSE);
+	MoveWindow(namewindow, GlobalLeft + 132, GlobalTop + 125, FALSE);
 	ShowWindow(namewindow);
 	EraseRect(&thePort->portRect);
 	sound(30005);
@@ -82,9 +82,9 @@ over:
 						goto tryagain;
 					}
 				} else {
-					/* Changed in 3.3: Data CD moved to :Character Files:Data CD */
+					/* Changed in 5.1.5: scratch2(10) if Data CD creation fails */
 					if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
-						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch(121);
+						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch2(10);
 					}
 					for (t = 0; t < 5000; t++) {
 						strcpy(cname, "");

@@ -27,11 +27,18 @@ char forward;
 			}
 		}
 	}
-	savemoneyflag = 0;
+	if (forward) savemoneyflag = 0;
 
 	if (indung) return;
 
 	if (forward) {
+		temp = abs(field[looky + partyy + deltay][lookx + partyx + deltax]);
+		if (temp > 999) temp -= 1000;
+		if (temp > 999) temp -= 1000;
+		if (temp > 999) temp -= 1000;
+		if (temp > 1 && temp < 201 && tiledef_515[temp].secret) {
+			BitSet(&field[looky + partyy + deltay][lookx + partyx + deltax], 2L);
+		}
 		if (logloaded || templeavail) {
 			campavail = TRUE;
 			logloaded = inshop = currentlog = intemple = templeavail = FALSE;

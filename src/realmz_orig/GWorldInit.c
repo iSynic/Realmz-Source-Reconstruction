@@ -54,10 +54,10 @@ short restoreback(void)
 	RGBBackColor(&greycolor);
 }
 
-/* Realmz 3.3 -- GWorldInit_seg12.c */
+/* Realmz 5.1.5 -- GWorldInit_seg12.c */
 
-/****************************** allocbuffers (CODE 12 + 0x2090, 428B) ************************/
-/* Changed in 3.3: allocates pixel storage for 4 offscreen PixMaps (added gbuff1pm 640x96) */
+/****************************** allocbuffers (CODE 02 + 0x41BC, 308B) ************************/
+/* Changed in 5.1.5: allocates pixel storage for 3 offscreen PixMaps (gbuff1pm removed) */
 short allocbuffers(void)
 {
 	Rect r;
@@ -75,22 +75,6 @@ short allocbuffers(void)
 	{
 		(*gthePixels)->rowBytes = rb | 0x8000;
 		(*gthePixels)->baseAddr = p;
-	}
-	else
-	{
-		memout();
-	}
-
-	r = (*gbuff1pm)->bounds;
-	w = r.right - r.left;
-	h = r.bottom - r.top;
-	rb = (((*gbuff1pm)->pixelSize * ((w + 15) / 16)) * 2);
-	p = NewPtrClear((long)rb * h);
-	err = MemError();
-	if (!err)
-	{
-		(*gbuff1pm)->rowBytes = rb | 0x8000;
-		(*gbuff1pm)->baseAddr = p;
 	}
 	else
 	{

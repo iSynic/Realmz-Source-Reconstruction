@@ -10,7 +10,7 @@ Boolean dropsound;
 	short t;
 	Boolean ok = TRUE;
 
-	loaditem(itemid);
+	loaditem_515(itemid);
 	if (dropsound) sound(655);
 
 	/* Changed in 3.3: abort drop if removeitem fails (e.g. cursed item) */

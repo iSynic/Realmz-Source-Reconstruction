@@ -116,7 +116,6 @@ tryagain:
 			else saveland(landlevel);
 			landlevel = 0;
 			indung = partyx = partyy = 0;
-			loadland(landlevel, 1);
 			GetItem(gScenMenu, currentscenario, tempstr);
 			PtoCstr(tempstr);
 			makepath((char *)tempstr);
@@ -125,24 +124,34 @@ tryagain:
 			fclose(fp);
 			lookx = 0;
 			looky = 0;
+			loadland(landlevel, 1);
 			needupdate_flag = 1;
 			centerpict();
 			in_func();
 			goto out;
-		} else if (!strcmp(gotword, "give item")) {
-			drawstr("\pItem ID Number:", 40, 20, 6000, -1);
-			getword();
-			for (loc_t = 0; loc_t < 20; loc_t++) booty_items[loc_t] = 0;
-			StringToNum((unsigned char *)gotword, (long *)booty_items);
-			drawstr("\p", 40, 20, 0, -1);
-			booty(1);
-			updatemain(FALSE, -1);
-			SetMenuBar(gMenuBar);
-			InsertMenu(gMenu1, -1);
-			InsertMenu(gMenu2, -1);
-			DrawMenuBar();
-			goto out;
-		} else if (!strcmp(gotword, "alter land")) {
+		} else {
+			if (!strcmp(gotword, "give item")) {
+				drawstr("\pItem ID Number:", 40, 20, 6000, -1);
+				getword();
+				for (loc_t = 0; loc_t < 20; loc_t++) booty_items[loc_t] = 0;
+				StringToNum((unsigned char *)gotword, (long *)booty_items);
+				drawstr("\p", 40, 20, 0, -1);
+				booty(1);
+				updatemain(FALSE, -1);
+				SetMenuBar(gMenuBar);
+				InsertMenu(gMenu1, -1);
+				InsertMenu(gMenu2, -1);
+				DrawMenuBar();
+				goto out;
+			} else if (!strcmp(gotword, "camp")) {
+				save_flag_88ec = 0;
+				updatemain(FALSE, -1);
+				SetMenuBar(gMenuBar);
+				InsertMenu(gMenu1, -1);
+				InsertMenu(gMenu2, -1);
+				DrawMenuBar();
+				goto out;
+			} else if (!strcmp(gotword, "alter land")) {
 			if (indung) saveland(dunglevel);
 			else saveland(landlevel);
 			oldindung = indung;
@@ -273,8 +282,8 @@ tryagain:
 			centerpict();
 			in_func();
 			goto out;
-		} else if (!strcmp(gotword, "give npc")) {
-			drawstr("\pNPC ID:", 40, 20, 6000, -1);
+		} else if (!strcmp(gotword, "give creature")) {
+			drawstr("\pCreature ID:", 40, 20, 6000, -1);
 			getword();
 			StringToNum((unsigned char *)gotword, &val1);
 			drawstr("\p", 40, 20, 0, -1);
@@ -297,6 +306,7 @@ tryagain:
 			encsuccess = enc2.wordresult;
 		} else {
 			encsuccess = 4;
+		}
 		}
 		goto out;
 	}
@@ -528,9 +538,10 @@ update:
 	DialogStr(2, "\p");
 	DrawDialog(win);
 update_char:
+	GetDItem(win, 2, &itemType, &itemHandle, &itemRect);
 	pict(0, itemRect);
 	GetDItem(win, 7, &itemType, &itemHandle, &itemRect);
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
 	ForeColor(yellowColor);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(41, (unsigned char *)c[charselectnew].name);
@@ -583,6 +594,12 @@ update_char:
 						reply33 = thief.codes[type];
 						goto out;
 					} else goto update;
+				} else if (type == 1) {
+					textbox(-1, thief.textf[1], 0, 0, 0);
+					if (thief.codef[1]) {
+						reply33 = thief.codef[1];
+						goto out;
+					} else goto update;
 				} else {
 					goto dotrap;
 				}
@@ -599,7 +616,7 @@ update_char:
 					if (thief.codes[type]) {
 						reply33 = thief.codes[type];
 						if (reply33 != 4)
-							*(long *)c[charselectnew].pad5_44 += (300 * thief.tumblers);
+							c[charselectnew].exp += (300 * thief.tumblers);
 						goto out;
 					}
 				} else {
@@ -615,11 +632,15 @@ update_char:
 								sound(thief.prompt[1]);
 								temp = randrange(thief.lowdamage, thief.highdamage);
 								heal(charselectnew, -temp, TRUE);
+								SetPort(win);
+								gCurrent = win;
 							} else {
 								for (t = 0; t <= charnum; t++) {
 									sound(thief.prompt[1]);
 									temp = randrange(thief.lowdamage, thief.highdamage);
 									heal(t, -temp, TRUE);
+									SetPort(win);
+									gCurrent = win;
 								}
 							}
 						}

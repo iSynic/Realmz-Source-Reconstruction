@@ -1,6 +1,6 @@
-/* Realmz 4.3.4 -- show_splash.c */
+/* Realmz 3.3 -- show_splash.c */
 
-/******************* show_splash (CODE 16 + 0x782A, 278 B) *******************/
+/******************* show_splash (CODE 16 + 0x204E, 286 B) *******************/
 void show_splash(short ticks)
 {
 	WindowPtr win;

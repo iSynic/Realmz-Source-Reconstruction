@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- updatechar.c */
+/* Realmz 5.1.5 -- updatechar.c */
 
-/****************************** updatechar (CODE 11 + 0x47F6, 1156B) *************************/
+/****************************** updatechar (CODE 11 + 0x1DD4, 1052B) *************************/
 /* Draws a character's 50px status strip (name, AC, stamina, attacks/SP) in mainwin */
 void updatechar(who, mode)
 char who, mode;
@@ -25,17 +25,9 @@ char who, mode;
 			return;
 		case 5:
 		case 3:
-			switch (c[who].caste) {
-				case 1: temp = 189; break;
-				case 2: temp = 190; break;
-				case 3:
-					if (c[who].level > 6) temp = 192;
-					else temp = 189;
-					break;
-				case 4: temp = 189; break;
-				case 5: temp = 191; break;
-				default: temp = 192; break;
-			}
+			/* Changed in 5.1.5: background based on spellpointsmax == 0 vs > 0 */
+			if (!c[who].spellpointsmax) temp = 189;
+			else temp = 192;
 			pict(temp, rect);
 			break;
 		case 4:
@@ -43,7 +35,7 @@ char who, mode;
 			return;
 	}
 	ydist = rect.top + 41;
-	if (mode) updatepictbox(who, 1);
+	if (mode) updatepictbox(who, 1, 0);
 	ForeColor(yellowColor);
 	TextSize(15);
 	MoveTo(420, ydist - 22);
@@ -51,58 +43,51 @@ char who, mode;
 	DrawString((StringPtr)c[who].name);
 	PtoCstr((StringPtr)c[who].name);
 	TextSize(17);
-	/* Changed in 4.1.2: x=605, unsigned char AC */
-	MoveTo(605, ydist - 22);
-	string((unsigned char)c[who].ac);
+	/* Changed in 5.1.5: signed short AC, shift left if negative */
+	if (c[who].ac < 0) MoveTo(600, ydist - 22);
+	else MoveTo(605, ydist - 22);
+	string(c[who].ac);
 	MoveTo(450, ydist);
+	if (c[who].staminamax > 999) TextSize(12);
 	string(c[who].staminamax);
 	NumToString(c[who].stamina, tempstr);
 	MoveTo(444 - StringWidth(tempstr), ydist);
 	/* Changed in 3.3: whiteColor instead of redColor for damaged stamina */
 	if (c[who].stamina < c[who].staminamax) ForeColor(whiteColor);
 	DrawString(tempstr);
+	TextSize(17);
 	RGBForeColor(&cyancolor);
-	switch (c[who].caste) {
-		case 1:
-		case 4:
-		lbl_attacks:
-			MoveTo(598, ydist);
-			temp = c[who].normattacks + c[who].attackbonus;
-			if (c[who].condition[23]) temp *= 2;
-			if (c[who].condition[6]) temp /= 2;
-			switch (temp) {
-				case 0: DrawString("\p0   1"); break;
-				case 1: DrawString("\p1   2"); break;
-				case 2: DrawString("\p1   1"); break;
-				case 3: DrawString("\p3   2"); break;
-				case 4: DrawString("\p2   1"); break;
-				case 5: DrawString("\p5   2"); break;
-				default: DrawString("\p3   1"); break;
-			}
-			break;
-		case 2:
-			MoveTo(590, ydist);
-			string(c[who].f1ef);
-			break;
-		case 3:
-			if (c[who].level < 7) goto lbl_attacks;
-			else goto lbl_sp;
-		case 5:
-			MoveTo(598, ydist);
-			string(c[who].f1f1);
-			break;
-		default:
-		lbl_sp:
-			/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */
-			MoveTo(604, ydist);
-			if (c[who].spellpointsmax > 999) TextSize(12);
-			string(c[who].spellpointsmax);
-			if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
-			NumToString(c[who].spellpoints, tempstr);
-			MoveTo(593 - StringWidth(tempstr), ydist);
-			DrawString(tempstr);
-			TextSize(17);
-			break;
+	if (!c[who].spellpointsmax) {
+		MoveTo(598, ydist);
+		temp = c[who].normattacks + c[who].attackbonus;
+		if (c[who].condition[23]) temp *= 2;
+		if (c[who].condition[6]) temp /= 2;
+		switch (temp) {
+			case 0: DrawString("\p0   1"); break;
+			case 1: DrawString("\p1   2"); break;
+			case 2: DrawString("\p1   1"); break;
+			case 3: DrawString("\p3   2"); break;
+			case 4: DrawString("\p2   1"); break;
+			case 5: DrawString("\p5   2"); break;
+			case 6: DrawString("\p3   1"); break;
+			case 7: DrawString("\p7   2"); break;
+			case 8: DrawString("\p4   1"); break;
+			case 9: DrawString("\p9   2"); break;
+			case 10: DrawString("\p5   1"); break;
+			case 11: MoveTo(596, ydist); DrawString("\p11  2"); break;
+			case 12: DrawString("\p6   1"); break;
+			default: DrawString("\p>   6"); break;
+		}
+	} else {
+		/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */
+		MoveTo(604, ydist);
+		if (c[who].spellpointsmax > 999) TextSize(12);
+		string(c[who].spellpointsmax);
+		if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
+		NumToString(c[who].spellpoints, tempstr);
+		MoveTo(593 - StringWidth(tempstr), ydist);
+		DrawString(tempstr);
+		TextSize(17);
 	}
 	if (incombat) updatelight(who, 0);
 	SetPort(oldport);

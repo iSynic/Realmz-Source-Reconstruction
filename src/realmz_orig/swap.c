@@ -1,6 +1,7 @@
-/* Realmz 3.3 -- swap.c */
+/* Realmz 5.1.5 -- swap.c */
 
-/****************************** swap (CODE 10 + 0x3CC2, 2624B) ****************************/
+/****************************** swap (CODE 10 + 0x3628, 2620B) ****************************/
+/* Changed in 5.1.5: 4-arg plotportrait(..., -1). */
 short swap(void)
 {
 	Rect rect2, rect1;
@@ -30,6 +31,7 @@ short swap(void)
 	MoveWindow(gswap, winx + 80, winy + 5, FALSE);
 	ShowWindow(gswap);
 	EraseRect(&gswap->portRect);
+	DrawDialog(gswap);
 
 	if ((logloaded) || (templeavail))
 		looktype = 0;
@@ -87,7 +89,7 @@ short swap(void)
 		itemRect.left += 19;
 		itemRect.right -= 9;
 		itemRect.bottom -= 9;
-		plotportrait(c[t].portrait, itemRect, c[t].caste);
+		plotportrait(c[t].portrait, itemRect, c[t].caste, -1);
 	}
 
 	updatemoney(0);

@@ -1,9 +1,12 @@
-/* Realmz 3.3 -- checkkeypad.c */
+/* Realmz 5.1.5 -- checkkeypad.c */
 
-/****************************** checkkeypad (CODE 3 + 0x408C, 1966B) *************************/
-/* Decode arrow/keypad movement keys, action shortcuts, and 3.3 quick-cast spell hotkeys 1-0. */
+/****************************** checkkeypad (CODE 3 + 0x288E, 2264B) *************************/
+/* Decode arrow/keypad movement keys, action shortcuts, seamless land wrap, and quick-cast hotkeys. */
 char checkkeypad(short opt_mode)
 {
+	Boolean wrapped = FALSE;
+	short nextland = -2;
+
 	quickcast_flag = 0;
 	quickslot_b = 0;
 	deltax = deltay = 0;
@@ -79,10 +82,31 @@ char checkkeypad(short opt_mode)
 			}
 		}
 		if (!incombat_s) {
-			if (partyx + lookx + deltax < 0 || partyx + lookx + deltax > 89)
+			if (partyx + lookx + deltax < 0 || partyx + lookx + deltax > 89) {
+				nextland = NEW_515_seg03_2748(landlevel);
+				if (nextland == -2) deltax = deltay = 0;
+				else wrapped = TRUE;
+			}
+			if (partyy + looky + deltay < 0 || partyy + looky + deltay > 89) {
+				nextland = NEW_515_seg03_2748(landlevel);
+				if (nextland == -2) deltax = deltay = 0;
+				else wrapped = TRUE;
+			}
+			if (wrapped) {
+				saveland(landlevel);
+				landlevel = nextland;
+				if (deltax) {
+					if (partyx == 0) { lookx = 89; partyx = 9; }
+					else if (partyx == 9) { lookx = 0; partyx = 0; }
+				}
+				if (deltay) {
+					if (partyy == 0) { looky = 89; partyy = 9; }
+					else if (partyy == 9) { looky = 0; partyy = 0; }
+				}
+				loadland(nextland, 1);
+				centerpict();
 				deltax = deltay = 0;
-			if (partyy + looky + deltay < 0 || partyy + looky + deltay > 89)
-				deltax = deltay = 0;
+			}
 		}
 		if (deltax || deltay) theControl = movelook;
 	} else if (!incombat_s && quickslot_b) {
@@ -92,6 +116,8 @@ char checkkeypad(short opt_mode)
 		castnum = quickspells[charselectnew][quickslot_b].num;
 		powerlevel = quickspells[charselectnew][quickslot_b].power;
 		loadspell(castlevel);
+		last_cast_flag_515 = 1;
+		if (incombat_s) c[charup].stat_spellscast++;
 		if (c[charselectnew].spellpoints < abs(spell_cost)) {
 			SetPort(mainwin);
 			BackPixPat(gBackPixPat);

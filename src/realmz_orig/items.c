@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- items.c */
-/****************** items (CODE 06 + 0x0004, 10392B) *************************/
+/* Realmz 5.1.5 -- items.c */
+/****************** items (CODE 06 + 0x1CAC, 10412B) *************************/
 /* Full-screen character inventory, equipment, and item-use window (WIND 129). */
 /* Changed in 4.1.2: removed STR# 130 DialogStr(26), removed Rogue/Crusader scroll-use check, drop updates DialogNum(26) movementmax+movebonus. */
 short items(void)
@@ -14,7 +14,7 @@ short items(void)
 	char itemselectold, loop;
 	WindowPtr whichWindow;
 	ControlHandle castident, describe, join, split, identify, done, pick;
-	ControlHandle trade, checkcontrol, uparrow, down, drop, charinfo, use;
+	ControlHandle trade, checkcontrol, uparrow, down, drop, charinfo, use, itemctrl_c4;
 	Rect checkrect, shadebox, box2, box4, charbox;
 	char first, backvalue;
 	Boolean equip, play, ident;
@@ -48,6 +48,7 @@ short items(void)
 	EraseRect(&thePort->portRect);
 
 	itemselectnew = itemselectold = 0;
+	itemctrl_c4 = GetNewControl(196, itemswindow);
 	use = GetNewControl(152, itemswindow);
 	identify = GetNewControl(143, itemswindow);
 	drop = GetNewControl(148, itemswindow);
@@ -95,6 +96,7 @@ short items(void)
 	SetPort(itemswindow);
 	DrawPicture(marker, &box3);
 	compactitems(charselectnew);
+	theControl = itemctrl_c4;
 	updateitems(0, 10);
 	join = GetNewControl(170, itemswindow);
 	split = GetNewControl(171, itemswindow);
@@ -105,7 +107,7 @@ backup:
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	pict(6, box2);
-	plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste);
+	plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
 	ForeColor(yellowColor);
 	if (c[charselectnew].stamina < 1) {
 		ploticon3(2019, shadebox);
@@ -152,7 +154,7 @@ backup:
 	DialogStr(23, tempstr);
 	GetIndString(tempstr, 129, c[charselectnew].race);
 	DialogStr(24, tempstr);
-	DialogNumLong(21, *(long *)c[charselectnew].pad5_44);
+	DialogNumLong(21, c[charselectnew].exp);
 	if (c[charselectnew].gender == 1) DialogStr(27, "\pMale");
 	else DialogStr(27, "\pFemale");
 	calcw(charselectnew);
@@ -555,7 +557,7 @@ backup:
 					ForeColor(yellowColor);
 					RGBBackColor(&greycolor);
 					pict(6, box2);
-					plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste);
+					plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
 					MoveTo(475, 450);
 					ForeColor(yellowColor);
 					CtoPstr(c[charselectnew].name);
@@ -667,7 +669,7 @@ backup:
 						}
 					} else {
 						for (t = 0; t <= charnum; t++) {
-							if (c[t].spellpoints > 24 && cancast(t, 0) && c[t].f1ef) {
+							if (c[t].spellpoints > 24 && cancast(t) && c[t].canidentify) {
 								c[t].spellpoints -= 25;
 								for (tt = 0; tt < c[charselectnew].numitems; tt++)
 									c[charselectnew].items[tt].ident = TRUE;
