@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combatinfo-combatchoice.c */
+/* Realmz 2.4 -- combatinfo-combatchoice.c */
 void combatchoice(void)
 {
 FILE *fp=NULL;
@@ -1353,7 +1353,7 @@ if(checkforenemy(0)) getup(FALSE);
 }
 }
 
-/* Realmz 2.0.4 -- combatinfo-combatchoice_seg04.c */
+/* Realmz 2.4 -- combatinfo-combatchoice_seg04.c */
 /*************************** combatinfo *******************/
 void combatinfo(short tempold)
 {

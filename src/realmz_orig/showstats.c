@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showstats.c */
+/* Realmz 2.4 -- showstats.c */
 
 /****************************** ShowStats (CODE 10 + 0x0F42, 1322B) ****************************/
 void ShowStats(void)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkfortype.c */
+/* Realmz 2.4 -- checkfortype.c */
 
 /****************************** checkfortype (CODE 3 + 0x3610, 128B) *************************/
 /* Check whether character `who` (or any party member if who == -1) has armor/equip slot `type`. */

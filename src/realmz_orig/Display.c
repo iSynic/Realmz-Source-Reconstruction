@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- Display.c */
+/* Realmz 2.4 -- Display.c */
 
 /***************************** Display ****************************/
 void Display(short mode)

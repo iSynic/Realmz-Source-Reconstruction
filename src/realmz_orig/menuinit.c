@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- menuinit.c */
+/* Realmz 2.4 -- menuinit.c */
 
 /****************************** MenuInit (CODE 11 + 0x03EE, 510B) ****************************/
 /* Builds the menu bar, populates map/scenario menus, checks registration & sound/speed marks */
@@ -20,9 +20,6 @@ void MenuInit(void)
 	gParty = GetMHandle(136);
 	gBeast = GetMHandle(132);
 	prefer = GetMHandle(137);
-	gNPCs = GetMHandle(146);
-	gMusic = GetMenu(145);
-	InsertMenu(gMusic, -1);
 	currentscenario = 0;
 	CheckItem(gGame, 5, true);
 	gSound = GetMenu(135);
@@ -34,6 +31,13 @@ void MenuInit(void)
 		AppendMenu(gScenario, "\p------------");
 		DisableItem(gScenario, t + 3);
 	}
+	GetItem(prefer, 7, tempstr);
+	PtoCstr(tempstr);
+	PtoCstr(versionstr);
+	strcat((char *)tempstr, (char *)versionstr);
+	CtoPstr((char *)tempstr);
+	CtoPstr((char *)versionstr);
+	SetItem(prefer, 7, tempstr);
 	if (doreg()) {
 		for (t = 5; t < 20; t++) {
 			GetIndString(tempstr, 3, 1);

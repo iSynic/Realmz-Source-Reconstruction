@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- resolvespell.c */
+/* Realmz 2.4 -- resolvespell.c */
 
 /****************************** resolvespell (CODE 8 + 0x3D76, 3424B) ************************/
 /* Resolve active spell effects (light, buffs, phase, summon, damage, conditions) on targets. */

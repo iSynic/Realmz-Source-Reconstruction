@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- centerfield.c */
+/* Realmz 2.4 -- centerfield.c */
 
 /*************************** centerfield (CODE 3 + 0x1E88, 658B) ****************************/
 /* Centers the 11x11 combat viewport on (x, y) and redraws terrain, bodies, and targets */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- castspell.c */
+/* Realmz 2.4 -- castspell.c */
 /**************************** castspell (CODE 3 + 0x0004, 5022B) ****************************/
 /* Modal spell selection dialog: caster cycling, level/spell/power choice, and SP deduction */
 short castspell(void)

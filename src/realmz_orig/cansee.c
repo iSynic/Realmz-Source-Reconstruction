@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- cansee.c */
+/* Realmz 2.4 -- cansee.c */
 
 /***************************** cansee (CODE 2 + 0x674A, 630B) *******************************/
 /* Raycasts between two combat grid tiles to test line-of-sight */

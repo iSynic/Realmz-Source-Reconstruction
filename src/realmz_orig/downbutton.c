@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- downbutton.c */
+/* Realmz 2.4 -- downbutton.c */
 
 /****************************** downbutton (CODE 10 + 0x66C6, 120B) ****************************/
 /* Draws a depressed 3D bevel around buttonrect */

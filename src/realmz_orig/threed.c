@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- threed.c */
+/* Realmz 2.4 -- threed.c */
 
 /****************************** updatewalls (CODE 10 + 0x5628, 512B) ****************************/
 /* Renders the 20x20 2D dungeon wall grid or 3D raycast view into look window */

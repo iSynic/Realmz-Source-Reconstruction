@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showcharge.c */
+/* Realmz 2.4 -- showcharge.c */
 
 /****************************** showcharge (CODE 9 + 0x276E, 140B) ***************************/
 /* Draws remaining item charge count ("  X N" in red, or "  X 0" in blue) if identified */

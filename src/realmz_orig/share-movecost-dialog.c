@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- share-movecost-dialog.c */
+/* Realmz 2.4 -- share-movecost-dialog.c */
 
 /****************************** shareware (CODE 9 + 0x201E, 1872B) ***************************/
 /* Displays registration/about dialog (DLOG 166), supports serial-number transfer (911) */
@@ -159,7 +159,7 @@ done:
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 2.0.4 -- share-movecost-dialog_seg09.c */
+/* Realmz 2.4 -- share-movecost-dialog_seg09.c */
 
 /****************************** Rand (CODE 9 + 0x1C42, 56B) **********************************/
 /* Returns a uniform random integer in [1, range] using QuickDraw Random() */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- name.c */
+/* Realmz 2.4 -- name.c */
 
 /****************************** Name (0xA0073E54, 974B) ********************************/
 /* Prompts for a new character name (mode 0) or generic string input (mode != 0). */
@@ -77,8 +77,8 @@ over:
 						goto tryagain;
 					}
 				} else {
-					if ((fp = fopen(":Data Files:Data CD", "r+b")) == NULL) {
-						if ((fp = fopen(":Data Files:Data CD", "w+b")) == NULL) scratch(121);
+					if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
+						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch(121);
 					}
 					for (t = 0; t < 5000; t++) {
 						strcpy(cname, "");

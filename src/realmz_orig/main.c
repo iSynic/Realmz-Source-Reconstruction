@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- main.c */
+/* Realmz 2.4 -- main.c */
 /**************************** shopchoice (CODE 3 + 0x3D26, 4056B) ****************************/
 /* Handles all shop/inventory window button clicks, scrollbar tracking, and item actions     */
 short shopchoice(short key)
@@ -370,7 +370,7 @@ short shopchoice(short key)
 	return 0;
 }
 
-/* Realmz 2.0.4 -- main_seg07.c */
+/* Realmz 2.4 -- main_seg07.c */
 
 /****************************** scrollitems (0xA00714C6, 1774B) ************************/
 /* Control action callback for scrolling shop and character inventory item lists. */
@@ -592,7 +592,7 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 	SetCtlValue(gCurCtrl, curControlValue);
 }
 
-/* Realmz 2.0.4 -- main_seg12.c */
+/* Realmz 2.4 -- main_seg12.c */
 
 /****************************** drawparty (CODE 12 + 0x1B48, 72B) ****************************/
 /* Redraws all active party members (0..charnum) in the right-hand roster panel */

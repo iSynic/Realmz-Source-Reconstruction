@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- openmain.c */
+/* Realmz 2.4 -- openmain.c */
 
 /**************************** openmain (CODE 12 + 0x1206, 762B) ******************************/
 /* Opens main gameplay windows (screen, 3D gWindow, 2D look) and controls, starts mainloop2 */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- partyloss.c */
+/* Realmz 2.4 -- partyloss.c */
 
 /****************************** partyloss (CODE 8 + 0x14B6, 560B) ****************************/
 /* Reset game state, close windows, disable adventure menus, and optionally return to MainLoop. */

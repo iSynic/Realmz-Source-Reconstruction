@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- pool.c */
+/* Realmz 2.4 -- pool.c */
 
 /****************************** poolmoney (CODE 8 + 0x1E80, 222B) ****************************/
 /* Pool all party gold/gems/jewelry into moneypool[0..2], adjusting character encumbrance. */

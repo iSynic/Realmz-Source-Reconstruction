@@ -1,4 +1,4 @@
-# Building Realmz `2.2.2` (Classic Mac 68k)
+# Building Realmz `2.4` (Classic Mac 68k)
 
 ## Target Environment
 - **Original Compiler / ABI**: THINK C 5.0.1 (68k, 10-slot segmented)
@@ -11,8 +11,8 @@
 - **Runtime Assets**: Merge `resources/Realmz_resources.rsrc` into the application's resource fork (in THINK C, name it `<Project>.π.rsrc`). At runtime, place the app alongside Realmz's `Data Files/` and `Scenarios/`.
 
 ## Automated Build & Verification
-For an automated, one-command Classic Mac 68k build (via THINK C 5.0.1 in Systemless) and differential verification against the original `2.2.2` binary, see [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp):
+For an automated, one-command Classic Mac 68k build (via THINK C 5.0.1 in Systemless) and differential verification against the original `2.4` binary, see [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp):
 
 ```bash
-python tools/build_unified_app.py 2.2.2
+python tools/build_unified_app.py 2.4
 ```

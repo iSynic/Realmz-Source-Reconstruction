@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- spelleffect.c */
+/* Realmz 2.4 -- spelleffect.c */
 
 /****************************** spelleffect (CODE 10 + 0x1D12, 604B) ****************************/
 void spelleffect(short t)

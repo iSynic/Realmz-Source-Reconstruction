@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- handlemenuchoice.c */
+/* Realmz 2.4 -- handlemenuchoice.c */
 
 /***************************** HandleMenuChoice (CODE 05 + 0x35F8, 5622B) ****/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */

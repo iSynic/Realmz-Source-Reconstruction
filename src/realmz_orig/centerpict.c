@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- centerpict.c */
+/* Realmz 2.4 -- centerpict.c */
 
 /**************************** animatespell (CODE 3 + 0x14E4, 2468B) ***************************/
 /* Animates spell projectile travel across the combat field and resolves hits */
@@ -183,7 +183,7 @@ pushon:
 	SetPort(look);
 }
 
-/* Realmz 2.0.4 -- centerpict_seg03.c */
+/* Realmz 2.4 -- centerpict_seg03.c */
 /****************************** centerpict (CODE 3 + 0x211A, 1718B) **************************/
 /* Center and redraw the overland 10x10 tile viewport (or dungeon walls if indung). */
 void centerpict(void)

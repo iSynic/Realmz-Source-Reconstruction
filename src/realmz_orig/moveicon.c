@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- moveicon.c */
+/* Realmz 2.4 -- moveicon.c */
 /****************************** moveicon (0xA0071FC4, 6002B) ***************************/
 /* Handles drag-and-drop and shift-click item transfers between shop and party inventories. */
 void moveicon(void)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- newland.c */
+/* Realmz 2.4 -- newland.c */
 /****************************** newland (0xA0074E2C, 10708B) ***************************/
 /* Executes overland/dungeon encounter scripts, special tiles, and opcode sequences. */
 short newland(long px, long py, short mode, short flag)

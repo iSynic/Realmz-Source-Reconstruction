@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- beast.c */
+/* Realmz 2.4 -- beast.c */
 /******************************** beast (CODE 2 + 0x28CA, 2036B) **********************/
 /* Monster / Bestiary inspection dialog (DLOG 163 / 158) */
 void beast(short who, short mode)

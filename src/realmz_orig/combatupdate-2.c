@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combatupdate-2.c */
+/* Realmz 2.4 -- combatupdate-2.c */
 
 /************************* combatupdate ***********************/
 void combatupdate(short body)

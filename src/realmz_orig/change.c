@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- change.c */
+/* Realmz 2.4 -- change.c */
 
 /****************************** change (CODE 3 + 0x28EE, 1082B) ******************************/
 /* Switch left/right character portraits and item scroll lists in the shop/trade window. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- scratch.c */
+/* Realmz 2.4 -- scratch.c */
 /****************************** scratch (0xA0071BB4, 200B) *****************************/
 /* Displays fatal error dialog with error code, offers emergency save, and exits. */
 void scratch(short location)

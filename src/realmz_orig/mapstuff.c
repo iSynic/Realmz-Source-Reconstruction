@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- mapstuff.c */
+/* Realmz 2.4 -- mapstuff.c */
 
 /****************************** fastplotmap (CODE 06 + 0x55F0, 278B) *************************/
 /* Blit 32x32 terrain tile `id` from gthePixels into `destrect` (negative id = overlay cicn). */

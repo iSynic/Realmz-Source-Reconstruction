@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatespell.c */
+/* Realmz 2.4 -- updatespell.c */
 
 /****************************** updatespell (CODE 11 + 0x21EC, 304B) *************************/
 /* Updates spell targeting range readout and remaining-targets cursor (crsr 147+) */

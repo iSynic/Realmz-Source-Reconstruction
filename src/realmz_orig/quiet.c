@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- quiet.c */
+/* Realmz 2.4 -- quiet.c */
 
 /****************************** quiet (CODE 12 + 0x2676, 74B) ********************************/
 /* Immediately quiets and flushes a Sound Manager channel */

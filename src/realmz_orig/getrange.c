@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getrange.c */
+/* Realmz 2.4 -- getrange.c */
 
 /****************** getrange (CODE 05 + 0x16BE, 804B) ************************/
 /* Scan all combatants for targets in spell range and line of sight. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combatmap.c */
+/* Realmz 2.4 -- combatmap.c */
 
 /********************************* combatmap (CODE 3 + 0x7268, 3014B) ************************/
 /* Expand 30x30 overland/dungeon area around party into 90x90 tactical combat grid. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- warn.c */
+/* Realmz 2.4 -- warn.c */
 
 /****************************** warn (CODE 9 + 0x3856, 626B) *********************************/
 /* Saves screen rect into gbuff2, shows modal warning DLOG 140 (STR# 3), and restores screen */
@@ -66,7 +66,7 @@ void warn(short str)
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 2.0.4 -- warn_seg09.c */
+/* Realmz 2.4 -- warn_seg09.c */
 
 /****************************** checkdemo (CODE 9 + 0x1FA4, 122B) ****************************/
 /* Returns 1 if :Data Files:Data D contains the 40-byte registered user block, else 0 (demo) */

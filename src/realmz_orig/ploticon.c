@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- ploticon.c */
+/* Realmz 2.4 -- ploticon.c */
 
 /****************************** ploticon (CODE 8 + 0x1814, 86B) ******************************/
 /* Draw 32x32 cicn `id` at global `icon` rect (top, left). */

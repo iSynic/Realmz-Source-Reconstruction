@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkrange-checkforitem.c */
+/* Realmz 2.4 -- checkrange-checkforitem.c */
 
 /****************************** checkrange (CODE 3 + 0x3AAA, 356B) ***************************/
 /* Compute Euclidean distance from combatant `body` to (targetx, targety) vs `spellrange`. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- ToolBoxInit.c */
+/* Realmz 2.4 -- ToolBoxInit.c */
 /*************************** ToolBoxInit (CODE 12 + 0x0004, 2908B) ***************************/
 /* Initializes Mac Toolbox, prefs, 8-bit display mode, sound channels, UI resources & 3D */
 void ToolBoxInit(void)
@@ -161,7 +161,7 @@ void ToolBoxInit(void)
 	DialogStr(2, "Loading......Please wait.");
 
 	notecursor = GetCCursor(133);
-	if (notecursor) HLock((Handle)notecursor);
+	HLock((Handle)notecursor);
 	sword = GetCCursor(128);
 	HLock((Handle)sword);
 	ask = GetCCursor(131);
@@ -177,6 +177,8 @@ void ToolBoxInit(void)
 	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
 	OpenResFile("\p:Realmz Portraits");
 	OpenResFile("\p:Realmz Sounds");
+	OpenResFile("\p:Realmz Aux A");
+	OpenResFile("\p:Realmz Aux B");
 
 	if (!reducesound) sound(20003);
 	if (!reducesound) delay(60);

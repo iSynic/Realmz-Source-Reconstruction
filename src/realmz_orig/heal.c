@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- heal.c */
+/* Realmz 2.4 -- heal.c */
 
 /********************************** heal (CODE 05 + 0x4BEE, 372B) ************/
 /* Adjust party member stamina, handling revival, unconsciousness, and death. */

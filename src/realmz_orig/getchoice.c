@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getchoice.c */
+/* Realmz 2.4 -- getchoice.c */
 
 /************************** getchoice (CODE 05 + 0x0FF6, 992B) ***************/
 /* Interactive party-member picker using numbered target cursors. */

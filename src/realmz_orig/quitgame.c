@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- quitgame.c */
+/* Realmz 2.4 -- quitgame.c */
 
 /****************************** quitgame (CODE 12 + 0x2248, 324B) ****************************/
 /* Saves party characters, deletes Current temp files, restores sound/depth, closes windows */

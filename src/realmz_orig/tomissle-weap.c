@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- tomissle-weap.c */
+/* Realmz 2.4 -- tomissle-weap.c */
 
 /****************************** finddxdy (CODE 10 + 0x67C4, 274B) ****************************/
 /* Computes unit direction vector between attacker and target and loads missile sprite */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatebooty.c */
+/* Realmz 2.4 -- updatebooty.c */
 
 /****************************** updatebooty (CODE 11 + 0x0B96, 322B) *************************/
 /* Refreshes movement, load/max load, and item count in the booty distribution window */

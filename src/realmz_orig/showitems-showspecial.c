@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showitems-showspecial.c */
+/* Realmz 2.4 -- showitems-showspecial.c */
 
 /****************************** showspecial (CODE 9 + 0x3378, 268B) **************************/
 /* Displays a character's non-zero special abilities (STR# 1201) in DLOG 160 */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- setupnewgame.c */
+/* Realmz 2.4 -- setupnewgame.c */
 /****************************** initscenario (CODE 9 + 0x1166, 2492B) ************************/
 /* Stages fresh scenario map/shop/treasure/encounter files into :Data Files: and resets state */
 void initscenario(void)

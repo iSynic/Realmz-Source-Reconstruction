@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- tickcheck.c-updatetorch.c */
+/* Realmz 2.4 -- tickcheck.c-updatetorch.c */
 
 void upbutton(flag)
 Boolean flag;
@@ -6,7 +6,7 @@ Boolean flag;
 	(void)flag;
 }
 
-/* Realmz 2.0.4 -- tickcheck.c-updatetorch_seg10.c */
+/* Realmz 2.4 -- tickcheck.c-updatetorch_seg10.c */
 /****************************** tickcheck (CODE 10 + 0x647C, 298B) ****************************/
 /* Animates torch flame and active party condition icons every 10 ticks */
 void tickcheck(void)

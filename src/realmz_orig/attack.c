@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- attack.c */
+/* Realmz 2.4 -- attack.c */
 
 /******************************** attack (CODE 2 + 0x039E, 2520B) *********************/
 /* Party character melee/weapon attack resolution against monster or character */

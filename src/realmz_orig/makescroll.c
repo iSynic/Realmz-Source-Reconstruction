@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- makescroll.c */
+/* Realmz 2.4 -- makescroll.c */
 
 /****************************** makescroll (CODE 06 + 0x4DB6, 2106B) *************************/
 /* Interactive scroll-scribing dialog (DLOG 155): displays 5 scrollcase slots & parchment (ID 806). */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- loadsavedgame.c */
+/* Realmz 2.4 -- loadsavedgame.c */
 /****************************** loadlog (CODE 06 + 0x4780, 156B) *****************************/
 /* Load party log entry `id` (or currentlog if id == 0) from :Data Files:Log. */
 void loadlog(short id)
@@ -44,7 +44,7 @@ char *destname;
 	}
 }
 
-/* Realmz 2.0.4 -- loadsavedgame_seg06.c */
+/* Realmz 2.4 -- loadsavedgame_seg06.c */
 
 /****************************** loadsavedgame (CODE 06 + 0x38B4, 3788B) **********************/
 /* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */

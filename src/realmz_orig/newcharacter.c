@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- newcharacter.c */
+/* Realmz 2.4 -- newcharacter.c */
 /****************************** rollstats (0xA0074222, 3082B) ***********************/
 /* Interactive character stat roller dialog (race/caste tables, saves, levelup). */
 void rollstats(register short level)
@@ -294,7 +294,7 @@ void rollstats(register short level)
 	}
 }
 
-/* Realmz 2.0.4 -- newcharacter_seg12.c */
+/* Realmz 2.4 -- newcharacter_seg12.c */
 
 /****************************** newcharacter (CODE 12 + 0x1088, 382B) ************************/
 /* Drives the full character creation wizard (name, race, caste, stats, spells, save) */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- actionpicker.c */
+/* Realmz 2.4 -- actionpicker.c */
 /******************************** actionpicker (CODE 2 + 0x0004, 922B) ****************/
 /* Complex encounter multi-action selection dialog (DLOG 148) */
 short actionpicker(void)

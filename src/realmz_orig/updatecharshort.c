@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatecharshort.c */
+/* Realmz 2.4 -- updatecharshort.c */
 
 /****************************** updatecharshort (CODE 11 + 0x14D4, 550B) *********************/
 /* Fast partial redraw of a character's AC, stamina, and spell points in mainwin */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- collide.c */
+/* Realmz 2.4 -- collide.c */
 
 /****************************** collide (CODE 3 + 0x4F50, 476B) ******************************/
 /* Test combatant `who` against all 20 active spell fields and trigger spell effects on hit. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatechar.c */
+/* Realmz 2.4 -- updatechar.c */
 /****************************** updatechar (CODE 11 + 0x0CD8, 1120B) *************************/
 /* Draws a character's 50px status strip (name, AC, stamina, attacks/SP) in mainwin */
 void updatechar(who, mode)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- encounters.c */
+/* Realmz 2.4 -- encounters.c */
 /******************* thiefenc (CODE 04 + 0x638A, 2458B) **********************/
 short thiefenc(void)
 {
@@ -207,7 +207,7 @@ short encounter(short id, short mode)
 	SetCCursor(sword);
 	if (mode) {
 		sound(20005);
-		if ((fp = fopen(":Data Files Data:CE", "rb")) == NULL) scratch(53);
+		if ((fp = fopen(":Data Files:Data CE", "rb")) == NULL) scratch(53);
 		fseek(fp, id * (sizeof(EncRecord) + 320), SEEK_SET);
 		fread(&enc, sizeof(EncRecord), 1, fp);
 		for (t = 0; t < 4; t++) {

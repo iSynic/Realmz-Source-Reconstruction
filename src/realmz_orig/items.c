@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- items.c */
+/* Realmz 2.4 -- items.c */
 /****************** items (CODE 06 + 0x0004, 10412B) *************************/
 /* Full-screen character inventory, equipment, and item-use window (WIND 129). */
 short items(void)
@@ -921,7 +921,7 @@ getout:
 	return (itemused);
 }
 
-/* Realmz 2.0.4 -- items_seg06.c */
+/* Realmz 2.4 -- items_seg06.c */
 /***************************** iteminfo (CODE 06 + 0x28B0, 1006B) ****************************/
 /* Show item properties, bonuses, and class/race restrictions in DLOG 149. */
 void iteminfo(short id, short ident, short charge, short flag)
@@ -997,7 +997,7 @@ void iteminfo(short id, short ident, short charge, short flag)
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 2.0.4 -- items_seg07.c */
+/* Realmz 2.4 -- items_seg07.c */
 
 /****************************** itemcost (0xA0071E72, 338B) ****************************/
 /* Scales item.cost by shop inflation (mode 0 = buy, 1 = sell capped at 100%). */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updateitems.c */
+/* Realmz 2.4 -- updateitems.c */
 
 /****************************** updateitems (CODE 11 + 0x1BF4, 422B) *************************/
 /* Redraws visible inventory rows [top..bottom] and selection marker in itemswindow */

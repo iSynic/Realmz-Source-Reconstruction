@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showresults.c */
+/* Realmz 2.4 -- showresults.c */
 
 /****************************** showpartyinfo (CODE 9 + 0x2832, 956B) ************************/
 /* Popup menu (MENU 131) showing conditions (0), inventory (1), or special abilities (2) */
@@ -109,7 +109,7 @@ char mode;
 	return count - 2;
 }
 
-/* Realmz 2.0.4 -- showresults_seg09.c */
+/* Realmz 2.4 -- showresults_seg09.c */
 
 /****************************** showmoninfo (CODE 9 + 0x2BEE, 466B) **************************/
 /* Popup menu (MENU 131) inspecting a monster's active conditions (0) or carried items (1) */
@@ -227,7 +227,7 @@ void seg09_2396(short id)
 	SetRect(&maskbits.bounds, 0, 0, 288, 288);
 }
 
-/* Realmz 2.0.4 -- showresults_seg10.c */
+/* Realmz 2.4 -- showresults_seg10.c */
 /****************************** showresults (CODE 10 + 0x0004, 2548B) **************************/
 void showresults(short tar, short special, short from)
 {

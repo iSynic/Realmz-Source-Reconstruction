@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- number.c */
+/* Realmz 2.4 -- number.c */
 /****************************** number (CODE 8 + 0x0004, 86B) ********************************/
 /* Draws the "Enemies Left" counter during combat when not targeting a spell. */
 void number(void)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- setfree.c */
+/* Realmz 2.4 -- setfree.c */
 
 /****************************** setfree (CODE 11 + 0x3156, 410B) *****************************/
 /* Checks registration serial against known pirated numbers and removes game files if matched */

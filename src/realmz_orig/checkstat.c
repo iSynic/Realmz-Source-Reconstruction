@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkstat.c */
+/* Realmz 2.4 -- checkstat.c */
 
 /****************************** checkstat (CODE 12 + 0x1E0A, 240B) ***************************/
 /* Rolls a d100 attribute check against 4x the character's effective stat (0..6) */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getscroll.c */
+/* Realmz 2.4 -- getscroll.c */
 
 /************************ getscroll (CODE 05 + 0x19E2, 2198B) ****************/
 /* Scroll-case dialog (DLOG 154) allowing a character to cast from a scroll. */

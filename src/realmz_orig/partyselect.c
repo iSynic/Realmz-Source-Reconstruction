@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- partyselect.c */
+/* Realmz 2.4 -- partyselect.c */
 
 /****************************** iconselect (CODE 05 + 0x4D62, 1636B) *********/
 /* Character combat icon picker dialog (DLOG 170, CIcon IDs 9000..9064). */
@@ -125,7 +125,7 @@ void iconselect(short mode)
 	SetPort(oldport);
 }
 
-/* Realmz 2.0.4 -- partyselect_seg08.c */
+/* Realmz 2.4 -- partyselect_seg08.c */
 
 /****************************** partyselect (CODE 8 + 0x005A, 5212B) *************************/
 /* Party selection and difficulty dialog (DLOG 145): add/drop/import/inspect characters. */
@@ -225,7 +225,7 @@ shortupdate:
 		DialogStr(72, "\p");
 	}
 	percent /= 100;
-	if ((fp = fopen(":Data Files:Data CD", "rb")) == NULL) scratch(131);
+	if ((fp = fopen(":Character Files:Data CD", "rb")) == NULL) scratch(131);
 	fseek(fp, index * 32, SEEK_SET);
 	for (i = 2; i < 21; i++) {
 		if (i == filepick) ForeColor(yellowColor);
@@ -510,7 +510,7 @@ charerror:
 	}
 }
 
-/* Realmz 2.0.4 -- partyselect_seg12.c */
+/* Realmz 2.4 -- partyselect_seg12.c */
 
 /****************************** updatepartyselect (CODE 12 + 0x1B90, 104B) *******************/
 /* Flushes dirty per-character select[] flags via fast partial updatecharshort() redraws */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- centeronwho.c */
+/* Realmz 2.4 -- centeronwho.c */
 
 /****************************** centeronwho (CODE 12 + 0x1BF8, 222B) *************************/
 /* Centers the 9x9 combat viewport on party member (<10) or monster (>=10) if near edge */

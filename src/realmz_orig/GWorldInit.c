@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- GWorldInit.c */
+/* Realmz 2.4 -- GWorldInit.c */
 /****************************** allocbuffers (CODE 12 + 0x1A14, 308B) ************************/
 /* Allocates pixel storage for the 3 offscreen Color QuickDraw PixMaps (gthePixels, gbuff2/3) */
 short allocbuffers(void)
@@ -55,7 +55,7 @@ short allocbuffers(void)
 	return err;
 }
 
-/* Realmz 2.0.4 -- GWorldInit_seg12.c */
+/* Realmz 2.4 -- GWorldInit_seg12.c */
 
 /**************************** initbuffers (CODE 12 + 0x1EFA, 700B) ***************************/
 /* Allocates and configures the 3 offscreen 8-bit Color QuickDraw PixMaps and color table */
@@ -147,7 +147,7 @@ void drawline(void)
 	CopyBits(&linebm, &look->portBits, &liner1, &liner2, 2, 0L);
 }
 
-/* Realmz 2.0.4 -- GWorldInit_seg17.c */
+/* Realmz 2.4 -- GWorldInit_seg17.c */
 
 /************************************** Render (CODE 17 + 0x02D8, 1406B) *******************************/
 void Render(void)
@@ -280,7 +280,7 @@ void Render(void)
 	}
 }
 
-/* Realmz 2.0.4 -- GWorldInit_seg17_2.c */
+/* Realmz 2.4 -- GWorldInit_seg17_2.c */
 
 /************************* GWorldInit (CODE 17 + 0x159C, 1754B) ******************************/
 void GWorldInit(void)

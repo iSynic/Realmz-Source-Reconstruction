@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- openscenario.c */
+/* Realmz 2.4 -- openscenario.c */
 
 /****************************** openscenario (CODE 12 + 0x2486, 496B) ************************/
 /* Checks demo/registration lock, sets scenarioname path, and opens :Scenarios:<name>:Scenario */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- flashmessage.c */
+/* Realmz 2.4 -- flashmessage.c */
 
 /************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
 /* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */

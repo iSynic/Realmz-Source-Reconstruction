@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- saveback.c */
+/* Realmz 2.4 -- saveback.c */
 
 /****************************** saveback (CODE 12 + 0x23B2, 106B) ****************************/
 /* Snapshots the right-hand party panel of mainwin into offscreen buffer gbuff1 */

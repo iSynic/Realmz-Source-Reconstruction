@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- spelltargets.c */
+/* Realmz 2.4 -- spelltargets.c */
 
 /****************************** spelltargets (CODE 10 + 0x324E, 1402B) ****************************/
 short spelltargets(short tnum, short who, short mode)

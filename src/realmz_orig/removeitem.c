@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- removeitem.c */
+/* Realmz 2.4 -- removeitem.c */
 
 /****************************** removeitem (CODE 8 + 0x3646, 886B) ***************************/
 /* Unequip item slot `itemnum` from `character`, reversing stat/condition/armor bonuses. */

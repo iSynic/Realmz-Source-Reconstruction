@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- question.c */
+/* Realmz 2.4 -- question.c */
 /****************************** yesno (CODE 8 + 0x28FC, 468B) ********************************/
 /* Modal Yes/No dialog (DLOG 137, STR# 135) with 'y'/'n' keyboard shortcuts. Returns 0=No, 1=Yes. */
 short yesno(short id)

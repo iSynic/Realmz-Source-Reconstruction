@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showtargets.c */
+/* Realmz 2.4 -- showtargets.c */
 
 /****************************** showtargets (CODE 9 + 0x3608, 590B) **************************/
 /* Draws red (hostile) / cyan (friendly) targeting lines from active combatant until keypress */
@@ -47,7 +47,7 @@ void showtargets(void)
 	} while (gTheEvent.what == updateEvt || gTheEvent.what == nullEvent);
 }
 
-/* Realmz 2.0.4 -- showtargets_seg10.c */
+/* Realmz 2.4 -- showtargets_seg10.c */
 
 /****************************** showtargets_10 (CODE 10 + 0x146C, 442B) ****************************/
 void showtargets_10(where)

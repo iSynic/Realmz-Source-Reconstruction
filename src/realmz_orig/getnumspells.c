@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getnumspells.c */
+/* Realmz 2.4 -- getnumspells.c */
 
 /********************************** getnumspells (CODE 05 + 0x13D6, 744B) ****/
 /* Populate nspells[0..6] from class spell tables minus already-known spells. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- killbody.c */
+/* Realmz 2.4 -- killbody.c */
 
 /****************************** killbody (CODE 06 + 0x2C9E, 1110B) ***************************/
 /* Handle a party member (mon <= 9) or monster (mon > 9) falling unconscious or dying. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- moveparty.c */
+/* Realmz 2.4 -- moveparty.c */
 
 /****************************** moveparty (0xA0073D36, 286B) ***************************/
 /* Moves the party forward/backward on the overland map and handles moneypool/shops. */

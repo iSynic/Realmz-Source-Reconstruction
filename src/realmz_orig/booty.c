@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- booty.c */
+/* Realmz 2.4 -- booty.c */
 /****************************** booty (CODE 2 + 0x3316, 8488B) ******************************/
 /* Post-combat / treasure distribution window: XP, money, item list, detect magic, level-up */
 void booty(mode)

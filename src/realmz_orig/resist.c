@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- resist.c */
+/* Realmz 2.4 -- resist.c */
 
 /****************************** resist (CODE 8 + 0x39BC, 954B) *******************************/
 /* Check spell resistance / DRV / magic screen / missile dodge. Returns 0, 1, or 2 (DRV). */

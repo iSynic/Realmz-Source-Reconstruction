@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- spellselect.c */
+/* Realmz 2.4 -- spellselect.c */
 /****************************** Spellselect (CODE 10 + 0x1F6E, 4832B) ****************************/
 short Spellselect(short who, short special)
 {

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkforsecret.c */
+/* Realmz 2.4 -- checkforsecret.c */
 
 /****************************** checkforsecret (CODE 3 + 0x33AE, 610B) ***********************/
 /* Search the 3x3 area around the party for hidden secrets (overland) or secret doors (dungeon). */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- delay.c */
+/* Realmz 2.4 -- delay.c */
 
 /********************* delay *******************/
 void delay(short timedelay)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- loadland-loadpixmap.c */
+/* Realmz 2.4 -- loadland-loadpixmap.c */
 
 /****************************** loadland (CODE 06 + 0x4A44, 226B) ****************************/
 /* Load land (:Data Files:CL) or dungeon (:Data Files:CD) level `id` and optional tileset. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- GetVersStr.c */
+/* Realmz 2.4 -- GetVersStr.c */
 
 /****************************** getversion (CODE 11 + 0x03AA, 68B) ***************************/
 /* Copies the short version Pascal string from the app's 'vers' resource ID */

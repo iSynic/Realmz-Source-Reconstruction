@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- fileprep.c */
+/* Realmz 2.4 -- fileprep.c */
 
 /************************************* fileprep (CODE 05 + 0x00DC, 1996B) ****/
 /* Save/Load slot selector dialog (DLOG 139, slots A..K with descriptions). */

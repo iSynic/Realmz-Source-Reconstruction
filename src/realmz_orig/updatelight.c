@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatelight.c */
+/* Realmz 2.4 -- updatelight.c */
 
 /****************************** updatelight (CODE 11 + 0x1D9A, 142B) *************************/
 /* Draws combat turn indicator LED (yellow active, green ready, red acted) */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- class.c */
+/* Realmz 2.4 -- class.c */
 
 /****************************** chooseclass (CODE 3 + 0x4CFE, 594B) **************************/
 /* Run character creation caste-selection dialog (DLOG 131). */
@@ -54,7 +54,7 @@ void chooseclass(void)
 	DisposDialog(gGeneration);
 }
 
-/* Realmz 2.0.4 -- class_seg08.c */
+/* Realmz 2.4 -- class_seg08.c */
 
 /****************************** pickclass (CODE 8 + 0x3374, 722B) ****************************/
 /* Character generation social/background class selection dialog (DLOG 130, STR# 130). */

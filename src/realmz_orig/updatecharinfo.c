@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatecharinfo.c */
+/* Realmz 2.4 -- updatecharinfo.c */
 
 /****************************** updatecharinfo (CODE 11 + 0x1138, 924B) **********************/
 /* Populates attributes, combat stats, load, and top 5 conditions in the charstat dialog */

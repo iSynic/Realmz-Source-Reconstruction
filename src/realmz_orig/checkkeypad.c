@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkkeypad.c */
+/* Realmz 2.4 -- checkkeypad.c */
 
 /****************************** checkkeypad (CODE 3 + 0x3690, 972B) **************************/
 /* Decode arrow/keypad movement keys and overland action shortcut keys. */

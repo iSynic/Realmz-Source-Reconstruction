@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combaterrors.c */
+/* Realmz 2.4 -- combaterrors.c */
 
 /****************************** combaterror (CODE 3 + 0x7194, 212B) **************************/
 /* Flash a combat error message in the bottom-right panel and restore the control panel. */

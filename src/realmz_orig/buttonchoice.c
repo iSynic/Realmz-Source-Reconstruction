@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- buttonchoice.c */
+/* Realmz 2.4 -- buttonchoice.c */
 /************************** buttonchoice (CODE 2 + 0x553C, 4622B) ***************************/
 /* Dispatches main-screen control clicks: outdoor movement, camp, rest, heal, shop, spells */
 short buttonchoice(short skipin)

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- temple.c */
+/* Realmz 2.4 -- temple.c */
 /****************************** temple (CODE 10 + 0x4296, 2450B) ****************************/
 /* Modal temple dialog for healing, curing conditions, and resurrection */
 void temple(void)

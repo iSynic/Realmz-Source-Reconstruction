@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- showspelllist.c */
+/* Realmz 2.4 -- showspelllist.c */
 
 /************************** showspelllist (CODE 3 + 0x13A2, 322B) ***************************/
 /* Draws the 12 spell slots for the active caster and spell level */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- misc.c */
+/* Realmz 2.4 -- misc.c */
 /****************************** getexp (0xA0070004, 116B) ******************************/
 /* Sets or adds experience threshold from the 8x12 caste/level table. */
 void getexp(level, casteid, who)
@@ -261,7 +261,7 @@ void xy(short mode)
 	}
 }
 
-/* Realmz 2.0.4 -- misc_seg07.c */
+/* Realmz 2.4 -- misc_seg07.c */
 
 /****************************** calcw (0xA0071434, 146B) *******************************/
 /* Recomputes c[who].load from coins, gems, and all carried items/charges. */
@@ -280,7 +280,7 @@ void calcw(short who)
 	}
 }
 
-/* Realmz 2.0.4 -- misc_seg10.c */
+/* Realmz 2.4 -- misc_seg10.c */
 
 /* Dummy intra-segment stubs so JSR d16(PC) matches CODE 10 layout (omitted from spec.json) */
 void downbutton(flag)
@@ -289,7 +289,7 @@ Boolean flag;
 	(void)flag;
 }
 
-/* Realmz 2.0.4 -- misc_seg12.c */
+/* Realmz 2.4 -- misc_seg12.c */
 
 /****************************** memout (CODE 12 + 0x1CD6, 50B) *******************************/
 /* Fatal out-of-memory handler: shows warn(56), restores monitor depth, and exits */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- fade.c */
+/* Realmz 2.4 -- fade.c */
 /****************************** SetupFade (CODE 11 + 0x0004, 80B) ****************************/
 /* Snapshots main GDevice CLUT into gOrigClut and locks both handles for palette fade */
 void SetupFade(GDHandle dev)

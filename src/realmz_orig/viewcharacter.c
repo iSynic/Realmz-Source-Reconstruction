@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- viewcharacter.c */
+/* Realmz 2.4 -- viewcharacter.c */
 
 /****************************** viewcharacter (CODE 11 + 0x231C, 1688B) **********************/
 /* Modal character sheet viewer (DLOG 138) with portrait strip, stat validation, & popups */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- wear.c */
+/* Realmz 2.4 -- wear.c */
 
 /****************************** wear (CODE 11 + 0x29B4, 1954B) *******************************/
 /* Equips an inventory item if unique/race/caste/slot/hands allow and applies bonuses */

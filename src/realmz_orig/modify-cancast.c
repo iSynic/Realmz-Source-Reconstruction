@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- modify-cancast.c */
+/* Realmz 2.4 -- modify-cancast.c */
 
 /****************************** modify (0xA0071C7C, 346B) ******************************/
 /* Loads selected party member's character file, updates portrait or icon, and saves. */

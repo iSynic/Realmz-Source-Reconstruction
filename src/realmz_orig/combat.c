@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combat.c */
+/* Realmz 2.4 -- combat.c */
 /****************************** combat (CODE 3 + 0x512C, 8296B) ******************************/
 /* Main tactical combat loop: load battle data, run monster AI and player event dispatch. */
 void combat(short suprise, short mode)

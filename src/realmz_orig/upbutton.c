@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- upbutton.c */
+/* Realmz 2.4 -- upbutton.c */
 
 /****************************** upbutton (CODE 10 + 0x673E, 134B) ****************************/
 /* Draws a raised 3D bevel around buttonrect and restores grey/yellow colors */

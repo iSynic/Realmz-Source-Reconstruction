@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- movemonster.c */
+/* Realmz 2.4 -- movemonster.c */
 
 /****************************** movemonster (0xA0073736, 1536B) ************************/
 /* Advances the active monster one step toward (or fleeing from) its combat target. */

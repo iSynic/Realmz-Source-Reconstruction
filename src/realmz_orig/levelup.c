@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- levelup.c */
+/* Realmz 2.4 -- levelup.c */
 
 /****************************** levelup (CODE 06 + 0x30F4, 1984B) ***************************/
 /* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- save-direction-order.c */
+/* Realmz 2.4 -- save-direction-order.c */
 /****************************** savegame (CODE 9 + 0x0004, 2718B) ****************************/
 /* Copies active :Data Files: working files and party state into :Save:Game A..J: */
 void savegame(short mode)
@@ -249,7 +249,7 @@ void save_0b38(short id, short mode)
 	}
 }
 
-/* Realmz 2.0.4 -- save-direction-order_seg09.c */
+/* Realmz 2.4 -- save-direction-order_seg09.c */
 
 /****************************** dividemoney (CODE 9 + 0x1B22, 288B) **************************/
 /* Distributes pooled gems/jewelry/gold round-robin across party members within load limits */

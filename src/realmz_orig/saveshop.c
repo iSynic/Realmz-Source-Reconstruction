@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- saveshop.c */
+/* Realmz 2.4 -- saveshop.c */
 
 /****************************** openshop (CODE 9 + 0x2FDC, 924B) *****************************/
 /* Opens and lays out the shop/camp exchange window (WIND 129) and its scrollbar controls */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatepictbox.c */
+/* Realmz 2.4 -- updatepictbox.c */
 
 /****************************** updatepictbox (CODE 11 + 0x1E28, 338B) ***********************/
 /* Draws character portrait icon plus unconscious/dead/bleeding overlays (2019/2015/177) */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- files.c */
+/* Realmz 2.4 -- files.c */
 
 /****************************** savechar (0xA007118C, 414B) ****************************/
 /* Strips scenario-only/cursed items and writes character to :Character Files:<name>. */
@@ -68,7 +68,7 @@ char kind;
 	}
 }
 
-/* Realmz 2.0.4 -- files_seg12.c */
+/* Realmz 2.4 -- files_seg12.c */
 
 /****************************** checksave (CODE 12 + 0x1D08, 258B) ***************************/
 /* Rolls a d100 saving throw (kind 0..5, or 7 = average of all 6; undead immunity in 2.0.4) */

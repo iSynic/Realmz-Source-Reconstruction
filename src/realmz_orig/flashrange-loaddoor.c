@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- flashrange-loaddoor.c */
+/* Realmz 2.4 -- flashrange-loaddoor.c */
 
 /***************************************** flashrange (CODE 05 + 0x08A8, 224B) */
 /* Compute and display range to a party member or monster in infosmall. */

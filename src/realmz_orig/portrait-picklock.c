@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- portrait-picklock.c */
+/* Realmz 2.4 -- portrait-picklock.c */
 
 /****************************** pickportrait (CODE 8 + 0x1F5E, 1636B) ************************/
 /* Full character portrait gallery dialog (DLOG 170) with party member switcher. */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- MacrocosmMain.c */
+/* Realmz 2.4 -- MacrocosmMain.c */
 /**************************** updatecompass (CODE 17 + 0x0004, 202B) ************************/
 void updatecompass(void)
 {
@@ -127,7 +127,7 @@ void UpdateWindow(short titleonly)
 	needdungeonupdate = FALSE;
 }
 
-/* Realmz 2.0.4 -- MacrocosmMain_seg17.c */
+/* Realmz 2.4 -- MacrocosmMain_seg17.c */
 
 /********************************** SetViewVariables (CODE 17 + 0x0856, 3398B) ********************/
 void SetViewVariables(void)

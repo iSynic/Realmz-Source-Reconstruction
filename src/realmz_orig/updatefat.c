@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- updatefat.c */
+/* Realmz 2.4 -- updatefat.c */
 
 /****************************** updatefat (CODE 11 + 0x1A62, 402B) ***************************/
 /* Updates and draws the party fatigue bar (grey -> yellow > 70 -> red > 105) */

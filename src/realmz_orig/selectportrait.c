@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- selectportrait.c */
+/* Realmz 2.4 -- selectportrait.c */
 
 /****************************** selectportrait (CODE 12 + 0x0EF6, 402B) **********************/
 /* Modal race/portrait picker (DLOG 161, items 3..14) during character creation */

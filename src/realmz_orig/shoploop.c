@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- shoploop.c */
+/* Realmz 2.4 -- shoploop.c */
 
 /****************************** shoploop (CODE 9 + 0x0EC4, 674B) *****************************/
 /* Main event loop for the shop/camp exchange window (WIND 129) */

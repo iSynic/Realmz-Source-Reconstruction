@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- combatsetup.c */
+/* Realmz 2.4 -- combatsetup.c */
 
 /*************************** combatsetup **************************/
 short combatsetup(short mode, short suprise, short combatmode)

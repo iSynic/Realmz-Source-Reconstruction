@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getword-gender.c */
+/* Realmz 2.4 -- getword-gender.c */
 /******************************** getword (CODE 05 + 0x328C, 224B) ***********/
 /* Prompt player for a keyword in DLOG 157 and store Pascal string in gotword. */
 void getword(void)

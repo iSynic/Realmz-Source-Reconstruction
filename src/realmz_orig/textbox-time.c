@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- textbox-time.c */
+/* Realmz 2.4 -- textbox-time.c */
 
 /****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- race.c */
+/* Realmz 2.4 -- race.c */
 
 /****************************** pickrace (CODE 8 + 0x2D0A, 736B) *****************************/
 /* Character generation race selection dialog (DLOG 134, STR# 129, 9 races x 8 castes). */

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- checkforenemy.c */
+/* Realmz 2.4 -- checkforenemy.c */
 
 /****************************** checkforenemy (CODE 3 + 0x2D28, 1670B) ***********************/
 /* Scan adjacent tiles for hostile combatants; trigger opportunity/guarding attacks and melee. */

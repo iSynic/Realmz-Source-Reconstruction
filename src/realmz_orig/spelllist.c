@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- spelllist.c */
+/* Realmz 2.4 -- spelllist.c */
 
 /****************************** spelllist (CODE 10 + 0x1626, 1772B) ****************************/
 void spelllist(lockflag)

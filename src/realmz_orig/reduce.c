@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- reduce.c */
+/* Realmz 2.4 -- reduce.c */
 
 /****************************** reduce (CODE 8 + 0x2FEA, 906B) *******************************/
 /* Decrement party/character timed conditions and apply regeneration, disease, poison, drain. */

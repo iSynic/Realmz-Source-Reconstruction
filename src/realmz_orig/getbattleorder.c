@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- getbattleorder.c */
+/* Realmz 2.4 -- getbattleorder.c */
 
 /***************** getbattleorder (CODE 05 + 0x0D06, 752B) *******************/
 /* Build combat initiative queue q[] with surprise handling and agility sort. */

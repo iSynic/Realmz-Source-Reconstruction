@@ -1,5 +1,5 @@
 /*
- * Realmz 2.0.4 -- Unified global types & extern declarations (variables.h)
+ * Realmz 2.4 -- Unified global types & extern declarations (variables.h)
  * Auto-generated for unified multi-segment Classic Mac builds.
  */
 
@@ -615,9 +615,9 @@ extern CCrsrHandle ask;
 extern char attackloop;
 extern ControlHandle attacks;
 extern char auto256;
-#define autocash (gPrefs204.f_pref_autocash)
-#define autojoin (gPrefs204.f_pref_autojoin)
-#define autoswitchmelee (gPrefs204.f_pref_autoweapswitch)
+extern char autocash;
+extern char autojoin;
+extern char autoswitchmelee;
 extern Rect backrect;
 extern ControlHandle barbut;
 extern char basepath[64];
@@ -658,7 +658,7 @@ extern Rect charselectrect;
 extern Rect chr;
 extern char cl;
 extern char cleanage;
-#define colormenus (gPrefs204.f_pref_colormenus)
+extern char colormenus;
 extern char combat_abort_98c9;
 extern char combat_flag_2242;
 extern Rect combatbtnrect;
@@ -702,10 +702,10 @@ extern short dam_type;
 extern short damage;
 extern RGBColor darkgrey;
 extern short defaultfont;
-#define defaultspell (gPrefs204.f_pref_defaultspell)
+extern char defaultspell;
 extern char delaywho;
 extern char deltay;
-#define demo pref_reducesound
+extern char demo;
 extern ControlHandle departshop;
 extern short depth;
 extern short didattack;
@@ -717,9 +717,9 @@ extern long door_loc;
 extern short dotime[6];
 extern TimeEnc204 dotime204;
 extern char dotime_buf[0x28];
-#define downshift GlobalTop
+extern short downshift;
 extern char drawright_flag;
-#define dropitemprotection (gPrefs204.f_pref_dropitemprotection)
+extern char dropitemprotection;
 extern DialogPtr dummy;
 extern DialogPtr dummyDialog;
 extern DialogPtr dummy_dlg;
@@ -775,7 +775,7 @@ extern long floorx204;
 extern long floory;
 extern long floory204;
 extern short font2;
-#define forgettreasure (gPrefs204.f_pref_forgettreasure)
+extern char forgettreasure;
 extern FILE *fp;
 extern long freemem;
 extern MenuHandle gApple;
@@ -836,9 +836,7 @@ extern ControlHandle goitems;
 extern long gold_bonus;
 extern RGBColor goldcolor;
 extern char gotword[256];
-#define demodata gotword
-extern MenuHandle gMusic;
-extern MenuHandle gNPCs;
+extern char demodata[40];
 extern RGBColor greencolor;
 extern Rect greybox;
 extern short gshopitem;
@@ -848,7 +846,7 @@ extern short has_action_99b8;
 extern char head;
 extern ControlHandle helms;
 extern char hide;
-#define hidedesktop (gPrefs204.f_pref_hidedesktop)
+extern char hidedesktop;
 extern short hm1;
 extern short hm2;
 extern short hm3;
@@ -932,11 +930,11 @@ extern Rect lookrect;
 extern short loop;
 extern short loop_g;
 extern ControlHandle magic;
-#define manualbandage (gPrefs204.f_pref_manualbandage)
+extern char manualbandage;
 extern char map_e808[10];
 extern char map_e812[10];
 extern char map_known[20];
-#define maprect textrect
+extern Rect maprect;
 extern short mapshiftx;
 extern short mapshifty;
 extern unsigned char mapstats2[22][2];
@@ -972,7 +970,7 @@ extern char monsterup;
 extern char monsterup_204;
 extern ControlHandle movelook;
 extern char multiview;
-#define mute_a4a7 (gPrefs204.f_pref_reducesound)
+extern char mute_a4a7;
 extern Handle myMenuBar;
 extern char needdungeonupdate;
 extern char needdungeonupdate_204;
@@ -1120,17 +1118,17 @@ extern short shopitems[10];
 extern ControlHandle shopitemsvert;
 extern short shopselection;
 #define shopwindow gshop
-#define showbleedmessage (gPrefs204.f_pref_showbleedmessage)
-#define showcast (gPrefs204.f_pref_showcast)
+extern char showbleedmessage;
+extern char showcast;
 extern char showcaste;
 extern ControlHandle showconditionbut;
 extern ControlHandle showitembut;
 extern ControlHandle showitems;
 extern CIconHandle showmagic;
-#define shownextroundmessage (gPrefs204.f_pref_shownextroundmessage)
+extern char shownextroundmessage;
 extern char showreg;
 extern Rect showspell;
-#define showspellhelp_a4a8 (gPrefs204.f_pref_showdescript)
+extern char showspellhelp_a4a8;
 extern Rect sizestore;
 extern short skip;
 extern char skip_flag;

@@ -1,4 +1,4 @@
-/* Realmz 2.0.4 -- bodyground.c */
+/* Realmz 2.4 -- bodyground.c */
 
 /******************************** bodyground (CODE 2 + 0x31BE, 344B) ******************/
 /* Redraws underlying ground tile(s) beneath a character or monster */
