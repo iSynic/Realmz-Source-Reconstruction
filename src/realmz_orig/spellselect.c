@@ -273,7 +273,7 @@ short Spellselect(short who, short special)
 						if (monster[loop1].weapon < 0)
 							monster[loop1].weapon = monster[loop1].items[0] = combatsetup(monster[loop1].weapon, 0);
 						placemonster(monpos[loop1][0], monpos[loop1][1], loop1);
-						spelleffect(loop1 + 10);
+						spelleffect(loop1 + 10, 0);
 						return (0);
 					}
 				}

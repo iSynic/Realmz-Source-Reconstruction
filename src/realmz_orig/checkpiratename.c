@@ -1,8 +1,8 @@
-/* Realmz 4.1.2 -- checkpiratename.c */
+/* Realmz 4.3.4 -- checkpiratename.c */
 
-/**************************** checkpiratename (CODE 10 + 0x0294, 1204B) *********************/
-/* Moved from CODE 2 to CODE 10 in 4.1.2: 40-entry piracy blacklist ("tsrinc" removed) */
-void checkpiratename(void)
+/**************************** checkpiratename (CODE 10 + 0x012C, 1524B) *********************/
+/* Updated in 4.3.4: 57-entry piracy blacklist matching STRS 0 */
+void checkpiratename(short force)
 {
 	short t;
 
@@ -10,7 +10,6 @@ void checkpiratename(void)
 	for (t = 0; t < 40; t++)
 		gotword_33[t] = tolower(gotword_33[t]);
 
-	/* Updated in 4.2: +15 new piracy names before "anonymouse" */
 	if ((!strcmp(gotword_33, "<Sharing Owner Name>")) ||
 		(!strcmp(gotword_33, "<Sharing Machine Name>")) ||
 		(!strcmp(gotword_33, "John Bennett")) ||
@@ -26,6 +25,8 @@ void checkpiratename(void)
 		(!strcmp(gotword_33, "Nuouoldopvwq")) ||
 		(!strcmp(gotword_33, "Tomdvrvvuayiynsu Wphvd")) ||
 		(!strcmp(gotword_33, "Nf Krq Ptx")) ||
+		(!strcmp(gotword_33, "moondark")) ||
+		(!strcmp(gotword_33, "moon dark")) ||
 		(!strcmp(gotword_33, "anonymouse")) ||
 		(!strcmp(gotword_33, "anonymous")) ||
 		(!strcmp(gotword_33, "reverse engineering")) ||
@@ -65,25 +66,21 @@ void checkpiratename(void)
 		(!strcmp(gotword_33, "waldmanb")) ||
 		(!strcmp(gotword_33, "ragonam")) ||
 		(!strcmp(gotword_33, "hillisj")) ||
-		(!strcmp(gotword_33, "fodorj"))) {
-		rename(":Data Files:Data I1", ":Data Files: Data I1");
-		rename(":Data Files:Data I2", ":Data Files: Data  I2");
-		rename(":Data Files:CL", ":Data Files:CU");
+		(!strcmp(gotword_33, "fodorj")) ||
+		(force == 1)) {
 		BitSet(&reg_serial_33, 8L);
+		BitSet(&reg_serial_33, 6L);
 		reg_check_33 = reg_serial_33;
 		reg_flag_33 = 0;
 		reg_status_33 = 0;
-		save_prefs_a();
-		remove(":Realmz PC Editor");
-		remove(":Realmz PC Editor 4.1.2");
-		remove(":Realmz PC Editor 4.0");
-		remove(":Realmz PC Editor 3.2");
-		remove(":Realmz PC Editor 3.0");
-		remove(":Realmz PC Editor copy");
-		remove(":Realmz 3.2");
-		remove(":Realmz 3.2 copy");
-		save_prefs_b(4);
-		scratch2(999);
+		savepref();
+		rename(":Data Files:Data I1", ":Data Files: Data I1");
+		rename(":Data Files:Data I2", ":Data Files: Data  I2");
+		rename(":Data Files:Data RI", ":Data Files: Data  R1");
+		if (force == 0)
+			scratch(453);
+		else
+			scratch(451);
 	}
 	CtoPstr(gotword_33);
 }

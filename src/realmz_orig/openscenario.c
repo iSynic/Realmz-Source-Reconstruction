@@ -1,7 +1,7 @@
-/* Realmz 3.3 -- openscenario.c */
+/* Realmz 4.3.4 -- openscenario.c */
 
-/****************************** openscenario (CODE 11 + 0x2E30, 362B) ************************/
-/* Changed in 3.3: checks currentscenario > 5 in demo mode instead of Data D bit 8 */
+/****************************** openscenario (CODE 02 + 0x74D2, 534B) ************************/
+/* Updated in 4.3.4: loads or initializes Data Solids (1024 B) */
 short openscenario(name, mode)
 char *name;
 char mode;
@@ -9,6 +9,7 @@ char mode;
 	FILE *fp = 0L;
 	char path[80];
 	char respath[80];
+	short t;
 
 	if (!checkdemo() && !flag_e700)
 	{
@@ -46,6 +47,22 @@ char mode;
 		}
 		CtoPstr(respath);
 		gScenRes = OpenResFile((StringPtr)respath);
+
+		/* Added in 4.3.4: load or initialize Data Solids (1024 B) */
+		strcpy(path, scenarioname);
+		strcat(path, "Data Solids");
+		if ((fp = fopen(path, "rb")) == 0L)
+		{
+			fp = fopen(path, "w+b");
+			for (t = 0; t < 1024; t++) scen_solids_434[t] = 0;
+			if (fp) fwrite(scen_solids_434, 1024L, 1, fp);
+		}
+		else
+		{
+			fread(scen_solids_434, 1024L, 1, fp);
+		}
+		if (fp) fclose(fp);
+
 		return 1;
 	}
 	else

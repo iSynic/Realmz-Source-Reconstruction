@@ -83,17 +83,7 @@ void MenuInit(void)
 		}
 	}
 
-	/* Changed in 4.1.2: gate STR# 6003 scenario list on :Data Files:Arcana Data */
-	if ((fp = fopen(":Data Files:Arcana Data", "rb")) != NULL) {
-		fclose(fp);
-		AppendMenu(gGame, "\pRealmz of Arcana Scenarios");
-		for (t = 1; t < 100; t++) {
-			GetIndString(tempstr, 6003, t);
-			if (StringWidth(tempstr)) {
-				AppendMenu(gGame, tempstr);
-			}
-		}
-	}
+	/* 4.3.4: removed :Data Files:Arcana Data scenario list block */
 
 	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
@@ -121,11 +111,10 @@ void MenuInit(void)
 
 	GetItem(prefer, 12, tempstr);
 	PtoCstr(tempstr);
-	temp = OpenResFile("\p:Realmz PC Editor");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.0 (DEMO)");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.0");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.2");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.0");
+	temp = OpenResFile("\p:Realmz Character Editor 4.3.2");
+	if (temp == -1) temp = OpenResFile("\p:Realmz Character Editor 4.3");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 4.2.1");
+	if (temp == -1) temp = OpenResFile("\p:Realmz Character Editor");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);

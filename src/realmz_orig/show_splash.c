@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- show_splash.c */
+/* Realmz 4.3.4 -- show_splash.c */
 
-/******************* show_splash (CODE 16 + 0x204E, 286 B) *******************/
+/******************* show_splash (CODE 16 + 0x782A, 278 B) *******************/
 void show_splash(short ticks)
 {
 	WindowPtr win;
@@ -30,7 +30,7 @@ void show_splash(short ticks)
 			if (gSplashEvent.what == 1 || gSplashEvent.what == 3) break;
 		}
 		FlushEvents(everyEvent, 0);
-	} else if (ticks && !nodelay) {
+	} else if (ticks) {
 		delay_seg16(ticks);
 	}
 

@@ -48,14 +48,11 @@ void openmain(short mode)
 		look = GetNewCWindow(131, 0L, 0L);
 		MoveWindow(look, GlobalLeft, GlobalTop, FALSE);
 		ShowWindow(mainwin);
-		EraseRect(&mainwin->portRect);
 		ShowWindow(gWindow);
-		EraseRect(&gWindow->portRect);
 		ShowWindow(look);
-		EraseRect(&look->portRect);
 		BringToFront(mainwin);
-		BringToFront(gWindow);
 		BringToFront(look);
+		BringToFront(gWindow);
 	}
 
 	SetPort(look);

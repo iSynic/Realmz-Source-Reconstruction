@@ -397,11 +397,9 @@ update2:
 
 	for (t = 0; t <= charnum; t++) {
 		if ((c[t].spellbook[0][3]) && (c[t].spellpoints > 4)) {
-			ic.left = 590;
-			ic.right = 640;
+			ic.left += 70;
+			ic.right += 50;
 			if (make) detect = NewControl(bootywindow, &ic, (StringPtr)"\p", 1, 0, 0, 0, 0, 0L);
-			ic.left = 590;
-			ic.right = 640;
 			pict(139, ic);
 			detectavial = t + 1;
 			break;

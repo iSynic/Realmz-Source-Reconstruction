@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- checkpirate.c */
-/****************************** checkpirate (CODE 10 + 0x0004, 656B) ************************/
-/* Moved from CODE 2 to CODE 10 in 4.1.2; updated version list for 4.0/4.0.1/4.1 */
+/* Realmz 4.3.4 -- checkpirate.c */
+/****************************** checkpirate (CODE 10 + 0x0004, 296B) ************************/
+/* Updated in 4.3.4: 96 non-zero serials (exact DATA 0 table), shortened 4.x remove() list */
 void checkpirate(long serial)
 {
 	Boolean found = 0;
@@ -24,8 +24,8 @@ void checkpirate(long serial)
 		26542635L, 1238331947L, 11201520L, 28596362L, 27040295L,
 		13612749L, 13063202L, 1888300270L, 14067615L, 15101166L,
 		11161613L, 1778147749L, 26738246L, 1859106100L, 350263228L,
-		1658791322L, 0L, 0L, 0L, 0L,
-		0L, 0L, 0L, 0L, 0L
+		1658791322L, 8558380L, 11562676L, 15388924L, 999999999L,
+		10563993L, 0L, 0L, 0L, 0L
 	};
 
 	for (t = 0; t < 100; t++) {
@@ -35,60 +35,26 @@ void checkpirate(long serial)
 
 	if (found == 1) {
 		BitSet(&reg_serial_33, 8L);
+		BitSet(&reg_serial_33, 6L);
 		reg_serial_33 += Rand(32000) + 32000;
 		reg_check_33 = reg_serial_33;
-		rename(":Data Files:Data I1", ":Data Files: Data I1");
-		rename(":Data Files:Data I2", ":Data Files: Data  I2");
-		rename(":Data Files:CL", ":Data Files:CU");
 		reg_flag_33 = 0;
 		save_prefs_a();
 		remove(":Realmz PC Editor");
+		remove(":Realmz PC Editor 4.3.2");
+		remove(":Realmz PC Editor 4.3");
 		remove(":Realmz PC Editor 4.0");
+		remove(":Realmz PC Editor 4.2.1");
 		remove(":Realmz PC Editor 4.1.2");
 		remove(":Realmz PC Editor 3.2");
 		remove(":Realmz PC Editor 3.0");
 		remove(":Realmz PC Editor copy");
-		remove(":Realmz 4.1 copy");
+		remove(":Realmz 4.2.1 copy");
+		remove(":Realmz 4.2");
+		remove(":Realmz 4.3 copy");
+		remove(":Realmz 4.1");
 		remove(":Realmz 4.0.1");
 		remove(":Realmz 4.0");
-		remove(":Realmz 3.3");
-		remove(":Realmz 3.2.2");
-		remove(":Realmz 3.2.1");
-		remove(":Realmz 3.2");
-		remove(":Realmz 3.1");
-		remove(":Realmz 3.0.2");
-		remove(":Realmz 3.0.1");
-		remove(":Realmz 3.0");
-		remove(":Realmz 2.5");
-		remove(":Realmz 2.4");
-		remove(":Realmz 2.3.3");
-		remove(":Realmz 2.3.2");
-		remove(":Realmz 2.3.1");
-		remove(":Realmz 2.3");
-		remove(":Realmz 2.2.2");
-		remove(":Realmz 2.2.1");
-		remove(":Realmz 2.2");
-		remove(":Realmz 2.1.1");
-		remove(":Realmz 2.0.4");
-		remove(":Realmz 2.0.3");
-		remove(":Realmz 2.0.2");
-		remove(":Realmz 2.0.1");
-		remove(":Realmz 2.0.2");
-		remove(":Realmz 1.6.3");
-		remove(":Realmz 1.6.2");
-		remove(":Realmz 1.6.1");
-		remove(":Realmz 1.6");
-		remove(":Realmz 1.5.5");
-		remove(":Realmz 1.5.4");
-		remove(":Realmz 1.5.3");
-		remove(":Realmz 1.5.2");
-		remove(":Realmz 1.5.1");
-		remove(":Realmz 1.5");
-		remove(":Realmz 1.3");
-		remove(":Realmz 1.3.1");
-		remove(":Realmz 1.3.2");
-		remove(":Realmz 1.2");
-		remove(":Realmz 1.2.1");
-		remove(":Realmz 1.2.2");
+		remove(":Realmz Copy");
 	}
 }

@@ -248,13 +248,20 @@ short editracenames(void)
 /******************* convertchars (CODE 16 + 0x0A94, 682 B) ******************/
 void convertchars(void)
 {
-	short tohit_tbl[8] = {5, 4, 5, 5, 3, 2, 4, 3};
-	short lvl_tbl[7] = {1, 3, 6, 10, 18, 28, 40};
+	short tohit_tbl[8];
 	short i, j;
 	Boolean had_invalid = FALSE;
 	Boolean had_converted = FALSE;
 
-	(void)lvl_tbl;
+	tohit_tbl[0] = 5;
+	tohit_tbl[1] = 4;
+	tohit_tbl[2] = 5;
+	tohit_tbl[3] = 5;
+	tohit_tbl[4] = 3;
+	tohit_tbl[5] = 2;
+	tohit_tbl[6] = 4;
+	tohit_tbl[7] = 3;
+
 	setspellsmenu();
 
 	for (i = 0; i <= charnum; i++) {

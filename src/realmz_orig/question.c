@@ -76,12 +76,22 @@ short choice2(short id1, short id2)
 		GetIndString(s1, 3, 1);
 		GetIndString(s2, 3, 1);
 		getfilename("Data OD");
-		if ((fp = fopen(filename, "rb")) == NULL) scratch(134);
-		fseek(fp, abs(id1) * 25, SEEK_SET);
-		fread(s1, 25, 1, fp);
-		fseek(fp, abs(id2) * 25, SEEK_SET);
-		fread(s2, 25, 1, fp);
-		fclose(fp);
+		if ((fp = fopen(filename, "rb")) == NULL) {
+			/* Added in 4.3.4: fallback to 256-byte records in Data SD2 */
+			getfilename("Data SD2");
+			if ((fp = fopen(filename, "rb")) == NULL) scratch(134);
+			fseek(fp, abs(id1) * 256L, SEEK_SET);
+			fread(s1, 256, 1, fp);
+			fseek(fp, abs(id2) * 256L, SEEK_SET);
+			fread(s2, 256, 1, fp);
+			fclose(fp);
+		} else {
+			fseek(fp, abs(id1) * 25, SEEK_SET);
+			fread(s1, 25, 1, fp);
+			fseek(fp, abs(id2) * 25, SEEK_SET);
+			fread(s2, 25, 1, fp);
+			fclose(fp);
+		}
 		ParamText(s1, s2, "\p", "\p");
 		dlog = 136;
 	}

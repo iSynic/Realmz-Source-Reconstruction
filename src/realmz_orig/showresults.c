@@ -296,11 +296,16 @@ void showresults(short tar, short special, short from)
 			icon.right = 72;
 			ploticon3(c[tar].iconid, icon);
 		} else {
-			/* Changed in 4.2: draw "All Allies Are Affected" instead of monster icon */
-			ForeColor(yellowColor);
-			MoveTo(30, 400);
-			DrawString("\pAll Allies Are Affected");
-			MoveTo(30, 420);
+			size = monster[tar - 10].size;
+			if ((size == 2) || (size == 0)) {
+				icon.top = 356;
+				icon.bottom = 388;
+			}
+			if ((size == 1) || (size == 0)) {
+				icon.left += 16;
+				icon.right -= 16;
+			}
+			ploticon3(monster[tar - 10].f62, icon);
 		}
 	}
 	ForeColor(yellowColor);

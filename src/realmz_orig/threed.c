@@ -28,26 +28,26 @@ void updatewalls(long x, long y)
 			SelectWindow(look);
 		CopyBits(*gthePixels, *gbuff2, &tiny[15], &backrect, 0, 0L);
 
-		backrect.top = -16;
-		backrect.bottom = 0;
+		box.top = -16;
+		box.bottom = 0;
 
 		for (t = y; t < y + 20; t++) {
-			backrect.top += 16;
-			backrect.bottom += 16;
-			backrect.left = -16;
-			backrect.right = 0;
+			box.top += 16;
+			box.bottom += 16;
+			box.left = -16;
+			box.right = 0;
 			for (tt = x; tt < x + 20; tt++) {
-				backrect.left += 16;
-				backrect.right += 16;
+				box.left += 16;
+				box.right += 16;
 				if ((t > -1) && (t < 90) && (tt > -1) && (tt < 90))
 					plotwall(field[t][tt]);
 			}
 		}
 
 		if (!editon) {
-			backrect.top = backrect.left = 160;
-			backrect.right = backrect.bottom = 176;
-			CopyBits(*gthePixels, *gbuff2, &tiny[head + 15], &backrect, 36, 0L);
+			box.top = box.left = 160;
+			box.right = box.bottom = 176;
+			CopyBits(*gthePixels, *gbuff2, &tiny[head + 15], &box, 36, 0L);
 		}
 
 		CopyBits(*gbuff2, &thePort->portBits, &backrect, &backrect, 0, 0L);
@@ -70,7 +70,7 @@ short plotwall(short id)
 
 	for (t = 0; t < stop; t++) {
 		if (BitTst(&id, 15 - t))
-			CopyBits(*gthePixels, *gbuff2, &tiny[t], &backrect, 36, 0L);
+			CopyBits(*gthePixels, *gbuff2, &tiny[t], &box, 36, 0L);
 	}
 	return (0);
 }

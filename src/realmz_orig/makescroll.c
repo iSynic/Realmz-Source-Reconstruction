@@ -72,8 +72,6 @@ redraw:
 		DisposCIcon(iconhand);
 	}
 
-	/* Added in 4.2: reset numparch on redraw when switching characters */
-	numparch = 0;
 	for (t = 0; t < c[charselectnew].numitems; t++) {
 		if (c[charselectnew].items[t].id == 806)
 			numparch += c[charselectnew].items[t].charge;

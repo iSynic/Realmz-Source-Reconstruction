@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- centerfield.c */
+/* Realmz 4.3.4 -- centerfield.c */
 
-/*************************** centerfield (CODE 3 + 0x26C2, 750B) ****************************/
+/*************************** centerfield (CODE 3 + 0x26CC, 666B) ****************************/
 /* Centers the 11x11 combat viewport on (x, y) and redraws terrain, bodies, and targets */
 void centerfield(x, y)
 char x, y;
@@ -12,15 +12,6 @@ char x, y;
 
 	SelectWindow(look);
 	SetPort(look);
-	/* Added in 3.3: skip recentering for off-screen monsters in fast combat mode */
-	if (q[lightthresh] > 9 && fastcombat_flag) {
-		if (!inwindow(q[lightthresh]) && combat_drawn_flag) {
-			SetPort(mainwin);
-			return;
-		}
-		x = y = 5;
-		combat_drawn_flag = 1;
-	}
 
 	backrect.left = 0;
 	for (t = 0; t < 110; t++) bq[t] = 0;
@@ -42,7 +33,6 @@ char x, y;
 		pos[t][1] -= (y - 5);
 	}
 
-	/* Changed in 3.3: shift all 100 monster positions */
 	for (t = 0; t < 100; t++) {
 		monpos[t][0] -= (x - 5);
 		monpos[t][1] -= (y - 5);
@@ -65,7 +55,6 @@ char x, y;
 			tempicon = field[t][tt];
 			point.v = tt;
 			point.h = t;
-			/* Changed in 3.3: terrain tiles stored >= 1000 */
 			if (tempicon >= 1000) {
 				tempicon -= 1000;
 				ten = (tempicon - 1) / 20;
@@ -86,9 +75,8 @@ char x, y;
 	itemRect.top = itemRect.left = -32;
 	itemRect.bottom = itemRect.right = 0;
 	for (t = 0; t < 110; t++)
-		if (bq[t]) drawbody(t, 0, 1);
+		if (bq[t]) drawbody(t, inspell_s, 1);
 
-	/* Added in 3.3: redraw spell targets and blit gbuff1 to look window */
 	if (inspell_s) showtargets(1);
 	CopyBits(*gbuff1, &look->portBits, &backrect, &backrect, 0, 0L);
 	SetPort(mainwin);

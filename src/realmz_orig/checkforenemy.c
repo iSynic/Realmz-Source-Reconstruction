@@ -106,8 +106,7 @@ newenemy:
 	/********** active monster executes its melee attacks **********/
 	if (num && q[lightthresh] > 9 && code != 2) {
 		monster[monsterup].target = enemy[Rand(num) - 1];
-		/* Changed in 4.2: include monster[monsterup].pad6_a5[0] (bonusattack, +0xA5) */
-		for (attackloop = monster[monsterup].attacknum; attackloop < monster[monsterup].pad2a_0[6] + monster[monsterup].pad6_a5[0]; attackloop++) {
+		for (attackloop = monster[monsterup].attacknum; attackloop < monster[monsterup].pad2a_0[6]; attackloop++) {
 			monster[monsterup].attacknum++;
 			monster[monsterup].pad4_a = 0;
 			monster[monsterup].movement -= 3;

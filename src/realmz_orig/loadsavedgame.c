@@ -146,7 +146,7 @@ short loadsavedgame(void)
 			if (!registergame(1)) quitgame(0);
 		} else {
 			strcpy(reg_name_cur, reg_name_buf);
-			checkpiratename();
+			checkpiratename(0);
 		}
 	}
 	if (reg_override) reg_serial = serial;

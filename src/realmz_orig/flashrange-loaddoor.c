@@ -12,7 +12,7 @@ char who;
 	else checkrange(who, monpos[which - 10][0], monpos[which - 10][1]);
 
 	range_val = currange;
-	SetPort(screen);
+	SetPort(look);
 	pict(156, infosmall);
 	TextSize(24);
 	ForeColor(yellowColor);

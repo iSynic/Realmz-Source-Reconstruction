@@ -159,7 +159,7 @@ short HandleMenuChoice(void)
 			SetItemMark(gSound, volume + 2, 0);
 			SetItemMark(gSound, theItem, 19);
 			volume = theItem - 2;
-			set_sound_vol(volume);
+			SetSoundVol_glue(volume);
 			sound(642);
 		} else if (inrange(theItem, 12, 19)) {
 			SetItemMark(gSound, musicvol + 12, 0);

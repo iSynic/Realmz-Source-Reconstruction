@@ -1,9 +1,9 @@
-# Realmz Source Reconstruction (`4.2`)
+# Realmz Source Reconstruction (`4.3.4`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `4.2` (13 / 22)
-- **Original Compiler**: THINK C 6 / Symantec C 7 (68020+, 15-slot segmented)
+- **Snapshot**: `4.3.4` (14 / 22)
+- **Original Compiler**: THINK C 6 / Symantec C 7 (68k, 15-slot segmented, separate STRS 0)
 - **Audio Dependency**: `libs/playerpro4/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
@@ -25,6 +25,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v3.3` | 1996 | Alternate Realmz Interface (PixPat), Bag of Holding, Data I2, and PC Editor 3.2 support. |
 | `v4.1.2` | 1997 | Character conversion utilities, 68020+ build target, and 4.x scenario expansions. |
 | `v4.2` | 1997 | Combat Haste/possession fixes and Divinity Bag of Holding path support. |
+| `v4.3.4` | 1997 | 64-byte preferences (Finder tags), Desert tileset, Portraits/Tacticals folders, and Data Solids. |
 
 ## License
 

@@ -524,7 +524,7 @@ extern short yesno(); /* question.c */
 #define post_combatchoice emptyque
 #define pre_combatchoice checkcomputer
 #define preference preferences
-#define prep_spell cleartarget
+#define prep_spell updateprep
 #define question yesno
 #define question2 choice2
 #define quitrealmz quitgame

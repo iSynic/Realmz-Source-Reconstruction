@@ -141,7 +141,7 @@ else
 {
 numenemy--; undead33--; sound(630);
 C[charup].exp+=150*(unsigned char)M[t].m.pad0_0;
-showresults(t+10,-13,0); M[t].m.traiter=C[charup].traiter; spelleffect(t+10);
+showresults(t+10,-13,0); M[t].m.traiter=C[charup].traiter; spelleffect(t+10, 0);
 }
 }
 }
@@ -822,13 +822,14 @@ if(hit==Q[lightthresh]) return;
 /* Added in 4.1.2: Swap Positions vs Attack Friend dialog */
 if((((hit<10)||((hit>10)&&(M[hit-10].m.size==0)))&&(C[charup].pad3d>0)))
 {
-/* Changed in 4.2: possessed/confused PC jumps back to loopposs instead of swapping */
-if((poss)||(C[charup].condition[25])) goto loopposs;
+if((!poss)&&(!C[charup].condition[25]))
+{
 if(pickclass("\pAttack Friend","\pSwap Positions")!=1)
 {
 if(!itemHit) return;
 if((hit>10)&&(!M[hit-10].m.traiter)) { M[hit-10].m.traiter++; numenemy++; }
 goto attackfriendhere;
+}
 }
 deltax=deltay=0;
 if(hit<10)

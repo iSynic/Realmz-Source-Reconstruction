@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- flashmessage.c */
+/* Realmz 4.3.4 -- flashmessage.c */
 
-/************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
+/************ flashmessage (CODE 05 + 0x299C, 536B) **************************/
 /* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */
 short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 {
@@ -28,6 +28,7 @@ short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 	if (toplay) sound(toplay);
 
 	if (!putup) {
+		if (!StringWidth(strc)) return 0;
 		CopyBits(&screenBits, *gbuff2, &locRect, &blit, 0, 0L);
 		ParamText("\p", strc, "\p", "\p");
 		flashwindow = GetNewDialog(156, 0L, (WindowPtr)-1L);
@@ -72,4 +73,5 @@ out:
 		BackColor(whiteColor);
 	}
 	CopyBits(*gbuff2, &screenBits, &blit, &locRect, 0, 0L);
+	return (0);
 }

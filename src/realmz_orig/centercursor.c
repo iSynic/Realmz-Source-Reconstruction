@@ -62,12 +62,7 @@ void ToolBoxInit(void)
 		checkpirate(appnum33, &appnum33);
 		savepref();
 		remove(":Data Files:Data D");
-		checkpref_path();
-		if ((fp = fopen((char *)tempstr, "r+b")) != 0L)
-		{
-			fwrite(&appnum33, 4, 1, fp);
-			fclose(fp);
-		}
+		checkserial();
 	}
 
 	GetPort(&savedPortGlobal);
@@ -76,28 +71,10 @@ void ToolBoxInit(void)
 	monsterset = 1;
 	charnum = -1;
 
-	if ((fp = fopen(":Data Files:Realmz Preferences", "rb")) != 0L)
-	{
-		fread(pref_buf, 40, 1, fp);
-		if ((fp2 = fopen(":Save:Game Descriptions", "wb")) == 0L)
-			scratch(-302);
-		for (t = 0; t < 10; t++)
-		{
-			fread(tempstr, 256, 1, fp);
-			fwrite(tempstr, 256, 1, fp2);
-		}
-		fclose(fp);
-		fclose(fp2);
-		setfiletype(":Save:Game Descriptions", "save");
-		pref_c75 = 0;
-		savepref();
-		remove(":Data Files:Realmz Preferences");
-	}
+	/* 4.3.4: legacy :Data Files:Realmz Preferences migration removed */
 
 	getpref();
-	loadpref_aux();
-	if (checkpref_flag(1))
-		BitSet(&serial33, 8);
+	checkserial();
 
 	FlushEvents(everyEvent, 0);
 	SystemTask();
@@ -241,15 +218,16 @@ void ToolBoxInit(void)
 	DialogStr(2, (char *)"\pLoading......Please wait.");
 
 	customnames_ref = OpenResFile("\p:Data Files:Custom Names");
-	OpenResFile("\p:Realmz Portraits");
 	OpenResFile("\p:Realmz Sounds");
 	if (development)
-		OpenResFile("\p:Divinity:Divinity Data:Bag of Holding");
+		OpenResFile("\p:Divine Development X-tras");
 	OpenResFile("\p:Data Files:Data 1");
-	OpenResFile("\p:Data Files:Data ID");
 	OpenResFile("\p:Realmz Aux A");
 	OpenResFile("\p:Realmz Aux B");
-	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
+	res_file_403a = OpenResFile("\p:Data Files:Portraits");
+	res_file_403c = OpenResFile("\p:Data Files:Tacticals");
+	OpenResFile("\p:Data Files:Data ID");
+	gScenRes = OpenResFile("\p:Divine Scenarios:City of Bywater:Scenario");
 
 	if ((fp = fopen(":Data Files:Data ID", "rb")) == 0L)
 		scratch2(1);
@@ -288,6 +266,7 @@ void ToolBoxInit(void)
 	{
 		rename(":Data Files: Data I1", ":Data Files:Data I1");
 		rename(":Data Files: Data  I2", ":Data Files:Data I2");
+		rename(":Data Files: Data  R1", ":Data Files:Data RI");
 	}
 
 	gMainPic1 = GetPicture(160);

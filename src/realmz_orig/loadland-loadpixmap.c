@@ -51,6 +51,9 @@ short loadpixmap(short id)
 		case 4:
 			if ((fp = fopen(":Data Files:Data Castle", "rb")) == NULL) scratch(411);
 			break;
+		case 5:
+			if ((fp = fopen(":Data Files:Data Desert", "rb")) == NULL) scratch(412);
+			break;
 	}
 	fread((**gthePixels).baseAddr, 0x32000L, 1, fp);
 	fclose(fp);

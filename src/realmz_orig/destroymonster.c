@@ -1,5 +1,5 @@
-/* Realmz 3.3 -- destroymonster.c */
-/*********************** destroymonster (CODE 15 + 0x398C, 356B) *************************/
+/* Realmz 4.3.4 -- destroymonster.c */
+/*********************** destroymonster (CODE 15 + 0x3A76, 372B) *************************/
 void destroymonster(short tt)
 {
 	short ttt, sz;
@@ -11,7 +11,8 @@ void destroymonster(short tt)
 	sz = monster33[tt].size;
 	r.top = monpos[tt][1] * 32;
 	r.left = monpos[tt][0] * 32;
-	killmon++;
+	/* Changed in 4.3.4: only count enemy monsters (traiter != 0) toward killmon */
+	if (monster33[tt].traiter) killmon++;
 	monster33[tt].traiter = 0;
 	monster33[tt].movement = 0;
 	for (ttt = 0; ttt < 40; ttt++) monster33[tt].condition[ttt] = 0;

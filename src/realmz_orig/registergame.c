@@ -81,10 +81,9 @@ short registergame(short mode)
 			flashmessage((char *)"\pIf you begin a NEW ADVENTURE, you will need to re-enter these codes at this point in the future.", 150, 50, 1100, 0);
 			flashmessage((char *)"\pDo not distribute any saved game files beyond this point for any reason.  Thanks and have fun.", 150, 50, 1102, 0);
 			flashmessage((char *)"\pNow might be a good time to save the game.", 150, 50, 1102, 0);
-			save_game_prompt();
+			centerpict();
 		}
-		checkpiratename();
-		if (save_prefs_b(4)) scratch2(452);
+		checkpiratename(0);
 		reg_status_33 = 0x42;
 		return 1;
 	} else {

@@ -58,8 +58,8 @@ void savepref(void)
 	(**(PrefHandle33)new_data_handle).defaultfont = defaultfont;
 	(**(PrefHandle33)new_data_handle).serial = serial;
 	(**(PrefHandle33)new_data_handle).autonote = autonote;
-	(**(PrefHandle33)new_data_handle).blank1 = 0;
-	(**(PrefHandle33)new_data_handle).blank2 = 0;
+	(**(PrefHandle33)new_data_handle).blank1 = blank1;
+	(**(PrefHandle33)new_data_handle).blank2 = (char)currentscenario;
 	(**(PrefHandle33)new_data_handle).blank3 = 0;
 	(**(PrefHandle33)new_data_handle).blank4 = 0;
 	(**(PrefHandle33)new_data_handle).blank5 = 0;
@@ -181,9 +181,9 @@ void getpref(void)
 	UseResFile(oldresfile);
 }
 
-/* Realmz 3.3 -- pref_seg14.c */
+/* Realmz 4.3.4 -- pref_seg14.c */
 
-/************************* createpref (CODE 14 + 0x3A6E, 194B) ***************************/
+/************************* createpref (CODE 14 + 0x3BC0, 194B) ***************************/
 short createpref(FSSpec pref_FSSpec, short mode)
 {
 	short file_ref_num;
@@ -218,39 +218,22 @@ short createpref(FSSpec pref_FSSpec, short mode)
 	return file_ref_num;
 }
 
-/************************* openpref (CODE 14 + 0x3B30, 448B) *****************************/
+/************************* openpref (CODE 14 + 0x3C82, 214B) *****************************/
+/* Updated in 4.3.4: uses Finder Tag Preferences in Preferences folder; modes 0 and 6 */
 short openpref(short mode)
 {
-	Str255 pref_file_name;
 	short vol_ref;
 	long dir_ID;
 	FSSpec pref_FSSpec;
-	short file_ref_num;
-	short dummyrefnum = 0;
+	short file_ref_num = -1;
 
-	GetIndString(pref_file_name, 6002, 3);
 	FindFolder(kOnSystemDisk, kPreferencesFolderType, kDontCreateFolder, &vol_ref, &dir_ID);
 
 	if (!mode) {
-		FSMakeFSSpec(vol_ref, dir_ID, pref_file_name, &pref_FSSpec);
+		FSMakeFSSpec(vol_ref, dir_ID, "\pFinder Tag Preferences", &pref_FSSpec);
 		file_ref_num = FSpOpenResFile(&pref_FSSpec, fsCurPerm);
-	} else if (mode == 1) {
-		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pC&N Prefs", &pref_FSSpec);
-		FSpOpenDF(&pref_FSSpec, fsRdPerm, &dummyrefnum);
-		FSClose(dummyrefnum);
-	} else if (mode == 2) {
-		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pC&N Prefs", &pref_FSSpec);
-		FSpDelete(&pref_FSSpec);
-		return 0;
-	} else if (mode == 3) {
-		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pFinder File Tags", &pref_FSSpec);
-		file_ref_num = FSpOpenResFile(&pref_FSSpec, fsCurPerm);
-	} else if (mode == 4) {
-		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pFinder File Tags", &pref_FSSpec);
-		FSpOpenDF(&pref_FSSpec, fsRdPerm, &dummyrefnum);
-		FSClose(dummyrefnum);
-	} else if (mode == 5) {
-		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pFinder File Tags", &pref_FSSpec);
+	} else if (mode == 6) {
+		FSMakeFSSpec(vol_ref, dir_ID, "\pFinder Tag Preferences", &pref_FSSpec);
 		FSpDelete(&pref_FSSpec);
 		return 0;
 	}
@@ -258,6 +241,6 @@ short openpref(short mode)
 	if ((file_ref_num == -1) && ((!mode) || (mode == 3)))
 		file_ref_num = createpref(pref_FSSpec, mode);
 
-	if (mode) return dummyrefnum;
+	if (mode) return 0;
 	return file_ref_num;
 }

@@ -29,11 +29,11 @@ void combatupdate(short body)
 		stammax = monster[body - 10].staminamax;
 	}
 
-	backrect.top = 354;
-	backrect.left = 167;
-	backrect.right = backrect.left + 35;
-	backrect.bottom = backrect.top + 15;
-	EraseRect(&backrect);
+	box.top = 354;
+	box.left = 167;
+	box.right = box.left + 35;
+	box.bottom = box.top + 15;
+	EraseRect(&box);
 
 	if (temp < tempmax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
@@ -41,9 +41,9 @@ void combatupdate(short body)
 	if (temp < 0) temp = 0;
 	string(temp);
 
-	backrect.top = 329;
-	backrect.bottom = backrect.top + 15;
-	EraseRect(&backrect);
+	box.top = 329;
+	box.bottom = box.top + 15;
+	EraseRect(&box);
 	if (stam < stammax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
 	MoveTo(169, 341);
