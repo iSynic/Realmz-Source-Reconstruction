@@ -524,7 +524,7 @@ extern short yesno(); /* question.c */
 #define prep_spell updateprep
 #define question yesno
 #define question2 choice2
-/* Realmz 7.0.9: File->Quit calls DoQuitRealmz() directly */
+/* Realmz 7.1.2: File->Quit delegates directly to DoQuitRealmz() */
 #define redraw_splash centerpict
 #define register_dlg shareware
 #define register_scenario registergame
@@ -569,7 +569,7 @@ extern short yesno(); /* question.c */
 #define upbutton_1 upbutton
 #define update_light updatelight
 #define update_npcs updatenpcmenu
-/* Realmz 7.0.9: updatecanlist() is now a real 332B function in updatecanlist.c */
+/* Realmz 7.1.2: updatecanlist() is now a dedicated function in updatecanlist.c */
 #define updatechar3 updatefat
 #define updatecharshort2 updatecharshort
 #define updatenpcs updatenpcmenu
@@ -660,8 +660,35 @@ extern short load(); /* loadsavedgame.c */
 extern short checkforerrors(); /* main.c */
 extern long compactheap(); /* main.c */
 extern void fadeinout(); /* main.c */
-extern short specailabs(); /* main.c */
 extern short regscen(); /* main.c */
+/* Realmz 7.1.2 additions (MyrRealmz.c, stack.c, updatecanlist.c, main.c, quitgame.c) */
+extern void MyrInitCheckMemory(); /* main.c */
+extern void MyrCheckMemory(); /* main.c */
+extern short regscen_pc_custom(); /* main.c */
+extern void RedrawAllRealmz(); /* quitgame.c */
+extern void DoFreeBeforeQuit(); /* quitgame.c */
+extern short DoQuitRealmz(); /* quitgame.c */
+extern void MyrCopyScreen(); /* MyrRealmz.c */
+extern void MyrCopyMask(); /* MyrRealmz.c */
+extern void MyrCopyIconMask(); /* MyrRealmz.c */
+extern void MyrPreserveScreen(); /* MyrRealmz.c */
+extern void MyrRestoreScreen(); /* MyrRealmz.c */
+extern void MyrScreenToScreen(); /* MyrRealmz.c */
+extern void MyrStrPtoC(); /* MyrRealmz.c */
+extern void MyrStrCtoP(); /* MyrRealmz.c */
+extern void MyrParamText(); /* MyrRealmz.c */
+extern void MyrAppendMenu(); /* MyrRealmz.c */
+extern FILE *MyrFopen(); /* MyrRealmz.c */
+extern short MyrOpenResFile(); /* MyrRealmz.c */
+extern short MyrRemove(); /* MyrRealmz.c */
+extern void MyrDrawCString(); /* MyrRealmz.c */
+extern void MyrPascalDiStr(); /* MyrRealmz.c */
+extern void MyrCDiStr(); /* MyrRealmz.c */
+extern void MyrNumToString(); /* MyrRealmz.c */
+extern void MyrDump(); /* MyrRealmz.c */
+extern void pushonstack(); /* stack.c */
+extern short pulloffstack(); /* stack.c */
+extern void updatecanlist(); /* updatecanlist.c */
 extern void aboutrealmz(); /* main.c */
 extern void setfree2(); /* setfree.c */
 extern OSErr SetIndString();
@@ -673,42 +700,6 @@ extern short question3(); /* question.c */
 extern void fixup_char_read_612(); /* files.c */
 extern void fixup_char_write_612(); /* files.c */
 #define Caste chooseclass
-
-/* Realmz 7.0.9 (Divine Right 7.0.9) new cross-segment prototypes (K&R style for THINK C 5.0.1) */
-extern void MyrInitCheckMemory(); /* myr.c */
-extern void MyrCheckMemory(); /* myr.c */
-extern void MyrCopyScreen(); /* myr.c */
-extern void MyrCopyMask(); /* myr.c */
-extern void MyrCopyIconMask(); /* myr.c */
-extern void MyrPreserveScreen(); /* myr.c */
-extern void MyrRestoreScreen(); /* myr.c */
-extern void MyrScreenToScreen(); /* myr.c */
-extern void MyrStrPtoC(); /* myr.c */
-extern void MyrStrCtoP(); /* myr.c */
-extern void MyrParamText(); /* myr.c */
-extern void MyrAppendMenu(); /* myr.c */
-extern FILE *MyrFopen(); /* myr.c */
-extern short MyrOpenResFile(); /* myr.c */
-extern short MyrRemove(); /* myr.c */
-extern void MyrDrawCString(); /* myr.c */
-extern void MyrPascalDiStr(); /* myr.c */
-extern void MyrCDiStr(); /* myr.c */
-extern void MyrNumToString(); /* myr.c */
-extern void MyrDump(); /* myr.c */
-extern void RedrawAllRealmz(); /* quitgame.c */
-extern void DoFreeBeforeQuit(); /* quitgame.c */
-extern short DoQuitRealmz(); /* quitgame.c */
-extern void downbutton2(); /* divinity.c */
-extern void makestring(); /* divinity.c */
-extern void getstring(); /* divinity.c */
-extern void editstring(); /* divinity.c */
-extern void warp(); /* divinity.c */
-extern short getdivineuser(); /* divinity.c */
-extern short regdiv(); /* divinity.c */
-extern short regscen_pc_custom(); /* divinity.c */
-extern void pushonstack(); /* divinity.c */
-extern short pulloffstack(); /* divinity.c */
-extern void updatecanlist(); /* updatecanlist.c */
 
 
 #endif /* REALMZ_PROTOTYPES_H */

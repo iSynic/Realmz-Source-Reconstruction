@@ -292,9 +292,36 @@ out:
 	return reply;
 }
 
-/****************************** checkformismatch (0xA006F49E, 14B) **************************/
-/* Updated in 7.0.9: simplified to always return 1. */
+/****************************** checkformismatch (0xA006A95E, 306B) *************************/
+/* Added in 6.1.2: reconcile serial number between app file and preferences. */
 short checkformismatch(void)
 {
-	return 1;
+	Boolean matched = FALSE;
+	char pathbuf[256];
+
+	getappname();
+	strcpy(pathbuf, (char *)tempstr);
+	if ((gfp = fopen(pathbuf, "rb")) != NULL) {
+		fread(&appnum, 4, 1, gfp);
+		fclose(gfp);
+	}
+	if (showserial == appnum) {
+		matched = TRUE;
+	} else if (appnum > 0) {
+		matched = FALSE;
+		serial = appnum;
+		BitSet(&serial, 8);
+		BitSet(&serial, 6);
+		Name_String[0] = 0;
+		showserial = appnum;
+	}
+	appnum = showserial;
+	getappname();
+	strcpy(pathbuf, (char *)tempstr);
+	if ((gfp = fopen(pathbuf, "r+b")) != NULL) {
+		fwrite(&appnum, 4, 1, gfp);
+		fclose(gfp);
+	}
+	if (!matched) savepref();
+	return 0;
 }

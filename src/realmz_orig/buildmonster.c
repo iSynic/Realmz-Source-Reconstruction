@@ -19,7 +19,10 @@ void buildmonster(short traiter)
 	temp = monpick.spellpoints / 10;
 	monpick.spellpoints += randrange(-temp, temp);
 
+	/* Realmz 7.1.2: double-step magres scaling for >9 and clamp negative to 0 */
+	if ((monpick.magres < 99) && (monpick.magres > 9)) monpick.magres += (3 * howhard);
 	if (monpick.magres < 99) monpick.magres += (3 * howhard);
+	if (monpick.magres < 0) monpick.magres = 0;
 	for (tempt = 0; tempt < 6; tempt++) monpick.save[tempt] += 7 * howhard;
 	monpick.ac -= (2 * howhard);
 	monpick.dx += howhard;

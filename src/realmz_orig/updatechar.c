@@ -78,14 +78,7 @@ char who, mode;
 			case 10: DrawString("\p5   1"); break;
 			case 11: MoveTo(596, ydist); DrawString("\p11  2"); break;
 			case 12: DrawString("\p6   1"); break;
-			case 13: MoveTo(596, ydist); DrawString("\p13  2"); break;
-			case 14: DrawString("\p7   1"); break;
-			case 15: MoveTo(596, ydist); DrawString("\p15  2"); break;
-			case 16: DrawString("\p8   1"); break;
-			case 17: MoveTo(596, ydist); DrawString("\p17  2"); break;
-			case 18: DrawString("\p9   1"); break;
-			case 19: MoveTo(596, ydist); DrawString("\p19  2"); break;
-			default: DrawString("\p>  10"); break;
+			default: DrawString("\p>   6"); break;
 		}
 	} else {
 		/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */

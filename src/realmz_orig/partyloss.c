@@ -33,7 +33,7 @@ revive:
 	}
 
 	if (!mode) {
-		background = GetNewDialog(1129, 0L, (WindowPtr)-1L);
+		background = GetNewDialog(129, 0L, (WindowPtr)-1L);
 		MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);
 		ShowWindow(background);
 		DrawDialog(background);

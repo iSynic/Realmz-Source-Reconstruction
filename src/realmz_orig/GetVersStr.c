@@ -1,6 +1,6 @@
-/* Realmz 6.1.2 -- GetVersStr.c */
-/****************************** getversion / GetVersStr (0xA00475C6, 100B) **************/
-/* Updated in 6.1.2: NULL-safe 'vers' resource reader returning length + 1. */
+/* Realmz 7.1.2 -- GetVersStr.c */
+/****************************** getversion / GetVersStr (0xA004A43C, 140B) **************/
+/* Updated in 7.1.2: NULL-safe 'vers' reader with empty-string fallback and MyrStrPtoC. */
 short getversion(short id)
 {
 	register Handle h;
@@ -13,6 +13,9 @@ short getversion(short id)
 		BlockMove(*h + 6, versionstr, len + 1);
 		HUnlock(h);
 		ReleaseResource(h);
+		MyrStrPtoC((char *)versionstr);
+	} else {
+		strcpy((char *)versionstr, "");
 	}
 	return len + 1;
 }

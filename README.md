@@ -1,9 +1,9 @@
-# Realmz Source Reconstruction (`7.0.9`)
+# Realmz Source Reconstruction (`7.1.2`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `7.0.9` (20 / 22)
-- **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1, Divine Right DVRT)
+- **Snapshot**: `7.1.2` (21 / 22)
+- **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1)
 - **Audio Dependency**: `libs/playerpro5/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
@@ -32,6 +32,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v6.2` | 1999 | 20-deep AP subroutine call stack, new AP opcodes (76-78, 105, 111-112), and new spell animations. |
 | `v7.0.4` | 2000 | Myriad Myr* portability wrappers, stat cap raised to 30, and extended attacks/round. |
 | `v7.0.9` | 2000 | Divine Right 7.0.9 scenario-testing and developer engine extensions. |
+| `v7.1.2` | 2000 | Realmz Update Gems 1-7 support, 6000-entry journal, and final 640x480 release. |
 
 ## License
 

@@ -432,15 +432,122 @@ void fadeinout(short mode, short speed)
 	else fade_gamma(1, speed);
 }
 
-/****************************** specailabs (0xA0053ED4, 24B) *********************************/
-/* 16-bit absolute value helper used by regscen(). */
-short specailabs(short i)
+/****************************** MyrInitCheckMemory (0xA00216E4, 8B) ************************/
+void MyrInitCheckMemory(void)
 {
-	if (i < 0) i = -i;
-	return i;
 }
 
-/****************************** regscen (0xA005315C, 3438B) **********************************/
+/****************************** MyrCheckMemory (0xA0021702, 8B) ****************************/
+void MyrCheckMemory(void)
+{
+}
+
+/****************************** regscen_pc_custom (0xA0023BDE, 1316B) **********************/
+/* Custom scenario PC/cross-platform registration dialog added in Realmz 7.1.2. */
+short regscen_pc_custom(void)
+{
+	long regtotal, testval;
+	short i;
+	char regname[30];
+	char scendata1[24], scendata2[24];
+	char scenmenu[64];
+
+	flashmessage("Enter your registration name for this scenario.", 40, 30, 0, -1);
+	getword();
+	flashmessage("", 40, 30, 0, -1);
+	PtoCstr((StringPtr)tempstr);
+	for (i = 0; i < 26; i++)
+	{
+		tempstr[i] = (char)toupper((unsigned char)tempstr[i]);
+	}
+	tempstr[26] = 0;
+	regtotal = serial;
+	for (i = 1; i < (short)strlen((char *)tempstr); i++)
+	{
+		if (tempstr[i] != 0)
+		{
+			regtotal += (short)((char)tempstr[i] * i)
+				- (short)((short)(char)tempstr[i] * (short)(char)tempstr[i - 1]);
+		}
+	}
+	regtotal = (regtotal + 999) % ((serial / 333) * 456) + 999
+		+ ((serial / 333 + 450) % (regtotal * 96)) * 512;
+
+	getfilename("Data RI");
+	fp = MyrFopen(filename, "rb");
+	if (fp == NULL) scratch(700);
+	fseek(fp, 20L, 0);
+	fread(scendata1, 20, 1, fp);
+	fread(scendata2, 20, 1, fp);
+	fclose(fp);
+
+	for (i = 0; i < 20; i++)
+	{
+		scendata2[i] = (char)(scendata2[i] - scendata1[i]);
+		regname[i] = (char)(regname[i] - scendata2[i]);
+	}
+	for (i = 0; i < 20; i++)
+	{
+		regname[i] = (char)toupper((unsigned char)regname[i]);
+		scendata2[i] = (char)toupper((unsigned char)scendata2[i]);
+	}
+	for (i = 0; i < (short)strlen(regname); i++)
+	{
+		regtotal += (short)((unsigned char)regname[i] * 1689);
+	}
+	for (i = 0; i < (short)strlen(scendata2); i++)
+	{
+		regtotal -= (short)((unsigned char)scendata2[i] * 423);
+	}
+
+	GetItem(gScenMenu_33, scen_num_33, (StringPtr)scenmenu);
+	PtoCstr((StringPtr)scenmenu);
+	for (i = 0; i < 60; i++)
+	{
+		scenmenu[i] = (char)toupper((unsigned char)scenmenu[i]);
+	}
+	for (i = 0; i < (short)strlen(scenmenu); i++)
+	{
+		regtotal += (long)(unsigned char)scenmenu[i] * 112233L;
+	}
+
+	flashmessage("Now enter your registration number for this scenario.", 40, 30, 0, -1);
+	getword();
+	StringToNum((StringPtr)tempstr, &testval);
+	if ((testval < 999) && (testval != 0))
+	{
+		sound(0);
+	}
+	flashmessage("", 40, 30, 0, -1);
+
+	if (FrontWindow() == look)
+	{
+		SetPort(splash_win_33);
+		RGBBackColor(&greycolor);
+		EraseRect(&maprect);
+	}
+	if (regtotal == testval)
+	{
+		FlushEvents(everyEvent, 0);
+		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
+		flashmessage("Please keep your registration name and number in a safe place.  We cannot stress this enough.", 150, 50, 1101, 0);
+		flashmessage("If you begin a NEW ADVENTURE, you will need to re-enter these codes at this point in the future.", 150, 50, 1100, 0);
+		flashmessage("Do not distribute any saved game files beyond this point for any reason.  Thanks and have fun.", 150, 50, 1102, 0);
+		centerpict();
+		setfree2(0);
+		reg_status_33 = 0x42;
+		return 1;
+	}
+	warn(78);
+	if (FrontWindow() == look)
+	{
+		SetPort(splash_win_33);
+		RGBBackColor(&greycolor);
+	}
+	return 0;
+}
+
+/****************************** regscen (0xA0022E36, 3486B) **********************************/
 /* Scenario registration dialog wrapper (delegates to registergame in unified build). */
 short regscen(short quietmode)
 {

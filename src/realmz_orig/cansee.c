@@ -26,12 +26,14 @@ short cansee(short fromx, short fromy, short tox, short toy)
 
 	for (t = 0; t < 128; t++) {
 		newhit = field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32];
-		/* Changed in 7.0.9: triple -1000 reduction for tiles >= 3000 */
+		/* Updated in 7.1.2: clear fog/secret bits 1 & 2 and multi-thousand offset */
+		BitClr(&newhit, 1);
+		BitClr(&newhit, 2);
 		if (newhit > 999) {
 			newhit -= 1000;
 			if (newhit > 999) newhit -= 1000;
 			if (newhit > 999) newhit -= 1000;
-			if (newhit > 0 && tiledef_515[newhit].opaque != 0)
+			if ((newhit > 0) && (tiledef_515[newhit].opaque != 0))
 				return 0;
 		}
 
@@ -63,11 +65,15 @@ void cansee2(long fromx, long fromy)
 				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
 					(partyy + cury >= 0) && (partyy + cury < 90)) {
 					hit = field[partyx + curx][partyy + cury];
+					/* Updated in 7.1.2: clear bits 1 & 2 before decoding tile ID */
+					BitClr(&hit, 1);
+					BitClr(&hit, 2);
 					if (hit > 999) {
 						hit -= 1000;
 						if (hit > 999) hit -= 1000;
 						if (hit > 999) hit -= 1000;
 					}
+					if (hit > 399) hit = tile_base_515[land_type_515];
 					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
 						(hit > 0) && (cury != fromy)) {
 						tt = 10;
@@ -94,11 +100,15 @@ void cansee2(long fromx, long fromy)
 				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
 					(partyy + cury >= 0) && (partyy + cury < 90)) {
 					hit = field[partyx + curx][partyy + cury];
+					/* Updated in 7.1.2: clear bits 1 & 2 before decoding tile ID */
+					BitClr(&hit, 1);
+					BitClr(&hit, 2);
 					if (hit > 999) {
 						hit -= 1000;
 						if (hit > 999) hit -= 1000;
 						if (hit > 999) hit -= 1000;
 					}
+					if (hit > 399) hit = tile_base_515[land_type_515];
 					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
 						(hit > 0) && (curx != fromx)) {
 						tt = 10;

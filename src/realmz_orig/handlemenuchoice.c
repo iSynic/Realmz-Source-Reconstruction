@@ -21,39 +21,6 @@ short HandleMenuChoice(void)
 	if (menuChoice < 0) return (0);
 
 	switch (theMenu) {
-	case 139: /* Divine Right 7.0.9 Developer Menu (warp, editstring, party boost) */
-		if (!usercheck2()) return (0);
-		switch (theItem) {
-		case 1:
-			if (FrontWindow() == background) return (0);
-			tempdung = indung;
-			warp();
-			if (indung && !tempdung) threed(0, (short)partyx, (short)partyy, 1);
-			updatemain(FALSE, 0);
-			return (0);
-		case 2:
-			editstring();
-			return (0);
-		case 3:
-			for (t = 0; t <= charnum; t++) {
-				c[t].money[0] += 200;
-				c[t].money[2] += 200;
-				if (c[t].spellpointsmax != 0) {
-					c[t].spellpoints = 400;
-					c[t].spellpointsmax = 400;
-				}
-				for (tt = 0; tt < 7; tt++) {
-					c[t].pad3b[tt] = 0;
-					for (tempdx = 0; tempdx < 12; tempdx++)
-						c[t].spellbook[tt][tempdx] = 1;
-				}
-			}
-			updatecanlist();
-			updatemain(FALSE, 0);
-			return (0);
-		}
-		break;
-
 	case 136: /* Character / Party menu */
 		switch (theItem) {
 		case 1:
@@ -311,10 +278,8 @@ short HandleMenuChoice(void)
 
 	case 129: /* File menu */
 		switch (theItem) {
-		case 6: /* Quit Realmz (7.0.9: calls DoQuitRealmz) */
-			if (DoQuitRealmz()) {
-				ExitToShell();
-			}
+		case 6: /* Quit Realmz (7.1.2: delegates to DoQuitRealmz) */
+			if (DoQuitRealmz()) ExitToShell();
 			break;
 		case 3: /* Save Current Game */
 			savegame(0);
@@ -629,11 +594,11 @@ short HandleMenuChoice(void)
 					do {
 						if (itemHit == 4) journal_idx--;
 						else journal_idx++;
-					} while (!journal_seen[journal_idx] && journal_idx >= 0 && journal_idx < 3000);
+					} while (!journal_seen[journal_idx] && journal_idx >= 0 && journal_idx < 6000);
 				}
 				if (journal_idx < 1) journal_idx = 1;
-				if (journal_idx > 2999) journal_idx = 2999;
-				if (journal_idx == 1 || journal_idx == 2999) {
+				if (journal_idx > 5999) journal_idx = 5999;
+				if (journal_idx == 1 || journal_idx == 5999) {
 					journal_idx = old_journal;
 					sound(147);
 				} else if (itemHit == 4 || itemHit == 5) {

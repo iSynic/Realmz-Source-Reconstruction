@@ -32,9 +32,10 @@ void ToolBoxInit(void)
 	InitDialogs(0L);
 	MaxApplZone();
 	InitCursor();
-	MyrInitCheckMemory();
 
-	/* Added in 6.1.2 / 7.0.9: remove old beta executables if present & check ColorGamma */
+	/* Added in 7.1.2: Myrmidon memory check init, topfantasoftsceanrio = 23, remove old betas */
+	MyrInitCheckMemory();
+	topfantasoftsceanrio = 23;
 	MyrRemove(":Realmz 6.0.5");
 	MyrRemove(":Realmz 6.1 b8");
 	if (!IsColorGammaAvailable()) {
@@ -42,9 +43,15 @@ void ToolBoxInit(void)
 	}
 
 	applResRef = CurResFile();
-	jewelsrefnum = MyrOpenResFile("\p:Data Files:The Family Jewels");
-	divineref = MyrOpenResFile("\p:Divine Right Module");
-	divinexref_709 = MyrOpenResFile("\p:Divine Development X-tras");
+	MyrOpenResFile("\p:Data Files:The Family Jewels");
+	/* Realmz 7.1.2: open Realmz Update Gem 1..7 resource forks if present */
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 1");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 2");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 3");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 4");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 5");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 6");
+	MyrOpenResFile("\p:Data Files:Realmz Update Gem 7");
 	base = GetPixPat(131);
 	light = GetPixPat(132);
 	dark = GetPixPat(133);
@@ -114,11 +121,12 @@ void ToolBoxInit(void)
 		exit(0);
 	}
 
+	MyrCheckMemory();
 	gColorTable = (**(**dev).gdPMap).pmTable;
 
-	if ((fp = fopen(":Realmz Manual", "rb")) == 0L)
+	if ((fp = MyrFopen(":Realmz Manual", "rb")) == 0L)
 	{
-		ParamText("\pSorry, The file 'Realmz Manual' is a required file for Realmz to run.  Please make sure the file 'Realmz Manual' is in the same folder as Realmz.", "\p", "\p", "\p");
+		MyrParamText("Sorry, The file 'Realmz Manual' is a required file for Realmz to run.  Please make sure the file 'Realmz Manual' is in the same folder as Realmz.", "", "", "");
 		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
 		SetPort(background);
 		ForeColor(yellowColor);
@@ -182,7 +190,7 @@ void ToolBoxInit(void)
 		SizeWindow(mat, width, depth, FALSE);
 	}
 
-	background = GetNewDialog(1129, 0L, (WindowPtr)-1L);
+	background = GetNewDialog(129, 0L, (WindowPtr)-1L);
 	MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);
 	ShowWindow(background);
 	SetPort(background);
@@ -224,11 +232,6 @@ void ToolBoxInit(void)
 	if (!reducesound) sound(20003);
 	if (!reducesound) delay(60);
 
-	getdivineuser();
-	if (!checkreg_515())
-	{
-		regdiv();
-	}
 	if (checkreg_515())
 	{
 		showreg = TRUE;

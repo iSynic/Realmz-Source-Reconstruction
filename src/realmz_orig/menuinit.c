@@ -158,11 +158,6 @@ void MenuInit(void)
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.2");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.1.0");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.2.2 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.0 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.1 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.2 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.1.0 DEMO");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);

@@ -445,8 +445,15 @@
 				break;
 
 			case 99:
-				/* Changed in 3.3: delegated to register_scenario(0) */
-				if (!register_scenario(0)) return 0;
+				/* Updated in 7.1.2: custom scenarios (> topfantasoftsceanrio) use regscen_pc_custom() */
+				if (scen_num_33 > topfantasoftsceanrio) {
+					if (!regscen_pc_custom()) moveparty(-1);
+					return 0;
+				}
+				if (!register_scenario(0)) {
+					moveparty(-1);
+					return 0;
+				}
 				break;
 
 			case 100:
@@ -777,7 +784,7 @@ summoned_one:
 
 			case 111:
 				/* Added in 6.2+: return from AP subroutine on call stack */
-				if (ecstackptr_709 > 0) {
+				if (stackindex > 0) {
 					idx = pulloffstack() + 1;
 					if (idx < 8) goto run_one_op;
 				}
@@ -785,7 +792,7 @@ summoned_one:
 
 			case 112:
 				/* Added in 6.2+: drop top entry from AP call stack */
-				if (ecstackptr_709 > 0) ecstackptr_709--;
+				if (stackindex > 0) stackindex--;
 				break;
 
 			case 76:

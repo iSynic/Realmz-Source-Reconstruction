@@ -72,9 +72,12 @@ void orderform(void)
 
 	gStop33 = reply33 = FALSE;
 
-	DialogStr(34, theString);
-	NumToString(showserial, tempstr);
-	DialogStr(36, tempstr);
+	/* Realmz 7.1.2: Myrmidon dialog string helpers + showserial bit clear */
+	showserial = serial;
+	BitClr(&showserial, 6);
+	MyrPascalDiStr(34, theString);
+	MyrNumToString(showserial, (char *)tempstr);
+	MyrCDiStr(36, (char *)tempstr);
 
 	SelIText(regscreen, 3, 0, 250);
 	SetPort(regscreen);

@@ -194,7 +194,7 @@ short load(void)
 		}
 	}
 
-	if ((currentscenario < 20) && (CountResources('RLMZ') - 1 != currentscenario - 5) && (CountResources('RLMZ') != 1)) {
+	if ((currentscenario < topfantasoftsceanrio) && (CountResources('RLMZ') - 1 != currentscenario - 5) && (CountResources('RLMZ') != 1)) {
 		warn(92);
 		scratch(-502);
 	}

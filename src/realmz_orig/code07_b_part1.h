@@ -442,7 +442,7 @@ do_teleport:
 				goto finish_enc;
 
 			case 25:
-				ecstackptr_709 = 0;
+				stackindex = 0;
 				ap_stack_flag = 0;
 				keep_pos = 1;
 				enc_mode = 0;

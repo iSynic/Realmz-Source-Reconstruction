@@ -1,28 +1,10 @@
 /* Realmz 6.1.2 -- misc.c */
 
-/****************************** usercheck2 (0xA005D324, 238B) ******************************/
-/* Updated in 7.0.9: verifies Divine Right scenario author / user registration. */
+/****************************** usercheck2 (0xA005A164, 10B) *******************************/
+/* Added in 6.1.2: development menu access stub (always returns 1). */
 short usercheck2(void)
 {
-	FILE *fp;
-	char scen_user[256];
-
-	getdivineuser();
-	GetItem(gGame, currentscenario, tempstr);
-	PtoCstr(tempstr);
-	getfilename((char *)tempstr);
-	fp = MyrFopen(filename, "rb");
-	if (fp == NULL) {
-		strcpy(scen_user, "");
-	} else {
-		fseek(fp, 0x3CL, SEEK_SET);
-		fread(scen_user, 256, 1, fp);
-		fclose(fp);
-	}
-	PtoCstr((StringPtr)scen_user);
-	if (strlen(scen_user) == 0) return 1;
-	if (strcmp((char *)regname, scen_user) == 0) return 1;
-	return 0;
+	return 1;
 }
 
 /****************************** updatescenarioavail (0xA005A17C, 332B) *********************/
@@ -262,6 +244,7 @@ short strength(register short st)
 		case 23: temp = 20;  damage = 5;  break;
 		case 24: temp = 25;  damage = 5;  break;
 		case 25: temp = 25;  damage = 6;  break;
+		/* Realmz 7.1.2: extended strength table up to 30 */
 		case 26: temp = 30;  damage = 6;  break;
 		case 27: temp = 30;  damage = 7;  break;
 		case 28: temp = 35;  damage = 7;  break;

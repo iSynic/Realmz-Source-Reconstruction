@@ -27,7 +27,9 @@ short newland(long px, long py, short mode, short flag, short flag2)
 
 	fastspell_515 = 0;
 	last_cast_flag_515 = 0;
-	ecstackptr_709 = 0;
+	/* Realmz 7.1.2: initialize nested encounter stack & optional MyrDump hook */
+	stackindex = 0;
+	MyrDump();
 
 	if (mode != -1) {
 		keep_pos = 0;
@@ -89,7 +91,7 @@ run_one_op:
 		if (opcode < 0 && opcode != -14 && opcode != -23) {
 			ap_stack_flag = 1;
 			opcode = -opcode;
-		} else if (!ecstackptr_709) {
+		} else if (!stackindex) {
 			ap_stack_flag = 0;
 		}
 

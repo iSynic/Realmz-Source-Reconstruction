@@ -1,20 +1,23 @@
-/* Realmz 7.0.9 (Divine Right 7.0.9) -- quitgame.c */
+/* Realmz 7.1.2 -- quitgame.c
+ * Split in 7.1.2 into RedrawAllRealmz, DoFreeBeforeQuit, DoQuitRealmz, and quitgame().
+ * Reconstructed to 100% binary parity from Realmz 7.1.2 CODE 1.
+ */
 
-/****************************** RedrawAllRealmz (0xA004A602, 68B) **************************/
+/****************************** RedrawAllRealmz (0xA004B378, 68B) **************************/
 void RedrawAllRealmz(void)
 {
-	if (FrontWindow() == mainwin) {
+	if (FrontWindow() == mainwin)
+	{
 		updatemain(FALSE, 0);
 	}
-	if (indung && viewtype == 1) {
+	if ((indung) && (viewtype == 1))
+	{
 		updatemain(FALSE, 0);
 		UpdateWindow(FALSE);
 	}
 }
 
-/****************************** DoFreeBeforeQuit (0xA004A658, 522B) ************************/
-/* Updated in 7.0.9: extracted from quitgame(); stops PlayerPRO, removes 12 temp Data Files,
- * saves party, restores depth/vol, fades gamma, flushes events. */
+/****************************** DoFreeBeforeQuit (0xA004B3CE, 522B) ************************/
 void DoFreeBeforeQuit(void)
 {
 	if (music_active == 1 && !music_disabled)
@@ -44,8 +47,8 @@ void DoFreeBeforeQuit(void)
 	{
 		sound(26260);
 		show_splash(90);
-		fade_gamma(1, 25);
 	}
+	if (!no_gamma) fade_gamma(1, 25);
 	for (t = 0; t < 60; t++)
 	{
 		if (FrontWindow()) DisposeWindow(FrontWindow());
@@ -61,18 +64,18 @@ void DoFreeBeforeQuit(void)
 	FlushEvents(everyEvent, 0);
 }
 
-/****************************** DoQuitRealmz (0xA004A876, 94B) *****************************/
+/****************************** DoQuitRealmz (0xA004B5EC, 94B) *****************************/
 short DoQuitRealmz(void)
 {
-	if (background == 0L)
+	if (!background)
 	{
-		if (!incombat)
+		if (incombat204 == 0)
 		{
-			if (question(2)) savegame(0);
+			if (question(1)) savegame(0);
 		}
 		else
 		{
-			if (!question(3)) return 0;
+			if (question(10)) return 0;
 		}
 	}
 	setfiletype(":Character Files:Data CD", "CDat");
@@ -80,7 +83,7 @@ short DoQuitRealmz(void)
 	return 1;
 }
 
-/****************************** quitgame (0xA005C060, 16B) *********************************/
+/****************************** quitgame (0xA005A128, 16B) *********************************/
 void quitgame(void)
 {
 	DoFreeBeforeQuit();
