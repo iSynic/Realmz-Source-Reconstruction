@@ -8,8 +8,8 @@ void number(void)
 	ForeColor(yellowColor);
 	TextMode(1);
 	TextFont(font);
-	MoveTo(430, 440);
+	MoveTo(430 + gHOffset, 440 + gVOffset);
 	DrawString("\pEnemies Left");
-	MoveTo(580, 440);
+	MoveTo(580 + gHOffset, 440 + gVOffset);
 	string(numenemy - killmon);
 }

@@ -77,7 +77,7 @@ void ShowStats(short show_score)
 	GetIndString(tempstr, 129, characterl.race);
 	DialogStr(47, tempstr);
 	/* Changed in 4.1.2: item 48 shows movement instead of alignment */
-	DialogNum(48, characterl.movementmax + characterl.movebonus);
+	DialogNum(48, characterl.movementmax);
 	if (characterl.gender == 1)
 		DialogStr(49, "\pMale");
 	else

@@ -41,7 +41,7 @@ short spelltargets(short tnum, short who, short mode, short bypass)
 				for (tt = 0; tt < powerlevel; tt++)
 					spellfield[t].active += randrange(spellinfo[18], spellinfo[19]);
 				spellfield[t].icon = spellinfo[2];
-				centerfield(5, 5);
+				centerfield(7, 6);
 				goto passout;
 			}
 		}
@@ -120,6 +120,6 @@ passout:
 	inspell = TRUE;
 	resolvespell();
 	inspell = FALSE;
-	if (q[lightthresh] < 10) centerfield(5, 5);
+	if (q[lightthresh] < 10) centerfield(7, 6);
 	return (0);
 }

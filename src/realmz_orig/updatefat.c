@@ -10,19 +10,19 @@ char show, num, erase;
 		/* Changed in 3.3: BackPixPat for grey/yellow/red fatigue bar */
 		BackPixPat(greypat);
 		if (erase) {
-			buttonrect.top = 300;
-			buttonrect.bottom = 321;
-			buttonrect.left = 321;
-			buttonrect.right = 640;
+			buttonrect.top = 300 + gVOffset;
+			buttonrect.bottom = 321 + gVOffset;
+			buttonrect.left = 321 + gHOffset;
+			buttonrect.right = 640 + gHOffset;
 			RGBBackColor(&greycolor);
 			EraseRect(&buttonrect);
 		}
 		if (incombat) return;
 		if (num < 0) {
-			buttonrect.top = 304;
-			buttonrect.bottom = 318;
-			buttonrect.left = 500;
-			buttonrect.right = 501 + fat;
+			buttonrect.top = 304 + gVOffset;
+			buttonrect.bottom = 318 + gVOffset;
+			buttonrect.left = 500 + gHOffset;
+			buttonrect.right = 501 + fat + gHOffset;
 			RGBBackColor(&greycolor);
 			EraseRect(&buttonrect);
 		}
@@ -30,16 +30,16 @@ char show, num, erase;
 		if (fat > 135) fat = 135;
 		if (fat < 4) fat = 4;
 		if (show) {
-			buttonrect.top = 300;
-			buttonrect.bottom = 321;
-			buttonrect.left = 321;
-			buttonrect.right = 640;
+			buttonrect.top = 300 + gVOffset;
+			buttonrect.bottom = 321 + gVOffset;
+			buttonrect.left = 321 + gHOffset;
+			buttonrect.right = 640 + gHOffset;
 			pict(199, buttonrect);
 		}
-		buttonrect.top = 304;
-		buttonrect.bottom = 317;
-		buttonrect.left = 500;
-		buttonrect.right = 500 + fat;
+		buttonrect.top = 304 + gVOffset;
+		buttonrect.bottom = 317 + gVOffset;
+		buttonrect.left = 500 + gHOffset;
+		buttonrect.right = 500 + fat + gHOffset;
 		RGBBackColor(&greycolor);
 		if (fat > 70) BackPixPat(yellowpat);
 		if (fat > 105) BackPixPat(redpat);

@@ -12,7 +12,7 @@ short getchoice(short number, short in_items, short candead)
 
 	choicerect.top = 0;
 	choicerect.bottom = 50 * (charnum + 1);
-	choicerect.left = 332;
+	choicerect.left = 332 + gHOffset;
 	choicerect.right = choicerect.left + 60;
 
 	if (!candead) tempkillparty = killparty;
@@ -48,7 +48,7 @@ short getchoice(short number, short in_items, short candead)
 			if (PtInRect(point, &choicerect)) {
 				itemHit = point.v / 50;
 				itemRect.top = itemHit * 50;
-				itemRect.left = 330;
+				itemRect.left = 330 + gHOffset;
 				itemRect.right = itemRect.left + 50;
 				itemRect.bottom = itemRect.top + 50;
 				buttonrect = itemRect;

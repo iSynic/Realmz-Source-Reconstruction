@@ -181,5 +181,6 @@ pushon:
 		/* Changed in 3.3: 110 combatant track slots (was 60) */
 		for (t = 0; t < 110; t++) track[t] = 0;
 	}
+	if (who < 9) centerfield(7, 6);
 	SetPort(look);
 }

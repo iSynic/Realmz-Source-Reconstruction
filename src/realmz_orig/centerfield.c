@@ -10,33 +10,40 @@ char x, y;
 	short tempicon, ten, single;
 	char bq[110];
 
+	/* Added in 8r1: delegate to centerpict when not in combat */
+	if (!incombat_s) {
+		centerpict();
+		return;
+	}
+
 	SelectWindow(look);
 	SetPort(look);
 
 	backrect.left = 0;
 	for (t = 0; t < 110; t++) bq[t] = 0;
 
-	newx = fieldx + x - 5;
-	newy = fieldy + y - 5;
+	/* Changed in 8r1: 16x14 combat viewport centered at (7, 6) */
+	newx = fieldx + x - 7;
+	newy = fieldy + y - 6;
 
 	if (newx < 0) x -= newx;
 	if (newy < 0) y -= newy;
 
-	if (newx > 79) x -= (newx - 79);
-	if (newy > 79) y -= (newy - 79);
+	if (newx > 75) x -= (newx - 75);
+	if (newy > 76) y -= (newy - 76);
 
-	fieldx += (x - 5);
-	fieldy += (y - 5);
+	fieldx += (x - 7);
+	fieldy += (y - 6);
 
 	for (t = 0; t <= charnum; t++) {
-		pos[t][0] -= (x - 5);
-		pos[t][1] -= (y - 5);
+		pos[t][0] -= (x - 7);
+		pos[t][1] -= (y - 6);
 	}
 
 	/* Changed in 3.3: shift all 100 monster positions */
 	for (t = 0; t < 100; t++) {
-		monpos[t][0] -= (x - 5);
-		monpos[t][1] -= (y - 5);
+		monpos[t][0] -= (x - 7);
+		monpos[t][1] -= (y - 6);
 	}
 
 	SetPort(look);
@@ -45,12 +52,12 @@ char x, y;
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 
-	for (tt = fieldy; tt < fieldy + 11; tt++) {
+	for (tt = fieldy; tt < fieldy + 14; tt++) {
 		icon.top += 32;
 		icon.bottom += 32;
 		icon.left = -32;
 		icon.right = 0;
-		for (t = fieldx; t < fieldx + 11; t++) {
+		for (t = fieldx; t < fieldx + 16; t++) {
 			icon.left += 32;
 			icon.right += 32;
 			tempicon = field[t][tt];

@@ -33,10 +33,6 @@ revive:
 	}
 
 	if (!mode) {
-		background = GetNewDialog(129, 0L, (WindowPtr)-1L);
-		MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);
-		ShowWindow(background);
-		DrawDialog(background);
 		for (t = 0; t < 20; t++) {
 			/* Added in 3.3: clear partycondition[] */
 			partycondition[t] = 0;
@@ -44,6 +40,10 @@ revive:
 			tempwindow = FrontWindow();
 			if (tempwindow != background) DisposeWindow(tempwindow);
 		}
+		background = GetNewDialog(129, 0L, (WindowPtr)-1L);
+		MoveWindow(background, GlobalLeft + 1 + gHOffset / 2, GlobalTop + 1 + gVOffset / 2, FALSE);
+		ShowWindow(background);
+		DrawDialog(background);
 		look = 0L;
 		gshop = 0L;
 	}

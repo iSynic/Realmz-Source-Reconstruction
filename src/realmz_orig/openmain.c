@@ -18,30 +18,54 @@ void openmain(short mode)
 		TextFont(font);
 
 		rest = GetNewControl(160, mainwin);
+		MoveControl(rest, (**rest).contrlRect.left + gHOffset, (**rest).contrlRect.top + gVOffset);
 		search = GetNewControl(142, mainwin);
-		movelook = GetNewControl(1000, mainwin);
+		MoveControl(search, (**search).contrlRect.left + gHOffset, (**search).contrlRect.top + gVOffset);
+		movelook = GetNewControl(1001, mainwin);
 		swapbut = GetNewControl(157, mainwin);
+		MoveControl(swapbut, (**swapbut).contrlRect.left + gHOffset, (**swapbut).contrlRect.top + gVOffset);
 		campbut = GetNewControl(154, mainwin);
+		MoveControl(campbut, (**campbut).contrlRect.left + gHOffset, (**campbut).contrlRect.top + gVOffset);
 		itemsbut = GetNewControl(155, mainwin);
+		MoveControl(itemsbut, (**itemsbut).contrlRect.left + gHOffset, (**itemsbut).contrlRect.top + gVOffset);
 		tradebut = GetNewControl(156, mainwin);
+		MoveControl(tradebut, (**tradebut).contrlRect.left + gHOffset, (**tradebut).contrlRect.top + gVOffset);
 		barbut = GetNewControl(172, mainwin);
+		MoveControl(barbut, (**barbut).contrlRect.left + gHOffset, (**barbut).contrlRect.top + gVOffset);
 		shopbut = GetNewControl(158, mainwin);
+		MoveControl(shopbut, (**shopbut).contrlRect.left + gHOffset, (**shopbut).contrlRect.top + gVOffset);
 		viewspellsbut = GetNewControl(451, mainwin);
+		MoveControl(viewspellsbut, (**viewspellsbut).contrlRect.left + gHOffset, (**viewspellsbut).contrlRect.top + gVOffset);
 		castspellsbut = GetNewControl(450, mainwin);
+		MoveControl(castspellsbut, (**castspellsbut).contrlRect.left + gHOffset, (**castspellsbut).contrlRect.top + gVOffset);
 		overviewbut = GetNewControl(159, mainwin);
+		MoveControl(overviewbut, (**overviewbut).contrlRect.left + gHOffset, (**overviewbut).contrlRect.top + gVOffset);
 		charmainbut = GetNewControl(500, mainwin);
+		MoveControl(charmainbut, (**charmainbut).contrlRect.left + gHOffset, (**charmainbut).contrlRect.top);
 		attacks = GetNewControl(166, mainwin);
+		MoveControl(attacks, (**attacks).contrlRect.left, (**attacks).contrlRect.top + gVOffset);
 		monsterbut = GetNewControl(167, mainwin);
+		MoveControl(monsterbut, (**monsterbut).contrlRect.left, (**monsterbut).contrlRect.top + gVOffset);
 		combatitem = GetNewControl(149, mainwin);
+		MoveControl(combatitem, (**combatitem).contrlRect.left, (**combatitem).contrlRect.top + gVOffset);
 		showitems = GetNewControl(164, mainwin);
+		MoveControl(showitems, (**showitems).contrlRect.left, (**showitems).contrlRect.top + gVOffset);
 		condition = GetNewControl(165, mainwin);
+		MoveControl(condition, (**condition).contrlRect.left, (**condition).contrlRect.top + gVOffset);
 		showitembut = GetNewControl(168, mainwin);
+		MoveControl(showitembut, (**showitembut).contrlRect.left + gHOffset, (**showitembut).contrlRect.top + gVOffset);
 		torch = GetNewControl(175, mainwin);
+		MoveControl(torch, (**torch).contrlRect.left + gHOffset, (**torch).contrlRect.top + gVOffset);
 		turn = GetNewControl(147, mainwin);
+		MoveControl(turn, (**turn).contrlRect.left + gHOffset, (**turn).contrlRect.top + gVOffset);
 		showconditionbut = GetNewControl(169, mainwin);
+		MoveControl(showconditionbut, (**showconditionbut).contrlRect.left + gHOffset, (**showconditionbut).contrlRect.top + gVOffset);
 		melee = GetNewControl(177, mainwin);
-		for (t = 0; t < 6; t++)
+		MoveControl(melee, (**melee).contrlRect.left, (**melee).contrlRect.top + gVOffset);
+		for (t = 0; t < 6; t++) {
 			autoone[t] = GetNewControl(190 + t, mainwin);
+			MoveControl(autoone[t], (**autoone[t]).contrlRect.left + gHOffset, (**autoone[t]).contrlRect.top);
+		}
 
 		gWindow = GetNewCWindow(131, 0L, 0L);
 		MoveWindow(gWindow, GlobalLeft, GlobalTop, FALSE);

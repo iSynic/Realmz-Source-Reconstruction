@@ -33,21 +33,16 @@ void ToolBoxInit(void)
 	MaxApplZone();
 	InitCursor();
 
-	/* Added in 7.1.2: Myrmidon memory check init, topfantasoftsceanrio = 23, remove old betas */
+	/* Realmz 8r1 (8.0.7): Myrmidon memory check init, topfantasoftsceanrio = 23 (beta removals removed) */
 	MyrInitCheckMemory();
 	topfantasoftsceanrio = 23;
-	MyrRemove(":Realmz 6.0.5");
-	MyrRemove(":Realmz 6.1 b8");
 	if (!IsColorGammaAvailable()) {
 		nofade = TRUE;
 	}
 
 	applResRef = CurResFile();
 	MyrOpenResFile("\p:Data Files:The Family Jewels");
-	/* Realmz 7.1.2: open Realmz Update Gem 1..7 resource forks if present */
-	MyrOpenResFile("\p:Data Files:Realmz Update Gem 1");
-	MyrOpenResFile("\p:Data Files:Realmz Update Gem 2");
-	MyrOpenResFile("\p:Data Files:Realmz Update Gem 3");
+	/* Realmz 8r1: open Realmz Update Gem 4..7 resource forks if present (1..3 removed) */
 	MyrOpenResFile("\p:Data Files:Realmz Update Gem 4");
 	MyrOpenResFile("\p:Data Files:Realmz Update Gem 5");
 	MyrOpenResFile("\p:Data Files:Realmz Update Gem 6");
@@ -60,16 +55,14 @@ void ToolBoxInit(void)
 	dev = GetMainDevice();
 	width = (**dev).gdRect.right - (**dev).gdRect.left;
 	depth = (**dev).gdRect.bottom - (**dev).gdRect.top;
-	GlobalTop = (depth - 480) / 2 + 20;
-	GlobalLeft = (width - 640) / 2;
+	GlobalTop = (depth - 600) / 2 + 20;
+	GlobalLeft = (width - 800) / 2;
 
 	hasGamma = gama_setup();
 	if (hasGamma)
 		ansi_gama_setup();
 
 	GetPort(&savedPortGlobal);
-	oldmcinfo = (MCEntryPtr)GetMCInfo();
-	HLock((Handle)oldmcinfo);
 	monsterset = 1;
 	charnum = -1;
 
@@ -81,7 +74,7 @@ void ToolBoxInit(void)
 	t = GetNextEvent(everyEvent, &gTheEvent);
 
 	gColorTable = (**(**dev).gdPMap).pmTable;
-	if ((**(**dev).gdPMap).pixelSize != 8 && !BitAnd(gTheEvent.modifiers, shiftKey))
+	if ((**(**dev).gdPMap).pixelSize < 8 && !BitAnd(gTheEvent.modifiers, shiftKey))
 	{
 		if (!auto256)
 		{
@@ -98,7 +91,7 @@ void ToolBoxInit(void)
 		else if ((itemHit == 1) || (auto256))
 		{
 			currentDepth = (**(**dev).gdPMap).pixelSize;
-			if (SetDepth(dev, 8, 4, (**(**dev).gdPMap).pixelSize))
+			if (currentDepth < 8 && SetDepth(dev, 8, 4, (**(**dev).gdPMap).pixelSize))
 				exit(0);
 		}
 		else
@@ -107,10 +100,10 @@ void ToolBoxInit(void)
 		}
 	}
 
-	if (((**(**dev).gdPMap).bounds.bottom - (**(**dev).gdPMap).bounds.top) < 460 &&
+	if (((**(**dev).gdPMap).bounds.bottom - (**(**dev).gdPMap).bounds.top) < 580 &&
 		!BitAnd(gTheEvent.modifiers, shiftKey))
 	{
-		ParamText("\pSorry, this monitor is not displaying 640 X 480 pixels or greater.  This will not do.", "\p", "\p", "\p");
+		ParamText("\pSorry, this monitor is not displaying 800 X 600 pixels or greater.  This will not do.", "\p", "\p", "\p");
 		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
 		SetPort(background);
 		ForeColor(yellowColor);
@@ -182,6 +175,9 @@ void ToolBoxInit(void)
 	notecursor = GetCCursor(133);
 	HLock((Handle)notecursor);
 
+	gHOffset = 160;
+	gVOffset = 96;
+
 	initbuffers();
 
 	if (hidedesktop)
@@ -191,7 +187,7 @@ void ToolBoxInit(void)
 	}
 
 	background = GetNewDialog(129, 0L, (WindowPtr)-1L);
-	MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);
+	MoveWindow(background, GlobalLeft + 1 + gHOffset / 2, GlobalTop + 1 + gVOffset / 2, FALSE);
 	ShowWindow(background);
 	SetPort(background);
 	TextFont(defaultfont);
@@ -369,15 +365,15 @@ void ToolBoxInit(void)
 	bigspellrect.left = 0;
 	bigspellrect.right = 224;
 
-	buttons.top = 321;
-	buttons.left = 308;
-	buttons.bottom = 410;
-	buttons.right = 640;
+	buttons.top = 321 + gVOffset;
+	buttons.left = 308 + gHOffset;
+	buttons.bottom = 410 + gVOffset;
+	buttons.right = 640 + gHOffset;
 
-	info.top = 321;
+	info.top = 321 + gVOffset;
 	info.left = 0;
 	info.right = 308;
-	info.bottom = 460;
+	info.bottom = 460 + gVOffset;
 
 	sizestore.top = 32;
 	sizestore.bottom = 96;
@@ -385,27 +381,32 @@ void ToolBoxInit(void)
 	sizestore.right = 640;
 
 	backrect.top = 0;
-	backrect.bottom = 320;
+	backrect.bottom = 320 + gVOffset;
 	backrect.left = 0;
-	backrect.right = 320;
+	backrect.right = 320 + gHOffset;
 
-	spellrect.top = 328;
-	spellrect.left = 570;
+	spellrect.top = 328 + gVOffset;
+	spellrect.left = 570 + gHOffset;
 	spellrect.bottom = spellrect.top + 64;
 	spellrect.right = spellrect.left + 64;
 
-	infosmall.top = 410;
-	infosmall.left = 408;
-	infosmall.right = 640;
-	infosmall.bottom = 460;
+	infosmall.top = 410 + gVOffset;
+	infosmall.left = 408 + gHOffset;
+	infosmall.right = 640 + gHOffset;
+	infosmall.bottom = 460 + gVOffset;
 
-	textrect.top = 333;
-	textrect.left = 12;
-	textrect.right = 296;
-	textrect.bottom = 451;
+	SetRect(&threed_up_8r1, 80 + gHOffset / 2, gVOffset / 2, 240 + gHOffset / 2, 160 + gVOffset / 2);
+	SetRect(&threed_down_8r1, 80 + gHOffset / 2, 160 + gVOffset / 2, 240 + gHOffset / 2, 320 + gVOffset / 2);
+	SetRect(&threed_left_8r1, gHOffset / 2, gVOffset / 2, 80 + gHOffset / 2, 320 + gVOffset / 2);
+	SetRect(&threed_right_8r1, 240 + gHOffset / 2, gVOffset / 2, 320 + gHOffset / 2, 320 + gVOffset / 2);
 
-	spell.top = 335;
-	spell.left = 527;
+	textrect.top = 333 + gVOffset;
+	textrect.left = 15;
+	textrect.right = 293 + gHOffset;
+	textrect.bottom = 451 + gVOffset;
+
+	spell.top = 335 + gVOffset;
+	spell.left = 527 + gHOffset;
 	spell.right = spell.left + 32;
 	spell.bottom = spell.top + 32;
 
@@ -470,15 +471,13 @@ void ToolBoxInit(void)
 	GWorldInit();
 }
 
-/****************************** realmz_main (CODE 12 + 0x10BC, 206B) *************************/
-/* Entry point: initializes Toolbox, WaitNextEvent check, color menus, volume, and MainLoop */
+/****************************** realmz_main (8r1: 144B) ************************************/
+/* Updated in 8r1 (8.0.7): removed SetMCInfo calls */
 void realmz_main(void)
 {
 	ToolBoxInit();
 	gHasWaitNextEvent = (NGetTrapAddress(0x60, 1) != NGetTrapAddress(0x9F, 1));
 	SetPort(background);
-	if (!colormenus) SetMCInfo((MCTableHandle)newmcinfo);
-	else SetMCInfo((MCTableHandle)oldmcinfo);
 	SetSoundVol(soundvol);
 	BackColor(blackColor);
 	if (showreg)

@@ -16,7 +16,7 @@ short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 
 	locRect.top = y - 1;
 	locRect.left = x - 1;
-	locRect.right = x + 260;
+	locRect.right = x + 261;
 	locRect.bottom = y + 61;
 
 	OffsetRect(&locRect, GlobalLeft, GlobalTop);

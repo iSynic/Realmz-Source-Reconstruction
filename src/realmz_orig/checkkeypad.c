@@ -22,11 +22,11 @@ short checklayout(long currentlevel)
 gotcurrent:
 	if (deltax) {
 		if (partyx == 0) levelx--;
-		if (partyx == 9) levelx++;
+		if (partyx == 14) levelx++;
 	}
 	if (deltay) {
 		if (partyy == 0) levely--;
-		if (partyy == 9) levely++;
+		if (partyy == 12) levely++;
 	}
 	if ((levelx < 0) || (levely < 0) || (levelx > 15) || (levely > 7)) return -2;
 	if ((!mapgrid_515[levely][levelx]) || (mapgrid_515[levely][levelx] == checkforlevel)) return -2;
@@ -130,12 +130,12 @@ char checkkeypad(short opt_mode)
 				saveland(landlevel);
 				landlevel = nextland;
 				if (deltax) {
-					if (partyx == 0) { lookx = 89; partyx = 9; }
-					else if (partyx == 9) { lookx = 0; partyx = 0; }
+					if (partyx == 0) { lookx = 89; partyx = 14; }
+					else if (partyx >= 5) { lookx = 0; partyx = 0; }
 				}
 				if (deltay) {
-					if (partyy == 0) { looky = 89; partyy = 9; }
-					else if (partyy == 9) { looky = 0; partyy = 0; }
+					if (partyy == 0) { looky = 89; partyy = 11; }
+					else if (partyy >= 5) { looky = 0; partyy = 0; }
 				}
 				loadland(nextland, 1);
 				centerpict();

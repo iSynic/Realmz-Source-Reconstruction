@@ -33,7 +33,7 @@ void plotitem(short id, short showcurse)
 {
 	loaditemnotype(id);
 	if (gCurCtrl == gRightCtrl) {
-		icon.left = 390;
+		icon.left = 390 + gHOffset / 2;
 		if (!id && cr != -1) item.icon = 0;
 	} else {
 		icon.left = 10;
@@ -69,6 +69,7 @@ void plotitem(short id, short showcurse)
 		if (!identified) TextFace(outline);
 		if (initems) SetPort(itemswindow);
 		TextSize(16);
+		TextFace(0);
 		DrawString(tempstr);
 	}
 	TextFace(0);
@@ -88,7 +89,7 @@ void updateport(void)
 	/* Added in 3.3: set patterned background */
 	BackPixPat(gBackPat);
 	checkrect.top = 388;
-	checkrect.left = 262;
+	checkrect.left = 262 + gHOffset / 2;
 	checkrect.right = checkrect.left + 22;
 	checkrect.bottom = checkrect.top + 22;
 	RGBBackColor(&greycolor);

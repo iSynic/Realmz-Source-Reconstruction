@@ -17,14 +17,14 @@ void updatebooty(short mon)
 	RGBForeColor(&cyancolor);
 	RGBBackColor(&greycolor);
 	/* Changed in 3.3: shifted column x-coordinates */
-	box.left = 470;
+	box.left = 470 + gHOffset;
 	box.right = box.left + 20;
 	box.top = 50 * mon + 30;
 	box.bottom = box.top + 15;
 	movecalc(mon);
 	MoveTo(box.left, box.top + 10);
 	EraseRect(&box);
-	string(c[mon].movementmax + c[mon].movebonus);
+	string(c[mon].movementmax);
 	box.left += 72;
 	box.right += 93;
 	NumToString(c[mon].load, tempstr);
@@ -35,7 +35,7 @@ void updatebooty(short mon)
 	MoveTo(box.left + 53, box.top + 10);
 	DrawString(tempstr);
 	box.left += 70;
-	box.right = 633;
+	box.right = 633 + gHOffset;
 	box.top -= 22;
 	box.bottom -= 22;
 	MoveTo(box.left, box.top + 10);

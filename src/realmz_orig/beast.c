@@ -29,10 +29,10 @@ void beast(short who, short mode, short specific)
 	ForeColor(yellowColor);
 
 	if (winjump) {
-		MoveWindow(gGeneration, GlobalLeft + 142, GlobalTop + 40, FALSE);
+		MoveWindow(gGeneration, GlobalLeft + 142 + gHOffset, GlobalTop + 40 + gVOffset, FALSE);
 		ShowWindow(gGeneration);
 	} else {
-		MoveWindow(gGeneration, GlobalLeft + 80, GlobalTop + 333, FALSE);
+		MoveWindow(gGeneration, GlobalLeft + 80 + gHOffset, GlobalTop + 333 + gVOffset, FALSE);
 		ShowWindow(gGeneration);
 	}
 
@@ -85,7 +85,8 @@ backup:
 		else fseek(fp, (long)(menupos[index] - 1) * 256, 0);
 		fread(&des, 256, 1, fp);
 		fclose(fp);
-		DialogStr(28, (StringPtr)des);
+		GetDItem(gGeneration, 28, &itemType, &itemHandle, &itemRect);
+		SetIText(itemHandle, (StringPtr)des);
 	}
 
 	DialogStr(6, (StringPtr)"\p");

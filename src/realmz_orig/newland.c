@@ -5,8 +5,8 @@
 short newland(long px, long py, short mode, short flag, short flag2)
 {
 	char step_cnt = 0;
-	short cur_enc_id, saved_idx, enc1_id, enc2_id;
-	short opcode, saved_y, moved_flag = 0;
+	short cur_enc_id, saved_idx, enc1_id, enc2_id, opcode;
+	char saved_y, moved_flag = 0;
 	char sub_flag, apply_cond, keep_pos = 0, saved_mode;
 	DoorRec saved_door, saved_door_orig;
 	char ce_buf[0x6A];

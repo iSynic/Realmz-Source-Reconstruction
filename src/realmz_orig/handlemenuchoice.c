@@ -52,40 +52,7 @@ short HandleMenuChoice(void)
 		beast(0, 1, custom_mon[theItem - 1].pict);
 		goto beast_done;
 
-	case 145: /* Music / CD Audio menu (updated in 6.1.2) */
-		switch (theItem) {
-		case 1:
-			if (nomusic) return (0);
-			if (!music_off) {
-				music_off = TRUE;
-				music_on = FALSE;
-				stop_music(-2, 1);
-			} else {
-				music_off = FALSE;
-				music_on = TRUE;
-				music_init();
-				music_start();
-				music_play();
-			}
-			CheckItem(gMusic, 1, music_on);
-			return (0);
-		case 2:
-			movie(1136, 129, 0);
-			goto update_after_movie;
-		}
-		if (theItem > 7) {
-			/* 3-state track mode (0=off, 1=check, 2=diamond) + updatemusic */
-			music_track_mode_515[theItem - 8]++;
-			if (music_track_mode_515[theItem - 8] > 2)
-				music_track_mode_515[theItem - 8] = 0;
-			switch (music_track_mode_515[theItem - 8]) {
-			case 0: SetItemMark(gMusic, theItem, 0); break;
-			case 1: SetItemMark(gMusic, theItem, 19); break;
-			case 2: SetItemMark(gMusic, theItem, 0xD7); break;
-			}
-			NEW_515_seg02_3F00();
-		}
-		break;
+	/* Realmz 8r1: Music menu (case 145) removed */
 
 	case 132: /* Beastiary menu */
 		in_func();
@@ -340,14 +307,14 @@ short HandleMenuChoice(void)
 			DisposCCursor(edit);
 			if (!reducesound) sound(647);
 			innotes = TRUE;
-			info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
+			info2 = GetNewDialog(1164, 0L, (WindowPtr)-1L);
 			SetPort(info2);
 			BackPixPat(greyPat);
 			gCurrent = info2;
 			TextFont(defaultfont);
 			ForeColor(yellowColor);
 			GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
-			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
+			MoveWindow(info2, GlobalLeft, GlobalTop + 321 + gVOffset, FALSE);
 			ShowWindow(info2);
 			EraseRect(&thePort->portRect);
 			DrawDialog(info2);
@@ -546,11 +513,11 @@ short HandleMenuChoice(void)
 			DisposDialog(info2);
 			SetCCursor(sword);
 			SetPort(screen);
-			mainrect.top = 321;
+			mainrect.top = 321 + gVOffset;
 			mainrect.left = 0;
-			mainrect.bottom = 460;
-			mainrect.right = 640;
-			DrawPicture(pic203, &mainrect);
+			mainrect.bottom = 555;
+			mainrect.right = 308 + gHOffset;
+			pict(203, mainrect);
 			updatetorch();
 			updatecontrols();
 			centerpict();

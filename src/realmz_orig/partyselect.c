@@ -247,13 +247,14 @@ void partyselect(short mode)
 	Point where;
 	char has_ri = 0;
 
+	inpartyselect_8r1 = 1;
 	strcpy((char *)types, "APPL");
 	SetCCursor(mouse);
 	oldcharpick = newcharpick = index = filepick = totallevel = required = 0;
 	needdungeonupdate = 1;
 	party = GetNewDialog(145, 0L, (WindowPtr)-1L);
 	if (!reducesound33) sound(10004);
-	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
+	MoveWindow(party, GlobalLeft + gHOffset / 2, GlobalTop + gVOffset / 2, FALSE);
 	ShowWindow(party);
 	SetPort(party);
 	BackPixPat(gBackPat);
@@ -512,6 +513,7 @@ charerror:
 			if (charnum > -1) sound(26260);
 			for (i = 0; i <= charnum; i++) addcharlist(c[i].name, c[i].level);
 			DisposDialog(party);
+			inpartyselect_8r1 = 0;
 			/* Added in 6.1.2: sync saved quickspells from CharRecord */
 			for (i = 0; i <= charnum; i++) {
 				for (j = 0; j < 10; j++) {

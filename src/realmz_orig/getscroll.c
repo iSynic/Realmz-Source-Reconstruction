@@ -31,7 +31,7 @@ short getscroll(void)
 	TextFace(bold);
 	TextSize(16);
 	ForeColor(yellowColor);
-	MoveWindow(scroll, GlobalLeft + 358, GlobalTop + 9, FALSE);
+	MoveWindow(scroll, GlobalLeft + 358 + gHOffset, GlobalTop + 9, FALSE);
 	ShowWindow(scroll);
 	EraseRect(&thePort->portRect);
 

@@ -4,6 +4,7 @@
 short shopchoice(short key)
 {
 	Rect pickrect;
+	long t_start, t_end;
 	register short update = FALSE;
 	register short idx;
 
@@ -137,7 +138,7 @@ short shopchoice(short key)
 		if (gCurCtrl == rightarrow)
 		{
 			GetMouse(&point);
-			SetRect(&pickrect, 314, 388, 336, 410);
+			SetRect(&pickrect, 314 + gHOffset / 2, 388, 336 + gHOffset / 2, 410);
 			for (idx = 0; idx <= charnum; idx++)
 			{
 				if (idx == 3) OffsetRect(&pickrect, 24, -71);
@@ -166,7 +167,7 @@ short shopchoice(short key)
 		if (gCurCtrl == leftarrow)
 		{
 			GetMouse(&point);
-			SetRect(&pickrect, 262, 388, 284, 410);
+			SetRect(&pickrect, 262 + gHOffset / 2, 388, 284 + gHOffset / 2, 410);
 			for (idx = 0; idx <= charnum; idx++)
 			{
 				if (idx == 3) OffsetRect(&pickrect, 24, -71);
@@ -214,8 +215,14 @@ short shopchoice(short key)
 		if ((update) && (cr > -1) && (canshop))
 		{
 			/* Changed in 3.3: redraw bottom bar, left portrait & name here */
-			SetRect(&itemRect, 0, 387, 640, 460);
+			SetRect(&itemRect, gHOffset / 2, 387, gHOffset / 2 + 640, 460);
 			pict(148, itemRect);
+			itemRect.left = 0;
+			itemRect.right = 80;
+			pict(217, itemRect);
+			itemRect.left += 720;
+			itemRect.right += 720;
+			pict(217, itemRect);
 			itemRect.top = 402;
 			itemRect.left = 17;
 			itemRect.bottom = 434;
@@ -283,7 +290,10 @@ short shopchoice(short key)
 			skip_s = FALSE;
 		}
 		else
-			thePart = TrackControl(shopitemsvert, point, (ProcPtr)scrollitems);
+		{
+			thePart = TrackControl(shopitemsvert, point, 0L);
+			scrollitems(gCurCtrl, thePart);
+		}
 	}
 	else if (gCurCtrl == charitemsvert)
 	{
@@ -295,9 +305,12 @@ short shopchoice(short key)
 			skip_s = FALSE;
 		}
 		else
-			thePart = TrackControl(charitemsvert, point, (ProcPtr)scrollitems);
+		{
+			thePart = TrackControl(charitemsvert, point, 0L);
+			scrollitems(gCurCtrl, thePart);
+		}
 	}
-	else if (((point.h > 389) && (point.h < 423)) || ((point.h > 9) && (point.h < 43)))
+	else if (((point.h > 389 + gHOffset / 2) && (point.h < 423 + gHOffset / 2)) || ((point.h > 9) && (point.h < 43)))
 	{
 		gshopitem = 0;
 		gCurCtrl = shopitemsvert;
@@ -328,6 +341,13 @@ short shopchoice(short key)
 		if ((!theshop_num[shopselection + gshopitem + curControlValue - 1]) && (!ischar_s) && (cr == -1))
 			gshopitem = 0;
 
+		if (point.h < 300)
+			quickinfo(cl, itemidx - 1, c[cl].items[itemidx - 1].id, 1);
+		else if (cr > -1)
+			quickinfo(cr, itemidx - 1, c[cr].items[itemidx - 1].id, 1);
+		else
+			quickinfo(-1, -1, theshop_id[shopselection + gshopitem + curControlValue - 1], 1);
+
 		if ((gshopitem) && (!ischar_s))
 		{
 			if (BitAnd(gTheEvent.modifiers, cmdKey))
@@ -353,8 +373,19 @@ short shopchoice(short key)
 			{
 				if (BitAnd(gTheEvent.modifiers, optionKey))
 					moveicon();
-				else
-					warn(60);
+				else if (!BitAnd(gTheEvent.modifiers, controlKey))
+				{
+					t_start = TickCount();
+					while (StillDown())
+					{
+						t_end = GetDblTime() + t_start;
+						if (TickCount() > t_end)
+						{
+							warn(60);
+							delay(20);
+						}
+					}
+				}
 			}
 			else
 				moveicon();
@@ -383,8 +414,19 @@ short shopchoice(short key)
 			{
 				if (BitAnd(gTheEvent.modifiers, optionKey))
 					moveicon();
-				else
-					warn(60);
+				else if (!BitAnd(gTheEvent.modifiers, controlKey))
+				{
+					t_start = TickCount();
+					while (StillDown())
+					{
+						t_end = GetDblTime() + t_start;
+						if (TickCount() > t_end)
+						{
+							warn(60);
+							delay(20);
+						}
+					}
+				}
 			}
 			else
 				moveicon();
@@ -680,7 +722,6 @@ showmoviestuff:
 					BitSet(&reg_serial_33, 6L);
 					reg_check_33 = reg_serial_33;
 
-					getappname();
 					strcpy(fname, (char *)tempstr);
 					if ((fp = fopen(fname, "r+b")) != NULL) {
 						fwrite(&reg_check_33, sizeof(reg_check_33), 1, fp);
@@ -752,10 +793,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 	maxControlValue = GetCtlMax(gCurCtrl);
 	minControlValue = GetCtlMin(gCurCtrl);
 
-	rect.left = 390;
+	rect.left = 390 + gHOffset / 2;
 	if (gCurCtrl == charitemsvert)
 		rect.left = 10;
-	rect.right = rect.left + 250;
+	rect.right = rect.left + 250 + gHOffset / 2;
 
 	switch (theCode)
 	{
@@ -985,10 +1026,25 @@ char b;
 	{
 		if (!a) centerpict_2(0);
 		updatefat(1, 0, 0);
-		r.top = 321;
+		r.top = 320 + gVOffset;
+		r.bottom = 555;
 		r.left = 0;
-		r.bottom = 460;
-		r.right = 640;
+		r.right = 800;
+		EraseRect(&r);
+		r.top = 300;
+		r.bottom = 300 + gVOffset;
+		r.left = 320 + gHOffset;
+		r.right = 800;
+		EraseRect(&r);
+		r.top = 321 + gVOffset;
+		r.left = 0;
+		r.bottom = 555;
+		r.right = 308 + gHOffset;
+		pict(203, r);
+		r.top = 321 + gVOffset;
+		r.left = 308 + gHOffset;
+		r.bottom = 556;
+		r.right = 640 + gHOffset;
 		DrawPicture(gMainPic, &r);
 		updatetorch();
 		tickcheck();

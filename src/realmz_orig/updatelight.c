@@ -13,7 +13,7 @@ char mon, mode;
 	SetPort(mainwin);
 	r.top = mon * 50 + 9;
 	/* Changed in 3.3: r.left = 387 (was 393) */
-	r.left = 387;
+	r.left = 387 + gHOffset;
 	r.right = r.left + 9;
 	r.bottom = r.top + 9;
 	if (mode) {

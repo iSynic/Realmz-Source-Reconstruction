@@ -17,16 +17,10 @@ void RedrawAllRealmz(void)
 	}
 }
 
-/****************************** DoFreeBeforeQuit (0xA004B3CE, 522B) ************************/
+/****************************** DoFreeBeforeQuit (8r1: 0xA0038AF6, 456B) ********************/
 void DoFreeBeforeQuit(void)
 {
-	if (music_active == 1 && !music_disabled)
-	{
-		MADStopDriver();
-		CleanDriver();
-		MADDisposeMusic();
-		MADDisposeDriver();
-	}
+	/* Realmz 8r1: MADH music teardown removed */
 	MyrRemove(":Data Files:Data I1");
 	MyrRemove(":Data Files:Data I2");
 	MyrRemove(":Data Files:CTD3");

@@ -28,7 +28,7 @@ bustout:
 	TextSize(16);
 	TextFace(bold);
 	RGBBackColor(&greycolor);
-	MoveWindow(scroll, GlobalLeft + 356, GlobalTop + 9, 0);
+	MoveWindow(scroll, GlobalLeft + 356 + gHOffset, GlobalTop + 9, 0);
 	ShowWindow(scroll);
 	EraseRect(&scroll->portRect);
 	DrawDialog(scroll);

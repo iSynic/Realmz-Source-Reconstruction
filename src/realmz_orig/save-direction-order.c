@@ -10,7 +10,7 @@ void savegame(short mode)
 	char hold[80];
 
 	choice = CountResources('RLMZ') - 1;
-	/* Changed in 4.1.2: unconditional scenario check */
+	/* Realmz 8r1: exact binary check (currentscenario < 20 && choice != currentscenario - 5 && choice != 0) */
 	if (currentscenario < 20 && choice != currentscenario - 5 && choice != 0) {
 		warn(92);
 		scratch(-501);

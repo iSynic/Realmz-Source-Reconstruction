@@ -9,7 +9,9 @@ char who, mode;
 	Rect rect;
 	short ydist;
 	short temp;
+	short hshift;
 
+	hshift = gHOffset - (short)((unsigned char)inpartyselect_8r1) * gHOffset;
 	if ((who < 0) || (who > charnum)) return;
 
 	GetPort(&oldport);
@@ -17,8 +19,8 @@ char who, mode;
 	TextMode(1);
 	TextFont(font);
 	TextFace(bold);
-	rect.left = 380;
-	rect.right = 640;
+	rect.left = 380 + hshift;
+	rect.right = 640 + hshift;
 	rect.top = who * 50;
 	rect.bottom = rect.top + 50;
 	switch (mode) {
@@ -40,27 +42,27 @@ char who, mode;
 	if (mode) updatepictbox(who, 1, 0);
 	ForeColor(yellowColor);
 	TextSize(15);
-	MoveTo(420, ydist - 22);
+	MoveTo(420 + hshift, ydist - 22);
 	CtoPstr(c[who].name);
 	DrawString((StringPtr)c[who].name);
 	PtoCstr((StringPtr)c[who].name);
 	TextSize(17);
 	/* Changed in 5.1.5: signed short AC, shift left if negative */
-	if (c[who].ac < 0) MoveTo(600, ydist - 22);
-	else MoveTo(605, ydist - 22);
+	if (c[who].ac < 0) MoveTo(600 + hshift, ydist - 22);
+	else MoveTo(605 + hshift, ydist - 22);
 	string(c[who].ac);
-	MoveTo(450, ydist);
+	MoveTo(450 + hshift, ydist);
 	if (c[who].staminamax > 999) TextSize(12);
 	string(c[who].staminamax);
 	NumToString(c[who].stamina, tempstr);
-	MoveTo(444 - StringWidth(tempstr), ydist);
+	MoveTo(444 - StringWidth(tempstr) + hshift, ydist);
 	/* Changed in 3.3: whiteColor instead of redColor for damaged stamina */
 	if (c[who].stamina < c[who].staminamax) ForeColor(whiteColor);
 	DrawString(tempstr);
 	TextSize(17);
 	RGBForeColor(&cyancolor);
 	if (!c[who].spellpointsmax) {
-		MoveTo(598, ydist);
+		MoveTo(598 + hshift, ydist);
 		temp = c[who].normattacks + c[who].attackbonus;
 		if (c[who].condition[23]) temp *= 2;
 		if (c[who].condition[6]) temp /= 2;
@@ -76,18 +78,18 @@ char who, mode;
 			case 8: DrawString("\p4   1"); break;
 			case 9: DrawString("\p9   2"); break;
 			case 10: DrawString("\p5   1"); break;
-			case 11: MoveTo(596, ydist); DrawString("\p11  2"); break;
+			case 11: MoveTo(596 + hshift, ydist); DrawString("\p11  2"); break;
 			case 12: DrawString("\p6   1"); break;
 			default: DrawString("\p>   6"); break;
 		}
 	} else {
 		/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */
-		MoveTo(604, ydist);
+		MoveTo(604 + hshift, ydist);
 		if (c[who].spellpointsmax > 999) TextSize(12);
 		string(c[who].spellpointsmax);
 		if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
 		NumToString(c[who].spellpoints, tempstr);
-		MoveTo(593 - StringWidth(tempstr), ydist);
+		MoveTo(593 - StringWidth(tempstr) + hshift, ydist);
 		DrawString(tempstr);
 		TextSize(17);
 	}

@@ -5,9 +5,9 @@ void updatecompass(void)
 	Rect testRect;
 	short temphead;
 
-	testRect.top = 251;
+	testRect.top = 251 + gVOffset / 2;
 	testRect.bottom = testRect.top + 69;
-	testRect.left = 93;
+	testRect.left = 93 + gHOffset / 2;
 	testRect.right = testRect.left + 133;
 
 	temphead = head * updatedir;
@@ -53,26 +53,26 @@ void UpdateWindow(short titleonly)
 
 	PenPixPat(gNeutral);
 
-	if (titleonly) SetRect(&dest, 40, 12, 275, 30);
-	else SetRect(&dest, 0, 0, 320, 320);
+	if (titleonly) SetRect(&dest, 40 + gHOffset / 2, 12 + gVOffset / 2, 275 + gHOffset / 2, 30 + gVOffset / 2);
+	else SetRect(&dest, 0, 0, 320 + gHOffset, 320 + gVOffset);
 
 	PaintRect(&dest);
 
 	PenPixPat(gHilite);
-	MoveTo(28, 225);
-	LineTo(28, 10);
-	LineTo(291, 10);
-	MoveTo(32, 222);
-	LineTo(288, 222);
-	LineTo(288, 30);
+	MoveTo(28 + gHOffset / 2, 225 + gVOffset / 2);
+	LineTo(28 + gHOffset / 2, 10 + gVOffset / 2);
+	LineTo(291 + gHOffset / 2, 10 + gVOffset / 2);
+	MoveTo(32 + gHOffset / 2, 222 + gVOffset / 2);
+	LineTo(288 + gHOffset / 2, 222 + gVOffset / 2);
+	LineTo(288 + gHOffset / 2, 30 + gVOffset / 2);
 
 	PenPixPat(gShadow);
-	MoveTo(29, 225);
-	LineTo(291, 225);
-	LineTo(291, 11);
-	MoveTo(31, 222);
-	LineTo(31, 29);
-	LineTo(288, 29);
+	MoveTo(29 + gHOffset / 2, 225 + gVOffset / 2);
+	LineTo(291 + gHOffset / 2, 225 + gVOffset / 2);
+	LineTo(291 + gHOffset / 2, 11 + gVOffset / 2);
+	MoveTo(31 + gHOffset / 2, 222 + gVOffset / 2);
+	LineTo(31 + gHOffset / 2, 29 + gVOffset / 2);
+	LineTo(288 + gHOffset / 2, 29 + gVOffset / 2);
 
 	TextFont(0);
 	TextSize(12);
@@ -83,12 +83,12 @@ void UpdateWindow(short titleonly)
 
 	if ((multiview) || (partycondition[4]))
 	{
-		MoveTo(81, 24);
+		MoveTo(81 + gHOffset / 2, 24 + gVOffset / 2);
 		DrawString("\pSpace bar to toggle view.");
 	}
 	else
 	{
-		MoveTo(81, 24);
+		MoveTo(81 + gHOffset / 2, 24 + gVOffset / 2);
 		DrawString("\p       3D View Only.");
 	}
 
@@ -99,12 +99,12 @@ void UpdateWindow(short titleonly)
 
 	if ((multiview) || (partycondition[4]))
 	{
-		MoveTo(80, 23);
+		MoveTo(81 + gHOffset / 2, 24 + gVOffset / 2);
 		DrawString("\pSpace bar to toggle view.");
 	}
 	else
 	{
-		MoveTo(80, 23);
+		MoveTo(81 + gHOffset / 2, 24 + gVOffset / 2);
 		DrawString("\p       3D View Only.");
 	}
 
@@ -116,7 +116,7 @@ void UpdateWindow(short titleonly)
 	SetViewVariables();
 	Render();
 	SetRect(&source, 0, 0, 256, 192);
-	SetRect(&dest, 32, 30, 288, 222);
+	SetRect(&dest, 32 + gHOffset / 2, 30 + gVOffset / 2, 288 + gHOffset / 2, 222 + gVOffset / 2);
 
 	CopyBits((BitMap *)*gBackPix, &thePort->portBits, &source, &dest, srcCopy, 0L);
 

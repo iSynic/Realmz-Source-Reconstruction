@@ -239,7 +239,7 @@ void seg09_2396(short id)
 	if (id < 0) id = 0;
 	if (id > 6) id = 6;
 	picturehandle = GetPicture(350 + id);
-	SetRect(&tempRect, 0, 0, 320, 320);
+	SetRect(&tempRect, 0, 0, 320 + gHOffset, 320 + gVOffset);
 	GetGWorld(&savedPort33, &savedDevice33);
 	if (gw1) {
 		SetGWorld(gw1, 0L);
@@ -298,34 +298,34 @@ void showresults(short tar, short special, short from)
 	TextMode(1);
 	TextSize(21);
 	TextFont(font);
-	if (incombat) MoveTo(420, 440);
+	if (incombat) MoveTo(420 + gHOffset, 440 + gVOffset);
 	else {
 		/* Changed in 5.1.5: MoveTo(30, 425); GetCIcon/PlotCIcon for out-of-combat target */
-		MoveTo(30, 425);
-		icon.top = 340;
+		MoveTo(30, 425 + gVOffset);
+		icon.top = 340 + gVOffset;
 		icon.left = 24;
-		icon.bottom = 404;
+		icon.bottom = icon.top + 64;
 		icon.right = 88;
 		EraseRect(&icon);
 		if (tar < 6) {
-			icon.top = 356;
+			icon.top = 356 + gVOffset;
 			icon.left = 40;
-			icon.bottom = 388;
+			icon.bottom = icon.top + 32;
 			icon.right = 72;
 			iconhand = GetCIcon(c[tar].iconid);
 		} else {
 			iconhand = GetCIcon(monster[tar - 10].f62);
 			size = monster[tar - 10].size;
 			if ((size == 2) || (size == 0)) {
-				icon.top = 356;
-				icon.bottom = 388;
+				icon.top = 356 + gVOffset;
+				icon.bottom = icon.top + 32;
 			}
 			if ((size == 1) || (size == 0)) {
 				icon.left = 40;
 				icon.right = 72;
 			}
 			ForeColor(yellowColor);
-			MoveTo(30, 425);
+			MoveTo(30, 425 + gVOffset);
 		}
 		if (iconhand) {
 			PlotCIcon(&icon, iconhand);

@@ -1,10 +1,10 @@
-# Realmz Source Reconstruction (`7.1.2`)
+# Realmz Source Reconstruction (`8.0.7`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `7.1.2` (21 / 22)
-- **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1)
-- **Audio Dependency**: `libs/playerpro5/`
+- **Snapshot**: `8.0.7` (22 / 22)
+- **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1 + CODE 2 ANSI, 800x600)
+- **Audio Dependency**: None (Sound Manager SFX only)
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
 
@@ -33,6 +33,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v7.0.4` | 2000 | Myriad Myr* portability wrappers, stat cap raised to 30, and extended attacks/round. |
 | `v7.0.9` | 2000 | Divine Right 7.0.9 scenario-testing and developer engine extensions. |
 | `v7.1.2` | 2000 | Realmz Update Gems 1-7 support, 6000-entry journal, and final 640x480 release. |
+| `v8.0.7` | 2002 | Final Fantasoft Classic Mac 68k release (800x600 widescreen UI, 15x13 viewport, QuickInfo bar, 16-byte death queue, PlayerPRO removed). |
 
 ## License
 

@@ -167,12 +167,6 @@ void getpref(void)
 		BitSet(&serial, 8);
 		BitSet(&serial, 6);
 		appnum = serial;
-
-		getappname();
-		if ((gfp = fopen((char *)tempstr, "r+b")) != NULL) {
-			fwrite(&appnum, sizeof(appnum), 1, gfp);
-			fclose(gfp);
-		}
 	}
 
 	showserial = serial;

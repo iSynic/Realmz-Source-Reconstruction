@@ -24,7 +24,7 @@ short fileprep(short mode)
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gCurrent = savewindow;
-	MoveWindow(savewindow, GlobalLeft + 43, GlobalTop + 25, FALSE);
+	MoveWindow(savewindow, GlobalLeft + 40 + gHOffset / 2, GlobalTop + 20 + gVOffset / 2, FALSE);
 	ShowWindow(savewindow);
 	EraseRect(&thePort->portRect);
 	DrawDialog(savewindow);

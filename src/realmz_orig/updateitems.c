@@ -8,7 +8,10 @@ char top, bottom;
 	short t;
 
 	SetPort(itemswindow);
+	box3.left = 10;
+	box3.right = 284 + gHOffset;
 	TextSize(15);
+	TextFont(font);
 	ForeColor(blackColor);
 	characterl = c[charselectnew];
 	if (!curitemswindow) curitemswindow = gitems;
@@ -26,7 +29,7 @@ char top, bottom;
 			showcharge2(characterl.items[t + incr].charge, lg);
 		} else {
 			icon.left = 10;
-			icon.right = 283;
+			icon.right = 284 + gHOffset;
 			EraseRect(&icon);
 			icon.right = 42;
 		}

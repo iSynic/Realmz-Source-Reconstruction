@@ -18,9 +18,9 @@ void shareware(void)
 		BitClr(&regserial, 6L);
 		NumToString(regserial, tempstr);
 		if (BitTst(&regnum, 6L)) {
-			ParamText(tempstr, "\pUnregistered", versionstr, "\p");
+			ParamText(tempstr, "\pUnregistered", versionstr, "\pX");
 		} else {
-			ParamText(tempstr, (StringPtr)regname_buf, versionstr, "\p");
+			ParamText(tempstr, (StringPtr)regname_buf, versionstr, "\pX");
 		}
 
 		about_dlg = GetNewDialog(166, 0L, (WindowPtr)-1L);

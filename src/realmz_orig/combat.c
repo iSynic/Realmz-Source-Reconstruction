@@ -237,6 +237,20 @@ gotaoe:
 								while (++pass < 101) {
 									pick = Rand(10 + nummon) - 1;
 									if (range[pick] <= spellrange) {
+										/* Added in 8r1: line-of-sight check for monster ranged spells */
+										if (spellinfo[0] + spellinfo[1] > 0) {
+											short mx, my, tx, ty;
+											mx = monpos[monsterup][0];
+											my = monpos[monsterup][1];
+											if (pick < 10) {
+												tx = pos[(short)pick][0];
+												ty = pos[(short)pick][1];
+											} else {
+												tx = monpos[(short)pick - 10][0];
+												ty = monpos[(short)pick - 10][1];
+											}
+											if (!cansee(mx, my, tx, ty)) goto duppick;
+										}
 										for (t = 0; t < 7; t++) {
 											if (pick == target[t][0]) goto duppick;
 										}
@@ -439,69 +453,69 @@ endmonturn:
 								thePart = FindControl(gTheEvent.where, mainwin, &theControl);
 								if (PtInRect(gTheEvent.where, &combatbtnrect)) {
 									key = 0;
-									buttonrect.top = 333;
-									buttonrect.bottom = buttonrect.top + 50;
-									buttonrect.left = 526;
-									buttonrect.right = buttonrect.left + 33;
+									buttonrect.top = 367 + gVOffset;
+									buttonrect.bottom = buttonrect.top + 34;
+									buttonrect.left = 522 + gHOffset;
+									buttonrect.right = buttonrect.left + 34;
 									if (PtInRect(gTheEvent.where, &buttonrect)) theControl = castspellsbut;
 
-									buttonrect.top = 326;
+									buttonrect.top = 326 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 364;
+									buttonrect.left = 364 + gHOffset;
 									buttonrect.right = buttonrect.left + 49;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0567;
 
-									buttonrect.left = 470;
-									buttonrect.right = buttonrect.left + 50;
+									buttonrect.left = 470 + gHOffset;
+									buttonrect.right = buttonrect.left + 50 + gVOffset;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0366;
 
-									buttonrect.left = 417;
+									buttonrect.left = 417 + gHOffset;
 									buttonrect.right = buttonrect.left + 49;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0264;
 
-									buttonrect.top = 346;
+									buttonrect.top = 346 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 364;
+									buttonrect.left = 364 + gHOffset;
 									buttonrect.right = buttonrect.left + 102;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0f72;
 
-									buttonrect.top = 386;
+									buttonrect.top = 386 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 428;
+									buttonrect.left = 428 + gHOffset;
 									buttonrect.right = buttonrect.left + 38;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x2d6e;
 
-									buttonrect.top = 386;
+									buttonrect.top = 386 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 364;
+									buttonrect.left = 364 + gHOffset;
 									buttonrect.right = buttonrect.left + 60;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0b62;
 
-									buttonrect.left = 470;
+									buttonrect.left = 470 + gHOffset;
 									buttonrect.right = buttonrect.left + 50;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x2370;
 
-									buttonrect.top = 366;
+									buttonrect.top = 366 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0863;
 
-									buttonrect.left = 364;
+									buttonrect.left = 364 + gHOffset;
 									buttonrect.right = buttonrect.left + 54;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0e65;
 
-									SetRect(&buttonrect, 422, 366, 466, 384);
+									SetRect(&buttonrect, 422 + gHOffset, 366 + gVOffset, 466 + gHOffset, 384 + gVOffset);
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x2075;
 
 									/* Added in 3.3: Turn and Weapon buttons */
-									buttonrect.top = 346;
+									buttonrect.top = 346 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 522;
+									buttonrect.left = 522 + gHOffset;
 									buttonrect.right = buttonrect.left + 44;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x1174;
 
-									buttonrect.top = 326;
+									buttonrect.top = 326 + gVOffset;
 									buttonrect.bottom = buttonrect.top + 18;
-									buttonrect.left = 522;
+									buttonrect.left = 522 + gHOffset;
 									buttonrect.right = buttonrect.left + 44;
 									if (PtInRect(gTheEvent.where, &buttonrect)) key = 0x0d77;
 
@@ -562,36 +576,36 @@ gotkey:
 							theControl = btn_items;
 							break;
 						case 0x1174:
-							buttonrect.top = 346;
-							buttonrect.left = 522;
-							buttonrect.bottom = 364;
-							buttonrect.right = 566;
+							buttonrect.top = 346 + gVOffset;
+							buttonrect.left = 522 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 44;
 							downbutton(1);
 							theControl = btn_turn;
 							break;
 						case 0x0d77:
-							buttonrect.top = 326;
-							buttonrect.left = 522;
-							buttonrect.bottom = 344;
-							buttonrect.right = 566;
+							buttonrect.top = 326 + gVOffset;
+							buttonrect.left = 522 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 44;
 							downbutton(1);
 							theControl = btn_weapon;
 							break;
 						case 0x0567:
-							buttonrect.top = 326;
-							buttonrect.left = 364;
-							buttonrect.bottom = 344;
-							buttonrect.right = 413;
+							buttonrect.top = 326 + gVOffset;
+							buttonrect.left = 364 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 49;
 							sound(10121);
 							downbutton(1);
 							c[charup].pad1b = 1;
 							getup(0);
 							break;
 						case 0x0b62:
-							buttonrect.top = 386;
-							buttonrect.left = 364;
-							buttonrect.bottom = 404;
-							buttonrect.right = 424;
+							buttonrect.top = 386 + gVOffset;
+							buttonrect.left = 364 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 60;
 							downbutton(1);
 							if (!has_action) {
 								warn(84);
@@ -613,23 +627,23 @@ gotkey:
 							}
 							break;
 						case 0x0f72:
-							buttonrect.top = 346;
-							buttonrect.left = 364;
-							buttonrect.bottom = 364;
-							buttonrect.right = 466;
+							buttonrect.top = 346 + gVOffset;
+							buttonrect.left = 364 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 102;
 							downbutton(1);
 							showrange(0);
-							centerfield(5, 5);
+							centerfield(7, 6);
 							FlushEvents(everyEvent, 0);
 							upbutton(1);
 							goto backfromrange;
 						case 0x0264:
 							if (c[charup].pad3d == c[charup].movementmax) {
 								c[charup].pad3b_odd -= c[charup].attackbonus + c[charup].normattacks;
-								buttonrect.top = 326;
-								buttonrect.left = 417;
-								buttonrect.bottom = 344;
-								buttonrect.right = 466;
+								buttonrect.top = 326 + gVOffset;
+								buttonrect.left = 417 + gHOffset;
+								buttonrect.bottom = buttonrect.top + 18;
+								buttonrect.right = buttonrect.left + 49;
 								downbutton(1);
 								delaywho = q[lightthresh];
 								for (ttt = lightthresh; ttt < 110; ttt++) {
@@ -646,19 +660,19 @@ gotkey:
 							}
 							break;
 						case 0x2e6d:
-							buttonrect.top = 346;
-							buttonrect.left = 470;
-							buttonrect.bottom = 364;
-							buttonrect.right = 520;
+							buttonrect.top = 346 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							downbutton(1);
 							centerfield(point.h / 32, point.v / 32);
 							upbutton(1);
 							break;
 						case 0x2d6e:
-							buttonrect.top = 386;
-							buttonrect.left = 428;
-							buttonrect.bottom = 404;
-							buttonrect.right = 466;
+							buttonrect.top = 386 + gVOffset;
+							buttonrect.left = 428 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 38;
 							downbutton(1);
 							holdrect = buttonrect;
 							nexttarget(1);
@@ -666,39 +680,39 @@ gotkey:
 							upbutton(1);
 							break;
 						case 0x2370:
-							buttonrect.top = 386;
-							buttonrect.left = 470;
-							buttonrect.bottom = 404;
-							buttonrect.right = 520;
+							buttonrect.top = 386 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							downbutton(1);
 							nexttarget(-1);
-							buttonrect.top = 386;
-							buttonrect.left = 470;
-							buttonrect.bottom = 404;
-							buttonrect.right = 520;
+							buttonrect.top = 386 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							upbutton(1);
 							break;
 						case 0x0863:
-							buttonrect.top = 366;
-							buttonrect.left = 470;
-							buttonrect.bottom = 384;
-							buttonrect.right = 520;
+							buttonrect.top = 366 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							sound(147);
 							downbutton(1);
 							tarindex = lightthresh;
 							nexttarget(0);
-							buttonrect.top = 366;
-							buttonrect.left = 470;
-							buttonrect.bottom = 384;
-							buttonrect.right = 520;
+							buttonrect.top = 366 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							upbutton(1);
 							break;
 						case 0x0e65:
 							/* Changed in 3.3: 'e' = Escape / Flee combat */
-							buttonrect.top = 366;
-							buttonrect.left = 364;
-							buttonrect.bottom = 384;
-							buttonrect.right = 418;
+							buttonrect.top = 366 + gVOffset;
+							buttonrect.left = 364 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 54;
 							downbutton(1);
 							getrange(charup, 0, 0);
 							if (range[111] < 10) {
@@ -731,10 +745,10 @@ gotkey:
 							break;
 						case 0x2075:
 							/* Changed in 3.3: 'u' = Undo last move */
-							buttonrect.top = 366;
-							buttonrect.left = 422;
-							buttonrect.bottom = 384;
-							buttonrect.right = 466;
+							buttonrect.top = 366 + gVOffset;
+							buttonrect.left = 422 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 44;
 							downbutton(1);
 							if (!has_action) {
 								warn(82);
@@ -755,10 +769,10 @@ gotkey:
 							}
 							break;
 						case 0x0366:
-							buttonrect.top = 326;
-							buttonrect.left = 470;
-							buttonrect.bottom = 344;
-							buttonrect.right = 520;
+							buttonrect.top = 326 + gVOffset;
+							buttonrect.left = 470 + gHOffset;
+							buttonrect.bottom = buttonrect.top + 18;
+							buttonrect.right = buttonrect.left + 50;
 							downbutton(1);
 							c[charup].pad1b = 0;
 							c[charup].pad3d = 0;
@@ -779,19 +793,19 @@ gotkey:
 						}
 						if (!BitAnd(gTheEvent.modifiers, 0x0100)) {
 							SetPort(mainwin);
-							MoveTo(330, 315);
+							MoveTo(330 + gHOffset, 315 + gVOffset);
 							TextMode(1);
 							ForeColor(yellowColor);
-							box.left = 324;
-							box.right = 640;
-							box.top = 300;
-							box.bottom = 320;
+							box.left = 324 + gHOffset;
+							box.right = 640 + gHOffset;
+							box.top = 300 + gVOffset;
+							box.bottom = 320 + gVOffset;
 							EraseRect(&box);
-							MoveTo(330, 315);
+							MoveTo(330 + gHOffset, 315 + gVOffset);
 							GetIndString(tempstr, (castcaste + 1) * 1000 + castlevel, castnum + 1);
 							if (!powerlevel) {
 								DrawString("\pUndefined Spell");
-								MoveTo(330, 315);
+								MoveTo(330 + gHOffset, 315 + gVOffset);
 								sound(-143);
 							} else {
 								DrawString(tempstr);

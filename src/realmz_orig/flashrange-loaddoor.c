@@ -16,7 +16,7 @@ char who;
 	pict(156, infosmall);
 	TextSize(24);
 	ForeColor(yellowColor);
-	MoveTo(425, 440);
+	MoveTo(425 + gHOffset, 440 + gVOffset);
 	DrawString("\pRange = ");
 	ForeColor(whiteColor);
 	string(range_val);

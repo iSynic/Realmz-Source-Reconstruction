@@ -5,10 +5,13 @@
 void updatepictbox(mon, mode, flag)
 short mon, mode, flag;
 {
+	short hshift;
+
+	hshift = gHOffset - (short)((unsigned char)inpartyselect_8r1) * gHOffset;
 	if ((mon < 0) || (mon > charnum)) return;
 	icon.top = mon * 50;
-	icon.left = 320;
-	icon.right = 380;
+	icon.left = 320 + hshift;
+	icon.right = 380 + hshift;
 	icon.bottom = icon.top + 50;
 	if (!mode) {
 		pict(1, icon);

@@ -28,7 +28,7 @@ void combatupdate(short body)
 		stammax = monster[body - 10].staminamax;
 	}
 
-	box.top = 354;
+	box.top = 354 + gVOffset;
 	box.left = 167;
 	box.right = box.left + 35;
 	box.bottom = box.top + 15;
@@ -36,15 +36,15 @@ void combatupdate(short body)
 
 	if (temp < tempmax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
-	MoveTo(169, 366);
+	MoveTo(169, 366 + gVOffset);
 	string(temp);
 
-	box.top = 329;
+	box.top = 329 + gVOffset;
 	box.bottom = box.top + 15;
 	EraseRect(&box);
 	if (stam < stammax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
-	MoveTo(169, 341);
+	MoveTo(169, 341 + gVOffset);
 	string(stam);
 }
 
@@ -82,9 +82,48 @@ void combatupdate2(short body)
 	}
 
 	pict(166, info);
+	/* Added in 8r1: right-wing immunity/save indicator panel for 800x600 */
+	iconrect = info;
+	iconrect.left = iconrect.right;
+	iconrect.right += gHOffset;
+	pict(164, iconrect);
+	iconrect.top = 300;
+	iconrect.bottom = 320 + gVOffset;
+	iconrect.left = 320 + gHOffset;
+	iconrect.right = 800;
+	EraseRect(&iconrect);
+	if (body > 9)
+	{
+		itemRect.left = 335;
+		itemRect.right = itemRect.left + 9;
+		itemRect.top = 450;
+		itemRect.bottom = itemRect.top + 9;
+		for (t = 0; t < 6; t++)
+		{
+			if (monster[body - 10].immune[t])
+				pict(150, itemRect);
+			else
+				pict(146, itemRect);
+			itemRect.top += 17;
+			itemRect.bottom += 17;
+		}
+		itemRect.left = 422;
+		itemRect.right = itemRect.left + 9;
+		itemRect.top = 467;
+		itemRect.bottom = itemRect.top + 9;
+		for (t = 0; t < 5; t++)
+		{
+			if (monster[body - 10].save[t] < 0)
+				pict(150, itemRect);
+			else
+				pict(146, itemRect);
+			itemRect.top += 17;
+			itemRect.bottom += 17;
+		}
+	}
 	TextSize(15);
 
-	iconrect.top = 344;
+	iconrect.top = 344 + gVOffset;
 	iconrect.left = 23;
 	iconrect.right = iconrect.left + 32;
 	iconrect.bottom = iconrect.top + 32;
@@ -146,15 +185,15 @@ void combatupdate2(short body)
 	combatupdate(body);
 
 	ForeColor(yellowColor);
-	MoveTo(265, 341);
+	MoveTo(265, 341 + gVOffset);
 
 	if (body < 10)
 	{
 		string(c[body].ac);
-		MoveTo(169, 341);
+		MoveTo(169, 341 + gVOffset);
 		if (c[body].stamina < c[body].staminamax) ForeColor(whiteColor);
 		string(c[body].stamina);
-		MoveTo(173, 390);
+		MoveTo(173, 390 + gVOffset);
 		if (c[body].spellpoints < c[body].spellpointsmax) ForeColor(whiteColor);
 		else ForeColor(yellowColor);
 		string(c[body].spellpoints);
@@ -162,22 +201,22 @@ void combatupdate2(short body)
 	else
 	{
 		string(monster[body - 10].pad0_5[0]);
-		MoveTo(169, 341);
+		MoveTo(169, 341 + gVOffset);
 		if (monster[body - 10].stamina < monster[body - 10].staminamax) ForeColor(whiteColor);
 		string(monster[body - 10].stamina);
-		MoveTo(173, 390);
+		MoveTo(173, 390 + gVOffset);
 		if (monster[body - 10].spellpoints < monster[body - 10].spellpointsmax) ForeColor(whiteColor);
 		else ForeColor(yellowColor);
 		string(monster[body - 10].spellpoints);
 	}
 
 	ForeColor(yellowColor);
-	iconrect.top = 397;
+	iconrect.top = 397 + gVOffset;
 	iconrect.left = 7;
 	iconrect.right = iconrect.left + 32;
 	iconrect.bottom = iconrect.top + 32;
 
-	MoveTo(115, 408);
+	MoveTo(115, 408 + gVOffset);
 	TextSize(13);
 	iconhand = 0L;
 
@@ -222,7 +261,7 @@ void combatupdate2(short body)
 			PlotCIcon(&iconrect, iconhand);
 			DisposeCIcon(iconhand);
 		}
-		MoveTo(120, 428);
+		MoveTo(120, 428 + gVOffset);
 		CtoPstr(c[body].name);
 		DrawString((StringPtr)c[body].name);
 		PtoCstr((StringPtr)c[body].name);
@@ -248,11 +287,11 @@ void combatupdate2(short body)
 		}
 		strcpy(gotword, monster[body - 10].monname);
 		CtoPstr(gotword);
-		MoveTo(120, 428);
+		MoveTo(120, 428 + gVOffset);
 		DrawString((StringPtr)gotword);
 	}
 
-	MoveTo(73, 449);
+	MoveTo(73, 449 + gVOffset);
 	if (body < 10)
 	{
 		if (c[body].weaponsound != 38)
@@ -281,7 +320,7 @@ void combatupdate2(short body)
 			((body > 9) && (monster[body - 10].condition[t])))
 		{
 			GetIndString(tempstr, 133, t + 1);
-			MoveTo(120, 449);
+			MoveTo(120, 449 + gVOffset);
 			DrawString(tempstr);
 			return;
 		}

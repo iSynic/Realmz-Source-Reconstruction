@@ -33,7 +33,7 @@ void bodycount(void)
 	SetPort(bodyc);
 	BackPixPat(base);
 	ForeColor(yellowColor);
-	MoveWindow(bodyc, leftshift, downshift, 0);
+	MoveWindow(bodyc, leftshift + gHOffset / 2, downshift + gVOffset / 2, 0);
 	ShowWindow(bodyc);
 	EraseRect(&bodyc->portRect);
 	DrawDialog(bodyc);

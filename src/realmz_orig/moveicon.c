@@ -20,13 +20,14 @@ short moveicon(void)
 	store.left = 0;
 	store.right = 32;
 	TextMode(1);
+	TextFont(font);
 
 	if (gCurCtrl != charitemsvert) gCurCtrl = shopitemsvert;
 	curControlValue = GetCtlValue(gCurCtrl);
 	shopindex = gshopitem + curControlValue;
 	leftvalue = GetCtlValue(charitemsvert);
 
-	if (point.h <= 320) {
+	if (point.h <= 320 + gHOffset / 2) {
 		tempid = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].id;
 		charge1 = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].charge;
 		identified = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].ident;
@@ -40,7 +41,7 @@ short moveicon(void)
 			}
 		}
 	}
-	if (point.h > 320) {
+	if (point.h > 320 + gHOffset / 2) {
 		if (cr > -1) {
 			tempid = characterr.items[gshopitem + GetCtlValue(shopitemsvert) - 1].id;
 			identified = characterr.items[gshopitem + GetCtlValue(shopitemsvert) - 1].ident;
@@ -63,7 +64,7 @@ short moveicon(void)
 	item.pad1a[1] = abs(item.pad1a[1]);
 	charge2 = item.pad1a[2];
 
-	if (point.h > 320) {
+	if (point.h > 320 + gHOffset / 2) {
 		if (cr > -1)
 			item.pad1a[2] = characterr.items[gshopitem + GetCtlValue(shopitemsvert) - 1].charge;
 	} else {
@@ -71,14 +72,14 @@ short moveicon(void)
 	}
 
 	RGBForeColor(&cyancolor);
-	MoveTo(212, 427);
+	MoveTo(212 + gHOffset / 2, 427);
 	string(item.pad1a[0] + item.pad1a[2] * item.pad60[0]);
 
 	if (cr != -1) item.pad1a[1] = 0;
 
-	if ((point.h > 320) && (cr == -1)) {
+	if ((point.h > 320 + gHOffset / 2) && (cr == -1)) {
 		ForeColor(yellowColor);
-		MoveTo(109, 427);
+		MoveTo(109 + gHOffset / 2, 427);
 		itemcost(0);
 		string(item.pad1a[1]);
 	} else if (logloaded) {
@@ -88,7 +89,7 @@ short moveicon(void)
 		charge2 = item.pad1a[2] / charge2;
 		item.pad1a[1] = item.pad1a[1] * charge2;
 		if (cr == -1) {
-			MoveTo(159, 427);
+			MoveTo(159 + gHOffset / 2, 427);
 			RGBForeColor(&greencolor);
 			itemcost(1);
 			if (!identified) item.pad1a[1] /= 50;
@@ -100,12 +101,13 @@ short moveicon(void)
 
 	skip = 0;
 	iconstore.top = 395;
-	iconstore.left = 68;
-	iconstore.right = 100;
+	iconstore.left = 68 + gHOffset / 2;
+	iconstore.right = iconstore.left + 32;
 	iconstore.bottom = 427;
 
 	iconpict.top = 40 * gshopitem - 24;
 	iconpict.left = 390 - 380 * ischar;
+	if (!ischar) iconpict.left += gHOffset / 2;
 	iconpict.right = iconpict.left + 32;
 	iconpict.bottom = iconpict.top + 32;
 
@@ -123,7 +125,7 @@ short moveicon(void)
 	if (item.pad1a[3]) {
 		/* Changed in 4.1.2: item.pad1a[3] + 1 */
 		GetIndString(tempstr, getselection(item.itemid) + identified, item.pad1a[3] + 1);
-		if ((cr == -1) && (point.h > 320))
+		if ((cr == -1) && (point.h > 320 + gHOffset / 2))
 			GetIndString(tempstr, getselection(item.itemid) + identified, item.itemid - tempselection + 1);
 	}
 	DrawString(tempstr);
@@ -131,7 +133,7 @@ short moveicon(void)
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 
-	if (point.h <= 320) {
+	if (point.h <= 320 + gHOffset / 2) {
 		if (cr != -1) {
 			if (!canuseitem(-1, characterr.race, characterr.caste)) prob = 1;
 		}
@@ -141,10 +143,10 @@ short moveicon(void)
 
 	if (BitAnd(gTheEvent.modifiers, optionKey)) {
 		ShowCursor();
-		if ((point.h > 320) && (cr == -1)) {
+		if ((point.h > 320 + gHOffset / 2) && (cr == -1)) {
 			charselectnew = cl;
 			showiteminfo(item.itemid, identified, item.pad1a[2], 1);
-		} else if (point.h <= 320) {
+		} else if (point.h <= 320 + gHOffset / 2) {
 			charselectnew = cl;
 			temp = GetCtlValue(charitemsvert) + gshopitem - 1;
 			showiteminfo(item.itemid, identified, item.pad1a[2], characterl.items[temp].equip);
@@ -154,6 +156,7 @@ short moveicon(void)
 			showiteminfo(item.itemid, identified, item.pad1a[2], characterr.items[temp].equip);
 		}
 		openshop(1);
+		updateshopwings(-2, -2);
 		return 0;
 	}
 
@@ -169,7 +172,7 @@ short moveicon(void)
 	ploticon3(lookupicon(item.icon, identified), iconstore);
 	OffsetRect(&iconpict, GlobalLeft, GlobalTop);
 
-	if ((shop_inflation == 0) && (item.pad1a[2] > -1) && (cr == -1) && (point.h <= 320)) {
+	if ((shop_inflation == 0) && (item.pad1a[2] > -1) && (cr == -1) && (point.h <= 320 + gHOffset / 2)) {
 		ShowCursor();
 		warn(80);
 		RGBBackColor(&greycolor);
@@ -179,10 +182,10 @@ short moveicon(void)
 		return 0;
 	}
 
-	if (BitAnd(gTheEvent.modifiers, shiftKey) || shopdir) {
+	if (BitAnd(gTheEvent.modifiers, shiftKey)) {
 		GetMouse(&point);
 		FlushEvents(everyEvent, 0);
-		if (point.h <= 320) point.h = 500;
+		if (point.h <= 320 + gHOffset / 2) point.h = 500;
 		else point.h = 35;
 	} else {
 		CopyBits(&screenBits, *gbuff2, &iconpict, &store, 0, 0L);
@@ -223,18 +226,19 @@ short moveicon(void)
 	SetCCursor(sword);
 	ShowCursor();
 
-	if (((point.h <= 320) &&
+	if (((point.h <= 320 + gHOffset / 2) &&
 	    (((characterl.numitems == 30) && (!ischar)) ||
 	     (((unsigned short)(characterl.load + item.pad1a[0] + (item.pad60[0] * item.pad1a[2])) > characterl.loadmax) && (!ischar)))) ||
-	    (((point.h > 320) && (cr != -1)) &&
+	    (((point.h > 320 + gHOffset / 2) && (cr != -1)) &&
 	     ((characterr.numitems == 30) ||
 	      ((unsigned short)(characterr.load + item.pad1a[0] + (item.pad60[0] * item.pad1a[2])) > characterr.loadmax)))) {
 		ShowCursor();
 		warn(19);
+		updateshopwings(-2, -2);
 		return 0;
 	}
 
-	if ((point.h > 320) && ischar && (cr > -1)) {
+	if ((point.h > 320 + gHOffset / 2) && ischar && (cr > -1)) {
 		if (abs(item.type) == 13) {
 			for (t = 0; t < characterr.numitems; t++) {
 				if (twixt(characterr.items[t].id, 800, 802)) {
@@ -299,6 +303,7 @@ twoscrolls:
 				showcharge2(characterr.items[temp].charge, identified);
 			}
 			characterr.numitems++;
+			updateshopwings(-2, -2);
 			if (characterr.numitems > 9) SetCtlMax(shopitemsvert, characterr.numitems - 9);
 			shop_step = 21;
 			if (valu < max) skip = 0;
@@ -306,7 +311,7 @@ twoscrolls:
 		}
 	}
 
-	if ((point.h < 250) && (!ischar)) {
+	if ((point.h < 250 + gHOffset / 2) && (!ischar)) {
 		if (abs(item.type) == 13) {
 			for (t = 0; t < characterl.numitems; t++) {
 				if (twixt(characterl.items[t].id, 800, 802)) goto twoscrolls;
@@ -397,6 +402,7 @@ trymore:
 
 		if (!truejoin) characterl.items[temp].equip = 0;
 		if (!truejoin) characterl.numitems++;
+		updateshopwings(-2, -2);
 
 		if (cr == -1) {
 			tempshop = shopselection + gshopitem + GetCtlValue(shopitemsvert) - 1;
@@ -435,7 +441,7 @@ trymore:
 
 	if (empty) {
 		icon.top = gshopitem * 40 - 24;
-		icon.left = 390;
+		icon.left = 390 + gHOffset / 2;
 		icon.bottom = icon.top + 32;
 		icon.right = icon.left + 250;
 		EraseRect(&icon);
@@ -443,7 +449,7 @@ trymore:
 		ploticon2(2000);
 	}
 
-	if ((point.h < 250) && (!ischar) && (cr != -1)) {
+	if ((point.h < 250 + gHOffset / 2) && (!ischar) && (cr != -1)) {
 		characterl.load += item.pad1a[0] + item.pad60[0] * item.pad1a[2];
 		characterr.load -= item.pad1a[0] + item.pad60[0] * item.pad1a[2];
 		movecalc(-1);
@@ -456,6 +462,7 @@ trymore:
 		leftscroll = GetCtlValue(shopitemsvert);
 		if (max) SetCtlMax(shopitemsvert, max - 1);
 		characterr.numitems--;
+		updateshopwings(-2, -2);
 		skiptest = 1;
 		if (characterr.numitems - leftscroll > 9) displaytag = 2;
 		Display(0);
@@ -463,7 +470,7 @@ trymore:
 		skiptest = 0;
 	}
 
-	if ((point.h > 320) && ischar) {
+	if ((point.h > 320 + gHOffset / 2) && ischar) {
 		if (cr == -1) {
 			moneypool[0] += item.pad1a[1];
 			tempid = characterl.items[GetCtlValue(charitemsvert) + gshopitem - 1].id;
@@ -496,11 +503,13 @@ done_sell:
 		leftscroll = GetCtlValue(charitemsvert);
 		if (max) SetCtlMax(charitemsvert, max - 1);
 		characterl.numitems--;
+		updateshopwings(-2, -2);
 		if (doupdateshop) skip = 1;
 		if (characterl.numitems - leftscroll > 9) displaytag = 2;
 		Display(0);
 		displaytag = 0;
 	}
+	updateshopwings(-2, -2);
 
 	if (doupdateshop) {
 		gCurCtrl = shopitemsvert;

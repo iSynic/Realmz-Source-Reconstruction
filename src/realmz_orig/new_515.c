@@ -1610,7 +1610,7 @@ redraw_main:
 		SetPort(gGeneration);
 		TextFont(font);
 		BackPixPat(base);
-		MoveWindow(gGeneration, leftshift, downshift, FALSE);
+		MoveWindow(gGeneration, leftshift + gHOffset / 2, downshift + gVOffset / 2, FALSE);
 		ShowWindow(gGeneration);
 		EraseRect(&thePort->portRect);
 		DrawDialog(gGeneration);
@@ -1720,7 +1720,7 @@ redraw_main:
 				statsdlg = GetNewDialog(177, 0L, (WindowPtr)-1L);
 				SetPort(statsdlg);
 				BackPixPat(base);
-				MoveWindow(statsdlg, leftshift, downshift, FALSE);
+				MoveWindow(statsdlg, leftshift + gHOffset / 2, downshift + gVOffset / 2, FALSE);
 				ShowWindow(statsdlg);
 				EraseRect(&thePort->portRect);
 				ForeColor(yellowColor);
@@ -1814,7 +1814,7 @@ redraw_main:
 				load_race_caste_515(c[who].race, 0);
 				agedlg = GetNewDialog(191, 0L, (WindowPtr)-1L);
 				SetPort(agedlg);
-				MoveWindow(agedlg, leftshift, downshift, FALSE);
+				MoveWindow(agedlg, leftshift + gHOffset / 2, downshift + gVOffset / 2, FALSE);
 				ShowWindow(agedlg);
 				EraseRect(&thePort->portRect);
 				TextFace(bold);

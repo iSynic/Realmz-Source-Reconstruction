@@ -10,7 +10,7 @@ void cleargoldboxes(short mode)
 	BackPixPat(greypat);
 	r.top = 414;
 	r.bottom = r.top + 15;
-	r.left = 106;
+	r.left = 106 + gHOffset / 2;
 	r.right = r.left + 45;
 	if (mode)
 	{

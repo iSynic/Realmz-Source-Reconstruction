@@ -14,7 +14,7 @@ void show_splash(short ticks)
 	win = GetNewCWindow(132, 0L, (WindowPtr)-1L);
 	SizeWindow(win, screenWidth, screenHeight, FALSE);
 	dlg = GetNewDialog(175, 0L, (WindowPtr)-1L);
-	MoveWindow(dlg, GlobalLeft + 1, GlobalTop + 1, FALSE);
+	MoveWindow(dlg, GlobalLeft + 1 + gHOffset / 2, GlobalTop + 1 + gVOffset / 2, FALSE);
 	DrawDialog(dlg);
 	r.left = 0;
 	r.top = 0;

@@ -1,29 +1,8 @@
 /* Realmz 6.1.2 -- centerpict.c */
-/****************************** updatemusic (0xA00598A4, 244B) *******************************/
-/* Selects ambient music track based on boat, dungeon, and overland terrain type. */
+/****************************** updatemusic (8r1: 8B empty stub) *****************************/
+/* Removed in 8r1 (8.0.7): MADH music engine stripped; updatemusic() is a no-op stub */
 void updatemusic(void)
 {
-	if (inboat) {
-		music(-2, 9);
-		return;
-	}
-	if (indung && !incombat) {
-		music(-2, 2);
-		return;
-	}
-	if (!incombat) {
-		switch (land_type_515) {
-		case 0:  music(-2, 1);  break;
-		case 3:  music(-2, 4);  break;
-		case 4:  music(-2, 3);  break;
-		case 5:  music(-2, 12); break;
-		case 6:  music(-2, 15); break;
-		case 7:  music(-2, 16); break;
-		case 8:  music(-2, 17); break;
-		case 9:  music(-2, 13); break;
-		case 10: music(-2, 14); break;
-		}
-	}
 }
 
 /****************************** centerpict (0xA002FA80, 2218B) *******************************/
@@ -39,6 +18,10 @@ void centerpict(void)
 	Rect tile32, source, bitrect, copyrect;
 
 	SetRect(&tile32, 0, 0, 32, 32);
+	if (incombat204) {
+		centerfield(7, 6);
+		return;
+	}
 	updatemusic();
 	tile_flag_s = 0;
 	lookrect.left = 0;
@@ -63,29 +46,29 @@ void centerpict(void)
 		SetPort(look);
 	}
 
-	/********** recenter party viewport on (5,5) and clamp to [0..80] **********/
-	partyx += lookx - 5;
-	partyy += looky - 5;
-	lookx = 5;
-	looky = 5;
+	/********** recenter party viewport on (8,6) and clamp to [0..75] x [0..77] (8r1: 15x13) **********/
+	partyx += lookx - 8;
+	partyy += looky - 6;
+	lookx = 8;
+	looky = 6;
 
 	if (partyx < 0) {
 		lookx += partyx;
 		partyx = 0;
-	} else if (partyx > 80) {
-		lookx += partyx - 80;
-		partyx = 80;
+	} else if (partyx > 75) {
+		lookx += partyx - 75;
+		partyx = 75;
 	}
 	if (partyy < 0) {
 		looky += partyy;
 		partyy = 0;
-	} else if (partyy > 80) {
-		looky += partyy - 80;
-		partyy = 80;
+	} else if (partyy > 77) {
+		looky += partyy - 77;
+		partyy = 77;
 	}
-	if (looky > 9) looky = 9;
+	if (looky > 13) looky = 12;
 	else if (looky < 0) looky = 0;
-	if (lookx > 9) lookx = 9;
+	if (lookx > 15) lookx = 14;
 	else if (lookx < 0) lookx = 0;
 
 	/* Added in 3.3: update fog-of-war visibility around party */
@@ -95,15 +78,15 @@ void centerpict(void)
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 
-	/********** render 10x10 overland tile grid into offscreen gbuff1 **********/
+	/********** render 15x13 overland tile grid into offscreen gbuff1 **********/
 	icon.top = -32;
 	icon.bottom = 0;
-	for (tt = partyy; tt < partyy + 10; tt++) {
+	for (tt = partyy; tt < partyy + 13; tt++) {
 		icon.top += 32;
 		icon.bottom += 32;
 		icon.left = -32;
 		icon.right = 0;
-		for (t = partyx; t < partyx + 10; t++) {
+		for (t = partyx; t < partyx + 15; t++) {
 			icon.left += 32;
 			icon.right += 32;
 			/* Changed in 5.1.5: fog-of-war unexplored tile gated by fog_flag_515, icon 252 */

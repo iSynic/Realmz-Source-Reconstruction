@@ -699,6 +699,11 @@ extern short checklayout(); /* checkkeypad.c */
 extern short question3(); /* question.c */
 extern void fixup_char_read_612(); /* files.c */
 extern void fixup_char_write_612(); /* files.c */
+/* Realmz 8r1 (8.0.7) new functions (K&R empty-paren declarations for THINK C compatibility) */
+extern short quickinfo(); /* new_8r1.c */
+extern short stringnozero(); /* new_8r1.c */
+extern short stringnozeronoplus(); /* new_8r1.c */
+extern short updateshopwings(); /* new_8r1.c */
 #define Caste chooseclass
 
 

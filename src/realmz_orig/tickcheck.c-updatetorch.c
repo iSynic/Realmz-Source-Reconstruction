@@ -20,16 +20,16 @@ void tickcheck(void)
 		oldflametick = TickCount();
 		if (partycondition[0]) {
 			/* Changed in 3.3: top = 367 - cond/4 clamped to 331, height = 30 */
-			icon.top = 367 - partycondition[0] / 4;
-			if (icon.top < 331)
-				icon.top = 331;
-			icon.left = 526;
+			icon.top = 367 + gVOffset - partycondition[0] / 4;
+			if (icon.top < 331 + gVOffset)
+				icon.top = 331 + gVOffset;
+			icon.left = 526 + gHOffset;
 			icon.right = icon.left + 16;
 			icon.bottom = icon.top + 30;
 			ploticon3(146 + flamestage, icon);
 		}
-		icon.top = 330;
-		icon.left = 328;
+		icon.top = 330 + gVOffset;
+		icon.left = 328 + gHOffset;
 		for (t = 1; t < 9; t++) {
 			OffsetRect(&icon, 39, 0);
 			if (t == 5) OffsetRect(&icon, -156, 40);
@@ -48,7 +48,7 @@ void updatetorch(void)
 	char stop = 0;
 
 	RGBBackColor(&greycolor);
-	mainrect.left = 530;
+	mainrect.left = 530 + gHOffset;
 	mainrect.right = mainrect.left + 8;
 
 	buttonrect = (**torch).contrlRect;
@@ -60,14 +60,14 @@ void updatetorch(void)
 		stop = 2;
 		mainrect.left -= 6;
 		mainrect.right += 7;
-		mainrect.top = 331;
+		mainrect.top = 331 + gVOffset;
 		mainrect.bottom = mainrect.top + 70;
 		EraseRect(&mainrect);
 	}
 
-	mainrect.left = 530;
+	mainrect.left = 530 + gHOffset;
 	mainrect.right = mainrect.left + 8;
-	mainrect.top = 391;
+	mainrect.top = 391 + gVOffset;
 
 	if (stop) {
 		for (t = 0; t < stop; t++) {
@@ -78,7 +78,7 @@ void updatetorch(void)
 	} else {
 		mainrect.left -= 6;
 		mainrect.right += 7;
-		mainrect.top = 331;
+		mainrect.top = 331 + gVOffset;
 		mainrect.bottom = mainrect.top + 70;
 		EraseRect(&mainrect);
 	}

@@ -18,7 +18,6 @@ void movie(short textid, short patid, short align)
 
 	r = box;
 	GetGWorld(&savedPort33, &savedDevice33);
-	SetRect(&box, 0, 0, 320, 320);
 
 	win = GetNewCWindow(133, 0L, (WindowPtr)-1L);
 	SetPort(win);

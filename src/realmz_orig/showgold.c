@@ -11,7 +11,7 @@ void showgold(void)
 	TextFace(0);
 	BackPixPat(greypat);
 	RGBForeColor(&shopcolor);
-	r.left = 460;
+	r.left = 460 + gHOffset / 2;
 	r.right = r.left + 45;
 	if (moneypool[0] < 1) moneypool[0] = 0;
 	if (moneypool[1] < 1) moneypool[1] = 0;
@@ -19,12 +19,12 @@ void showgold(void)
 	r.top = 395;
 	r.bottom = r.top + 15;
 	EraseRect(&r);
-	MoveTo(462, 405);
+	MoveTo(462 + gHOffset / 2, 405);
 	string(characterl.money[0]);
 	r.top = 414;
 	r.bottom = r.top + 15;
 	EraseRect(&r);
-	MoveTo(462, 426);
+	MoveTo(462 + gHOffset / 2, 426);
 	NumToString(moneypool[0], tempstr);
 	DrawString(tempstr);
 	BackPixPat(whitepat);

@@ -22,7 +22,8 @@ short saveback(void)
 	if (!look) return 0;
 	r = backrect;
 	r.right += 320;
-	r.left += 320;
+	r.left += 320 + gHOffset;
+	r.right = 800;
 	back_saved = 1;
 	SetPort(mainwin);
 	ForeColor(blackColor);
@@ -46,7 +47,8 @@ short restoreback(void)
 	}
 	r = backrect;
 	r.right += 320;
-	r.left += 320;
+	r.left += 320 + gHOffset;
+	r.right = 800;
 	SetPort(mainwin);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
@@ -325,7 +327,7 @@ void GWorldInit(void)
 
 	GetGWorld(&savedPort33, &savedDevice33);
 
-	SetRect(&itemRect, 0, 0, 320, 320);
+	SetRect(&itemRect, 0, 0, 320 + gHOffset, 320 + gVOffset);
 	if (NewGWorld(&gw1, 1, &itemRect, 0L, 0L, 0L) != 0) scratch(2);
 	LockPixels(GetGWorldPixMap(gw1));
 	SetGWorld(gw1, 0L);

@@ -8,7 +8,7 @@ char err;
 	SetPort(mainwin);
 	TextSize(18);
 	TextMode(1);
-	MoveTo(420, 440);
+	MoveTo(420 + gHOffset, 440 + gVOffset);
 	ForeColor(yellowColor);
 	pict(156, errrect);
 	switch (err) {

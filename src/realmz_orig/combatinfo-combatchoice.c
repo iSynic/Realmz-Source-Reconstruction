@@ -119,7 +119,7 @@ C[charup].pad3b_odd=0; return;
 forceturn:
 if((undead33)&&(turnundead_avail)&&(!C[charup].traiter)&&(!C[charup].hasturned)&&(C[charup].spec[13]>0))
 {
-B.top=366; B.bottom=404; B.left=522; B.right=555;
+B.top=366+gVOffset; B.bottom=B.top+38; B.left=522+gHOffset; B.right=B.left+33;
 downbutton(TRUE); C[charup].hasturned=TRUE;
 temptemp=C[charup].spec[13];
 flashmessage("Attempting to turn any undead or nether spawn.",30,100,120,659);
@@ -171,7 +171,7 @@ C[charup].toggle=1;
 if((G==combatitem)&&(lastshown==Q[lightthresh]))
 {
 FlushEvents(everyEvent,0);
-B.top=346; B.bottom=364; B.left=522; B.right=566;
+B.top=346+gVOffset; B.bottom=B.top+18; B.left=522+gHOffset; B.right=B.left+44;
 downbutton(TRUE);
 if(!C[charup].toggle) loaditem_515(C[charup].armor[2]);
 else if(C[charup].armor[10])
@@ -282,7 +282,7 @@ if(!quickcast_flag) { scribing33=1; castspell(); FlushEvents(everyEvent,0); }
 else { inspell33=1; quickcast_flag=0; in(); }
 wand:
 spellrange=abs(SP[0]+powerlevel*SP[1]);
-if(!skipload) { updatemain(TRUE,-1); updatecharshort(charup); combatupdate2(charup); updatecontrols(); }
+if(!skipload) { updatemain(TRUE,-1); updatecharshort(charup); combatupdate2(charup); updatecontrols(); centerpict(); }
 if(castnum<0) return;
 if(SP[25]==58)
 {
@@ -317,6 +317,7 @@ fseek(pickfile,(long)summonid*sizeof(MP),SEEK_SET);
 } while((!fread(&MP,sizeof(MP),1,pickfile))||(!MP.m.attacks[5][3])||
 ((unsigned char)MP.m.pad0_0<sumsizelow)||((unsigned char)MP.m.pad0_0>sumsize)||((unsigned char)MP.m.pad0_0==0)||(MP.m.attacks[5][3]!=1));
 fclose(pickfile);
+summon_monid_8r1=summonid;
 SP[24]=MP.m.size+1;
 }
 if(SP[23]<1) numoftar=powerlevel;
@@ -366,8 +367,10 @@ while(gQuit33==FALSE)
 {
 SetPort(mainwin); GetMouse(&point);
 spellx=point.h/32; spelly=point.v/32;
-if(spellx>9) spellx=9;
-if(spelly>9) spelly=9;
+if(spellx>14) spellx=14;
+if(spelly>12) spelly=12;
+if(spellx<0) spellx=0;
+if(spelly<0) spelly=0;
 getnewtarget:
 updatespell(0);
 backfromrange:
@@ -401,7 +404,7 @@ break;
 case mouseDown:
 if(gTheEvent.modifiers==256)
 {
-B.top=366; B.bottom=B.top+18; B.left=364; B.right=B.left+102;
+B.top=366+gVOffset; B.bottom=B.top+18; B.left=364+gHOffset; B.right=B.left+102;
 downbutton(TRUE);
 if(inspell33) drawspell();
 combatinfo(charup);
@@ -414,21 +417,21 @@ if(PtInRect(point,&backrect)) { centerfield(point.h/32,point.v/32); drawspell();
 else if(PtInRect(point,&buttons))
 {
 key=0;
-B.top=395; B.bottom=B.top+10; B.left=568; B.right=B.left+31;
+B.top=395+gVOffset; B.bottom=B.top+10; B.left=568+gHOffset; B.right=B.left+31;
 if(PtInRect(point,&B)) key=0x4e2d;
-B.left=603; B.right=B.left+31;
+B.left=603+gHOffset; B.right=B.left+31;
 if(PtInRect(point,&B)) key=0x452b;
-B.top=327; B.bottom=B.top+18; B.left=417; B.right=B.left+49;
+B.top=327+gVOffset; B.bottom=B.top+18; B.left=417+gHOffset; B.right=B.left+49;
 if(PtInRect(point,&B)) key=0x0061;
 oldspellx=oldspelly=spellx=spelly=5;
-B.top=369; B.bottom=B.top+18; B.left=364; B.right=B.left+49;
+B.top=369+gVOffset; B.bottom=B.top+18; B.left=364+gHOffset; B.right=B.left+49;
 if(PtInRect(point,&B)) key=0x2d6e;
 oldspellx=oldspelly=spellx=spelly=5;
-B.left=417; B.right=B.left+49;
+B.left=417+gHOffset; B.right=B.left+49;
 if(PtInRect(point,&B)) key=0x2370;
-B.left=471; B.right=B.left+49;
+B.left=471+gHOffset; B.right=B.left+49;
 if(PtInRect(point,&B)) key=0x0863;
-B.top=327; B.bottom=B.top+39;
+B.top=327+gVOffset; B.bottom=B.top+39;
 if(PtInRect(point,&B)) key=0x3120;
 if(key) { centerfield(spellx,spelly); drawspell(); goto gotkey; }
 else sound(142);
@@ -498,17 +501,17 @@ key=gTheEvent.message;
 gotkey:
 switch(key)
 {
-/* Added in 3.3: arrow/keypad map panning during spell targeting */
-case 0x5b38: case 0x7e1e: pan_before(); centerfield(5,4); drawspell(); break;
-case 0x5432: case 0x7d1f: pan_before(); centerfield(5,6); drawspell(); break;
-case 0x5634: case 0x7b1c: pan_before(); centerfield(4,5); drawspell(); break;
-case 0x5836: case 0x7c1d: pan_before(); centerfield(6,5); drawspell(); break;
-case 0x5937: pan_before(); centerfield(4,4); drawspell(); break;
-case 0x5c39: pan_before(); centerfield(6,4); drawspell(); break;
-case 0x5331: pan_before(); centerfield(4,6); drawspell(); break;
-case 0x5533: pan_before(); centerfield(6,6); drawspell(); break;
+/* Added in 3.3 / updated in 8r1: arrow/keypad map panning during spell targeting (center 7,6) */
+case 0x5b38: case 0x7e1e: pan_before(); centerfield(7,5); drawspell(); break;
+case 0x5432: case 0x7d1f: pan_before(); centerfield(7,7); drawspell(); break;
+case 0x5634: case 0x7b1c: pan_before(); centerfield(6,6); drawspell(); break;
+case 0x5836: case 0x7c1d: pan_before(); centerfield(8,6); drawspell(); break;
+case 0x5937: pan_before(); centerfield(6,5); drawspell(); break;
+case 0x5c39: pan_before(); centerfield(8,5); drawspell(); break;
+case 0x5331: pan_before(); centerfield(6,7); drawspell(); break;
+case 0x5533: pan_before(); centerfield(8,7); drawspell(); break;
 case 0x4e2d: case 0x1b2d:
-B.top=395; B.bottom=B.top+10; B.left=568; B.right=B.left+31;
+B.top=395+gVOffset; B.bottom=B.top+10; B.left=568+gHOffset; B.right=B.left+31;
 if((!usescroll)&&(powerlevel>1)&&(numoftar>targetnum))
 {
 downbutton(TRUE); sound(-130); drawspell();
@@ -523,7 +526,7 @@ combatupdate2(charup); showspellinfo(); updatespell(TRUE); drawspell();
 else sound(142);
 break;
 case 0x452b: case 0x183d:
-B.top=395; B.bottom=B.top+10; B.left=603; B.right=B.left+31;
+B.top=395+gVOffset; B.bottom=B.top+10; B.left=603+gHOffset; B.right=B.left+31;
 if((!usescroll)&&(powerlevel<7)&&(last_cast_flag_515==1)&&(C[charup].spellpoints>=SP[10]))
 {
 downbutton(TRUE); sound(-130); drawspell(); delay(5);
@@ -537,7 +540,7 @@ combatupdate2(charup); showspellinfo(); updatespell(TRUE); drawspell();
 else sound(142);
 break;
 case 0x0061:
-B.top=327; B.bottom=B.top+18; B.left=417; B.right=B.left+49;
+B.top=327+gVOffset; B.bottom=B.top+18; B.left=417+gHOffset; B.right=B.left+49;
 downbutton(TRUE); drawspell();
 inspell33=infocombat=FALSE; gQuit33=TRUE; SetCCursor(sword);
 C[charup].pad3d-=3;
@@ -548,14 +551,14 @@ if(!usescroll && last_cast_flag_515==1) C[charup].spellpoints+=(short)(0.66*(SP[
 last_cast_flag_515=0; usescroll=FALSE; combatupdate2(charup); updatecharshort2(charup,FALSE);
 updatecontrols(); centerstage(0); return;
 case 0x0f72:
-B.top=346; B.bottom=B.top+18; B.left=364; B.right=B.left+102;
-downbutton(TRUE); drawspell(); showrange(0); centerfield(5,5); drawspell(); upbutton(TRUE);
+B.top=346+gVOffset; B.bottom=B.top+18; B.left=364+gHOffset; B.right=B.left+102;
+downbutton(TRUE); drawspell(); showrange(0); centerfield(7,6); drawspell(); upbutton(TRUE);
 goto backfromrange;
 case 0x2d6e:
-B.top=369; B.bottom=B.top+18; B.left=364; B.right=B.left+49;
+B.top=369+gVOffset; B.bottom=B.top+18; B.left=364+gHOffset; B.right=B.left+49;
 downbutton(TRUE); TR=B; centerstage(1); drawspell(); B=TR; upbutton(TRUE); break;
 case 0x2370:
-B.top=369; B.bottom=B.top+18; B.left=417; B.right=B.left+49;
+B.top=369+gVOffset; B.bottom=B.top+18; B.left=417+gHOffset; B.right=B.left+49;
 downbutton(TRUE); TR=B; centerstage(-1); drawspell(); B=TR; upbutton(TRUE); break;
 case 0x240d:
 if(SP[6])
@@ -573,14 +576,14 @@ RGBBackColor(&greycolor); drawspell();
 }
 break;
 case 0x0863:
-B.top=369; B.bottom=B.top+18; B.left=471; B.right=B.left+49;
+B.top=369+gVOffset; B.bottom=B.top+18; B.left=471+gHOffset; B.right=B.left+49;
 downbutton(TRUE); infocombat=TRUE; TR=B;
 centercharupspell:
 sound(147); aimindex=lightthresh; centerfield(pos[charup][0],pos[charup][1]);
 drawspell(); combatupdate2(charup); B=TR; upbutton(TRUE); break;
 case 0x3120: case 0x4c03:
 launch:
-B.top=327; B.bottom=B.top+39; B.left=471; B.right=B.left+49;
+B.top=327+gVOffset; B.bottom=B.top+39; B.left=471+gHOffset; B.right=B.left+49;
 downbutton(TRUE);
 if(!targetnum) { combaterrors(1); goto pass; }
 if((SP[23]>1)&&(!checkrange(charup,spellx,spelly))) { combaterrors(2); goto pass; }
@@ -592,7 +595,7 @@ if(C[charup].pad3b_odd>1) { combatupdate2(charup); updatecontrols(); }
 if(C[charup].stamina<1) { C[charup].pad3b_odd=0; return; }
 return;
 case 0x1174:
-B.top=327; B.bottom=B.top+18; B.left=364; B.right=B.left+49;
+B.top=327+gVOffset; B.bottom=B.top+18; B.left=364+gHOffset; B.right=B.left+49;
 downbutton(TRUE);
 if(checkrange(charup,spellx,spelly))
 {
@@ -690,7 +693,7 @@ if(inspell33) drawspell();
 if((G==charmainbut)&&(abs(point.v/50)<=charnum))
 {
 SetPort(mainwin); charselectnew=point.v/50;
-B.top=charselectnew*50; B.bottom=B.top+50; B.left=330; B.right=B.left+50;
+B.top=charselectnew*50; B.bottom=B.top+50; B.left=330+gHOffset; B.right=B.left+50;
 ploticon3(129,B);
 if(charselectnew==charselectold)
 {
@@ -853,7 +856,7 @@ temp=C[charup].pad2_10; C[charup].pad2_10=M[hit-10].m.underneath[1][1]; M[hit-10
 field[pos[charup][0]+fieldx][pos[charup][1]+fieldy]=charup;
 field[MN[hit-10][0]+fieldx][MN[hit-10][1]+fieldy]=hit;
 }
-sound(654); deltax=deltay=0; centerfield(5,5); C[charup].pad3d-=5; combatupdate2(charup); return;
+sound(654); deltax=deltay=0; centerfield(7,6); C[charup].pad3d-=5; combatupdate2(charup); return;
 }
 else
 {
@@ -886,7 +889,7 @@ if(C[charup].stamina<1) { C[charup].pad3d=C[charup].pad3b_odd=0; return; }
 }
 else { if(checkforenemy(2)) { getup(FALSE); return; } }
 combatupdate(charup);
-if((pos[charup][0]<2)||(pos[charup][0]>7)||(pos[charup][1]<2)||(pos[charup][1]>7))
+if((pos[charup][0]<2)||(pos[charup][0]>12)||(pos[charup][1]<2)||(pos[charup][1]>10))
 centerfield(pos[charup][0],pos[charup][1]);
 if((C[charup].pad3d-cost<0)||((deltax==0)&&(deltay==0)))
 {

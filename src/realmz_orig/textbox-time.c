@@ -55,7 +55,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	EraseRect(&userect);
 	if (!different) userect.bottom = 333;
 	TEDelete(messagetext);
-	if (!different) userect.bottom = 448;
+	if (!different) userect.bottom = 448 + gVOffset;
 	TEUpdate(&userect, messagetext);
 	TEDispose(messagetext);
 
@@ -251,10 +251,10 @@ ctd3_done:
 	SetPort(mainwin);
 	/* Changed in 3.3: BackPixPat and EraseRect before drawing clock/day */
 	BackPixPat(grey_ppat);
-	itemRect.top = 375;
-	itemRect.bottom = 389;
-	itemRect.left = 560;
-	itemRect.right = 630;
+	itemRect.top = 375 + gVOffset;
+	itemRect.bottom = itemRect.top + 14;
+	itemRect.left = 560 + gHOffset;
+	itemRect.right = itemRect.left + 70;
 	EraseRect(&itemRect);
 	TextMode(1);
 	TextFont(textfont204);
@@ -262,17 +262,17 @@ ctd3_done:
 	TextFace(bold);
 	RGBBackColor(&greycolor);
 	ForeColor(yellowColor);
-	MoveTo(561, 386);
+	MoveTo(561 + gHOffset, 386 + gVOffset);
 	strftime(s, 20, "%I:%M %p", tmptr);
 	CtoPstr(s);
 	DrawString((StringPtr)s);
 
-	itemRect.top = 390;
-	itemRect.bottom = 404;
-	itemRect.left = 585;
-	itemRect.right = 623;
+	itemRect.top = 390 + gVOffset;
+	itemRect.bottom = itemRect.top + 14;
+	itemRect.left = 585 + gHOffset;
+	itemRect.right = itemRect.left + 38;
 	EraseRect(&itemRect);
-	MoveTo(585, 401);
+	MoveTo(585 + gHOffset, 401 + gVOffset);
 	string(tmptr->tm_yday);
 
 	SetPort(oldport);

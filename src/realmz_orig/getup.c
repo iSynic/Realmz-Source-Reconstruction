@@ -227,7 +227,7 @@ getnew:
 		if (c[charup].condition[23]) c[charup].pad3b_odd += 4;
 
 		if (!inwindow(charup)) centerfield(pos[charup][0], pos[charup][1]);
-		else centerfield(5, 5);
+		else centerfield(7, 6);
 		if (!c[charup].condition[25]) sound(138);
 	} else {
 		monsterturn204 = 1;
@@ -272,7 +272,7 @@ getnew:
 
 		combatupdate2(q[up]);
 		if (!inwindow(q[up])) centerfield(monpos[monsterup][0], monpos[monsterup][1]);
-		else centerfield(5, 5);
+		else centerfield(7, 6);
 
 		top = monster[monsterup].stamina;
 		bottom = monster[monsterup].stamina;

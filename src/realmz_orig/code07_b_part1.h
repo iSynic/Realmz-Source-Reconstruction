@@ -4,7 +4,10 @@
 
 			case 1:
 				if (mode == -1) {
-					SetRect(&itemRect, 0, 321, 308, 460);
+					itemRect.left = 0;
+					itemRect.right = 308 + gHOffset;
+					itemRect.bottom = 460 + gVOffset;
+					itemRect.top = 321 + gVOffset;
 					SetPort(mainwin);
 					pict(203, itemRect);
 				}
@@ -461,11 +464,14 @@ do_teleport:
 				EraseRect(&backrect);
 				BackColor(blackColor);
 				itemRect.right = (**pic_handle).picFrame.right;
-				itemRect.left = (320 - itemRect.right) / 2;
 				itemRect.bottom = (**pic_handle).picFrame.bottom;
-				itemRect.top = (320 - itemRect.bottom) / 2;
-				itemRect.right += itemRect.left;
-				itemRect.bottom += itemRect.top;
+				if (itemRect.bottom < 320 + gVOffset || itemRect.right < 320 + gHOffset) {
+					itemRect.left = (320 + gHOffset - itemRect.right) / 2;
+					itemRect.top = (320 + gVOffset - itemRect.bottom) / 2;
+					itemRect.right += itemRect.left;
+					itemRect.bottom += itemRect.top;
+				}
+				EraseRect(&box);
 				DrawPicture(pic_handle, &itemRect);
 				break;
 

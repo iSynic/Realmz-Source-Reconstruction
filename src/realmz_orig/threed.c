@@ -22,7 +22,7 @@ void updatewalls(long x, long y)
 			seg17_221();
 			seg17_222();
 			SetRect(&srcr, 0, 0, 256, 192);
-			SetRect(&dstr, 32, 30, 288, 222);
+			SetRect(&dstr, 32 + gHOffset / 2, 30 + gVOffset / 2, 288 + gHOffset / 2, 222 + gVOffset / 2);
 			CopyBits(*gbuff3d, &thePort->portBits, &srcr, &dstr, 0, 0L);
 			seg17_219();
 		} else {
@@ -206,22 +206,23 @@ move:
 				point = gTheEvent.where;
 				GlobalToLocal(&point);
 				if (PtInRect(point, &backrect)) {
-					/* Changed in 3.3: mouse click movement in 3D/2D view */
+					/* Changed in 8r1: 3D click rects from threed_*_8r1 and 800x600 2D diagonals */
 					if (use3d == 1) {
-						SetRect(&itemRect, 80, 0, 240, 160);
+						curs_id = 128;
+						itemRect = threed_up_8r1;
 						if (PtInRect(point, &itemRect)) curs_id = 165;
-						SetRect(&itemRect, 80, 160, 240, 320);
+						itemRect = threed_down_8r1;
 						if (PtInRect(point, &itemRect)) curs_id = 166;
-						SetRect(&itemRect, 0, 0, 80, 320);
+						itemRect = threed_left_8r1;
 						if (PtInRect(point, &itemRect)) curs_id = 167;
-						SetRect(&itemRect, 240, 0, 320, 320);
+						itemRect = threed_right_8r1;
 						if (PtInRect(point, &itemRect)) curs_id = 168;
 					} else {
 						curs_id = 142;
-						if ((point.v <= point.h) && (point.h <= 320 - point.v)) curs_id = 139;
-						if ((point.h <= point.v) && (point.v <= 320 - point.h)) curs_id = 141;
-						if ((320 - point.h <= point.v) && (point.h <= point.v)) curs_id = 145;
-						if ((320 - point.v <= point.h) && (point.v <= point.h)) curs_id = 143;
+						if ((point.v <= point.h) && (point.h <= 320 + gHOffset / 2 - point.v)) curs_id = 139;
+						if ((point.h <= point.v) && (point.v <= 320 + gHOffset / 2 - point.h)) curs_id = 141;
+						if ((320 + gVOffset / 2 - point.h <= point.v) && (point.h <= point.v)) curs_id = 145;
+						if ((320 + gVOffset / 2 - point.v <= point.h) && (point.v <= point.h)) curs_id = 143;
 					}
 					if (old_curs != curs_id) {
 						dir_cursor = GetCCursor(curs_id);

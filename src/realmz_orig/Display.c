@@ -12,6 +12,7 @@ void Display(short mode)
 	playmusic(-2, 8);
 	SetPort(gshop);
 	updateshop();
+	updateshopwings(cl, cr);
 
 	if (gCurCtrl != charitemsvert) gCurCtrl = shopitemsvert;
 	curControlValue = GetCtlValue(gCurCtrl);

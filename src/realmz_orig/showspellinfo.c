@@ -61,7 +61,7 @@ void showspellinfo(void)
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	TextSize(14);
-	MoveTo(369, 402);
+	MoveTo(369 + gHOffset, 402 + gVOffset);
 
 	itemused = 0;
 	GetIndString(tempstr, 1000 * (castcaste + 1) + castlevel, castnum + 1);
@@ -69,7 +69,7 @@ void showspellinfo(void)
 	TextMode(1);
 	TextSize(16);
 	ForeColor(redColor);
-	MoveTo(548, 385);
+	MoveTo(548 + gHOffset, 385 + gVOffset);
 	string(powerlevel);
 }
 

@@ -24,7 +24,7 @@ short yesno(short id)
 	ForeColor(yellowColor);
 	GetIndString(tempstr, 135, id);
 	ParamText(tempstr, "\p", "\p", "\p");
-	MoveWindow(dlg, GlobalLeft + 384, GlobalTop + 182, FALSE);
+	MoveWindow(dlg, GlobalLeft + 384 + gHOffset, GlobalTop + 182 + gVOffset, FALSE);
 	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
 	FlushEvents(everyEvent, 0);
@@ -99,7 +99,7 @@ short choice2(short id1, short id2)
 	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
-	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);
+	MoveWindow(dlg, GlobalLeft + 322 + gHOffset, GlobalTop + 301 + gVOffset, FALSE);
 	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
 	if (id1) {
@@ -158,7 +158,7 @@ short question3(StringPtr p1, StringPtr p2)
 	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
-	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);
+	MoveWindow(dlg, GlobalLeft + 322 + gHOffset, GlobalTop + 301 + gVOffset, FALSE);
 	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
 	key1 = (unsigned char)tolower(p1[1]);

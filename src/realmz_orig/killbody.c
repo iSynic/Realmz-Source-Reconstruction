@@ -78,6 +78,7 @@ void killbody(short mon, short defer_idx)
 				/* Added in 3.3: monster death-event trigger / queue */
 				if (monster33[mon - 10].deathevent) {
 					if (!indeathevent && !inspell_w) goto dodeathevent;
+					deathq[deathq_count].monnum = mon - 10;
 					deathq[deathq_count].pict = monster33[mon - 10].pict;
 					deathq[deathq_count].traiter = monster33[mon - 10].traiter;
 					deathq[deathq_count].eventid = monster33[mon - 10].deathevent;
@@ -106,6 +107,8 @@ void killbody(short mon, short defer_idx)
 				deathq_mon = 0;
 			} else {
 				loaddoor2(deathq[defer_idx - 1].eventid);
+				if (deathq[defer_idx - 1].monnum)
+					deathq_mon = deathq[defer_idx - 1].monnum;
 				newland(0, 0, 0, 0, -1, deathq[defer_idx - 1].eventid, -defer_idx);
 			}
 			monster33[mon - 10].traiter = 0;

@@ -24,6 +24,7 @@ short combatsetup(short mode, short suprise, short combatmode)
 	BattleRec33 battle;
 
 	for (t = 0; t < 20; t++) fumque[t] = 0;
+	for (t = 0; t < 100; t++) monbattleid_8r1[t] = 0;
 	charup = 0;
 	todoqueindex = quetodo = doingque = fumtotal = 0;
 
@@ -133,7 +134,7 @@ good2:
 			monster33[t].underneath[0][1] = monster33[t].underneath[1][1] = 0;
 	}
 
-	if (heldover) {
+	if (heldover && !no_npc_combat_8r1) {
 		for (t = 0; t < heldover; t++) {
 			monster33[nummon33] = holdover[t];
 			monster33[nummon33].target = start = -1;
@@ -207,6 +208,7 @@ onemoretime:
 
 				monster33[nummon33].target = start = -1;
 				monster33[nummon33].attacknum = 0;
+				monbattleid_8r1[nummon33] = battle.battle[t][tt];
 				stop = 1;
 				size = monster33[nummon33].size;
 
@@ -323,7 +325,7 @@ skipmonster:
 		updatelight(t, 0);
 	}
 
-	heldover = 0;
+	if (!no_npc_combat_8r1) heldover = 0;
 
 
 	DisableItem(gFile, 3);

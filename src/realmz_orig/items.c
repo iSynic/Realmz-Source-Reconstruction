@@ -29,7 +29,7 @@ short items(void)
 	DrawMenuBar();
 	/* Added in 3.3: initialize item list horizontal bounds */
 	box.left = 10;
-	box.right = 284;
+	box.right = 284 + gHOffset;
 	SetCCursor(sword);
 	for (t = 0; t <= numchannel; t++) quiet(t);
 	templong = MaxMem(&grow);
@@ -49,20 +49,34 @@ short items(void)
 
 	itemselectnew = itemselectold = 0;
 	itemctrl_c4 = GetNewControl(196, itemswindow);
+	MoveControl(itemctrl_c4, (**itemctrl_c4).contrlRect.left + gHOffset, (**itemctrl_c4).contrlRect.top);
 	use = GetNewControl(152, itemswindow);
+	MoveControl(use, (**use).contrlRect.left + gHOffset, (**use).contrlRect.top);
 	identify = GetNewControl(143, itemswindow);
+	MoveControl(identify, (**identify).contrlRect.left + gHOffset, (**identify).contrlRect.top);
 	drop = GetNewControl(148, itemswindow);
+	MoveControl(drop, (**drop).contrlRect.left + gHOffset, (**drop).contrlRect.top);
 	describe = GetNewControl(140, itemswindow);
+	MoveControl(describe, (**describe).contrlRect.left + gHOffset, (**describe).contrlRect.top);
 	uparrow = GetNewControl(150, itemswindow);
+	MoveControl(uparrow, (**uparrow).contrlRect.left + gHOffset, (**uparrow).contrlRect.top);
 	down = GetNewControl(151, itemswindow);
+	MoveControl(down, (**down).contrlRect.left + gHOffset, (**down).contrlRect.top);
 	checkcontrol = GetNewControl(145, itemswindow);
+	MoveControl(checkcontrol, (**checkcontrol).contrlRect.left + gHOffset, (**checkcontrol).contrlRect.top);
 	charinfo = GetNewControl(146, itemswindow);
+	MoveControl(charinfo, (**charinfo).contrlRect.left + gHOffset, (**charinfo).contrlRect.top);
 	pick = GetNewControl(162, itemswindow);
+	SizeControl(pick, (**pick).contrlRect.right - (**pick).contrlRect.left + gHOffset,
+	            (**pick).contrlRect.bottom - (**pick).contrlRect.top);
 	done = GetNewControl(161, itemswindow);
+	MoveControl(done, (**done).contrlRect.left + gHOffset, (**done).contrlRect.top);
 	trade = GetNewControl(163, itemswindow);
+	MoveControl(trade, (**trade).contrlRect.left + gHOffset, (**trade).contrlRect.top);
 	castident = GetNewControl(176, itemswindow);
+	MoveControl(castident, (**castident).contrlRect.left + gHOffset, (**castident).contrlRect.top);
 
-	box2.right = 640;
+	box2.right = 640 + gHOffset;
 	box2.bottom = 460;
 	box2.left = box2.right - 356;
 	box2.top = box2.bottom - 119;
@@ -72,9 +86,9 @@ short items(void)
 	box3.bottom = 51;
 	box3.right = 8;
 
-	charbox.left = 417;
+	charbox.left = 417 + gHOffset;
 	charbox.top = 395;
-	charbox.right = 449;
+	charbox.right = 449 + gHOffset;
 	charbox.bottom = 427;
 
 	shadebox = charbox;
@@ -85,7 +99,7 @@ short items(void)
 	ShowWindow(itemswindow);
 	charstat = GetNewDialog(143, 0L, (WindowPtr)-1L);
 	if (!reducesound) sound(20001);
-	MoveWindow(charstat, GlobalLeft + 285, GlobalTop, FALSE);
+	MoveWindow(charstat, GlobalLeft + 285 + gHOffset, GlobalTop, FALSE);
 	ShowWindow(charstat);
 	SetPort(charstat);
 	BackPixPat(gBackPat);
@@ -99,7 +113,9 @@ short items(void)
 	theControl = itemctrl_c4;
 	updateitems(0, 10);
 	join = GetNewControl(170, itemswindow);
+	MoveControl(join, (**join).contrlRect.left + gHOffset, (**join).contrlRect.top);
 	split = GetNewControl(171, itemswindow);
+	MoveControl(split, (**split).contrlRect.left + gHOffset, (**split).contrlRect.top);
 
 backup:
 	SetPort(itemswindow);
@@ -107,6 +123,7 @@ backup:
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	pict(6, box2);
+	quickinfo(charselectnew, itemselectnew + incr_w, c[charselectnew].items[itemselectnew + incr_w].id, 0);
 	plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
 	ForeColor(yellowColor);
 	if (c[charselectnew].stamina < 1) {
@@ -120,7 +137,7 @@ backup:
 	}
 
 	buttonrect.top = 386;
-	buttonrect.left = 353;
+	buttonrect.left = 353 + gHOffset;
 	buttonrect.right = buttonrect.left + 22;
 	buttonrect.bottom = buttonrect.top + 22;
 
@@ -138,7 +155,7 @@ backup:
 	}
 
 	TextMode(1);
-	MoveTo(475, 450);
+	MoveTo(475 + gHOffset, 450);
 	CtoPstr(c[charselectnew].name);
 	DrawString((unsigned char *)c[charselectnew].name);
 	PtoCstr((unsigned char *)c[charselectnew].name);
@@ -279,12 +296,12 @@ backup:
 					DrawPicture(marker, &box3);
 					goto getinfo;
 				}
-				if (BitAnd(gTheEvent.modifiers, cmdKey) && gTheEvent.where.h < 240) {
+				if (BitAnd(gTheEvent.modifiers, cmdKey) && gTheEvent.where.h < 240 + gHOffset) {
 					itemselectnew = (point.v - 11) / 40;
 					itemselectold = itemselectnew;
 					goto dopick;
 				}
-				if (gTheEvent.when <= mouseuptime && gTheEvent.where.h < 240) {
+				if (gTheEvent.when <= mouseuptime && gTheEvent.where.h < 240 + gHOffset) {
 					templong = DeltaPoint(dclick, point);
 					if (abs((short)(templong >> 16)) + abs((short)templong) < 5) {
 					dopick:
@@ -304,7 +321,7 @@ backup:
 			icon.left = 10;
 			icon.right = 42;
 			box.left = 10;
-			box.right = 284;
+			box.right = 284 + gHOffset;
 			ti = c[charselectnew].items[itemselectnew + incr_w].id;
 			ts = getselection(ti);
 			ti -= ts;
@@ -558,7 +575,7 @@ backup:
 					RGBBackColor(&greycolor);
 					pict(6, box2);
 					plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
-					MoveTo(475, 450);
+					MoveTo(475 + gHOffset, 450);
 					ForeColor(yellowColor);
 					CtoPstr(c[charselectnew].name);
 					DrawString((unsigned char *)c[charselectnew].name);
@@ -578,7 +595,7 @@ backup:
 				box.top = 10;
 				box.bottom = 458;
 				box.left = 10;
-				box.right = 284;
+				box.right = 284 + gHOffset;
 				EraseRect(&box3);
 				TextSize(15);
 				do {
@@ -586,6 +603,7 @@ backup:
 						incr_w++;
 						for (t = 0; t < 4; t++) ScrollRect(&box, 0, -10, 0L);
 						updateitems(10, 10);
+						quickinfo(charselectnew, itemselectnew + incr_w, c[charselectnew].items[itemselectnew + incr_w].id, 0);
 					} else {
 						sound(6000);
 						DrawPicture(marker, &box3);
@@ -609,7 +627,7 @@ backup:
 				box.top = 0;
 				box.bottom = 450;
 				box.left = 10;
-				box.right = 284;
+				box.right = 284 + gHOffset;
 				EraseRect(&box3);
 				TextSize(15);
 				do {
@@ -617,6 +635,7 @@ backup:
 						incr_w--;
 						for (t = 0; t < 4; t++) ScrollRect(&box, 0, 10, 0L);
 						updateitems(0, 0);
+						quickinfo(charselectnew, itemselectnew + incr_w, c[charselectnew].items[itemselectnew + incr_w].id, 0);
 					} else {
 						sound(6000);
 						DrawPicture(marker, &box3);
@@ -764,7 +783,7 @@ backup:
 				SetPort(charstat);
 				ForeColor(yellowColor);
 				TextSize(20);
-				DialogNum(26, c[charselectnew].movementmax + c[charselectnew].movebonus);
+				DialogNum(26, c[charselectnew].movementmax);
 				DialogNum(25, c[charselectnew].load);
 
 				SetPort(itemswindow);
@@ -810,7 +829,7 @@ backup:
 				compactitems(charselectnew);
 
 				checkrect.top = 386;
-				checkrect.left = 353;
+				checkrect.left = 353 + gHOffset;
 				checkrect.right = checkrect.left + 22;
 				checkrect.bottom = checkrect.top + 22;
 
@@ -874,6 +893,7 @@ backup:
 				box3.top = 11 + itemselectnew * 40;
 				box3.bottom = box3.top + 40;
 				DrawPicture(marker, &box3);
+				quickinfo(charselectnew, itemselectnew + incr_w, c[charselectnew].items[itemselectnew + incr_w].id, 0);
 
 				if (doit) {
 					if (c[charselectnew].items[itemselectnew + incr_w].equip) {
@@ -942,7 +962,7 @@ void iteminfo(short id, short ident, short charge, short flag)
 
 	info = GetNewDialog(149, 0L, (WindowPtr)-1L);
 	SetPort(info);
-	MoveWindow(info, GlobalLeft + 285, GlobalTop, FALSE);
+	MoveWindow(info, GlobalLeft + 285 + gHOffset, GlobalTop, FALSE);
 	ShowWindow(info);
 	BackPixPat(backpat);
 	DrawDialog(info);
@@ -1257,9 +1277,9 @@ wait_ev:
 				GlobalToLocal(&point);
 				nextline = (point.h - 10) / 50;
 				brow = ((point.v - 10) / 60) + g_booty_itemindex;
-				if (nextline < 0 || nextline >= 6) goto wait_ev;
-				if (!g_booty_list[brow * 6 + nextline]) goto wait_ev;
-				loaditem_515(abs(g_booty_list[brow * 6 + nextline]));
+				if (nextline < 0 || nextline >= 9) goto wait_ev;
+				if (!g_booty_list[brow * 9 + nextline]) goto wait_ev;
+				loaditem_515(abs(g_booty_list[brow * 9 + nextline]));
 				id = item.itemid;
 				charge = item.pad1a[2];
 				ident = g_booty_ident_flag;

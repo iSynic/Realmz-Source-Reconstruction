@@ -6,11 +6,12 @@ void change(short play, short mode)
 {
 	Rect shade;
 
-	chr.left = 17;
+	chr.left = 17 + gHOffset / 2;
 	chr.top = 402;
 	chr.bottom = chr.top + 32;
 	SetPort(gshop);
 	updateport(cl, cr);
+	updateshopwings(cl, cr);
 	characterl = c[cl];
 	if (cr != -1) characterr = c[cr];
 	RGBBackColor(&greycolor);
@@ -18,7 +19,7 @@ void change(short play, short mode)
 	if (play) sound(141);
 
 	if (theControl == rightarrow) {
-		chr.left = 375;
+		chr.left = 375 + gHOffset / 2;
 		shop_s = 1;
 		chr.right = chr.left + 32;
 		theControl = shopitemsvert;

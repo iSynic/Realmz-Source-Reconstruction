@@ -100,8 +100,8 @@ short load(void)
 		DialogStr(2, (StringPtr)"\pLoading......Please wait.");
 	} else {
 		if (!incombat_w) centerpict();
-		else centerfield(5, 5);
-		flashmessage("\pReverting to a previously saved game, please wait...", 25, 350, -1, 0);
+		else centerfield(7, 6);
+		flashmessage("\pReverting to a previously saved game, please wait...", 25, 350 + gVOffset, -1, 0);
 		showing = 1;
 		partyloss(1);
 	}
@@ -202,7 +202,8 @@ short load(void)
 	picturehandle = GetPicture(32128);
 	if (picturehandle) {
 		splash = GetNewCWindow(131, 0L, (WindowPtr)-1L);
-		if (look) MoveWindow(splash, GlobalLeft, GlobalTop, 0);
+		SizeWindow(splash, 320, 320, 0);
+		if (look) MoveWindow(splash, GlobalLeft + gHOffset / 2, GlobalTop + gVOffset / 2, 0);
 		else MoveWindow(splash, GlobalLeft + 160, GlobalTop + 70, 0);
 		ShowWindow(splash);
 		itemRect.top = itemRect.left = 0;
@@ -354,7 +355,7 @@ short load(void)
 		ForeColor(blackColor);
 		if (showing && background) flashmessage("\p", 10, 10, -1, 0);
 	} else {
-		if (showing) flashmessage("\p", 25, 350, -1, 0);
+		if (showing) flashmessage("\p", 25, 350 + gVOffset, -1, 0);
 	}
 	NEW_515_seg02_35F4();
 	if (splash) DisposeWindow(splash);

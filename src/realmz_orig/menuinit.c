@@ -143,7 +143,7 @@ void MenuInit(void)
 	CtoPstr((char *)tempstr);
 	SetItem(prefer, 15, tempstr);
 
-	/* Item 16: Character Editor */
+	/* Item 16: Character Editor (8r1: 6.0..6.1.2 + 10.0/10.0.1/10.1 DEMO) */
 	GetItem(prefer, 16, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Character Editor 6.0");
@@ -153,10 +153,9 @@ void MenuInit(void)
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.0");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.1");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.0");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.1");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.1.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 10.0 DEMO");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 10.0.1 DEMO");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 10.1 DEMO");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0 DEMO");
 	if (temp != -1) {
 		getversion(1);

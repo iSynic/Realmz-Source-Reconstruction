@@ -26,12 +26,12 @@ void plotportrait(short id, Rect where, char caste, char who)
 	if (who > -1) {
 		saved = where;
 		if (thePort == (GrafPtr)look || thePort == (GrafPtr)mainwin)
-			where.left = 574;
+			where.left = 574 + gHOffset;
 		if (thePort == (GrafPtr)gitems) {
-			where.left = 629;
+			where.left = 629 + gHOffset;
 			where.top += 47;
 		} else if (thePort == (GrafPtr)charstat) {
-			where.left = 575;
+			where.left = 575 + gHOffset;
 			where.top += 1;
 		} else if (thePort == (GrafPtr)gshop) {
 			where.left = saved.left + 245;

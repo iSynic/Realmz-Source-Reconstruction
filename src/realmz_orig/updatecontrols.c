@@ -13,7 +13,7 @@ void updatecontrols(void)
 	DrawPicture(grey, &selectrect);
 	if (incombat && q[lightthresh] > 5) return;
 	if (incombat) {
-		SetRect(&controlrect, 522, 366, 556, 405);
+		SetRect(&controlrect, 522 + gHOffset, 366 + gVOffset, 556 + gHOffset, 405 + gVOffset);
 		charselectnew = charup;
 		if (!inspell && undead && turnundead_avail && c[charup].spec[13] > 0 && !c[charup].hasturned) {
 			pict(181, controlrect);
@@ -21,14 +21,14 @@ void updatecontrols(void)
 			EraseRect(&controlrect);
 		}
 	}
-	controlrect.left = 308;
-	controlrect.right = 358;
-	controlrect.top = 410;
-	controlrect.bottom = 460;
+	controlrect.left = 308 + gHOffset;
+	controlrect.right = 358 + gHOffset;
+	controlrect.top = 410 + gVOffset;
+	controlrect.bottom = 460 + gVOffset;
 	selectrect.top = charselectnew * 50;
 	selectrect.bottom = selectrect.top + 50;
-	selectrect.left = 321;
-	selectrect.right = 330;
+	selectrect.left = 321 + gHOffset;
+	selectrect.right = 330 + gHOffset;
 	DrawPicture(marker, &selectrect);
 	charselectold = charselectnew;
 	if (cancast(charselectnew, 1) && !inspell) pict(162, controlrect);
@@ -44,11 +44,11 @@ void updatecontrols(void)
 		pict(154, controlrect);
 	}
 	if (!incombat) {
-		controlrect.left = 408;
+		controlrect.left = 408 + gHOffset;
 		controlrect.right = controlrect.left + 50;
 		if (!charnum) pict(154, controlrect);
-		controlrect.left = 508;
-		controlrect.right = 558;
+		controlrect.left = 508 + gHOffset;
+		controlrect.right = 558 + gHOffset;
 		if (incamp) {
 			HideControl(shopbut);
 			ShowControl(rest);
@@ -69,8 +69,8 @@ void updatecontrols(void)
 				pict(180, controlrect);
 			}
 		}
-		controlrect.left = 558;
-		controlrect.right = 608;
+		controlrect.left = 558 + gHOffset;
+		controlrect.right = 608 + gHOffset;
 		if (incamp) {
 			if (checkfortype(charselectnew, 13, 1)) {
 				ShowControl(overviewbut);

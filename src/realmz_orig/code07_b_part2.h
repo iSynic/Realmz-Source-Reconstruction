@@ -492,6 +492,10 @@
 				flag_07cc = (char)i;
 				break;
 
+			case 105:
+				no_npc_combat_8r1 = (char)i;
+				break;
+
 			case 106:
 				/* Changed in 4.1.2: guard early return on extracode[1] */
 				loadextracode(i);
@@ -569,7 +573,7 @@
 						}
 					}
 				}
-				centerfield(5, 5);
+				centerfield(7, 6);
 				break;
 
 			case 121:
@@ -589,7 +593,10 @@
 				if (!incombat_w || spell_active_flag || caster_flag || !disarm_ok) break;
 				if (extracode[1]) sound(extracode[1]);
 				if (extracode[0]) {
-					SetRect(&itemRect, 0, 321, 308, 460);
+					itemRect.left = 0;
+					itemRect.right = 308 + gHOffset;
+					itemRect.bottom = 460 + gVOffset;
+					itemRect.top = 321 + gVOffset;
 					SetPort(mainwin);
 					pict(203, itemRect);
 					textmsg(-1, extracode[0], 0, 0);
@@ -628,7 +635,7 @@
 					for (r = 0; r < 5; r++) {
 						if (extracode[r]) {
 							for (slot_idx = 0; slot_idx < 100; slot_idx++) {
-								if (monster33[slot_idx].pict == extracode[r]) {
+								if (monbattleid_8r1[slot_idx] == extracode[r]) {
 									if (!summon_mode) {
 										if (monster33[active_mon].traiter == monster33[slot_idx].traiter) {
 											monster33[slot_idx].condition[0] = -1;
@@ -680,6 +687,7 @@
 						init_summon_mon(combat_slot[abs(flag2) - 1].align);
 					}
 					monster33[nummon_w] = tempmon;
+					monbattleid_8r1[nummon_w] = extracode[1];
 					for (;;) {
 						if (!summon_mode) {
 							sx = monpos[active_mon][0];

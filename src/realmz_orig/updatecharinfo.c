@@ -44,7 +44,7 @@ void updatecharinfo(void)
 	DialogNum(12, (unsigned char)characterl.ac + mod);
 	TextSize(20);
 	ForeColor(yellowColor);
-	DialogNum(26, c[charselectnew].movementmax + c[charselectnew].movebonus);
+	DialogNum(26, c[charselectnew].movementmax);
 	DialogNum(13, (unsigned char)c[charselectnew].damage);
 	if (c[charselectnew].staminamax > 999) TextSize(16);
 	DialogNum(16, c[charselectnew].stamina);

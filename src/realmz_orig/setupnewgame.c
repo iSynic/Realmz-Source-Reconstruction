@@ -187,6 +187,7 @@ void initscenario(void)
 	looky = 0;
 	var_51a8 = 0;
 	lookx = 0;
+	nomagic_party_515 = 0;
 	loadland(landlevel, 1);
 	BackColor(blackColor);
 	ForeColor(yellowColor);

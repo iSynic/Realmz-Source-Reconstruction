@@ -109,9 +109,10 @@ typedef struct {
 typedef struct {
 	unsigned short pict;   /* +0x00 */
 	short traiter;         /* +0x02 */
-	short eventid;         /* +0x04 */
-	long x;                /* +0x06 */
-	long y;                /* +0x0A */
+	short monnum;          /* +0x04 (added in 8r1, 14B -> 16B) */
+	short eventid;         /* +0x06 */
+	long x;                /* +0x08 */
+	long y;                /* +0x0C */
 } DeathQueueEntry;
 
 typedef struct {
@@ -700,6 +701,7 @@ typedef struct {
 typedef struct {
 	short frommonid;
 	short traiter;
+	short monnum;          /* +0x04 (added in 8r1, 14B -> 16B) */
 	short doorid;
 	long x;
 	long y;
@@ -1840,6 +1842,7 @@ typedef struct {
 	short blank8;
 	short blank9;
 	short blank10;
+	short blank11; /* Realmz 8r1: PrefRecord33 grew 0x13E -> 0x140 */
 } PrefRecord33, *PrefPtr33, **PrefHandle33;
 
 #define MON monster33

@@ -21,8 +21,8 @@ void initbuffers(void)
 
 	r.top = 0;
 	r.left = 0;
-	r.right = 320;
-	r.bottom = 320;
+	r.right = 320 + gHOffset;
+	r.bottom = 320 + gVOffset;
 	(**gbuff2pm).bounds = r;
 	(**gbuff2pm).pixelSize = 8;
 	(**gbuff3pm).bounds = r;

@@ -10,6 +10,9 @@ char who;
 
 	window.top = window.left = 1;
 	window.bottom = window.right = 8;
+	/* Realmz 8r1: expanded 800x600 viewport bounds */
+	window.bottom = 11;
+	window.right = 13;
 
 	if (who < 9) {
 		where.h = pos[who][0];

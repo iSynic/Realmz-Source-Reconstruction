@@ -155,7 +155,12 @@ short randrange(register short low, register short high)
 /* Changed in 5.1.5: picks frame 189/192 by spellpointsmax == 0, draws frame before updatepictbox. */
 void updateprep(void)
 {
-	SetRect(&itemRect, 380, 0, 640, 50);
+	short left, right;
+
+	/* Changed in 8r1: shift right by gHOffset when not in partyselect */
+	left = 380 + gHOffset - ((unsigned char)inpartyselect_8r1 * gHOffset);
+	right = 640 + gHOffset - ((unsigned char)inpartyselect_8r1 * gHOffset);
+	SetRect(&itemRect, left, 0, right, 50);
 	for (t = 0; t <= charnum; t++) {
 		if (c[t].spellpointsmax == 0) temp = 189;
 		else temp = 192;
@@ -281,24 +286,24 @@ void xy(short mode)
 	SetPort(mainwin);
 	BackPixPat(gBackPat);
 	RGBBackColor(&greycolor);
-	r.top = 302;
+	r.top = 302 + gVOffset;
 	r.bottom = r.top + 16;
-	r.left = 350;
+	r.left = 350 + gHOffset;
 	r.right = r.left + 25;
 	ForeColor(yellowColor);
 	TextFont(font);
 	TextSize(16);
 	TextMode(1);
 	EraseRect(&r);
-	r.left = 400;
-	r.right = 425;
+	r.left = 400 + gHOffset;
+	r.right = 425 + gHOffset;
 	EraseRect(&r);
-	MoveTo(352, 314);
+	MoveTo(352 + gHOffset, 314 + gVOffset);
 	if (mode) {
 		ForeColor(whiteColor);
 		NumToString(themap.startx, tempstr);
 		DrawString(tempstr);
-		MoveTo(406, 314);
+		MoveTo(406 + gHOffset, 314 + gVOffset);
 		NumToString(themap.starty, tempstr);
 		DrawString(tempstr);
 	} else {
@@ -306,7 +311,7 @@ void xy(short mode)
 			NumToString(floorx, tempstr);
 			if (!hidexy_515) DrawString(tempstr);
 			else DrawString("\p?");
-			MoveTo(406, 314);
+			MoveTo(406 + gHOffset, 314 + gVOffset);
 			NumToString(floory, tempstr);
 			if (!hidexy_515) DrawString(tempstr);
 			else DrawString("\p?");
@@ -314,7 +319,7 @@ void xy(short mode)
 			NumToString(lookx + partyx, tempstr);
 			if (!hidexy_515) DrawString(tempstr);
 			else DrawString("\p?");
-			MoveTo(406, 314);
+			MoveTo(406 + gHOffset, 314 + gVOffset);
 			NumToString(looky + partyy, tempstr);
 			if (!hidexy_515) DrawString(tempstr);
 			else DrawString("\p?");

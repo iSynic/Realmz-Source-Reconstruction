@@ -28,7 +28,7 @@ short swap(void)
 	BackPixPat(greyppat);
 	TextFont(font);
 	TextSize(22);
-	MoveWindow(gswap, winx + 80, winy + 5, FALSE);
+	MoveWindow(gswap, winx + 80 + gHOffset / 2, winy + 5 + gVOffset / 2, FALSE);
 	ShowWindow(gswap);
 	EraseRect(&gswap->portRect);
 	DrawDialog(gswap);

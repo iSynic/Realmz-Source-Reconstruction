@@ -18,7 +18,7 @@ short encounter2(void)
 	win = GetNewDialog(153, 0L, (WindowPtr)-1L);
 	if (!enc2.canbackout) SizeWindow(win, 300, 50, 0);
 	else SizeWindow(win, 350, 50, 0);
-	MoveWindow(win, GlobalLeft - 1, GlobalTop + 270, FALSE);
+	MoveWindow(win, GlobalLeft - 1, GlobalTop + 270 + gVOffset, FALSE);
 	ShowWindow(win);
 	SetPort(win);
 	BackPixPat(backpat);
@@ -474,6 +474,7 @@ tryagain:
 	if (itemHit == 5) {
 		if (!enc2.choiceresult) goto nochoice;
 		loc_reply = actionpicker();
+		centerpict();
 		updatemain(TRUE, -1);
 		if (!loc_reply) goto backup;
 		temp = 0;
@@ -519,7 +520,7 @@ short thiefenc(void)
 	fclose(fp);
 
 	win = GetNewDialog(162, 0L, (WindowPtr)-1L);
-	MoveWindow(win, GlobalLeft + 7, GlobalTop + 7, FALSE);
+	MoveWindow(win, GlobalLeft + 7 + gHOffset / 2, GlobalTop + 7 + gVOffset / 2, FALSE);
 	ShowWindow(win);
 	SetPort(win);
 	gCurrent = win;

@@ -12,16 +12,16 @@ void clearshoptext(short side)
 	r.bottom = r.top + 18;
 	if (!side)
 	{
-		r.left = 68;
+		r.left = 68 + gHOffset / 2;
 		r.right = r.left + 188;
 		EraseRect(&r);
-		MoveTo(71, 449);
+		MoveTo(71 + gHOffset / 2, 449);
 	}
 	else
 	{
-		r.left = 420;
+		r.left = 420 + gHOffset / 2;
 		r.right = r.left + 195;
 		EraseRect(&r);
-		MoveTo(423, 449);
+		MoveTo(423 + gHOffset / 2, 449);
 	}
 }

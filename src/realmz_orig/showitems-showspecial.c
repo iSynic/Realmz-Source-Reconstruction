@@ -25,7 +25,7 @@ void showspecial(void)
 		}
 	}
 	SizeWindow(dlg, 300, count * 32, false);
-	MoveWindow(dlg, leftshift + 150, topshift + 100, false);
+	MoveWindow(dlg, leftshift + 150 + gHOffset / 2, topshift + 100 + gVOffset / 2, false);
 	ShowWindow(dlg);
 	EraseRect(&thePort->portRect);
 	DrawDialog(dlg);
