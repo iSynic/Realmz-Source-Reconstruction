@@ -1,8 +1,8 @@
-# Realmz Source Reconstruction (`4.1.2`)
+# Realmz Source Reconstruction (`4.2`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `4.1.2` (12 / 22)
+- **Snapshot**: `4.2` (13 / 22)
 - **Original Compiler**: THINK C 6 / Symantec C 7 (68020+, 15-slot segmented)
 - **Audio Dependency**: `libs/playerpro4/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
@@ -24,6 +24,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v3.1` | 1996 | 3.1 engine refinements across combat, spells, and scenario handling. |
 | `v3.3` | 1996 | Alternate Realmz Interface (PixPat), Bag of Holding, Data I2, and PC Editor 3.2 support. |
 | `v4.1.2` | 1997 | Character conversion utilities, 68020+ build target, and 4.x scenario expansions. |
+| `v4.2` | 1997 | Combat Haste/possession fixes and Divinity Bag of Holding path support. |
 
 ## License
 

@@ -23,36 +23,36 @@ char who, forcebox;
 		updatepictbox(who, 0);
 		if (incombat) updatelight(who, 0);
 	}
-	box.top = who * 50 + 8;
-	box.bottom = box.top + 15;
+	backrect.top = who * 50 + 8;
+	backrect.bottom = backrect.top + 15;
 	/* Changed in 4.1.2: widened AC rect (600..635), x=605, unsigned char AC */
-	box.left = 600;
-	box.right = 635;
+	backrect.left = 600;
+	backrect.right = 635;
 	ForeColor(yellowColor);
-	MoveTo(605, box.top + 11);
+	MoveTo(605, backrect.top + 11);
 	NumToString((unsigned char)c[who].ac, tempstr);
-	EraseRect(&box);
+	EraseRect(&backrect);
 	DrawString(tempstr);
-	box.top = who * 50 + 29;
-	box.bottom = box.top + 15;
-	box.left = 416;
-	box.right = 445;
-	ydist = box.top + 30;
+	backrect.top = who * 50 + 29;
+	backrect.bottom = backrect.top + 15;
+	backrect.left = 416;
+	backrect.right = 445;
+	ydist = backrect.top + 30;
 	NumToString(c[who].stamina, tempstr);
-	MoveTo(444 - StringWidth(tempstr), box.top + 12);
-	EraseRect(&box);
+	MoveTo(444 - StringWidth(tempstr), backrect.top + 12);
+	EraseRect(&backrect);
 	/* Changed in 3.3: whiteColor instead of redColor, smaller font for >999 SP, x=593 */
 	if (c[who].stamina < c[who].staminamax) ForeColor(whiteColor);
 	DrawString(tempstr);
 	if (c[who].spellpointsmax) {
 		if (c[who].spellpointsmax > 999) TextSize(12);
 		RGBForeColor(&cyancolor);
-		box.left += 150;
-		box.right += 151;
+		backrect.left += 150;
+		backrect.right += 151;
 		if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
 		NumToString(c[who].spellpoints, tempstr);
-		MoveTo(593 - StringWidth(tempstr), box.top + 12);
-		EraseRect(&box);
+		MoveTo(593 - StringWidth(tempstr), backrect.top + 12);
+		EraseRect(&backrect);
 		DrawString(tempstr);
 	}
 	SetPort(oldport);

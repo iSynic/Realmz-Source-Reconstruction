@@ -822,14 +822,13 @@ if(hit==Q[lightthresh]) return;
 /* Added in 4.1.2: Swap Positions vs Attack Friend dialog */
 if((((hit<10)||((hit>10)&&(M[hit-10].m.size==0)))&&(C[charup].pad3d>0)))
 {
-if((!poss)&&(!C[charup].condition[25]))
-{
+/* Changed in 4.2: possessed/confused PC jumps back to loopposs instead of swapping */
+if((poss)||(C[charup].condition[25])) goto loopposs;
 if(pickclass("\pAttack Friend","\pSwap Positions")!=1)
 {
 if(!itemHit) return;
 if((hit>10)&&(!M[hit-10].m.traiter)) { M[hit-10].m.traiter++; numenemy++; }
 goto attackfriendhere;
-}
 }
 deltax=deltay=0;
 if(hit<10)

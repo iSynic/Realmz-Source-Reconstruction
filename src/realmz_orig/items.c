@@ -28,8 +28,8 @@ short items(void)
 	SetMenuBar(copywright);
 	DrawMenuBar();
 	/* Added in 3.3: initialize item list horizontal bounds */
-	box.left = 10;
-	box.right = 284;
+	backrect.left = 10;
+	backrect.right = 284;
 	SetCCursor(sword);
 	for (t = 0; t <= numchannel; t++) quiet(t);
 	templong = MaxMem(&grow);
@@ -301,8 +301,8 @@ backup:
 		checkcontrols:
 			icon.left = 10;
 			icon.right = 42;
-			box.left = 10;
-			box.right = 284;
+			backrect.left = 10;
+			backrect.right = 284;
 			ti = c[charselectnew].items[itemselectnew + incr_w].id;
 			ts = getselection(ti);
 			ti -= ts;
@@ -573,16 +573,16 @@ backup:
 			onedown:
 				SetPort(itemswindow);
 				ploticon3(133, (**down).contrlRect);
-				box.top = 10;
-				box.bottom = 458;
-				box.left = 10;
-				box.right = 284;
+				backrect.top = 10;
+				backrect.bottom = 458;
+				backrect.left = 10;
+				backrect.right = 284;
 				EraseRect(&box3);
 				TextSize(15);
 				do {
 					if (incr_w + 11 < c[charselectnew].numitems) {
 						incr_w++;
-						for (t = 0; t < 4; t++) ScrollRect(&box, 0, -10, 0L);
+						for (t = 0; t < 4; t++) ScrollRect(&backrect, 0, -10, 0L);
 						updateitems(10, 10);
 					} else {
 						sound(6000);
@@ -604,16 +604,16 @@ backup:
 			oneup:
 				SetPort(itemswindow);
 				ploticon3(133, (**uparrow).contrlRect);
-				box.top = 0;
-				box.bottom = 450;
-				box.left = 10;
-				box.right = 284;
+				backrect.top = 0;
+				backrect.bottom = 450;
+				backrect.left = 10;
+				backrect.right = 284;
 				EraseRect(&box3);
 				TextSize(15);
 				do {
 					if (incr_w) {
 						incr_w--;
-						for (t = 0; t < 4; t++) ScrollRect(&box, 0, 10, 0L);
+						for (t = 0; t < 4; t++) ScrollRect(&backrect, 0, 10, 0L);
 						updateitems(0, 0);
 					} else {
 						sound(6000);

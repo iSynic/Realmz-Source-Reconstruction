@@ -35,9 +35,9 @@ char newport;
 /* Realmz 4.1.2 -- misc_seg11.c */
 
 /****************************** getexp (0xA00B09D4, 116B) ******************************/
-/* Changed in 3.3: expanded table from 8x12 to 8x16 and level cap from 12 to 16. */
+/* Changed in 4.2: level parameter widened from char to short (-8B in CODE 11). */
 void getexp(level, casteid, who)
-char level;
+short level;
 char casteid;
 char who;
 {

@@ -10,7 +10,23 @@ void checkpiratename(void)
 	for (t = 0; t < 40; t++)
 		gotword_33[t] = tolower(gotword_33[t]);
 
-	if ((!strcmp(gotword_33, "anonymouse")) ||
+	/* Updated in 4.2: +15 new piracy names before "anonymouse" */
+	if ((!strcmp(gotword_33, "<Sharing Owner Name>")) ||
+		(!strcmp(gotword_33, "<Sharing Machine Name>")) ||
+		(!strcmp(gotword_33, "John Bennett")) ||
+		(!strcmp(gotword_33, "Nigel Davies")) ||
+		(!strcmp(gotword_33, "Stuart Amelio")) ||
+		(!strcmp(gotword_33, "Kevin Williams")) ||
+		(!strcmp(gotword_33, "Hugh Banks")) ||
+		(!strcmp(gotword_33, "Terry Oyston")) ||
+		(!strcmp(gotword_33, "Ethel Gibson")) ||
+		(!strcmp(gotword_33, "Matthew Thompson")) ||
+		(!strcmp(gotword_33, "Cliff Keegan")) ||
+		(!strcmp(gotword_33, "Lee Heseltine")) ||
+		(!strcmp(gotword_33, "Nuouoldopvwq")) ||
+		(!strcmp(gotword_33, "Tomdvrvvuayiynsu Wphvd")) ||
+		(!strcmp(gotword_33, "Nf Krq Ptx")) ||
+		(!strcmp(gotword_33, "anonymouse")) ||
 		(!strcmp(gotword_33, "anonymous")) ||
 		(!strcmp(gotword_33, "reverse engineering")) ||
 		(!strcmp(gotword_33, "doom")) ||
@@ -59,6 +75,8 @@ void checkpiratename(void)
 		reg_status_33 = 0;
 		save_prefs_a();
 		remove(":Realmz PC Editor");
+		remove(":Realmz PC Editor 4.1.2");
+		remove(":Realmz PC Editor 4.0");
 		remove(":Realmz PC Editor 3.2");
 		remove(":Realmz PC Editor 3.0");
 		remove(":Realmz PC Editor copy");

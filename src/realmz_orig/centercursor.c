@@ -244,7 +244,7 @@ void ToolBoxInit(void)
 	OpenResFile("\p:Realmz Portraits");
 	OpenResFile("\p:Realmz Sounds");
 	if (development)
-		OpenResFile("\p:Lost Realmz:Lost Realmz Data:Bag of Holding");
+		OpenResFile("\p:Divinity:Divinity Data:Bag of Holding");
 	OpenResFile("\p:Data Files:Data 1");
 	OpenResFile("\p:Data Files:Data ID");
 	OpenResFile("\p:Realmz Aux A");

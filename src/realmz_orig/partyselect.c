@@ -164,15 +164,17 @@ void partyselect(short mode)
 	needdungeonupdate = 1;
 	party = GetNewDialog(145, 0L, (WindowPtr)-1L);
 	if (!demo) sound(10004);
+	/* Changed in 4.2: SetPort + ForeColor(yellowColor) before MoveWindow/ShowWindow */
+	SetPort(party);
+	ForeColor(yellowColor);
 	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(party);
-	SetPort(party);
 	BackPixPat(gBackPat);
 	EraseRect(&thePort->portRect);
 
-	/* Added in 3.3: ensure :Character Files:Data CD exists */
+	/* Changed in 4.2: scratch(10) on Data CD open failure (was 131) */
 	if ((fp = fopen(":Character Files:Data CD", "rb")) == NULL) {
-		if ((fp = fopen(":Character Files:Data CD", "wb")) == NULL) scratch(131);
+		if ((fp = fopen(":Character Files:Data CD", "wb")) == NULL) scratch(10);
 		fclose(fp);
 		setfiletype(":Character Files:Data CD", "CDat");
 		flashmessage((StringPtr)"\pYour Data CD file may be damaged or missing. You need to IMPORT your PCs.", 15, 60, 0, 6000);
@@ -279,7 +281,7 @@ shortupdate:
 	/* Changed in 3.3: 12 visible roster slots (items 2..13) */
 	for (i = 2; i < 14; i++) {
 		if (i == filepick) ForeColor(yellowColor);
-		else ForeColor(blackColor);
+		else ForeColor(cyanColor); /* Changed in 4.2: cyanColor (0x111) instead of blackColor */
 		fread(name, 30, 1, fp);
 		fread(&level, 2, 1, fp);
 		CtoPstr(name);

@@ -245,11 +245,11 @@ getnew:
 		monster[monsterup].movement = monster[monsterup].movementmax;
 		monster[monsterup].movement -= monster[monsterup].condition[2];
 		if (monster[monsterup].condition[6]) monster[monsterup].movement /= 2;
+		/* Changed in 4.2: use bonusattack (+0xA5) for haste instead of mutating numattacks */
 		if (monster[monsterup].condition[23]) {
 			monster[monsterup].movement *= 2;
-			monster[monsterup].numattacks += 2;
-			if (monster[monsterup].numattacks > 5) monster[monsterup].numattacks = 5;
-			for (loc_t = 1; loc_t < monster[monsterup].numattacks; loc_t++) {
+			monster[monsterup].bonusattack = 2;
+			for (loc_t = 1; loc_t < monster[monsterup].numattacks + monster[monsterup].bonusattack; loc_t++) {
 				if (!monster[monsterup].attacks[loc_t][0]) {
 					monster[monsterup].attacks[loc_t][0] = monster[monsterup].attacks[0][0];
 					monster[monsterup].attacks[loc_t][1] = monster[monsterup].attacks[0][1];
@@ -257,6 +257,8 @@ getnew:
 					monster[monsterup].attacks[loc_t][3] = monster[monsterup].attacks[0][3];
 				}
 			}
+		} else {
+			monster[monsterup].bonusattack = 0;
 		}
 
 		combatupdate2(q[up]);

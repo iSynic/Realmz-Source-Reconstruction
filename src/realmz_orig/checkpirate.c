@@ -22,9 +22,9 @@ void checkpirate(long serial)
 		1697495L, 11403250L, 7376L, 17663L, 25524992L,
 		307806044L, 11112988L, 8740286L, 14058072L, 10589232L,
 		26542635L, 1238331947L, 11201520L, 28596362L, 27040295L,
-		13612749L, 13063202L, 1888300270L, 334536530L, 245392317L,
-		518323596L, 1253079968L, 1238331947L, 0L, 0L,
-		0L, 0L, 0L, 0L, 0L,
+		13612749L, 13063202L, 1888300270L, 14067615L, 15101166L,
+		11161613L, 1778147749L, 26738246L, 1859106100L, 350263228L,
+		1658791322L, 0L, 0L, 0L, 0L,
 		0L, 0L, 0L, 0L, 0L
 	};
 
@@ -44,6 +44,7 @@ void checkpirate(long serial)
 		save_prefs_a();
 		remove(":Realmz PC Editor");
 		remove(":Realmz PC Editor 4.0");
+		remove(":Realmz PC Editor 4.1.2");
 		remove(":Realmz PC Editor 3.2");
 		remove(":Realmz PC Editor 3.0");
 		remove(":Realmz PC Editor copy");

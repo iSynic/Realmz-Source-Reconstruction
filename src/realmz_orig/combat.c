@@ -28,8 +28,8 @@ void combat(short suprise, short mode)
 	getfilename("Data BD");
 	fp = fopen(filename, "rb");
 	if (fp == NULL) scratch(7);
-	fseek(fp, abs(battlenum) * 0x15aL, 0);
-	fread(&battle, 0x15a, 1, fp);
+	fseek(fp, abs(battlenum) * (long)sizeof(BattleRecord), 0);
+	fread(&battle, sizeof(BattleRecord), 1, fp);
 	fclose(fp);
 
 	if (battle.messagebefore) textbox(-1, battle.messagebefore, 0, 0, 0);
@@ -298,8 +298,9 @@ domove:
 
 startmove:
 			if (numenemy - killmon < 1) goto endmonturn;
+			/* Changed in 4.2: include monster[monsterup].pad6_a5[0] (bonusattack, +0xA5) */
 			while (monster[monsterup].movement > 0 &&
-			       monster[monsterup].attacknum < monster[monsterup].pad2a_0[6] &&
+			       monster[monsterup].attacknum < monster[monsterup].pad2a_0[6] + monster[monsterup].pad6_a5[0] &&
 			       !monster[monsterup].condition[1]) {
 				if (numenemy - killmon < 1) goto endmonturn;
 				if (monster[monsterup].target == -1 ||
@@ -757,11 +758,11 @@ gotkey:
 							MoveTo(330, 315);
 							TextMode(1);
 							ForeColor(yellowColor);
-							box.left = 324;
-							box.right = 640;
-							box.top = 300;
-							box.bottom = 320;
-							EraseRect(&box);
+							backrect.left = 324;
+							backrect.right = 640;
+							backrect.top = 300;
+							backrect.bottom = 320;
+							EraseRect(&backrect);
 							MoveTo(330, 315);
 							GetIndString(tempstr, (castcaste + 1) * 1000 + castlevel, castnum + 1);
 							if (!powerlevel) {

@@ -82,9 +82,9 @@ over:
 						goto tryagain;
 					}
 				} else {
-					/* Changed in 3.3: Data CD moved to :Character Files:Data CD */
+					/* Changed in 4.2: scratch(10) on Data CD open failure (was 121) */
 					if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
-						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch(121);
+						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch(10);
 					}
 					for (t = 0; t < 5000; t++) {
 						strcpy(cname, "");
