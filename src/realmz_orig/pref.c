@@ -241,9 +241,15 @@ short openpref(short mode)
 		return 0;
 	}
 
-	if ((file_ref_num == -1) && ((!mode) || (mode == 3)))
-		file_ref_num = createpref(pref_FSSpec, mode);
+	/* Added in 6.1.2: mode 10 deletes legacy "Realmz Preferences" file */
+	if (mode == 10) {
+		FSMakeFSSpec(vol_ref, dir_ID, (StringPtr)"\pRealmz Preferences", &pref_FSSpec);
+		FSpDelete(&pref_FSSpec);
+	} else {
+		if ((file_ref_num == -1) && ((!mode) || (mode == 3)))
+			file_ref_num = createpref(pref_FSSpec, mode);
 
-	if (mode) return 0;
+		if (mode) return 0;
+	}
 	return file_ref_num;
 }

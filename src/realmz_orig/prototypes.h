@@ -248,7 +248,7 @@ extern short getrange(); /* getrange.c */
 extern short getscroll(); /* getscroll.c */
 extern short getselection(); /* getselection.c */
 extern short getup(); /* getup.c */
-extern void getversion(); /* GetVersStr.c */
+extern short getversion(); /* GetVersStr.c */
 extern void getword(); /* getword-gender.c */
 extern void heal(); /* heal.c */
 extern void iconselect(); /* partyselect.c */
@@ -439,7 +439,6 @@ extern short yesno(); /* question.c */
 #define UpdateWindow3D UpdateWindow
 #define _GetIndString GetIndString_glue
 #define _GetVInfo GetVInfo_glue
-#define aboutrealmz shareware
 #define addspells getnumspells
 #define buttonchoice204 buttonchoice
 #define canuse canuseitem
@@ -462,14 +461,13 @@ extern short yesno(); /* question.c */
 #define checkscenario_file openscenario
 #define checksolid twixt
 #define combaterrors combaterror
-#define compactheap() CompactMem(0)
 #define confirm yesno
 #define countaoe showtargets_10
 #define dispose_handle_idx quiet
 #define do_enc_macro(a, b, c, d) newland((a), (b), (c), (d), 0)
 #define do_equip swap
 #define do_order order
-#define doreg NEW_515_seg02_3256
+#define doreg checkdemo
 #define draw_dungeon updatewalls
 #define drawbody1(b) drawbody((b), 0, 0)
 #define drawmap UpdateWindow
@@ -479,7 +477,6 @@ extern short yesno(); /* question.c */
 #define enc2_dialog encounter2
 #define eraseshopname clearshoptext
 #define eraseshopstats cleargoldboxes
-#define fadeinout fade_gamma
 #define fatalerr scratch2
 #define flashmessage5 flashmessage
 #define flee_helper combaterror
@@ -512,7 +509,7 @@ extern short yesno(); /* question.c */
 #define music_init() ((void)0)
 #define music_play() music(-2, 0)
 #define music_start() ((void)0)
-#define myexit quitgame
+#define myexit ExitToShell
 #define out() restoreback()
 #define out_func restoreback
 #define pan_before centercursor
@@ -557,11 +554,8 @@ extern short yesno(); /* question.c */
 #define show_help orderform
 #define show_menubar ShowMenuBar
 #define show_shop_name_pos clearshoptext
-#define showcondition showpartyinfo
 #define showcondition2 showmoninfo
 #define showlogo show_splash
-#define showque drawspellfields
-#define showrange showtargets_10
 #define showresults2(a, b) showresults((a), (b), 0)
 #define stop_music MADStopDriver
 #define stopmusic music
@@ -641,6 +635,44 @@ extern short NEW_515_seg14_28A6(); /* new_515_seg14.c */
 #define getmovecost getmovecost_515
 #define NEW_515_seg06_6798 loadtileset_515
 #define NEW_515_seg11_3E34 viewcharacter
+
+/* Realmz 6.1.2 new cross-segment prototypes */
+extern short showcondition(); /* showcondition.c */
+extern void showque(); /* showque.c */
+extern void movie(); /* movie.c */
+extern void setfree(); /* setfree.c */
+extern void updatescenarioavail(); /* misc.c */
+extern short loadcontact(); /* contactinfo.c */
+extern void showcontact(); /* contactinfo.c */
+extern void showcontactinfo(); /* contactinfo.c */
+extern short checkforcharge(); /* checkrange-checkforitem.c */
+extern void loaditemnotype(); /* loaditem.c */
+extern short checkformismatch(); /* portrait-picklock.c */
+extern short usercheck2(); /* misc.c */
+extern void editracecaste(); /* editspellnames.c */
+extern void viewrestrictions(); /* viewrestrictions */
+extern short age(); /* age.c */
+extern void showageupdate(); /* age.c */
+extern void applyage(); /* age.c */
+extern pascal Boolean IsColorGammaAvailable(void); /* gammafade.c */
+extern void updatemusic(); /* centerpict.c */
+extern short load(); /* loadsavedgame.c */
+extern short checkforerrors(); /* main.c */
+extern long compactheap(); /* main.c */
+extern void fadeinout(); /* main.c */
+extern short specailabs(); /* main.c */
+extern short regscen(); /* main.c */
+extern void aboutrealmz(); /* main.c */
+extern void setfree2(); /* setfree.c */
+extern OSErr SetIndString();
+extern void plus(); /* plus-minus.c */
+extern void minus(); /* plus-minus.c */
+extern void showrange(); /* showrange.c */
+extern short checklayout(); /* checkkeypad.c */
+extern short question3(); /* question.c */
+extern void fixup_char_read_612(); /* files.c */
+extern void fixup_char_write_612(); /* files.c */
+#define Caste chooseclass
 
 
 #endif /* REALMZ_PROTOTYPES_H */

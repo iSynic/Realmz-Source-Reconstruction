@@ -54,8 +54,8 @@ Boolean mode;
 	}
 }
 
-/****************************** loadpixmap (CODE 06 + 0x6798) ********************************/
-/* Updated in 5.1.5: delegates to loadtileset_515() (loads Data P/SUB/Castle/Desert/Custom/Swamp/Snow + BD). */
+/****************************** loadpixmap (0xA0050282, 756B) ********************************/
+/* Updated in 6.1.2: supports all 11 tilesets (0..10) including Custom 1..3, Swamp, Snow. */
 short loadpixmap(short id)
 {
 	if (lastpix == id) return 0;

@@ -33,12 +33,19 @@ void ToolBoxInit(void)
 	MaxApplZone();
 	InitCursor();
 
-	gScenRes = OpenResFile("\p:Alternate Realmz Interface");
+	/* Added in 6.1.2: remove old beta executables if present & check ColorGamma */
+	remove(":Realmz 6.0.5");
+	remove(":Realmz 6.1 b8");
+	if (!IsColorGammaAvailable()) {
+		nofade = TRUE;
+	}
+
+	applResRef = CurResFile();
+	OpenResFile("\p:Data Files:The Family Jewels");
 	base = GetPixPat(131);
 	light = GetPixPat(132);
 	dark = GetPixPat(133);
 	whitepat = GetPixPat(134);
-	applResRef = CurResFile();
 
 	dev = GetMainDevice();
 	width = (**dev).gdRect.right - (**dev).gdRect.left;
@@ -181,7 +188,12 @@ void ToolBoxInit(void)
 	DrawDialog(background);
 	ForeColor(yellowColor);
 	BackColor(blackColor);
-	GetVersStr(1);
+	{
+		short savedRes = CurResFile();
+		if (applResRef) UseResFile(applResRef);
+		GetVersStr(1);
+		UseResFile(savedRes);
+	}
 	DialogStr(3, (char *)verstr33);
 	TextSize(32);
 	TextFont(font);
@@ -202,13 +214,8 @@ void ToolBoxInit(void)
 
 	OpenResFile("\p:Data Files:Custom Names");
 	customnames_ref = OpenResFile("\p:Data Files:Scenario Names");
-	OpenResFile("\p:Realmz Sounds");
-	OpenResFile("\p:Data Files:Data 1");
-	OpenResFile("\p:Realmz Aux A");
-	OpenResFile("\p:Realmz Aux B");
 	res_file_4052 = OpenResFile("\p:Data Files:Portraits");
 	res_file_4054 = OpenResFile("\p:Data Files:Tacticals");
-	temp = OpenResFile("\p:Divine Development X-tras");
 	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
 
 	if (!reducesound) sound(20003);
@@ -413,11 +420,35 @@ void ToolBoxInit(void)
 	}
 	fclose(race_caste_fp);
 
-	if ((fp = fopen(":Data Files:Combat Data", "rb")) == 0L)
-		scratch(411);
-	fread((**gthePixels).baseAddr + 0x32000L, 0x32000L, 1, fp);
-	fclose(fp);
-
+	/* Loaded in 6.1.2+: PICT 302 (640x640 sheet; tiles 201..400 incl. fog tile 252 in y=320..639) from The Family Jewels into gthePixels */
+	{
+		PicHandle pic302 = GetPicture(302);
+		if (pic302 != 0L) {
+			Rect fullR;
+			GWorldPtr gw302;
+			CGrafPtr oldP;
+			GDHandle oldD;
+			SetRect(&fullR, 0, 0, 640, 640);
+			GetGWorld(&oldP, &oldD);
+			if (NewGWorld(&gw302, 8, &fullR, 0L, 0L, 0L) == noErr && gw302 != 0L) {
+				PixMapHandle pm302 = gw302->portPixMap;
+				SetGWorld(gw302, 0L);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				LockPixels(pm302);
+				DrawPicture(pic302, &(**pic302).picFrame);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				CopyBits((BitMap *)*pm302, (BitMap *)*gthePixels, &fullR, &fullR, 0, 0L);
+				UnlockPixels(pm302);
+				SetGWorld(oldP, oldD);
+				DisposeGWorld(gw302);
+			} else {
+				SetGWorld(oldP, oldD);
+			}
+			ReleaseResource((Handle)pic302);
+		}
+	}
 	if ((fp = fopen(":Data Files:Combat Data BD", "rb")) == 0L)
 		scratch(412);
 	fread(tiledef2_515, 0x1F68, 1, fp);

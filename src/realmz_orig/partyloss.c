@@ -6,8 +6,32 @@ void partyloss(short mode)
 {
 	WindowPtr tempwindow;
 	long grow;
+	FILE *fp;
+	char reviveparty = 0;
 
 	templong = MaxMem(&grow);
+
+	/* Added in 6.1.2: run Global death macro and support party revival */
+	if (revivepartyflag) goto revive;
+	getfilename("Global");
+	if ((fp = fopen(filename, "rb")) != NULL) {
+		fread(globalmacro, sizeof(globalmacro), 1, fp);
+		fclose(fp);
+		incombat = 0;
+		if (globalmacro[1]) {
+			updatemain(TRUE, -1);
+			reviveparty = (char)newland(0L, 0L, 1, globalmacro[1], 0);
+		}
+		if ((reviveparty == -1) || (revivepartyflag == 1)) {
+			revivepartyflag = 0;
+revive:
+			coward = 1;
+			killmon = numenemy;
+			incombat = 0;
+			return;
+		}
+	}
+
 	if (!mode) {
 		background = GetNewDialog(129, 0L, (WindowPtr)-1L);
 		MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);

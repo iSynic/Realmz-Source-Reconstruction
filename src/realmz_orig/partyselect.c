@@ -190,14 +190,54 @@ draw_page:
 	SetPort(oldport);
 }
 
-/* Realmz 5.1.5 -- partyselect_seg08.c */
-/****************************** partyselect (CODE 8 + 0x1CA6, 6688B) *********************/
+/****************************** viewrestrictions (0xA006818E, 394B) **********/
+/* Displays scenario race/caste/party-size/level restrictions (DLOG -7931). */
+void viewrestrictions(void)
+{
+	DialogPtr restrict_dlg;
+
+	restrict_dlg = GetNewDialog(-7931, 0L, (WindowPtr)-1L);
+	SetPort(restrict_dlg);
+	gCurrent = restrict_dlg;
+	DrawDialog(restrict_dlg);
+	DrawControls(restrict_dlg);
+
+	DialogStr(4, (StringPtr)scen_ri_desc_515);
+	DialogNum(65, scen_maxchar_515);
+	DialogNum(66, scen_maxlvl_515);
+
+	for (t = 0; t < 30; t++) {
+		GetDItem(gCurrent, t + 5, &itemType, &itemHandle, &itemRect);
+		SetCtlValue((ControlHandle)itemHandle, (short)scen_banrace_515[t]);
+
+		GetDItem(gCurrent, t + 35, &itemType, &itemHandle, &itemRect);
+		SetCtlValue((ControlHandle)itemHandle, (short)scen_bancaste_515[t]);
+
+		GetIndString(tempstr, 129, t + 1);
+		DialogStr(t + 67, tempstr);
+
+		GetIndString(tempstr, 131, t + 1);
+		DialogStr(t + 97, tempstr);
+	}
+
+	BeginUpdate(restrict_dlg);
+	EndUpdate(restrict_dlg);
+
+	FlushEvents(everyEvent, 0);
+	ModalDialog(0L, &itemHit);
+	DisposDialog(restrict_dlg);
+}
+
+/* Realmz 6.1.2 -- partyselect_seg08.c */
+/****************************** partyselect (0xA0066504, 7292B) **************************/
 /* Party selection and difficulty dialog (DLOG 145): add/drop/import/inspect characters. */
+/* Updated in 6.1.2: Data RI scenario restrictions (max_chars/max_level/banned_race/caste),
+ * quickspell sync on exit, and age compatibility check (warn 73). */
 void partyselect(short mode)
 {
 	register Boolean danger = FALSE;
 	register short filepick, index, newcharpick, i;
-	short level, totallevel;
+	short level, totallevel, j;
 	float total, required;
 	FILE *fp = NULL;
 	SFReply SFReplyRecord;
@@ -212,7 +252,7 @@ void partyselect(short mode)
 	oldcharpick = newcharpick = index = filepick = totallevel = required = 0;
 	needdungeonupdate = 1;
 	party = GetNewDialog(145, 0L, (WindowPtr)-1L);
-	if (!demo) sound(10004);
+	if (!reducesound33) sound(10004);
 	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(party);
 	SetPort(party);
@@ -343,7 +383,7 @@ shortupdate:
 	}
 	fclose(fp);
 	ForeColor(yellowColor);
-	/* Added in 5.1.5: load scenario restrictions from Data RI (320B) if present */
+	/* Added in 6.1.2: load scenario restrictions from Data RI if present */
 	getfilename("Data RI");
 	if ((fp = fopen(filename, "rb")) != NULL) {
 		fread(scen_ri_desc_515, 256, 1, fp);
@@ -363,7 +403,7 @@ over:
 		ModalDialog(0L, &itemHit);
 		GetDItem(party, itemHit, &itemType, &itemHandle, &buttonrect);
 		if (itemHit == 21 && has_ri) {
-			NEW_515_seg08_36C6();
+			viewrestrictions();
 			goto bigupdate;
 		}
 		if (itemHit > 79 && itemHit < 85) {
@@ -456,6 +496,7 @@ charerror:
 					RGBBackColor(&greycolor);
 				} else {
 					fread(&characterl, sizeof(characterl), 1, fp);
+					fixup_char_read_612(&characterl);
 					fclose(fp);
 					addcharlist(characterl.name, characterl.level);
 				}
@@ -469,7 +510,16 @@ charerror:
 			if (charnum > -1) sound(26260);
 			for (i = 0; i <= charnum; i++) addcharlist(c[i].name, c[i].level);
 			DisposDialog(party);
-			/* Updated in 5.1.5: validate/convert party characters */
+			/* Added in 6.1.2: sync saved quickspells from CharRecord */
+			for (i = 0; i <= charnum; i++) {
+				for (j = 0; j < 10; j++) {
+					quickspells[i][j].caste = c[i].quickspell_515[j][0];
+					quickspells[i][j].level = c[i].quickspell_515[j][1];
+					quickspells[i][j].num = c[i].quickspell_515[j][2];
+					quickspells[i][j].power = c[i].quickspell_515[j][3];
+				}
+			}
+			/* Validate/convert party characters (bandaid) */
 			NEW_515_seg02_35F4();
 			return;
 		}
@@ -497,6 +547,7 @@ charerror:
 				}
 				characterr = c[0];
 				fread(&c[0], sizeof(c[0]), 1, fp);
+				fixup_char_read_612(&c[0]);
 				fclose(fp);
 				viewcharacter(0, 1);
 				filepick = 0;
@@ -609,7 +660,7 @@ charerror:
 				warn(64);
 				goto update;
 			}
-			/* Added in 5.1.5: enforce Data RI scenario restrictions */
+			/* Added in 6.1.2: enforce Data RI scenario restrictions */
 			if (has_ri) {
 				GetDItem(party, filepick, &itemType, &itemHandle, &itemRect);
 				GetIText(itemHandle, tempstr);
@@ -618,37 +669,38 @@ charerror:
 					strcpy(filename, ":Character Files:");
 					strcat(filename, (char *)tempstr);
 					if ((fp = fopen(filename, "rb")) == NULL) {
-						goto update;
+						goto charerror;
 					}
 					fread(&characterl, sizeof(characterl), 1, fp);
+					fixup_char_read_612(&characterl);
 					fclose(fp);
 				}
 				if (scen_maxlvl_515 && temp > scen_maxlvl_515) {
 					ForeColor(blackColor);
 					BackColor(whiteColor);
 					warn(134);
-					NEW_515_seg08_36C6();
+					viewrestrictions();
 					goto bigupdate;
 				}
 				if (scen_maxchar_515 && charnum + 1 >= scen_maxchar_515) {
 					ForeColor(blackColor);
 					BackColor(whiteColor);
 					warn(135);
-					NEW_515_seg08_36C6();
+					viewrestrictions();
 					goto bigupdate;
 				}
 				if (characterl.race > 0 && scen_banrace_515[characterl.race - 1]) {
 					ForeColor(blackColor);
 					BackColor(whiteColor);
 					warn(136);
-					NEW_515_seg08_36C6();
+					viewrestrictions();
 					goto bigupdate;
 				}
 				if (characterl.caste > 0 && scen_bancaste_515[characterl.caste - 1]) {
 					ForeColor(blackColor);
 					BackColor(whiteColor);
 					warn(137);
-					NEW_515_seg08_36C6();
+					viewrestrictions();
 					goto bigupdate;
 				}
 			}
@@ -673,6 +725,7 @@ charerror:
 					goto update;
 				}
 				fread(&characterl, sizeof(characterl), 1, fp);
+				fixup_char_read_612(&characterl);
 				fclose(fp);
 				if (characterl.version > -3) {
 					charnum--;

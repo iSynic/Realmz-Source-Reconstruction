@@ -1,6 +1,6 @@
-/* Realmz 5.1.5 -- getup.c */
-/**************** getup (CODE 05 + 0x32B4, 4622B) ****************************/
-/* Changed in 4.1.2: clear collide_skip[0..60] before emptyque() and before each collide() pass. */
+/* Realmz 6.1.2 -- getup.c */
+/**************** getup (0xA00460C2, 5372B) ****************************/
+/* Changed in 6.1.2: early return if special_enc ends battle, bleeding sounds, New Combat Round. */
 short getup(short skip)
 {
 	float top, bottom, loc_percent = 0;
@@ -65,6 +65,10 @@ getnew:
 			loaddoor2(abs(special_enc));
 			do_enc_macro(0L, 0L, -1, 0L);
 			flag_3b3f = FALSE;
+			if (killmon == numenemy) {
+				flag_3b3f = FALSE;
+				return (0);
+			}
 		}
 		if (blankround++ > 8) {
 			killmon = numenemy;
@@ -90,6 +94,9 @@ getnew:
 						updatepictbox(loc_t, 1, 0);
 						sound(132);
 						flashmessage("\pYour friend has bled to death!", 30, 100, 180, 10122);
+					} else {
+						if (Rand(100) < 50) sound(10121);
+						else sound(10123);
 					}
 				}
 				updatechar(loc_t, 3);
@@ -144,22 +151,22 @@ getnew:
 
 			for (loc_tt = 0; loc_tt < 61; loc_tt++) collide_skip[loc_tt] = 0;
 			if (monster[loc_t].stamina > 0) collide(loc_t + 10, FALSE, FALSE);
+			monster[loc_t].beenattacked = FALSE;
 		}
 
 		if (!showbleedmessage) {
 			showbleed = FALSE;
 			for (loc_t = 0; loc_t <= charnum; loc_t++)
 				if (c[loc_t].bleeding) showbleed = TRUE;
-			if (showbleed)
+			if (showbleed) {
+				if (Rand(100) < 50) sound(10121);
+				else sound(10123);
 				flashmessage("\pYour friend is bleeding and will die if you do not bandage the wounds!", 30, 100, 120, 10122);
+			}
 		}
 
-		if (!shownextroundmessage)
-			flashmessage("\pNext round...", 30, 100, -1, 0);
-		sound(-139);
-		sound(-139);
-		if (!shownextroundmessage)
-			flashmessage("\p", 30, 100, -1, -139);
+		if (shownextroundmessage)
+			flashmessage("\pNew Combat Round.", 30, 100, 120, 139);
 	}
 
 	if (q[up] < 0) goto getnew;

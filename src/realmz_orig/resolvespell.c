@@ -32,6 +32,7 @@ short resolvespell(void)
 		lastspell[charselectnew].castlevel = castlevel;
 		lastspell[charselectnew].castnum = castnum;
 		lastspell[charselectnew].powerlevel = powerlevel;
+		last_cast_flag_515 = 0;
 	}
 
 	if (spellinfo[17]) {
@@ -44,7 +45,7 @@ short resolvespell(void)
 		damage += item.damage;
 		spellinfo[3] += item.damage * 5;
 	}
-	if (q[lightthresh] < 6 && q[lightthresh] >= 0 && spellclass == 9) {
+	if (q[lightthresh] < 6 && q[lightthresh] >= 0 && !monsterturn && spellclass == 9) {
 		load_race_caste_515(0, c[charup].caste);
 		if (*(short *)(caste_rec_515 + 0xD6))
 			damage += randrange(spellinfo[11], spellinfo[12]);
@@ -55,6 +56,13 @@ short resolvespell(void)
 		}
 	}
 	adjdam = damage;
+
+	/* Added in 6.1.2: special 68 clears party fatigue */
+	if (special == 68) {
+		fat = 1;
+		updatefat(1, 0, 0);
+		return 0;
+	}
 
 	/* Added in 3.3: special 48 identifies all items of targeted party members */
 	if (special == 48) {
@@ -171,6 +179,7 @@ short resolvespell(void)
 				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
 				sound(658);
 				spelleffect(charup, 0);
+				sound(631);
 				warn(112);
 				c[charup].stamina = -10;
 				killbody(charup, 0);

@@ -28,6 +28,8 @@ void killbody(short mon, short defer_idx)
 				for (t = 0; t < 40; t++) monster33[mon - 10].condition[t] = 0;
 			} else {
 				/********** party character downed in combat **********/
+				/* Added in 6.1.2: bounds check party index */
+				if (mon < 0 || mon > charnum) return;
 				temp = c[mon].stamina;
 				c[mon].stamina = 1;
 				iconrect.top = pos[mon][1] * 32;

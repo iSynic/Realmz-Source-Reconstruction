@@ -1,5 +1,5 @@
-/* Realmz 4.1.2 -- beast.c */
-/**************************** beast (CODE 14 + 0x0004, 2302B) ****************************/
+/* Realmz 6.1.2 -- beast.c */
+/**************************** beast (0xA002573C, 2470B) ****************************/
 void beast(short who, short mode, short specific)
 {
 	FILE *fp;
@@ -7,7 +7,6 @@ void beast(short who, short mode, short specific)
 	Str255 des;
 	Boolean winjump = 0;
 	GrafPtr oldport;
-	long grow;
 
 	GetPort(&oldport);
 	fp = NULL;
@@ -17,7 +16,7 @@ void beast(short who, short mode, short specific)
 	for (t = 0; t <= numchannel33; t++) quiet(t);
 	if (!reducesound33) sound(133);
 
-	templong = MaxMem(&grow);
+	compactheap();
 	maxmonsters = CountMItems(gBeast);
 	needdungeonupdate = TRUE;
 	in();
@@ -57,7 +56,7 @@ void beast(short who, short mode, short specific)
 				warn(102);
 				goto out;
 			} else {
-				scratch2(4);
+				scratch(4);
 			}
 		}
 		if (specific) fseek(fp, (long)specific * sizeof(monpick), 0);
@@ -81,7 +80,7 @@ backup:
 
 	if (mode == 1) {
 		getfilename("Data DES");
-		if ((fp = fopen(filename, "rb")) == NULL) scratch2(5);
+		if ((fp = fopen(filename, "rb")) == NULL) scratch(5);
 		if (specific) fseek(fp, (long)specific * 256, 0);
 		else fseek(fp, (long)(menupos[index] - 1) * 256, 0);
 		fread(&des, 256, 1, fp);

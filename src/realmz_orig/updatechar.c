@@ -10,6 +10,8 @@ char who, mode;
 	short ydist;
 	short temp;
 
+	if ((who < 0) || (who > charnum)) return;
+
 	GetPort(&oldport);
 	if ((!mode) || (mode == 3)) SetPort(mainwin);
 	TextMode(1);

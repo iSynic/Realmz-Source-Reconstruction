@@ -393,6 +393,244 @@ short shopchoice(short key)
 	return 0;
 }
 
+/****************************** checkforerrors (0xA0052DB8, 152B) ****************************/
+/* Repairs legacy character records whose name byte shifted by 1. */
+short checkforerrors(void)
+{
+	short s, u;
+
+	if (characterl.name[0] < 'A') {
+		characterl.age = -4L;
+		for (u = 0; u < 7; u++) {
+			for (s = 0; s < 12; s++) {
+				characterl.spellbook[u][s] = characterl.spellbook[u][s + 1];
+			}
+		}
+		for (s = 0; s < 30; s++) {
+			characterl.name[s] = characterl.name[s + 1];
+		}
+		savechar(-1);
+		return 1;
+	}
+	return 0;
+}
+
+/****************************** compactheap (0xA0052E62, 580B) *******************************/
+/* Compacts Mac heap (in unified build delegates to MaxMem without touching GWorld handles). */
+long compactheap(void)
+{
+	long grow;
+
+	return MaxMem(&grow);
+}
+
+/****************************** fadeinout (0xA00530B4, 156B) *********************************/
+/* Screen gamma fade-in (0) / fade-out (1) wrapper. */
+void fadeinout(short mode, short speed)
+{
+	if (!mode) fade_gamma(0, speed);
+	else fade_gamma(1, speed);
+}
+
+/****************************** specailabs (0xA0053ED4, 24B) *********************************/
+/* 16-bit absolute value helper used by regscen(). */
+short specailabs(short i)
+{
+	if (i < 0) i = -i;
+	return i;
+}
+
+/****************************** regscen (0xA005315C, 3438B) **********************************/
+/* Scenario registration dialog wrapper (delegates to registergame in unified build). */
+short regscen(short quietmode)
+{
+	return registergame(quietmode);
+}
+
+/****************************** aboutrealmz (0xA0072032, 1844B) ******************************/
+/* About Realmz / registration dialog (DLOG 166). */
+void aboutrealmz(void)
+{
+	GrafPtr oldport;
+	DialogPtr aboutdlg;
+	DialogPtr dummydlg;
+	long noteid = 0;
+	short randomcon[9] = { 738, 752, 724, 741, 755, 790, 718, 713, 731 };
+	char fname[256];
+	FILE *fp;
+
+changed:
+	sound(10107);
+	GetPort(&oldport);
+	if (look) in();
+
+	savepref();
+	getpref();
+
+	reg_check_33 = reg_serial_33;
+	BitClr(&reg_check_33, 6L);
+	NumToString(reg_serial_33, tempstr);
+	GetVersStr(1);
+
+	if (BitTst(&reg_serial_33, 6L))
+		ParamText(tempstr, (StringPtr)"\pUnregistered", versionstr, (StringPtr)"\p");
+	else
+		ParamText(tempstr, Name_String, versionstr, (StringPtr)"\p");
+
+	aboutdlg = GetNewDialog(166, 0L, (WindowPtr)-1L);
+	SetPort(aboutdlg);
+	BackPixPat(base);
+	TextFont(defaultfont);
+	gCurrent = aboutdlg;
+	ForeColor(yellowColor);
+	MoveWindow(aboutdlg, GlobalLeft, GlobalTop, FALSE);
+	ShowWindow(aboutdlg);
+	EraseRect(&aboutdlg->portRect);
+	DrawDialog(aboutdlg);
+
+	GetDItem(aboutdlg, 3, &itemType, &itemHandle, &itemRect);
+	SetIText(itemHandle, (StringPtr)"\p");
+
+	temp = Rand(9) - 1;
+	iconhand = GetCIcon(randomcon[temp]);
+	if (iconhand) {
+		itemRect.bottom = itemRect.top + (**iconhand).iconBMap.bounds.bottom;
+		itemRect.right = itemRect.left + (**iconhand).iconBMap.bounds.bottom;
+		PlotCIcon(&itemRect, iconhand);
+		DisposCIcon(iconhand);
+	}
+
+	sound(30000);
+	delay(20);
+	sound(10141);
+
+	BeginUpdate(aboutdlg);
+	EndUpdate(aboutdlg);
+	FlushEvents(everyEvent, 0);
+
+	for (;;) {
+donothing:
+		SystemTask();
+		GetNextEvent(everyEvent, &gTheEvent);
+
+		if (IsDialogEvent(&gTheEvent)) {
+			if (BitAnd(gTheEvent.message, charCodeMask) == 13) {
+				FlushEvents(everyEvent, 0);
+				gTheEvent.what = itemHit = 0;
+				gTheEvent.message = 0L;
+				gTheEvent.when = 0L;
+			}
+
+			DialogSelect(&gTheEvent, &dummydlg, &itemHit);
+
+			if (itemHit == 13) {
+				orderform();
+				itemHit = 0;
+				DisposDialog(aboutdlg);
+				goto changed;
+			}
+
+			if (itemHit == 11) {
+				GetDItem(aboutdlg, 16, &itemType, &itemHandle, &itemRect);
+				GetIText(itemHandle, tempstr);
+				StringToNum(tempstr, &noteid);
+				if (!StringWidth(tempstr)) goto donothing;
+
+				if (noteid == 911) {
+showmoviestuff:
+					BitSet(&reg_serial_33, 8L);
+					BitSet(&reg_serial_33, 6L);
+					savepref();
+					flashmessage((char *)"\pIf you have registered your copy with Fantasoft, contact us to get your new codes for this version.", 50, 150, 0, 1101);
+					flashmessage((char *)"\pRead the document 'Re-Registration Request' that is in your Realmz folder for details.", 50, 150, 0, 1100);
+					goto goon;
+				}
+
+				if ((noteid > 0) && (noteid < 700)) {
+					flashmessage((char *)"\pEnter the SERIAL NUMBER, (Not registration code) of your old copy.", 30, 40, -1, 5000);
+					getword();
+					flashmessage((char *)"\p", 30, 40, -1, 0);
+					StringToNum((StringPtr)gotword, &templong);
+
+					if (noteid != templong % 666) {
+						flashmessage((char *)"\pWrong...", 50, 150, 0, 5000);
+						goto showmoviestuff;
+					}
+
+					setfree(templong);
+
+					if (!BitTst(&templong, 8L)) {
+						warn(77);
+						DisposDialog(aboutdlg);
+						goto changed;
+					}
+
+					FlushEvents(everyEvent, 0);
+					GetNextEvent(everyEvent, &gTheEvent);
+
+					reg_serial_33 = templong;
+					BitSet(&reg_serial_33, 8L);
+					BitSet(&reg_serial_33, 6L);
+					reg_check_33 = reg_serial_33;
+
+					getappname();
+					strcpy(fname, (char *)tempstr);
+					if ((fp = fopen(fname, "r+b")) != NULL) {
+						fwrite(&reg_check_33, sizeof(reg_check_33), 1, fp);
+						fclose(fp);
+					}
+					savepref();
+					getpref();
+					flashmessage((char *)"\pResetting this copy to the old serial number.  You may now register with your old registration codes.", 30, 40, 0, 5000);
+					flashmessage((char *)"\pRealmz will now quit.  Run again to register.", 30, 40, 0, 5000);
+					exit(0);
+				}
+
+				Name(1);
+				templong = ((reg_check_33 / 24) + 24) * 15 - 256;
+				if (noteid == templong) {
+					flashmessage((char *)"\pWrong...", 50, 150, 0, 5000);
+					goto showmoviestuff;
+				}
+				templong += 100;
+				if (noteid == templong) {
+					FlushEvents(everyEvent, 0);
+					GetNextEvent(everyEvent, &gTheEvent);
+					BitClr(&reg_serial_33, 6L);
+					savepref();
+					flashmessage((char *)"\pCopy down your Serial Number and Registration Codes.  You will need them to re-register future versions.", 50, 150, 0, 1101);
+					flashmessage((char *)"\pWe are really serious. You will NEED those codes. Copy them down and put them under your pillow.", 50, 150, 0, 1100);
+					goto goon;
+				} else {
+					GetIndString(tempstr, 3, 1);
+					GetIndString(tempstr, 6002, 2);
+					flashmessage((char *)tempstr, 50, 150, 400, 6000);
+					DisposDialog(aboutdlg);
+					goto changed;
+				}
+			}
+
+			if (itemHit == 12) goto goon;
+		}
+	}
+
+goon:
+	SetPort(oldport);
+	if (!look) {
+		SetPort(background);
+		BackColor(blackColor);
+		gCurrent = background;
+		DialogStr(2, (StringPtr)"\p");
+		DialogStr(3, (StringPtr)"\p");
+		DisposDialog(aboutdlg);
+		DrawDialog(background);
+	} else {
+		DisposDialog(aboutdlg);
+		if (!incombat) updatemain(FALSE, -1);
+	}
+	FlushEvents(everyEvent, 0);
+}
+
 /* Realmz 3.3 -- main_seg11.c */
 /****************************** scrollitems (0xA00B1E60, 1786B) ************************/
 /* Changed in 3.3: passes identified to showcharge2(charge, identified) and drops middle offset. */

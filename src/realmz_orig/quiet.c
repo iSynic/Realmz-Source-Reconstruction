@@ -6,11 +6,12 @@ void quiet(short id)
 {
 	SndCommand cmd;
 
-	if (maxchan > -1);
-	cmd.cmd = quietCmd;
-	cmd.param1 = 0;
-	cmd.param2 = 0L;
-	SndDoImmediate(sndchan[id], &cmd);
-	cmd.cmd = flushCmd;
-	SndDoImmediate(sndchan[id], &cmd);
+	if (maxchan > -1) {
+		cmd.cmd = quietCmd;
+		cmd.param1 = 0;
+		cmd.param2 = 0L;
+		SndDoImmediate(sndchan[id], &cmd);
+		cmd.cmd = flushCmd;
+		SndDoImmediate(sndchan[id], &cmd);
+	}
 }

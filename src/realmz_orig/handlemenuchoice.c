@@ -1,8 +1,9 @@
-/* Realmz 5.1.5 -- handlemenuchoice.c */
+/* Realmz 6.1.2 -- handlemenuchoice.c */
 
-/***************************** HandleMenuChoice (CODE 05 + 0x482C, 7042B) ****/
+/***************************** HandleMenuChoice (0xA00484A0, 7776B) **********/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */
-/* Changed in 4.1.2: Apple case 9/10 help IDs, Music help 1135, Prefs cases 5/6 (editspellnames/editracenames). */
+/* Updated in 6.1.2: orderform/showcontactinfo/movie in Apple/Prefs/Music, editracecaste,
+ * Global scenario open/end scripts, cases 5/6 install/uninstall, warn(138) reg check. */
 short HandleMenuChoice(void)
 {
 	CCrsrHandle edit;
@@ -11,6 +12,7 @@ short HandleMenuChoice(void)
 	short notenum, orignoteid, accNumber, tempdx, tempdy;
 	short temppartyx, temppartyy, templevel, tempdunglevel, tempdung, tempx, tempy;
 	short old_journal;
+	short global_data[30];
 	Rect mainrect;
 
 	theMenu = HiWord(menuChoice);
@@ -50,9 +52,10 @@ short HandleMenuChoice(void)
 		beast(0, 1, custom_mon[theItem - 1].pict);
 		goto beast_done;
 
-	case 145: /* Added in 3.3: Music / CD Audio menu */
+	case 145: /* Music / CD Audio menu (updated in 6.1.2) */
 		switch (theItem) {
 		case 1:
+			if (nomusic) return (0);
 			if (!music_off) {
 				music_off = TRUE;
 				music_on = FALSE;
@@ -67,11 +70,11 @@ short HandleMenuChoice(void)
 			CheckItem(gMusic, 1, music_on);
 			return (0);
 		case 2:
-			show_help(1135, 129, 0);
-			return (0);
+			movie(1136, 129, 0);
+			goto update_after_movie;
 		}
 		if (theItem > 7) {
-			/* Updated in 5.1.5: 3-state track mode (0=off, 1=check, 2=diamond) + selectmusic */
+			/* 3-state track mode (0=off, 1=check, 2=diamond) + updatemusic */
 			music_track_mode_515[theItem - 8]++;
 			if (music_track_mode_515[theItem - 8] > 2)
 				music_track_mode_515[theItem - 8] = 0;
@@ -98,50 +101,54 @@ short HandleMenuChoice(void)
 		}
 		break;
 
-	case 128: /* Apple menu */
+	case 128: /* Apple menu (updated in 6.1.2) */
 		in_func();
 		switch (theItem) {
 		case 1:
 			aboutrealmz();
 			break;
 		case 2:
-			register_dlg();
+			orderform();
+			break;
+		case 3:
+			showcontactinfo();
 			break;
 		case 4:
-			show_help(1128, 128, 1);
+			movie(1128, 129, 1);
 			break;
 		case 5:
-			show_help(1129, 129, 0);
+			movie(1129, 129, 0);
 			break;
 		case 6:
-			show_help(1130, 129, 0);
+			movie(1130, 129, 0);
 			break;
 		case 7:
-			show_help(1131, 129, 0);
+			movie(1131, 129, 0);
 			break;
 		case 8:
-			show_help(1132, 129, 0);
+			movie(1132, 129, 0);
 			break;
 		case 9:
-			show_help(1133, 129, 0);
+			movie(1133, 129, 0);
 			break;
 		case 10:
-			show_help(1134, 129, 0);
+			movie(1134, 129, 0);
 			break;
-		case 12:
-			show_help(1136, 128, 0);
+		case 11:
+			movie(1135, 129, 0);
 			break;
 		case 13:
-			show_help(1137, 128, 0);
+			movie(1137, 128, 0);
 			break;
 		case 14:
-			show_help(1138, 128, 0);
+			movie(1138, 128, 0);
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
 			accNumber = OpenDeskAcc(tempstr);
 			break;
 		}
+	update_after_movie:
 		if (incombat204) {
 			updatemain(TRUE, 0);
 			combatupdate2(charup);
@@ -224,7 +231,7 @@ short HandleMenuChoice(void)
 			break;
 		case 6:
 			in_func();
-			editracenames();
+			editracecaste();
 			if (indung && viewtype == 1) {
 				updatemain(FALSE, 0);
 				UpdateWindow(FALSE);
@@ -239,31 +246,32 @@ short HandleMenuChoice(void)
 			}
 			break;
 		case 7:
-			pref_extra_515 = !pref_extra_515;
+			quickshow = !quickshow;
+			CheckItem(prefer, 7, quickshow);
 			break;
 		case 15:
-			show_help(1136, 128, 0);
+			movie(1136, 128, 0);
 			break;
 		case 17:
-			show_help(1128, 128, 0);
+			movie(1128, 128, 0);
 			break;
 		case 18:
-			show_help(1130, 129, 0);
+			movie(1130, 129, 0);
 			break;
 		case 19:
-			show_help(1129, 129, 0);
+			movie(1129, 129, 0);
 			break;
 		case 20:
-			show_help(1132, 129, 0);
+			movie(1132, 129, 0);
 			break;
 		case 21:
-			show_help(1131, 129, 0);
+			movie(1131, 129, 0);
 			break;
 		case 22:
-			show_help(1134, 129, 0);
+			movie(1134, 129, 0);
 			break;
 		case 23:
-			show_help(1133, 129, 0);
+			movie(1133, 129, 0);
 			break;
 		}
 		break;
@@ -278,6 +286,7 @@ short HandleMenuChoice(void)
 					savegame(0);
 				}
 			}
+			setfiletype(":Character Files:Data CD", "CDat");
 			quitrealmz();
 			break;
 		case 3: /* Save Current Game */
@@ -459,6 +468,12 @@ short HandleMenuChoice(void)
 					ploticon3(135, itemRect);
 					sound(141);
 					if (notenum == orignoteid) {
+						fclose(fp);
+						if (indung) {
+							if ((fp = fopen(":Data Files:DN", "r+b")) == NULL) scratch(63);
+						} else {
+							if ((fp = fopen(":Data Files:WN", "r+b")) == NULL) scratch(64);
+						}
 						GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
 						GetIText(itemHandle, note204.string);
 						fseek(fp, notenum * sizeof(NoteRecord204), SEEK_SET);
@@ -556,9 +571,12 @@ short HandleMenuChoice(void)
 			SetPort(info2);
 			gCurrent = info2;
 			ForeColor(yellowColor);
+			BackPixPat(greyPat);
 			GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
 			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
 			ShowWindow(info2);
+			EraseRect(&thePort->portRect);
+			DrawDialog(info2);
 			GetIndString(tempstr, 3, 1);
 			makepath("Data SD2");
 			if ((fp = fopen(filename, "r")) == NULL) {
@@ -608,13 +626,13 @@ short HandleMenuChoice(void)
 		}
 		break;
 
-	case 130: /* Game / Scenario menu */
+	case 130: /* Game / Scenario menu (updated in 6.1.2) */
 		switch (theItem) {
 		case 1: /* Start New Game */
 			charnum = -1;
 			fat = 4;
-			if (currentscenario < 5) currentscenario = 5;
-			reply204 = (currentscenario != 5);
+			if (currentscenario < 7) currentscenario = 10;
+			reply204 = (currentscenario != 10);
 			GetItem(gGame, currentscenario, tempstr);
 			PtoCstr(tempstr);
 			strcpy(filename, (char *)tempstr);
@@ -655,7 +673,18 @@ short HandleMenuChoice(void)
 						if (c[t].spellbook[0][tt]) lastspell[t][1] = tt;
 					}
 				}
+				/* Added in 6.1.2: load scenario Global script header */
+				global_data[0] = 0;
+				getfilename("Global");
+				if ((fp = fopen(filename, "rb")) != NULL) {
+					fread(global_data, 0x3C, 1, fp);
+					fclose(fp);
+				}
 				mainscreeninit(0);
+				if (global_data[0]) {
+					updatemain(0, -1);
+					newland(0, 0, 0, 0, 1, global_data[0], 0);
+				}
 				return (1);
 			}
 			break;
@@ -667,14 +696,25 @@ short HandleMenuChoice(void)
 				return;
 			}
 			for (t = 0; t <= charnum; t++) savecharacter(t, 0);
+			/* Added in 6.1.2: run scenario Global end-game script if present */
+			global_data[2] = 0;
+			getfilename("Global");
+			if ((fp = fopen(filename, "rb")) != NULL) {
+				fread(global_data, 0x3C, 1, fp);
+				fclose(fp);
+				if (global_data[2]) {
+					updatemain(0, -1);
+					newland(0, 0, 0, 0, 1, global_data[2], 0);
+				}
+			}
 			partyloss(0);
 			break;
 
-		case 17: /* Install Scenario (5.1.5) */
+		case 5: /* Install Scenario (6.1.2) */
 			NEW_515_seg02_0C4E(1);
 			break;
 
-		case 18: /* Uninstall Scenario (5.1.5) */
+		case 6: /* Uninstall Scenario (6.1.2) */
 			NEW_515_seg02_0C4E(0);
 			break;
 
@@ -684,16 +724,19 @@ short HandleMenuChoice(void)
 				warn(63);
 				return;
 			}
-			if (theItem > 4) {
+			if (theItem > 5) {
 				GetItem(gGame, theItem, tempstr);
 				PtoCstr(tempstr);
 				strcpy(filename, (char *)tempstr);
 			}
-			if (checkreg_515()) {
+			if (!checkreg_515()) {
+				warn(138);
+				return;
+			}
+			if (selectscenario(filename, TRUE)) {
 				CheckItem(gGame, currentscenario, FALSE);
 				CheckItem(gGame, theItem, TRUE);
 				currentscenario = theItem;
-				selectscenario(filename, FALSE);
 			}
 			break;
 		}

@@ -10,6 +10,8 @@ Boolean dropsound;
 	short t;
 	Boolean ok = TRUE;
 
+	if ((who < 0) || (who > charnum)) return;
+
 	loaditem_515(itemid);
 	if (dropsound) sound(655);
 

@@ -1,6 +1,6 @@
-/* Realmz 5.1.5 -- combatsetup.c */
-/************************* combatsetup (CODE 15 + 0x25F4, 5646B) *************************/
-/* Changed in 5.1.5: load_race_caste_515 for max_spells_round; tiledef_515 passability. */
+/* Realmz 6.1.2 -- combatsetup.c */
+/************************* combatsetup (0xA003CF48, 6298B) *************************/
+/* Changed in 6.1.2: clamp weapon >= 0 in mode!=0, clear charup, heldover placement, fclose order. */
 short combatsetup(short mode, short suprise, short combatmode)
 {
 	FILE *fp = NULL;
@@ -24,12 +24,14 @@ short combatsetup(short mode, short suprise, short combatmode)
 	BattleRec33 battle;
 
 	for (t = 0; t < 20; t++) fumque[t] = 0;
+	charup = 0;
 	todoqueindex = quetodo = doingque = fumtotal = 0;
 
 	if (mode) {
 		roll = Rand(100);
 		weapon = abs(mode) - 1;
 		for (temp = 0; temp < 5; temp++) {
+			if (weapon < 0) weapon = 0;
 			if (twixt(roll, weapons[weapon][temp][0], weapons[weapon][temp][1]))
 				return weapons[weapon][temp][2];
 		}
@@ -142,8 +144,8 @@ good2:
 tryagain3:
 			for (ud = start; ud < stop; ud++) {
 				for (lr = start; lr < stop; lr++) {
-					point.h = lr + fieldx + 5;
-					point.v = ud + fieldy + 5;
+					point.h = lr + fieldx;
+					point.v = ud + fieldy;
 					if (PtInRect(point, &goodrect)) {
 						monpos[nummon33][0] = lr;
 						monpos[nummon33][1] = ud;
@@ -296,6 +298,7 @@ skipmonster:
 	}
 
 	numfoes = numenemy;
+	fclose(fp);
 
 	for (t = 0; t < nummon33; t++) {
 		if (monpos[t][0] < pos[0][0]) monster33[t].lr = 1;
@@ -324,7 +327,6 @@ skipmonster:
 
 	DisableItem(gFile, 3);
 	DisableItem(gFile, 4);
-	fclose(fp);
 	getup(0);
 	return 0;
 }

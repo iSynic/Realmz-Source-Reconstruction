@@ -1,10 +1,10 @@
-# Realmz Source Reconstruction (`5.1.5`)
+# Realmz Source Reconstruction (`6.1.2`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `5.1.5` (16 / 22)
-- **Original Compiler**: THINK C 6 / Symantec C 7 (68k, 15-slot segmented, separate STRS 0)
-- **Audio Dependency**: `libs/playerpro4/`
+- **Snapshot**: `6.1.2` (17 / 22)
+- **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1)
+- **Audio Dependency**: `libs/playerpro5/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
 
@@ -28,6 +28,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v4.3.4` | 1997 | 64-byte preferences (Finder tags), Desert tileset, Portraits/Tacticals folders, and Data Solids. |
 | `v5.1` | 1998 | Custom race/caste loading (Data Race / Data Caste) and 5.x gameplay updates. |
 | `v5.1.5` | 1998 | Snow tileset, per-scenario Data Spell/Race/Caste overrides, and final THINK C release. |
+| `v6.1.2` | 1999 | CodeWarrior 68k Far-Model port, The Family Jewels resource split, and PlayerPRO 5 (MADH). |
 
 ## License
 

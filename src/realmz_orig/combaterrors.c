@@ -13,10 +13,10 @@ char err;
 	pict(156, errrect);
 	switch (err) {
 		case 1: DrawString("\pNeed To Select Target"); break;
-		case 2: DrawString("\pOut Of Range"); break;
+		case 2: DrawString("\p    Out Of Range"); break;
 		case 3: DrawString("\pTarget Is Blocked"); break;
-		case 4: DrawString("\pNot A Valid Target"); break;
-		case 5: DrawString("\pToo Many Targets"); break;
+		case 4: DrawString("\p  Not A Valid Target"); break;
+		case 5: DrawString("\p  Too Many Targets"); break;
 	}
 	sound(-143);
 	pict(156 + inspell_s * 18, errrect);

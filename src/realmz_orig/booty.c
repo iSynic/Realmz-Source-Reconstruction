@@ -38,6 +38,14 @@ Rect r1, r2;
 /****************************** booty (CODE 13 + 0x0E18, 13620B) *****************************/
 /* Post-combat / treasure distribution window: XP, money, item list, hover info, detect magic */
 /* Changed in 5.1.5: mode 10 vault recovery, 60 spellfields, auto-identify, age XP penalty. */
+/* Shared booty state exposed to showiteminfo() in items_seg09.c (matches 6.1.2+ binary globals) */
+short g_booty_list[1000];
+short g_booty_itemindex = 0;
+short g_booty_ident_flag = 0;
+#define list g_booty_list
+#define bootyitemindex g_booty_itemindex
+#define ident_flag g_booty_ident_flag
+
 void booty(mode)
 short mode;
 {
@@ -46,27 +54,28 @@ short mode;
 	RGBColor tempcolor;
 	char flag[6];
 	float tempshare, charxp;
-	short list[1000];
 	short element, itemid, listindex, numtreasure, a;
 	long shareamount;
 	char make = 1;
 	char dropped_flag = 0;
 	char stacked = 0;
-	short ident_flag = 0;
 	Rect selrect, scroll_r, ic, temprect, moneyicon;
 	Rect hoverrect, itemsarea, msgrect, msgbox;
 	ControlHandle charb, downarrow, uparrow, done, detect, swapb, shareb, poolb;
-	short leftindex, downindex, bootyitemindex;
+	ControlHandle one = 0L, two = 0L, three = 0L, four = 0L, five = 0L, six = 0L;
+	ControlHandle identhan[6];
+	short leftindex, downindex;
 	short hoverelem = 0;
 	char dividers;
 	Rect magicrect;
 	unsigned char detectavial;
 	short t, tt, baseexp, inc;
-	long grow;
+	Boolean identflag = 0;
 
+	ident_flag = 0;
 	incombat = 0;
-	templong = MaxMem(&grow);
-	if (blankround > 5) mode = 2;
+	compactheap();
+	if (blankround > 8) mode = 2;
 	killparty = 0;
 	blankround = 0;
 	leftindex = downindex = bootyitemindex = listindex = detectavial = numtreasure =
@@ -110,18 +119,23 @@ short mode;
 	if (partycondition[0]) loaddark((partycondition[0] / 30) + 1);
 	else loaddark(0);
 
-	if ((mode == 2) || (fled_flag)) {
+	if (((mode == 2) || (fled_flag)) && (!numdropped_33)) {
 		inbooty = 0;
 		for (t = 0; t < 100; t++) {
 			if (MON[t].attacks[5][3] != -1) MON[t].stamina = 0;
 		}
 		bodycount();
-		updatenpcmenu();
+		for (t = 0; t < heldover; t++) {
+			if (holdover[t].items[0] < 200) holdover[t].weapon = holdover[t].items[0];
+		}
 		PenSize(1, 1);
 		return;
 	}
 
 	bodycount();
+	for (t = 0; t < heldover; t++) {
+		if (holdover[t].items[0] < 200) holdover[t].weapon = holdover[t].items[0];
+	}
 
 	if (make) sound(20);
 
@@ -259,6 +273,32 @@ skip_combat_booty:
 	MoveWindow(bootywindow, GlobalLeft, GlobalTop, 0);
 	ShowWindow(bootywindow);
 	EraseRect(&bootywindow->portRect);
+
+	one = GetNewControl(178, bootywindow);
+	if (charnum > 0) two = GetNewControl(179, bootywindow);
+	if (charnum > 1) three = GetNewControl(180, bootywindow);
+	if (charnum > 2) four = GetNewControl(181, bootywindow);
+	if (charnum > 3) five = GetNewControl(182, bootywindow);
+	if (charnum > 4) six = GetNewControl(183, bootywindow);
+	for (t = 0; t <= charnum; t++)
+		identhan[t] = GetNewControl(184 + t, bootywindow);
+
+	if ((autoid) && (list[0])) {
+		for (t = 0; t <= charnum; t++) {
+			if (cancast(t, 1) && c[t].canheal && (c[t].spellpoints > 24)) {
+				ident_flag = 1;
+				c[t].spellpoints -= 25;
+				select[t] = 1;
+				for (tt = 0; tt < 1000; tt++) {
+					if (list[tt]) {
+						loaditem(abs(list[tt]));
+						if (*(long *)&item.race[0]) list[tt] = -abs(list[tt]);
+					}
+				}
+				break;
+			}
+		}
+	}
 
 	SetRect(&itemsarea, 7, 10, 310, 425);
 
@@ -540,7 +580,7 @@ update2:
 			thePart = FindWindow(gTheEvent.where, &whichWindow);
 			switch (thePart) {
 			case inMenuBar:
-				templong = MaxMem(&grow);
+				compactheap();
 				menuChoice = MenuSelect(gTheEvent.where);
 				HiliteMenu(0);
 				break;
@@ -549,12 +589,39 @@ update2:
 				thePart = FindControl(gTheEvent.where, bootywindow, &gCurCtrl);
 
 		if (gCurCtrl == done) {
+			ploticon3(129, (**done).contrlRect);
+			sound(141);
+			for (t = 0; t < 1000; t++) {
+				if (list[t]) {
+					loaditem(abs(list[t]));
+					if ((item.type == 25) && (item.itemid > 800)) {
+						magicrect.top = 0;
+						magicrect.left = 320;
+						magicrect.right = 640;
+						magicrect.bottom = 320;
+						SetPort(bootywindow);
+						ForeColor(blackColor);
+						BackColor(whiteColor);
+						CopyBits(&bootywindow->portBits, *gbuff2, &magicrect, &backrect, 0, 0L);
+						if (question(16)) {
+							SetPort(bootywindow);
+							BackPixPat(myPixPat);
+							ForeColor(blackColor);
+							BackColor(whiteColor);
+							CopyBits(*gbuff2, &bootywindow->portBits, &backrect, &magicrect, 0, 0L);
+							RGBBackColor(&greycolor);
+							make = 0;
+							ploticon3(130, (**done).contrlRect);
+							goto update2;
+						}
+						break;
+					}
+				}
+			}
 			if (((moneypool[0]) || (moneypool[1]) || (moneypool[2])) && (forgettreasure)) {
 				if (question(6)) do_equip();
 			}
 			messageafter = 0;
-			sound(141);
-			ploticon3(129, (**done).contrlRect);
 
 			for (t = 0; t <= charnum; t++) {
 				flag[t] = 0;
@@ -579,7 +646,7 @@ update2:
 			for (t = 0; t <= charnum; t++) {
 				if (flag[t]) {
 					characterl = c[t];
-					Spellselect(1);
+					Spellselect();
 					c[t] = characterl;
 				}
 			}
@@ -589,7 +656,76 @@ update2:
 			moneypool[0] = moneypool[1] = moneypool[2] = 0;
 			needupdate = 1;
 			totalexp = 0;
+			for (t = 0; t <= charnum; t++) c[t].inbattle = 1;
+			PenSize(1, 1);
 			return;
+		}
+
+		for (t = 0; t <= charnum; t++) {
+			if (gCurCtrl == identhan[t]) {
+				if ((!c[t].condition[5]) && (!c[t].condition[39]) && (!c[t].condition[25]) && (c[t].stamina > 0)) {
+					buttonrect = (**identhan[t]).contrlRect;
+					PenMode(0);
+					if (c[t].canheal && (c[t].spellpoints > 24) && cancast(t, 0) && (!ident_flag)) {
+						ident_flag = 1;
+						c[t].spellpoints -= 25;
+						sound(647);
+						identflag = 1;
+						goto forceident;
+					} else if (!ident_flag) {
+						warn(112);
+						make = 0;
+						goto update2;
+					}
+				} else {
+					warn(112);
+					make = 0;
+					goto update2;
+				}
+			}
+		}
+
+		if (gCurCtrl == one) {
+			buttonrect = (**one).contrlRect;
+			PenMode(0);
+			temp = showcondition(0, 0, 1, 1, 0);
+			if (temp > -1) dropitem(0, c[0].items[temp].id, temp, 1, 0);
+			updatebooty(0);
+		}
+		if (gCurCtrl == two) {
+			buttonrect = (**two).contrlRect;
+			PenMode(0);
+			temp = showcondition(1, 1, 1, 1, 1);
+			if (temp > -1) dropitem(1, c[1].items[temp].id, temp, 1, 0);
+			updatebooty(1);
+		}
+		if (gCurCtrl == three) {
+			buttonrect = (**three).contrlRect;
+			PenMode(0);
+			temp = showcondition(2, 2, 1, 1, 2);
+			if (temp > -1) dropitem(2, c[2].items[temp].id, temp, 1, 0);
+			updatebooty(2);
+		}
+		if (gCurCtrl == four) {
+			buttonrect = (**four).contrlRect;
+			PenMode(0);
+			temp = showcondition(3, 3, 1, 1, 3);
+			if (temp > -1) dropitem(3, c[3].items[temp].id, temp, 1, 0);
+			updatebooty(3);
+		}
+		if (gCurCtrl == five) {
+			buttonrect = (**five).contrlRect;
+			PenMode(0);
+			temp = showcondition(4, 4, 1, 1, 4);
+			if (temp > -1) dropitem(4, c[4].items[temp].id, temp, 1, 0);
+			updatebooty(4);
+		}
+		if (gCurCtrl == six) {
+			buttonrect = (**six).contrlRect;
+			PenMode(0);
+			temp = showcondition(5, 5, 1, 1, 5);
+			if (temp > -1) dropitem(5, c[5].items[temp].id, temp, 1, 0);
+			updatebooty(5);
 		}
 
 		if (gCurCtrl == swapb) {
@@ -673,24 +809,30 @@ iteminfoupdate:
 		}
 
 		if ((gCurCtrl == detect) && (detectavial)) {
-			flashmessage((char *)"\pDetecting magical items.", 350, 332, -1, 6001);
+forceident:
+			if (!identflag)
+				flashmessage((char *)"\pDiscovering magical items.", 350, 312, 60, 6001);
+			else
+				flashmessage((char *)"\pIdentifying items.", 350, 312, 60, 6001);
 			SetPort(bootywindow);
-			ploticon3(129, (**detect).contrlRect);
-			for (t = 0; t < 322; t++) {
+			if (!identflag) ploticon3(129, (**detect).contrlRect);
+			for (t = 0; t < 1000; t++) {
 				if (list[t]) {
 					loaditem(abs(list[t]));
 					if (*(long *)&item.race[0]) list[t] = -abs(list[t]);
 				}
 			}
-			c[detectavial - 1].spellpoints -= 5;
-			select[detectavial - 1] = 1;
+			if ((!identflag) && (detectavial)) {
+				c[detectavial - 1].spellpoints -= 5;
+				select[detectavial - 1] = 1;
+			}
 			listindex = 0;
 			for (t = 0; t < 7; t++) {
 				for (tt = 0; tt < 6; tt++) {
 					temp = list[bootyitemindex * 6 + t * 6 + tt];
 					if (temp) {
 						loaditem(abs(temp));
-						iconhand = GetCIcon(item.icon);
+						iconhand = GetCIcon(lookupicon(item.icon, ident_flag));
 						ic.top = t * 60 + 25;
 						ic.left = tt * 50 + 16;
 						ic.right = ic.left + 32;
@@ -709,9 +851,9 @@ iteminfoupdate:
 					}
 				}
 			}
-			flashmessage((char *)"\p", 350, 332, -1, 6001);
 			SetPort(bootywindow);
-			ploticon3(130, (**detect).contrlRect);
+			if (!identflag) ploticon3(130, (**detect).contrlRect);
+			identflag = 0;
 		}
 
 		if ((gCurCtrl == downarrow) && (numtreasure > 42)) {
@@ -805,7 +947,7 @@ iteminfoupdate:
 								make = 0;
 							} else {
 								stacked = 0;
-								if (item.pad60[0]) {
+								if (autojoin && item.pad60[0]) {
 									for (t = 0; t < c[charselectnew].numitems; t++) {
 										if (c[charselectnew].items[t].id == item.itemid) {
 											c[charselectnew].items[t].charge += item.pad1a[2];

@@ -811,54 +811,84 @@ short NEW_515_seg03_506C(short who, short agegroup, short younger)
 	return 0;
 }
 
-/* Realmz 5.1.5 -- new_515_seg06.c */
+/* Realmz 6.1.2 -- new_515_seg06.c */
 
-/********************** loadtileset_515 (CODE 06 + 0x6798, 570B) ***********************/
-/* Loads 640x320 tile graphic sheet (0x32000 B) and matching " BD" tile definition table */
-/* (201 x 40 B = 0x1F68 B into tiledef_515[] plus base/alt tile IDs) for tileset `set`.  */
+/********************** loadtileset_515 (0xA0050282, 756B) *******************************/
+/* Updated in 6.1.2: loads 640x320 tile sheet from PICT (300 + set) in The Family Jewels  */
+/* (or scenario resource fork for Custom 1..3) into gthePixels, then loads matching " BD"  */
+/* tile definition table (201 x 40 B = 0x1F68 B into tiledef_515[] plus base/alt IDs).     */
 short loadtileset_515(short set)
 {
 	FILE *fp;
+	PicHandle pic;
+	GWorldPtr gw;
+	CGrafPtr oldPort;
+	GDHandle oldDev;
+	PixMapHandle pm;
+	Rect r;
 	char path[256];
+	Boolean isCustom = FALSE;
 
 	if (set == lastpix) return 0;
 
-	strcpy(path, ":Data Files:");
+	if (set >= 6 && set <= 8) {
+		strcpy(path, scenarioname);
+		isCustom = TRUE;
+	} else {
+		strcpy(path, ":Data Files:");
+	}
 	switch (set) {
-	case 0:  strcat(path, "Data P"); break;
+	case 0:  strcat(path, "Data P BD"); break;
 	case 1:
 		flashmessage((StringPtr)"\pOutdated files or scenario. Please udpate.", 50, 50, 0, 5000);
 		break;
-	case 2:  strcat(path, "Combat Data"); break;
-	case 3:  strcat(path, "Data SUB"); break;
-	case 4:  strcat(path, "Data Castle"); break;
-	case 5:  strcat(path, "Data Desert"); break;
+	case 2:  strcat(path, "Combat Data BD"); break;
+	case 3:  strcat(path, "Data SUB BD"); break;
+	case 4:  strcat(path, "Data Castle BD"); break;
+	case 5:  strcat(path, "Data Desert BD"); break;
 	case 6:  strcat(path, "Data Custom 1"); break;
 	case 7:  strcat(path, "Data Custom 2"); break;
 	case 8:  strcat(path, "Data Custom 3"); break;
-	case 9:  strcat(path, "Data Swamp"); break;
-	case 10: strcat(path, "Data Snow"); break;
+	case 9:  strcat(path, "Data Swamp BD"); break;
+	case 10: strcat(path, "Data Snow BD"); break;
 	}
 
-	if ((fp = fopen(path, "rb")) == NULL) {
-		flashmessage((StringPtr)"\pCould not locate required map graphics.", 50, 50, 0, 5000);
-		scratch(0);
+	pic = GetPicture(300 + set);
+	if (pic != 0L) {
+		SetRect(&r, 0, 0, 640, 320);
+		GetGWorld(&oldPort, &oldDev);
+		if (NewGWorld(&gw, 8, &r, 0L, 0L, 0L) == noErr && gw != 0L) {
+			SetGWorld(gw, 0L);
+			pm = gw->portPixMap;
+			LockPixels(pm);
+			DrawPicture(pic, &(**pic).picFrame);
+			SetGWorld(oldPort, oldDev);
+			CopyBits((BitMap *)*pm, (BitMap *)*gthePixels, &r, &r, 0, 0L);
+			UnlockPixels(pm);
+			DisposeGWorld(gw);
+		} else {
+			SetGWorld(oldPort, oldDev);
+		}
+		ReleaseResource((Handle)pic);
 	} else {
-		fread((*(BitMap *)*gthePixels).baseAddr, 0x32000L, 1, fp);
-		fclose(fp);
+		flashmessage((StringPtr)"\pCould not locate required map data.", 50, 50, 0, 5000);
+		flashmessage((StringPtr)"\pYou need to update your copy of Realmz.", 50, 50, 0, 5000);
+		scratch(412);
 	}
 
-	lastpix = (char)set;
-	strcat(path, " BD");
+	if (isCustom) strcat(path, " BD");
 	if ((fp = fopen(path, "rb")) == NULL) {
 		flashmessage((StringPtr)"\pCould not locate required map data.", 50, 50, 0, 5000);
 		flashmessage((StringPtr)"\pYou need to update your copy of Realmz.", 50, 50, 0, 5000);
-		scratch(0);
+		scratch(412);
+	} else {
+		fread(tiledef_515, 0x1F68L, 1, fp);
+		fread(&tile_base_515[set], 2, 1, fp);
+		fread(&tile_alt_515[set], 2, 1, fp);
+		fclose(fp);
 	}
-	fread(tiledef_515, 0x1F68L, 1, fp);
-	fread(&tile_base_515[set], 2, 1, fp);
-	fread(&tile_alt_515[set], 2, 1, fp);
-	return (short)fclose(fp);
+	lastpix = (char)set;
+	return 0;
 }
 
 /* Realmz 5.1.5 -- new_515_seg08.c */
@@ -1559,15 +1589,14 @@ wait_ev:
 	}
 }
 
-/* Realmz 5.1.5 -- new_515_seg11.c */
+/* Realmz 6.1.2 -- new_515_seg11.c */
 
-/********************** viewcharacter (CODE 11 + 0x3E34, 4188B) ************************/
-/* Rewritten in 5.1.5: character sheet (DLOG 138) with 4-arg plotportrait, Race/Caste   */
-/* info sub-dialogs, Age chart (DLOG 191), and Career Statistics dialog (DLOG 177).     */
+/********************** viewcharacter (0xA0080CC8, 4718B) ************************/
+/* Updated in 6.1.2: compactheap(), inline character name editing (item 67).       */
 void viewcharacter(char who, char mode)
 {
 	DialogPtr statsdlg, agedlg;
-	long grow;
+	Boolean nameedit = FALSE;
 	long score;
 	short age_yr;
 	short *race_ages;
@@ -1579,6 +1608,7 @@ void viewcharacter(char who, char mode)
 redraw_main:
 	for (;;) {
 		SetPort(gGeneration);
+		TextFont(font);
 		BackPixPat(base);
 		MoveWindow(gGeneration, leftshift, downshift, FALSE);
 		ShowWindow(gGeneration);
@@ -1587,12 +1617,11 @@ redraw_main:
 		BeginUpdate(gGeneration);
 		EndUpdate(gGeneration);
 		gCurrent = gGeneration;
-		SetPort(gGeneration);
 		SetCCursor(sword);
 
 		calcw(who);
 		characterl = c[who];
-		MaxMem(&grow);
+		compactheap();
 		charselectnew = who;
 		ShowStats(1);
 
@@ -1619,6 +1648,32 @@ redraw_main:
 			FlushEvents(everyEvent, 0);
 			ModalDialog(0L, &itemHit);
 			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
+
+			if (nameedit && (itemHit != 67)) {
+				nameedit = FALSE;
+				if (!question(-7)) {
+					minus(c[who].name, 0);
+					GetDItem(gGeneration, 67, &itemType, &itemHandle, &buttonrect);
+					GetIText(itemHandle, tempstr);
+					PtoCstr(tempstr);
+					characterl = c[who];
+					strcpy(characterl.name, (char *)tempstr);
+					savecharacter(-1);
+					c[who] = characterl;
+					ShowStats(1);
+					needupdate = 1;
+					flashmessage("\pYou should save your game now to make changes permient.", 50, 50, 0, 6000);
+					goto redraw_main;
+				}
+			}
+
+			if (itemHit == 67) {
+				nameedit = TRUE;
+				ForeColor(whiteColor);
+				GetDItem(gGeneration, 67, &itemType, &itemHandle, &buttonrect);
+				GetIText(itemHandle, tempstr);
+				DialogStr(67, tempstr);
+			}
 
 			if ((itemHit == 3) && (look)) {
 				downbutton(0);

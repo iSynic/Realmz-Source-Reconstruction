@@ -8,7 +8,7 @@
  */
 
 /******************* SetIndString (CODE 16 + 0x0004, 276 B) ******************/
-static OSErr SetIndString(StringPtr theString, short strListID, short index)
+OSErr SetIndString(StringPtr theString, short strListID, short index)
 {
 	Handle h;
 	short count, i;
@@ -336,7 +336,7 @@ void convertchars(void)
 			characterl = c[i];
 			if (getnumspells(characterl.spellcaste, characterl.caste, (unsigned char)characterl.level)) {
 				flashmessage((StringPtr)"\pThis character may choose new spells at this time.", 0, 345, -1, 6000);
-				spelllist(0);
+				spelllist(0, 0);
 				flashmessage((StringPtr)"\p", 0, 345, -1, 0);
 			}
 			c[i] = characterl;

@@ -1,11 +1,11 @@
-/* Realmz 5.1.5 -- updatepictbox.c */
+/* Realmz 6.1.2 -- updatepictbox.c */
 
-/****************************** updatepictbox (CODE 11 + 0x306E, 386B) ***********************/
+/****************************** updatepictbox (0xA008067E, 454B) ***********************/
 /* Draws character portrait icon plus unconscious/dead/bleeding overlays (2019/2015/177) */
 void updatepictbox(mon, mode, flag)
 short mon, mode, flag;
 {
-	if (mon > charnum) return;
+	if ((mon < 0) || (mon > charnum)) return;
 	icon.top = mon * 50;
 	icon.left = 320;
 	icon.right = 380;

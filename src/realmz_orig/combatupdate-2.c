@@ -11,6 +11,7 @@ void combatupdate(short body)
 	TextSize(15);
 	TextMode(1);
 	RGBBackColor(&greycolor);
+	if (body < 0) return;
 
 	if (body < 6)
 	{
@@ -49,8 +50,7 @@ void combatupdate(short body)
 
 /************************ combatupdate2 (CODE 05 + 0x0EE0, 2276B) ************/
 /* Changed in 3.3: whiteColor highlights for damaged stamina/SP, item STR# calc. */
-void combatupdate2(body)
-char body;
+void combatupdate2(short body)
 {
 	Rect iconrect;
 
@@ -58,6 +58,7 @@ char body;
 	TextFont(font);
 	RGBBackColor(&greycolor);
 	lastshown = body;
+	if (body < 0) return;
 
 	if (!infocombat)
 	{

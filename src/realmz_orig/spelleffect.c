@@ -67,7 +67,7 @@ short spelleffect(short t, short multi)
 			iconhand = GetCIcon(tt);
 			CopyBits(*gbuff1, *gbuff2, &lookrect, &lookrect, 0, 0L);
 			for (t2 = 0; t2 < 110; t2++) {
-				if (track[t2]) {
+				if (track[t2] && (t2 > 9 || (t2 >= 0 && t2 <= charnum))) {
 					if (t2 < 10) {
 						size = 0;
 						bodyrect.top = pos[t2][1] * 32;

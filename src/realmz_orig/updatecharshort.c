@@ -2,14 +2,13 @@
 
 /****************************** updatecharshort (CODE 11 + 0x5120, 590B) *********************/
 /* Fast partial redraw of a character's AC, stamina, and spell points in mainwin */
-void updatecharshort(who, forcebox)
-char who, forcebox;
+void updatecharshort(short who, short forcebox)
 {
 	GrafPtr oldport;
 	Rect unused_r;
 	short ydist;
 
-	if (who > charnum) return;
+	if ((who < 0) || (who > charnum)) return;
 	GetPort(&oldport);
 	SetPort(mainwin);
 	RGBBackColor(&greycolor);

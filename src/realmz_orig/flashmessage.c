@@ -66,7 +66,10 @@ short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 	}
 
 out:
-	DisposDialog(flashwindow);
+	if (flashwindow) {
+		DisposDialog(flashwindow);
+		flashwindow = 0L;
+	}
 	if (look) {
 		SetPort(look);
 		ForeColor(blackColor);

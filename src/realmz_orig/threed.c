@@ -8,7 +8,7 @@ void updatewalls(long x, long y)
 	Rect srcr, dstr;
 
 	if (Rand(100) < 10) {
-		if (!NEW_515_seg14_28A6() && currentscenario > 5) {
+		if (!NEW_515_seg14_28A6() && currentscenario > 10) {
 			scratch(452);
 		}
 	}
@@ -170,7 +170,7 @@ move:
 		case 15:
 			if ((gTheEvent.message >> 24) == 1) {
 				if (suspended) {
-					CompactMem(0);
+					compactheap();
 					needdungeonupdate = TRUE;
 					suspended = FALSE;
 					updatemain(FALSE, 0);
@@ -185,7 +185,7 @@ move:
 			thePart = FindWindow(gTheEvent.where, &whichWindow);
 			switch (thePart) {
 			case inMenuBar:
-				CompactMem(0);
+				compactheap();
 				menuChoice = MenuSelect(gTheEvent.where);
 			gomenu:
 				HandleMenuChoice(0);
@@ -438,7 +438,8 @@ move:
 				}
 				if ((BitTst(&wall, 10)) || (BitTst(&wall, 3))) goto check1;
 				if (!BitTst(&wall, 15)) goto check1;
-				sound(10121);
+				if (Rand(100) < 50) sound(10121);
+				else sound(10123);
 			} else {
 			check1:
 				if (!skiptime) timeclick(1, 1);

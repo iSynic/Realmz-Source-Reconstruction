@@ -1,6 +1,151 @@
 /*
- * Realmz 3.3 -- CODE 7 Part B switch cases 81..107, 121..127, -23 (included inside newland).
+ * Realmz 6.1.2 -- CODE 7 Part B switch cases 65..75, 81..107, 119..127, -23 (included inside newland).
  */
+
+			case 65:
+				/* Added in 6.1.2: random item booty */
+				loadextracode(i);
+				cnt = (extracode[0] < 0) ? (char)Rand(abs(extracode[0])) : (char)extracode[0];
+				for (r = 0; r < 24; r++) treasure_data[r] = 0;
+				for (r = 0; r < cnt; r++) {
+					treasure_data[r] = randrange(extracode[1], extracode[2]);
+				}
+				incombat_w = 0;
+				nummon_w = 0;
+				booty(1);
+				updatemain(0, needupdate - 1);
+				break;
+
+			case 66:
+				/* Added in 6.1.2: toggle camp availability */
+				r = save_flag_88ec;
+				save_flag_88ec = (i != 0);
+				if (r != i) {
+					if (i == 0)
+						flashmessage((char *)"\pYou may now camp again.", 50, 50, 0, 6001);
+					else
+						flashmessage((char *)"\pYou may not camp at the present time.", 50, 50, 0, 6001);
+				}
+				break;
+
+			case 68:
+				/* Added in 6.1.2: set party fatigue */
+				loadextracode(i);
+				if (extracode[0] == 1) {
+					fat = 135;
+					if (FrontWindow() == look) updatefat(1, 0, 1);
+				} else if (extracode[0] == 2) {
+					fat = 4;
+					if (FrontWindow() == look) updatefat(1, 0, 1);
+				} else if (extracode[0] == 3) {
+					fat = (extracode[2] / 100) * fat;
+					if (FrontWindow() == look) updatefat(1, 0, 1);
+				}
+				break;
+
+			case 71:
+				/* Added in 6.1.2: toggle XY coordinate display */
+				hidexy_515 = (char)i;
+				updatefat(1, 0, 1);
+				xy(0);
+				break;
+
+			case 72:
+				/* Added in 6.1.2: check quest range extracode[0]..extracode[1] all set */
+				loadextracode(i);
+				reply = 1;
+				for (r = extracode[0]; r <= extracode[1]; r++) {
+					if (!quest_flag[r]) reply = 0;
+				}
+				if (reply) {
+					if (extracode[3] == 0) {
+						loaddoor2(extracode[4]);
+						goto run_ops;
+					} else if (extracode[3] == 1) {
+						i = extracode[4];
+						goto do_enc1;
+					} else if (extracode[3] == 2) {
+						i = extracode[4];
+						goto do_enc2;
+					}
+				}
+				break;
+
+			case 73:
+				/* Added in 6.1.2: open shop with price acceptance ranges */
+				loadextracode(i);
+				currentlog = (char)abs(extracode[0]);
+				templeavail = 1;
+				loadlog(0);
+				acceptlowrange1 = extracode[1];
+				acceptlowrange2 = extracode[2];
+				accepthighrange1 = extracode[3];
+				accepthighrange2 = extracode[4];
+				if (extracode[0] < 0) {
+					characterl = c[charselectnew];
+					cl = charselectnew;
+					cr = -1;
+					for (;;) {
+						music(-2, 8);
+						reply = seeshop(0);
+						if (reply != -1) break;
+						items_func();
+					}
+					updatemain(0, 0);
+				}
+				break;
+
+			case 74:
+				/* Added in 6.1.2: modify spell points for tracked PCs */
+				loadextracode(i);
+				for (r = 0; r <= charnum; r++) {
+					if (track[r] && c[r].spellpointsmax) {
+						needupdate = 1;
+						if (extracode[3]) sound(extracode[1]);
+						slot_idx = 0;
+						for (cnt = 0; cnt < abs(extracode[0]); cnt++) {
+							slot_idx = randrange(extracode[1], extracode[2]);
+						}
+						if (extracode[0] < 0) slot_idx = -slot_idx;
+						c[r].spellpoints += slot_idx;
+						if (c[r].spellpoints < 0) c[r].spellpoints = 0;
+						if (c[r].spellpoints > c[r].spellpointsmax)
+							c[r].spellpoints = c[r].spellpointsmax;
+					}
+				}
+				if (needupdate) updatemain(0, 0);
+				if (extracode[4]) textmsg(-1, extracode[4], 0, 0);
+				break;
+
+			case 75:
+				/* Added in 6.1.2: check PC spell points >= extracode[1] */
+				loadextracode(i);
+				reply = 0;
+				if (extracode[0] == 1) {
+					for (r = 0; r <= charnum; r++) {
+						if (track[r] && c[r].spellpoints >= extracode[1]) reply = 1;
+					}
+				} else if (extracode[0] == 2) {
+					for (r = 0; r <= charnum; r++) {
+						if (c[r].stamina > 0 && !c[r].condition[25] &&
+							c[r].spellpoints >= extracode[1]) reply = 1;
+					}
+				}
+				if (!reply) {
+					if (extracode[2] == 1) goto finish_enc;
+				} else {
+					if (extracode[3] == 0) {
+						loaddoor2(extracode[4]);
+						goto run_ops;
+					} else if (extracode[3] == 1) {
+						i = extracode[4];
+						goto do_enc1;
+					} else if (extracode[3] == 2) {
+						i = extracode[4];
+						goto do_enc2;
+					}
+				}
+				break;
 
 			case 81:
 				/* Added in 3.3: check if all party/tracked/specific chars have condition */
@@ -292,8 +437,30 @@
 				booty(2);
 				return 0;
 
+			case 101:
+				/* Added in 6.1.2: bounce party back overland */
+				if (!indung) {
+					centerpict();
+					moveparty(-1);
+					return 1;
+				}
+				break;
+
 			case 103:
-				flag_51a8 = (char)i;
+				/* Updated in 6.1.2: check/set boat & camp status */
+				loadextracode(i);
+				if ((extracode[0] == 1 && !cheat_666_515) || (extracode[0] == 2 && cheat_666_515))
+					idx = 8;
+				if ((extracode[1] == 1 && !incamp) || (extracode[1] == 2 && incamp))
+					idx = 8;
+				if (extracode[2] == 1) {
+					cheat_666_515 = 1;
+					centerpict();
+				}
+				if (extracode[2] == 2) {
+					cheat_666_515 = 0;
+					centerpict();
+				}
 				break;
 
 			case 104:
@@ -341,6 +508,43 @@
 				for (r = 0; r <= charnum; r++) c[idx].inbattle = 1;
 				updatemain(0, 0);
 				if (party_lost) goto run_ops;
+				break;
+
+			case 119:
+				/* Added in 6.1.2: revive party or spare active monster */
+				if (killparty > charnum) {
+					for (r = 0; r <= charnum; r++) {
+						c[r].stamina = 1;
+						c[r].condition[25] = 0;
+						killparty = 0;
+					}
+					return -1;
+				}
+				monster33[active_mon].stamina = 1;
+				monster33[active_mon].traiter = 0;
+				break;
+
+			case 120:
+				/* Added in 6.1.2: change monster icon or alignment in combat */
+				loadextracode(i);
+				cnt = (char)extracode[2];
+				for (r = 0; r < nummon_w; r++) {
+					if (cnt && (monster33[r].pict == extracode[1]) &&
+						((monster33[r].cansum == -1 && extracode[0] == 1) ||
+						 (monster33[r].cansum != -1 && extracode[0] == 2))) {
+						if (extracode[3] == -1) {
+							if (extracode[4] != -1 || monster33[r].traiter != -1) {
+								monster33[r].traiter = (char)extracode[4];
+								mon_alive_cnt--;
+								cnt--;
+							}
+						} else {
+							monster33[r].iconid = extracode[3];
+							cnt--;
+						}
+					}
+				}
+				centerfield(5, 5);
 				break;
 
 			case 121:

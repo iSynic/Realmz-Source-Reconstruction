@@ -37,9 +37,9 @@ char from, to;
 
 /****************************** toweap (CODE 10 + 0x73C2, 248B) ****************************/
 /* Switches character to melee weapon, equipping one from inventory if unarmed */
-short toweap(who)
-char who;
+short toweap(short who)
 {
+	if ((who < 0) || (who > charnum)) return 0;
 	*(char *)&c[who].pad6a2 = 0;
 	if (c[who].armor[2]) {
 		loaditem(c[who].armor[2]);
@@ -60,9 +60,9 @@ char who;
 
 /****************************** tomissle (CODE 10 + 0x74BA, 90B) ****************************/
 /* Returns 1 if character can fire a missile weapon (no adjacent enemy, valid missile spell) */
-short tomissle(who)
-char who;
+short tomissle(short who)
 {
+	if ((who < 0) || (who > charnum)) return 0;
 	if (checkforenemy(1)) return (FALSE);
 	if (!c[who].armor[15]) return (FALSE);
 	loaditem(c[who].armor[15]);

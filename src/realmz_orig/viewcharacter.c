@@ -84,7 +84,7 @@ recheck:
 		/* Changed in 3.3: gate condition/special buttons on look != NULL */
 		if (itemHit == 3 && look) {
 			downbutton(0);
-			if (showcondition(charselectnew, charselectnew, 1) > -1) {
+			if (showcondition(charselectnew, charselectnew, 1, 0, charselectnew) > -1) {
 				characterl = c[charselectnew];
 				ShowStats(1);
 			}
@@ -92,7 +92,7 @@ recheck:
 		}
 		if (itemHit == 2 && look) {
 			downbutton(0);
-			showcondition(charselectnew, charselectnew, 0);
+			showcondition(charselectnew, charselectnew, 0, 0, charselectnew);
 			upbutton(0);
 		}
 		if (itemHit == 4 && look) {
@@ -104,7 +104,7 @@ recheck:
 		}
 		if (itemHit == 5 && look) {
 			downbutton(0);
-			showcondition(charselectnew, charselectnew, 2);
+			showcondition(charselectnew, charselectnew, 2, 0, charselectnew);
 			upbutton(0);
 		}
 		SetPort(gGeneration);

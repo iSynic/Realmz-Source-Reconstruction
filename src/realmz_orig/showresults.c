@@ -229,21 +229,23 @@ void showresult(register short target, short iconid, short val)
 	string(val);
 }
 
-/****************************** seg09_2396 (CODE 9 + 0x2F72, 106B) ***************************/
-/* Loads a 0x2880-byte tile/graphic table block from :Data Files:Data BM */
+/****************************** seg09_2396 (loaddark, PICT 350..356) *************************/
+/* Loads dark torchlight mask PICT 350..356 into 1-bit offscreen GWorld gw1. */
 void seg09_2396(short id)
 {
-	FILE *fp = NULL;
-	long idx = id;
+	Rect tempRect;
+	PicHandle picturehandle;
 
-	fp = fopen(":Data Files:Data BM", "rb");
-	if (!fp) scratch(196);
-	fseek(fp, idx * 0x2880L, 0);
-	fread(buf_ed1c, 0x2880, 1, fp);
-	fclose(fp);
-	maskbits.baseAddr = buf_ed1c;
-	maskbits.rowBytes = 36;
-	SetRect(&maskbits.bounds, 0, 0, 288, 288);
+	if (id < 0) id = 0;
+	if (id > 6) id = 6;
+	picturehandle = GetPicture(350 + id);
+	SetRect(&tempRect, 0, 0, 320, 320);
+	GetGWorld(&savedPort33, &savedDevice33);
+	if (gw1) {
+		SetGWorld(gw1, 0L);
+		if (picturehandle) DrawPicture(picturehandle, &tempRect);
+	}
+	SetGWorld(savedPort33, savedDevice33);
 }
 
 /* Realmz 5.1.5 -- showresults_seg10.c */

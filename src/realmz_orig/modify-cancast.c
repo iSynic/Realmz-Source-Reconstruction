@@ -11,6 +11,7 @@ void modify(short mode)
 	strcat(filename, name);
 	if ((fp = fopen(filename, "rb")) == NULL) scratch(119);
 	fread(&characterl, sizeof(characterl), 1, fp);
+	fixup_char_read_612(&characterl);
 	fclose(fp);
 	in();
 
@@ -30,7 +31,9 @@ void modify(short mode)
 	}
 
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(120);
+	fixup_char_write_612(&characterl);
 	fwrite(&characterl, sizeof(characterl), 1, fp);
+	fixup_char_read_612(&characterl);
 	fclose(fp);
 	warn(20);
 	updatemain(TRUE, -1);

@@ -1,10 +1,40 @@
-/* Realmz 3.3 -- misc.c */
+/* Realmz 6.1.2 -- misc.c */
 
-/* Dummy intra-segment stubs so JSR d16(PC) matches CODE 10 layout (omitted from spec.json) */
-void downbutton(flag)
-Boolean flag;
+/****************************** usercheck2 (0xA005A164, 10B) *******************************/
+/* Added in 6.1.2: development menu access stub (always returns 1). */
+short usercheck2(void)
 {
-	(void)flag;
+	return 1;
+}
+
+/****************************** updatescenarioavail (0xA005A17C, 332B) *********************/
+/* Added in 6.1.2: probe scenarios 7..19, enable installed ones, append version to prefer menu. */
+void updatescenarioavail(void)
+{
+	short i;
+
+	for (i = 7; i < 20; i++) {
+		GetIndString(tempstr, 3, 1);
+		GetItem(gGame, i, tempstr);
+		if (StringWidth(tempstr)) {
+			PtoCstr(tempstr);
+			if (selectscenario((char *)tempstr, FALSE)) {
+				EnableItem(gGame, i);
+				GetItem(gGame, i, tempstr);
+				getversion(2, 0);
+				PtoCstr(tempstr);
+				PtoCstr(versionstr);
+				strcat((char *)tempstr, " - ");
+				if (temp == -1) strcat((char *)tempstr, "Unknown");
+				else strcat((char *)tempstr, (char *)versionstr);
+				CtoPstr((char *)tempstr);
+				AppendMenu(prefer, tempstr);
+			}
+		}
+	}
+	GetItem(gGame, 10, tempstr);
+	PtoCstr(tempstr);
+	selectscenario((char *)tempstr, FALSE);
 }
 
 /* Realmz 3.3 -- misc_seg10.c */
@@ -32,30 +62,20 @@ char newport;
 	SetPort(oldport);
 }
 
-/* Realmz 5.1.5 -- misc_seg11.c */
+/* Realmz 6.1.2 -- misc_seg11.c */
 
-/****************************** getexp (0xA00B09D4, 116B) ******************************/
-/* Changed in 3.3: expanded table from 8x12 to 8x16 and level cap from 12 to 16. */
+/****************************** getexp (0xA005648E, 104B) ******************************/
+/* Changed in 6.1.2: loads caste profile, caps level at 30, reads caste victory table. */
 void getexp(level, casteid, who)
 char level;
 char casteid;
 char who;
 {
-	long table[8][16] = {
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-		{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-	};
-	short unused;
 	long val = 0;
 
-	if (level > 16) level = 16;
-	val = table[casteid - 1][level - 1];
+	load_race_caste_515(0, casteid);
+	if (level > 30) level = 30;
+	val = -(*(long *)(caste_rec_515 + 0x108 + (level - 1) * 4));
 	if (who == -1)
 		characterl.exp = val;
 	else
@@ -80,7 +100,7 @@ void pict(short id, Rect frame)
 	PicHandle picturehandle;
 
 	picturehandle = GetPicture(id);
-	DrawPicture(picturehandle, &frame);
+	if (picturehandle) DrawPicture(picturehandle, &frame);
 }
 
 /****************************** string (0xA00B0AAA, 32B) *******************************/
@@ -182,9 +202,10 @@ char charselect;
 
 	if (ch.load < 0) ch.load = 0;
 	ch.loadmax = (ch.st + ch.magst) * (ch.st + ch.magst) * 20;
+	if (ch.loadmax < 500) ch.loadmax = 500;
 	top = ch.load;
 	bottom = ch.loadmax;
-	ftemp = ((bottom - top) / bottom) * movement;
+	ftemp = 1 + (((bottom - top) / bottom) * movement);
 	if (ch.condition[2]) ftemp -= ch.condition[2];
 	if (ch.condition[6]) ftemp /= 2;
 	if (ch.condition[23]) ftemp *= 2;
@@ -199,44 +220,17 @@ char charselect;
 	}
 }
 
-/****************************** strength (0xA00B0FE4, 312B) ****************************/
-/* Changed in 3.3: takes only st parameter and returns 0 for non-warrior castes. */
-short strength(register short st)
-{
-	temp = 0;
-	damage = 0;
-	if (st < 4) { damage = -1; temp = -20; }
-	if (st == 4) temp = -15;
-	if (st == 5) temp = -10;
-	if (st == 6) temp = -5;
-	if (st > 15) { damage = 1; temp = 5; }
-	if (st > 16) { damage = 2; temp = 5; }
-	if (st > 17) { damage = 3; temp = 10; }
-	if (characterl.caste != 1 && characterl.caste != 3 && characterl.caste != 4)
-		return 0;
-	if (st > 18) damage = st - 15;
-	switch (st) {
-		case 19: temp = 10; break;
-		case 20: temp = 15; break;
-		case 21: temp = 15; break;
-		case 22: temp = 20; break;
-		case 23: temp = 20; break;
-		case 24: temp = 25; break;
-		case 25: temp = 25; break;
-	}
-}
-
-/****************************** getcharrange (0xA0021600, 576B) ************************/
-/* Changed in 5.1.5: computes tohit (temp) & damage bonuses for strength stat (up to 25),
+/****************************** strength (0xA005679E, 364B) ****************************/
+/* Changed in 6.1.2: computes tohit (temp) & damage bonuses for strength stat (up to 25),
  * capping damage bonus at caste_rec_515 + 0xDE. */
-void getcharrange(short stat)
+short strength(register short st)
 {
 	short maxbonus;
 
 	temp = 0;
 	damage = 0;
-	if (stat < 4) { temp = -20; damage = 0; }
-	else switch (stat) {
+	if (st < 4) { temp = -20; damage = 0; }
+	else switch (st) {
 		case 4:  temp = -15; damage = -1; break;
 		case 5:  temp = -10; damage = -1; break;
 		case 6:  temp = -5;  damage = 0;  break;
@@ -253,6 +247,13 @@ void getcharrange(short stat)
 	}
 	maxbonus = *(short *)(caste_rec_515 + 0xDE);
 	if (damage > maxbonus) damage = maxbonus;
+	return 0;
+}
+
+/****************************** getcharrange (alias -> strength) ***********************/
+void getcharrange(short stat)
+{
+	strength(stat);
 }
 
 /****************************** GetDialogNum (0xA00B11EE, 74B) *************************/
@@ -315,31 +316,26 @@ void xy(short mode)
 	}
 }
 
-/****************************** scratch (0xA0021A22, 714B) ****************************/
-/* Changed in 5.1.5: checks Divinity, Divine Right, PC Editor / 5.0; omits Data I1/I2 & LL/XY. */
+/****************************** scratch (0xA0056B1C, 794B) ****************************/
+/* Changed in 6.1.2: gamma restore, Character Editor 6.0 check, currentscenario - 9, GetVersStr(0). */
 void scratch(short location)
 {
 	register DialogPtr dlg;
 	char loc[256];
 	char numbuf[256];
 
-	PtoCstr((StringPtr)loc);
+	if (!nofade && !no_gamma) fadeinout(0, 25);
 	strcpy(loc, "");
 	if (!BitTst(&regflags, 8)) strcat(loc, "G");
 	if (isbeta == 'B') strcat(loc, "S");
 
-	if ((errfp = fopen("::Divinity:Divinity", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "D");
-	}
-	if ((errfp = fopen(":Divine Right", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "DR");
-	}
-	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
+	if ((errfp = fopen(":Character Editor", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 5.0", "rb")) != NULL) {
+	} else if ((errfp = fopen(":Character Editor copy", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Character Editor 6.0", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
@@ -350,11 +346,12 @@ void scratch(short location)
 	strcat(loc, numbuf);
 
 	strcat(loc, " CS");
-	NumToString(currentscenario - 5, (StringPtr)numbuf);
+	NumToString(currentscenario - 9, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
 	strcat(loc, " ");
 
+	GetVersStr(0);
 	PtoCstr(versionstr);
 	strcat(loc, (char *)versionstr);
 	CtoPstr((char *)versionstr);
@@ -384,11 +381,11 @@ void scratch(short location)
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);
-	myexit();
+	ExitToShell();
 }
 
-/****************************** scratch2 (0xA0021CEC, 606B) ****************************/
-/* Changed in 5.1.5: checks Divinity, PC Editor / 5.0; omits Data I1/I2 & getversion(1). */
+/****************************** scratch2 (0xA0056E40, 662B) ****************************/
+/* Changed in 6.1.2: gamma restore, Character Editor Copy check, GetVersStr(1). */
 void scratch2(short location)
 {
 	register DialogPtr dlg;
@@ -396,20 +393,16 @@ void scratch2(short location)
 	char loc[256];
 	char numbuf[256];
 
-	PtoCstr((StringPtr)loc);
+	if (!nofade && !no_gamma) fadeinout(0, 25);
 	strcpy(loc, "");
 	errcode = abs(location);
 	if (!BitTst(&regflags, 8)) strcat(loc, "G");
 	if (isbeta == 'B') strcat(loc, "S");
 
-	if ((errfp = fopen("::Divinity:Divinity", "rb")) != NULL) {
-		fclose(errfp);
-		strcat(loc, "D");
-	}
-	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
+	if ((errfp = fopen(":Character Editor", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
-	} else if ((errfp = fopen(":Realmz PC Editor 5.0", "rb")) != NULL) {
+	} else if ((errfp = fopen(":Character Editor Copy", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
@@ -425,8 +418,9 @@ void scratch2(short location)
 	NumToString(errflags, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
-	strcat(loc, " - ");
 
+	GetVersStr(1);
+	strcat(loc, " - ");
 	PtoCstr(versionstr);
 	strcat(loc, (char *)versionstr);
 	CtoPstr((char *)versionstr);
@@ -446,7 +440,7 @@ void scratch2(short location)
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);
-	myexit();
+	ExitToShell();
 }
 
 /* Realmz 3.3 -- misc_seg12.c */

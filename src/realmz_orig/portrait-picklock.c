@@ -197,6 +197,9 @@ short picklock(short who, short type)
 	long start, limit;
 	register short temp, tumblers, chance, yellow, green;
 
+	/* Added in 6.1.2: bounds check character index */
+	if (who < 0 || who > charnum) return 0;
+
 	tumblers = thief_tumblers;
 	if (tumblers > 6) tumblers = 6;
 	chance = c[who].spec[type] + thief_mod[type];
@@ -222,6 +225,8 @@ short picklock(short who, short type)
 	DrawDialog(gGeneration);
 	GetDItem(gGeneration, 1, &itemType, &itemHandle, &temprect);
 
+	/* Added in 6.1.2: wait for mouse button release before starting countdown */
+	while (Button()) ;
 	FlushEvents(everyEvent, 0);
 	start = TickCount();
 	limit = (start + tumblers * 120) + 180;
@@ -285,4 +290,38 @@ out:
 	DisposDialog(gGeneration);
 	SetPort(oldPort);
 	return reply;
+}
+
+/****************************** checkformismatch (0xA006A95E, 306B) *************************/
+/* Added in 6.1.2: reconcile serial number between app file and preferences. */
+short checkformismatch(void)
+{
+	Boolean matched = FALSE;
+	char pathbuf[256];
+
+	getappname();
+	strcpy(pathbuf, (char *)tempstr);
+	if ((gfp = fopen(pathbuf, "rb")) != NULL) {
+		fread(&appnum, 4, 1, gfp);
+		fclose(gfp);
+	}
+	if (showserial == appnum) {
+		matched = TRUE;
+	} else if (appnum > 0) {
+		matched = FALSE;
+		serial = appnum;
+		BitSet(&serial, 8);
+		BitSet(&serial, 6);
+		Name_String[0] = 0;
+		showserial = appnum;
+	}
+	appnum = showserial;
+	getappname();
+	strcpy(pathbuf, (char *)tempstr);
+	if ((gfp = fopen(pathbuf, "r+b")) != NULL) {
+		fwrite(&appnum, 4, 1, gfp);
+		fclose(gfp);
+	}
+	if (!matched) savepref();
+	return 0;
 }

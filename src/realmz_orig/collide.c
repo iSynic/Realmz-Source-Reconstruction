@@ -1,6 +1,6 @@
-/* Realmz 4.1.2 -- collide.c */
+/* Realmz 6.1.2 -- collide.c */
 
-/****************************** collide (CODE 3 + 0x5E58, 544B) ******************************/
+/****************************** collide (0xA0033D18, 678B) ******************************/
 /* Test combatant `who` against all 60 active spell fields and trigger spell effects on hit. */
 short collide(who, checkcontrol)
 char who, checkcontrol;
@@ -10,13 +10,15 @@ char who, checkcontrol;
 	char sz;
 	register short ttt;
 
-	if (who < 9) {
+	if (who < 0) return 0;
+
+	if (who <= charnum) {
 		/* Added in 3.3: skip characters not in battle */
 		if (!c[who].inbattle) return 0;
 		point.v = pos[who][1] + fieldy;
 		point.h = pos[who][0] + fieldx;
 		tall = wide = hugePoint = point;
-	} else {
+	} else if (who > 9) {
 		sz = monster[who - 10].size;
 		point.v = monpos[who - 10][1] + fieldy;
 		point.h = monpos[who - 10][0] + fieldx;
@@ -29,6 +31,8 @@ char who, checkcontrol;
 			tall.v--;
 			wide.h--;
 		}
+	} else {
+		return 0;
 	}
 
 	/* Changed in 4.1.2: track current que index in collide_idx and respect collide_skip[] */
@@ -57,4 +61,5 @@ char who, checkcontrol;
 	}
 	collide_idx = 0;
 	if (checkcontrol && q[lightthresh] == charup) updatecontrols();
+	return 0;
 }

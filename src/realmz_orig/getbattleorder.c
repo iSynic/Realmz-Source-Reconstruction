@@ -48,16 +48,19 @@ void getbattleorder(short suprise)
 		if (!suprise) {
 			for (loc_t = 1; loc_t <= charnum + nummon; loc_t++) {
 				for (tt = loc_t; tt <= charnum + nummon; tt++) {
-					if (q[tt] < 10) loc_temp = c[q[tt]].de;
-					else loc_temp = (unsigned char)monster[q[tt] - 10].pad0_2;
+					if (q[tt] > -1) {
+						if (q[tt] < 10) loc_temp = c[q[tt]].de;
+						else loc_temp = (unsigned char)monster[q[tt] - 10].pad0_2;
 
-					if (q[tt + 1] < 10) temp2 = c[q[tt + 1]].de;
-					else temp2 = (unsigned char)monster[q[tt + 1] - 10].pad0_2;
+						temp2 = 0;
+						if ((q[tt + 1] < 10) && (q[tt + 1] > -1)) temp2 = c[q[tt + 1]].de;
+						else if (q[tt + 1] > 9) temp2 = (unsigned char)monster[q[tt + 1] - 10].pad0_2;
 
-					if (temp2 > loc_temp) {
-						loc_temp = q[tt];
-						q[tt] = q[tt + 1];
-						q[tt + 1] = loc_temp;
+						if (temp2 > loc_temp) {
+							loc_temp = q[tt];
+							q[tt] = q[tt + 1];
+							q[tt + 1] = loc_temp;
+						}
 					}
 				}
 			}

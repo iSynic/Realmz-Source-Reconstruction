@@ -64,7 +64,7 @@ void orderform(void)
 	Boolean set = FALSE;
 	DialogPtr regscreen, countryscreen;
 
-	regscreen = GetNewDialog(146, 0L, (WindowPtr)-1L);
+	regscreen = GetNewDialog(300, 0L, (WindowPtr)-1L);
 	gCurrent = regscreen;
 	MoveWindow(regscreen, GlobalLeft + 42, GlobalTop + 1, FALSE);
 	ShowWindow(regscreen);
@@ -198,21 +198,20 @@ update:
 			GetDItem(regscreen, 20, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
 
+			/* Added in 6.1.2: scenario checkbox 57 */
+			GetDItem(regscreen, 57, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) total += 13;
+
 			GetDItem(regscreen, 15, &itemType, &itemHandle, &itemRect);
 			if (GetCtlValue((ControlHandle)itemHandle)) {
 				total += 10;
 				disk = TRUE;
 			}
 
-			if (itemHit == 16) {
-				GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
-				if (GetCtlValue((ControlHandle)itemHandle)) {
-					countryscreen = GetNewDialog(176, 0L, (WindowPtr)-1L);
-					DrawDialog(countryscreen);
-					FlushEvents(everyEvent, 0);
-					ModalDialog(0L, &itemHit);
-					DisposDialog(countryscreen);
-				}
+			GetDItem(regscreen, 16, &itemType, &itemHandle, &itemRect);
+			if (GetCtlValue((ControlHandle)itemHandle)) {
+				total += 6;
+				disk = TRUE;
 			}
 
 			GetDItem(regscreen, 17, &itemType, &itemHandle, &itemRect);
@@ -224,7 +223,7 @@ update:
 			GetDItem(regscreen, 45, &itemType, &itemHandle, &itemRect);
 			if ((GetDialogNum(45) > 1) && (disk)) {
 				total += 3;
-				DialogStr(26, (StringPtr)"\p   Overseas disk postage  $");
+				DialogStr(26, (StringPtr)"\p   Overseas disk postage     $");
 				DialogNum(25, 2);
 			} else {
 				DialogStr(26, (StringPtr)"\p");

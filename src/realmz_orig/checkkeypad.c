@@ -1,6 +1,40 @@
-/* Realmz 5.1.5 -- checkkeypad.c */
+/* Realmz 6.1.2 -- checkkeypad.c */
 
-/****************************** checkkeypad (CODE 3 + 0x288E, 2264B) *************************/
+/****************************** checklayout (0xA003145C, 328B) ******************************/
+/* Checks scenario Layout grid (8x16 shorts) for adjacent land level when crossing map edge. */
+short checklayout(long currentlevel)
+{
+	FILE *fp;
+	short checkforlevel = -1;
+	short levelx, levely;
+
+	if (currentlevel) checkforlevel = (short)currentlevel;
+	getfilename("Layout");
+	if ((fp = fopen(filename, "rb")) == NULL) return -2;
+	fread(mapgrid_515, 256, 1, fp);
+	fclose(fp);
+
+	for (levely = 0; levely < 8; levely++) {
+		for (levelx = 0; levelx < 16; levelx++) {
+			if (mapgrid_515[levely][levelx] == checkforlevel) goto gotcurrent;
+		}
+	}
+gotcurrent:
+	if (deltax) {
+		if (partyx == 0) levelx--;
+		if (partyx == 9) levelx++;
+	}
+	if (deltay) {
+		if (partyy == 0) levely--;
+		if (partyy == 9) levely++;
+	}
+	if ((levelx < 0) || (levely < 0) || (levelx > 15) || (levely > 7)) return -2;
+	if ((!mapgrid_515[levely][levelx]) || (mapgrid_515[levely][levelx] == checkforlevel)) return -2;
+	if (mapgrid_515[levely][levelx] == -1) return 0;
+	return mapgrid_515[levely][levelx];
+}
+
+/****************************** checkkeypad (0xA00315B2, 2376B) *************************/
 /* Decode arrow/keypad movement keys, action shortcuts, seamless land wrap, and quick-cast hotkeys. */
 char checkkeypad(short opt_mode)
 {
@@ -83,12 +117,12 @@ char checkkeypad(short opt_mode)
 		}
 		if (!incombat_s) {
 			if (partyx + lookx + deltax < 0 || partyx + lookx + deltax > 89) {
-				nextland = NEW_515_seg03_2748(landlevel);
+				nextland = checklayout(landlevel);
 				if (nextland == -2) deltax = deltay = 0;
 				else wrapped = TRUE;
 			}
 			if (partyy + looky + deltay < 0 || partyy + looky + deltay > 89) {
-				nextland = NEW_515_seg03_2748(landlevel);
+				nextland = checklayout(landlevel);
 				if (nextland == -2) deltax = deltay = 0;
 				else wrapped = TRUE;
 			}
@@ -118,28 +152,53 @@ char checkkeypad(short opt_mode)
 		loadspell(castlevel);
 		last_cast_flag_515 = 1;
 		if (incombat_s) c[charup].stat_spellscast++;
-		if (c[charselectnew].spellpoints < abs(spell_cost)) {
+		if (BitAnd(gTheEvent.modifiers, cmdKey)) {
+			if (c[charselectnew].spellpoints <= abs(spell_cost * powerlevel)) {
+				SetPort(mainwin);
+				BackPixPat(gBackPixPat);
+				flag_5105 = 1;
+				textbox(3, 1);
+				flag_5105 = 0;
+				TextMode(srcOr);
+				TextSize(20);
+				ForeColor(yellowColor);
+				MoveTo(30, 350);
+				DrawString("\pNot Enough Spell Points.");
+				sound(-143);
+			} else if (!spell_allow_camp || !powerlevel) {
+				sound(143);
+			} else {
+				c[charselectnew].spellpoints -= abs(spell_cost * powerlevel);
+				last_spell[charselectnew][0] = castlevel;
+				last_spell[charselectnew][1] = castnum;
+				last_power[charselectnew] = powerlevel;
+				quickcast_flag = 1;
+				select[charselectnew] = 1;
+				theControl = btn_a3e4;
+			}
+		} else {
 			SetPort(mainwin);
-			BackPixPat(gBackPixPat);
 			flag_5105 = 1;
-			textbox(1, 0);
+			textbox(3, 1);
 			flag_5105 = 0;
+			TextSize(20);
 			TextMode(srcOr);
-			TextSize(18);
+			BackPixPat(gBackPixPat);
 			ForeColor(yellowColor);
 			MoveTo(30, 350);
-			DrawString("\pNot Enough Spell Points");
-			sound(-143);
-		} else if (!spell_allow_camp || !powerlevel) {
-			sound(-143);
-		} else {
-			c[charselectnew].spellpoints -= abs(spell_cost);
-			last_spell[charselectnew][0] = castlevel;
-			last_spell[charselectnew][1] = castnum;
-			last_power[charselectnew] = powerlevel;
-			quickcast_flag = 1;
-			select[charselectnew] = 1;
-			theControl = btn_a3e4;
+			GetIndString(tempstr, 1000 * (castcaste + 1) + castlevel, castnum + 1);
+			if (powerlevel) {
+				DrawString(tempstr);
+				DrawString("\p  X ");
+				NumToString(powerlevel, tempstr);
+				DrawString(tempstr);
+			} else {
+				DrawString("\pUndefined Spell");
+				sound(-143);
+				flag_5105 = 1;
+				textbox(3, 1);
+				flag_5105 = 0;
+			}
 		}
 	}
 	return quickcast_flag;

@@ -7,6 +7,9 @@ char mon, mode;
 {
 	Rect r;
 
+	/* Added in 6.1.2: bounds check party index */
+	if (mon < 0 || mon > charnum) return;
+
 	SetPort(mainwin);
 	r.top = mon * 50 + 9;
 	/* Changed in 3.3: r.left = 387 (was 393) */

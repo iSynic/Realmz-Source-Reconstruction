@@ -1,4 +1,4 @@
-/* Realmz 5.1.5 -- textbox-time.c */
+/* Realmz 6.1.2 -- textbox-time.c */
 
 /****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */
@@ -136,7 +136,7 @@ char checkforrandom;
 
 			for (t = 0; t <= charnum; t++) {
 				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) &&
-				    (!c[t].condition[25]) && (!no_regen_515)) {
+				    (!c[t].condition[25])) {
 					chunk = c[t].level / 2;
 					if (chunk < 1) chunk = 1;
 					c[t].spellpoints += chunk;
@@ -147,7 +147,7 @@ char checkforrandom;
 			}
 			/* Added in 3.3: regenerate NPC spell points */
 			for (t = 0; t < numnpcs; t++) {
-				if ((npc33[t].sp < npc33[t].maxsp_33) && (!no_regen_515)) {
+				if (npc33[t].sp < npc33[t].maxsp_33) {
 					chunk = npc33[t].hd / 2;
 					if (!chunk) chunk = 1;
 					npc33[t].sp += chunk;

@@ -628,8 +628,8 @@ short attack(short chare, short mon)
 	char t;
 	Boolean success;
 
-	character = c[chare];
-	monst = MON2[mon - 10];
+	if (chare < 7) character = c[chare];
+	if (mon > 9) monst = MON2[mon - 10];
 
 	SetPort(look);
 
@@ -881,6 +881,7 @@ moveon:
 			damage *= 2;
 			behind = -2;
 		}
+		if (damage < 0) damage = 0;
 
 		if (mon > 9) {
 			/* Added in 3.3: weapon condition-on-hit */
@@ -927,10 +928,11 @@ moveon:
 	return kill;
 
 immune_fail:
-	c[chare].condition[25] = 1;
-	combat_flag_auto = 0;
-	c[chare].condition[25] = 0;
-	ploticon3(130, (**campbut).contrlRect);
+	if (c[chare].condition[25] == 1) {
+		combat_flag_auto = 0;
+		c[chare].condition[25] = 0;
+	}
+	ploticon3(129, (**campbut).contrlRect);
 	sound(141);
 	combatupdate2(charup);
 	if (autocombat[chare]) {

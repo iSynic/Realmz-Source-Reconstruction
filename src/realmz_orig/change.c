@@ -12,7 +12,7 @@ void change(short play, short mode)
 	SetPort(gshop);
 	updateport(cl, cr);
 	characterl = c[cl];
-	characterr = c[cr];
+	if (cr != -1) characterr = c[cr];
 	RGBBackColor(&greycolor);
 	if (mode) displaytag = 1;
 	if (play) sound(141);

@@ -220,7 +220,7 @@ update:
 
 		if (itemHit == 3) {
 			downbutton(FALSE);
-			if (showcondition(charselectnew, charselectnew, 1, 0) > -1) {
+			if (showcondition(charselectnew, charselectnew, 1, 0, charselectnew) > -1) {
 				characterl = c[charselectnew];
 			}
 			upbutton(FALSE);
@@ -229,7 +229,7 @@ update:
 
 		if (itemHit == 2) {
 			downbutton(FALSE);
-			showcondition(charselectnew, charselectnew, 0, 0);
+			showcondition(charselectnew, charselectnew, 0, 0, charselectnew);
 			upbutton(FALSE);
 		}
 	}

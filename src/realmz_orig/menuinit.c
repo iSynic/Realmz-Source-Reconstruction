@@ -1,14 +1,14 @@
-/* Realmz 4.1.2 -- menuinit.c */
+/* Realmz 6.1.2 -- menuinit.c */
 
-/****************************** MenuInit (0xA00B004A, 1584B) ***************************/
-/* Changed in 4.1.2: prefer items shifted +2 (9..12), scenario loop 5..15, Arcana Data check, PC Editor 4.0/DEMO */
+/****************************** MenuInit (0xA0054FD4, 2094B) ***************************/
+/* Updated for 6.1.2: 21 blank map items, doreg()->-6003+setfree(), updatescenarioavail(),
+ * 20 music items, CheckItem(musicmenu, 1, 1-nomusic), currentscenario=10,
+ * prefer items 10..16 (incl. The Family Jewels & Character Editor 6.0..7.1.0). */
 void MenuInit(void)
 {
 	register short t = 0;
-	register short refnum;
-	FILE *fp = NULL;
+	short menucounter;
 	char savedver[256];
-	char unused[4];
 
 	copywright = GetNewMBar(129);
 	SetMenuBar(copywright);
@@ -26,136 +26,138 @@ void MenuInit(void)
 	prefer = GetMHandle(137);
 	gMenu146 = GetMHandle(146);
 	gMenu145 = GetMenu(145);
-	currentscenario = 0;
-	CheckItem(gGame, 5, true);
 	gSound = GetMenu(135);
 	InsertMenu(gSound, -1);
 	gSpeed = GetMenu(134);
 	InsertMenu(gSpeed, -1);
-	AddResMenu(gApple, 'DRVR');
-	for (t = 1; t < 20; t++) {
+
+	for (t = 1; t < 21; t++) {
 		AppendMenu(gScenario, "\p------------");
 		DisableItem(gScenario, t + 3);
 	}
-	GetItem(prefer, 10, tempstr);
-	PtoCstr(tempstr);
-	PtoCstr(versionstr);
-	strcat((char *)tempstr, (char *)versionstr);
-	CtoPstr((char *)tempstr);
-	CtoPstr((char *)versionstr);
-	SetItem(prefer, 10, tempstr);
 
 	if (checkreg_515()) {
-		checkpirate(regserial);
-		checkpiratename(regserial);
-		checkscenarios();
-	} else {
-		if (!seenit) shareware();
-		seenit = 1;
-	}
-
-	for (t = 5; t < 16; t++) {
-		GetIndString(tempstr, 3, 1);
-		GetItem(gGame, t, tempstr);
-		if (StringWidth(tempstr)) {
-			PtoCstr(tempstr);
-			strcpy(filename, ":Scenarios:");
-			strcat(filename, (char *)tempstr);
-			strcat(filename, ":Scenario");
-			CtoPstr(filename);
-			refnum = OpenResFile((StringPtr)filename);
-			if (refnum != -1) {
-				CtoPstr((char *)tempstr);
-				getversion(2);
-				if (refnum > 0) CloseResFile(refnum);
-				refnum = -1;
-				PtoCstr(tempstr);
-				PtoCstr(versionstr);
-				strcat((char *)tempstr, " - ");
-				strcat((char *)tempstr, (char *)versionstr);
-				CtoPstr((char *)tempstr);
-				AppendMenu(prefer, tempstr);
-			} else {
-				strcat((char *)tempstr, " - ");
-				strcat((char *)tempstr, "Not Installed");
-				CtoPstr((char *)tempstr);
-				AppendMenu(prefer, tempstr);
-				DisableItem(prefer, t + 12);
+		for (menucounter = 1; menucounter < 100; menucounter++) {
+			GetIndString(tempstr, 3, 1);
+			GetIndString(tempstr, -6003, menucounter);
+			if (StringWidth(tempstr)) {
+				AppendMenu(gGame, tempstr);
+				DisableItem(gGame, menucounter + 23);
 			}
+		}
+		setfree(regserial);
+	} else {
+		if (!seenit) {
+			shareware();
+			seenit = 1;
 		}
 	}
 
-	GetItem(prefer, 11, tempstr);
+	updatescenarioavail();
+
+	DisableItem(gScenario, 0);
+	SetItemMark(gSpeed, oldspeed, 19);
+	SetItemMark(gSound, volume + 2, 19);
+	SetItemMark(gSound, musicvol + 12, 19);
+	for (t = 0; t < 20; t++) {
+		SetItemMark(gMenu145, t + 8, 19);
+	}
+	CheckItem(gMenu145, 1, 1 - nomusic);
+
+	currentscenario = 10;
+	if (lastscenario_515 > 10) currentscenario = lastscenario_515;
+	CheckItem(gGame, currentscenario, true);
+
+	/* Item 10: Realmz */
+	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
-	getversion(5);
+	{
+		short prevRes = CurResFile();
+		if (Appl_Rsrc_Fork_Ref_Num > 0) UseResFile(Appl_Rsrc_Fork_Ref_Num);
+		getversion(1);
+		UseResFile(prevRes);
+	}
 	PtoCstr(versionstr);
 	strcat((char *)tempstr, (char *)versionstr);
 	CtoPstr((char *)tempstr);
+	SetItem(prefer, 10, tempstr);
+
+	/* Item 11: Data ID (Items) */
+	itemrefnum = OpenResFile("\p:Data Files:Data ID");
+	GetItem(prefer, 11, tempstr);
+	getversion(5);
+	PtoCstr(tempstr);
+	PtoCstr(versionstr);
+	if (itemrefnum != -1) strcat((char *)tempstr, (char *)versionstr);
+	else strcat((char *)tempstr, "Unknown");
+	CtoPstr((char *)tempstr);
 	SetItem(prefer, 11, tempstr);
 
-	GetItem(prefer, 12, tempstr);
-	PtoCstr(tempstr);
+	/* Item 12: Data S (Spells) */
 	temp = OpenResFile("\p:Data Files:Data S");
-	if (temp != -1) {
-		getversion(6);
-		if (temp > 0) CloseResFile(temp);
-		temp = -1;
-		PtoCstr(versionstr);
-		strcat((char *)tempstr, (char *)versionstr);
-	} else {
-		strcat((char *)tempstr, "Unknown ???");
-		DisableItem(prefer, 12);
-	}
+	GetItem(prefer, 12, tempstr);
+	getversion(6);
+	PtoCstr(tempstr);
+	PtoCstr(versionstr);
+	if (temp != -1) strcat((char *)tempstr, (char *)versionstr);
+	else strcat((char *)tempstr, "Unknown");
 	CtoPstr((char *)tempstr);
 	SetItem(prefer, 12, tempstr);
+	if (temp != -1) CloseResFile(temp);
 
-	GetItem(prefer, 13, tempstr);
-	PtoCstr(tempstr);
+	/* Item 13: Data Race */
 	temp = OpenResFile("\p:Data Files:Data Race");
-	if (temp != -1) {
-		getversion(20);
-		if (temp > 0) CloseResFile(temp);
-		temp = -1;
-		PtoCstr(versionstr);
-		strcat((char *)tempstr, (char *)versionstr);
-	} else {
-		strcat((char *)tempstr, "Unknown ???");
-		DisableItem(prefer, 13);
-	}
+	GetItem(prefer, 13, tempstr);
+	getversion(7);
+	PtoCstr(tempstr);
+	PtoCstr(versionstr);
+	if (temp != -1) strcat((char *)tempstr, (char *)versionstr);
+	else strcat((char *)tempstr, "Unknown");
 	CtoPstr((char *)tempstr);
 	SetItem(prefer, 13, tempstr);
+	if (temp != -1) CloseResFile(temp);
 
-	GetItem(prefer, 14, tempstr);
-	PtoCstr(tempstr);
+	/* Item 14: Data Caste */
 	temp = OpenResFile("\p:Data Files:Data Caste");
-	if (temp != -1) {
-		getversion(21);
-		if (temp > 0) CloseResFile(temp);
-		temp = -1;
-		PtoCstr(versionstr);
-		strcat((char *)tempstr, (char *)versionstr);
-	} else {
-		strcat((char *)tempstr, "Unknown ???");
-		DisableItem(prefer, 14);
-	}
+	GetItem(prefer, 14, tempstr);
+	getversion(8);
+	PtoCstr(tempstr);
+	PtoCstr(versionstr);
+	if (temp != -1) strcat((char *)tempstr, (char *)versionstr);
+	else strcat((char *)tempstr, "Unknown");
 	CtoPstr((char *)tempstr);
 	SetItem(prefer, 14, tempstr);
+	if (temp != -1) CloseResFile(temp);
 
+	/* Item 15: The Family Jewels */
 	GetItem(prefer, 15, tempstr);
+	{
+		short prevRes = CurResFile();
+		if (jewelsrefnum > 0) UseResFile(jewelsrefnum);
+		getversion(9);
+		UseResFile(prevRes);
+	}
 	PtoCstr(tempstr);
-	temp = OpenResFile("\p:Character Editor 5.0");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.1");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.3");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.4");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.5");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.6");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.0.7");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.1");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 5.1.3");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor (DEMO)");
+	PtoCstr(versionstr);
+	strcat((char *)tempstr, (char *)versionstr);
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 15, tempstr);
+
+	/* Item 16: Character Editor */
+	GetItem(prefer, 16, tempstr);
+	PtoCstr(tempstr);
+	temp = OpenResFile("\p:Character Editor 6.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.2");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.3");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.2");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.2");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.1.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0 DEMO");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);
@@ -163,22 +165,10 @@ void MenuInit(void)
 		PtoCstr(versionstr);
 		strcat((char *)tempstr, (char *)versionstr);
 	} else {
-		strcat((char *)tempstr, "Not Installed");
+		strcat((char *)tempstr, "Unknown");
 	}
 	CtoPstr((char *)tempstr);
-	SetItem(prefer, 15, tempstr);
-
-	strcpy((char *)versionstr, savedver);
-	DisableItem(gScenario, 0);
-	SetItemMark(gSpeed, oldspeed, 19);
-	SetItemMark(gSound, volume + 2, 19);
-	SetItemMark(gSound, musicvol + 12, 19);
-	for (t = 0; t < 14; t++) {
-		SetItemMark(gMenu145, t + 8, 19);
-	}
-	currentscenario = 5;
-	if (lastscenario_515 > 5) currentscenario = lastscenario_515;
-	CheckItem(gGame, currentscenario, true);
+	SetItem(prefer, 16, tempstr);
 }
 
 /****************************** updatemonstermenu (0xA00B061A, 954B) *******************/

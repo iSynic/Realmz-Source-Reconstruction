@@ -14,9 +14,12 @@ char code;
 	kill = 0;
 	behind = 0;
 
+	/* Added in 6.1.2: guard against invalid active queue slot */
+	if (q[lightthresh] < 0) return 0;
+
 newenemy:
-	/* Added in 4.1.2: exit immediately if all enemies are already dead */
-	if (killmon == numenemy) return killmon;
+	/* Updated in 6.1.2: exit immediately if all enemies are already dead */
+	if (killmon >= numenemy) return 0;
 	if (q[lightthresh] > 9) {
 		monx = monpos[monsterup][0];
 		mony = monpos[monsterup][1];

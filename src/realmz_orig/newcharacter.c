@@ -293,10 +293,10 @@ void newcharacter(register short level)
 	}
 }
 
-/* Realmz 4.1.2 -- newcharacter_seg12.c */
+/* Realmz 6.1.2 -- newcharacter_seg12.c */
 
-/****************************** newcharacter (CODE 12 + 0x169C, 322B) ************************/
-/* Changed in 4.1.2: removed pickclass() call and caste != 3/7 filter on spelllist */
+/****************************** CharacterGen (0xA005EB22, 362B) ******************************/
+/* Updated in 6.1.2: Caste(0), Race(0), racial defaulticonset portrait/icon, addinitialitems */
 short CharacterGen(void)
 {
 	register short race;
@@ -312,16 +312,15 @@ short CharacterGen(void)
 	music(-2, 5);
 	race = selectportrait();
 	Gender();
-	chooseclass();
-	pickrace();
+	chooseclass(0);
+	pickrace(0);
 	flag_4010 = 1;
 	flag_50e9 = 0;
-	characterl.iconid = 9000;
-	if (characterl.caste > 5) characterl.iconid = 9050;
-	iconselect();
-	characterl.portrait = 257;
-	pickportrait();
-	newcharacter();
+	characterl.portrait = (*(short *)(race_rec_515 + 0x14E)) * 6 + 251;
+	pickportrait(1);
+	characterl.iconid = characterl.portrait + 8743;
+	iconselect(1);
+	newcharacter(race);
 	if (characterl.spellpoints)
 	{
 		for (t = 0; t < 7; t++)
@@ -331,14 +330,16 @@ short CharacterGen(void)
 				characterl.spellbook[t][tt] = 0;
 			}
 		}
-		spelllist();
+		spelllist(0, 0);
 		gCurrent = gGeneration;
 		ShowStats(0);
 	}
+	equip_start_items_515();
 	if (yesno(2)) savechar(-1, 0);
 	else deletechar(characterl.name, 0);
 	SetPort(background);
 	BackColor(blackColor);
 	DisposDialog(gGeneration);
 	DrawDialog(background);
+	return 0;
 }

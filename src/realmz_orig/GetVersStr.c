@@ -1,15 +1,18 @@
-/* Realmz 3.3 -- GetVersStr.c */
-/****************************** getversion (0xA00B0004, 70B) ***************************/
-/* Changed in 3.3: writes directly to global versionstr instead of taking a dst pointer. */
-void getversion(short id)
+/* Realmz 6.1.2 -- GetVersStr.c */
+/****************************** getversion / GetVersStr (0xA00475C6, 100B) **************/
+/* Updated in 6.1.2: NULL-safe 'vers' resource reader returning length + 1. */
+short getversion(short id)
 {
 	register Handle h;
-	register short len;
+	register short len = 0;
 
 	h = Get1Resource('vers', id);
-	HLockHi(h);
-	len = ((unsigned char *)*h)[6];
-	BlockMove(*h + 6, versionstr, len + 1);
-	HUnlock(h);
-	ReleaseResource(h);
+	if (h) {
+		HLockHi(h);
+		len = ((unsigned char *)*h)[6];
+		BlockMove(*h + 6, versionstr, len + 1);
+		HUnlock(h);
+		ReleaseResource(h);
+	}
+	return len + 1;
 }

@@ -1,27 +1,15 @@
-/* Realmz 5.1.5 -- quitgame.c */
+/* Realmz 6.1.2 -- quitgame.c */
 
-/****************************** quitgame (CODE 02 + 0x2E84, 452B) ****************************/
-/* Moved to CODE 02 in 5.1.5: calls show_splash(90) and removes 13 temp Data Files. */
+/****************************** quitgame (0xA0058CCC, 522B) ****************************/
+/* Updated in 6.1.2: stops PlayerPRO, removes 12 temp Data Files, saves party, restores depth/vol. */
 void quitgame(void)
 {
-	DisposeGWorld(gw1);
-	DisposeGWorld(gw2);
-	DisposeGWorld(gw3);
-	DisposeGWorld(gw4);
-	DisposeGWorld(gw5);
-	savepref();
 	if (music_active == 1 && !music_disabled)
 	{
 		MADStopDriver();
 		CleanDriver();
 		MADDisposeMusic();
 		MADDisposeDriver();
-	}
-	sound(26260);
-	show_splash(90);
-	if (charnum > -1)
-	{
-		for (t = 0; t <= charnum; t++) savechar(t);
 	}
 	remove(":Data Files:Data I1");
 	remove(":Data Files:Data I2");
@@ -35,16 +23,25 @@ void quitgame(void)
 	remove(":Data Files:CD");
 	remove(":Data Files:CT");
 	remove(":Data Files:CS");
-	remove(":Data Files:CU");
-	temp = origvol;
-	SetSoundVol(temp);
-	FlushEvents(everyEvent, 0);
-	SetDepth(gMainDevice, currentDepth, 4, 8);
+	if (charnum > -1)
+	{
+		for (t = 0; t <= charnum; t++) savechar(t);
+	}
+	sound(26260);
+	show_splash(90);
+	if (!no_gamma) fade_gamma(1, 25);
 	for (t = 0; t < 60; t++)
 	{
 		if (FrontWindow()) DisposeWindow(FrontWindow());
 	}
-	if (!no_gamma) fade_gamma(2, 1);
-	if (ansi_gama_setup()) ansi_gama_dispose();
+	gMainDevice = GetMainDevice();
+	if (currentDepth != (**(**gMainDevice).gdPMap).pixelSize)
+	{
+		SetDepth(gMainDevice, currentDepth, 4, 8);
+	}
+	temp = origvol;
+	SetSoundVol(temp);
+	if (!no_gamma) fade_gamma(0, 25);
+	FlushEvents(everyEvent, 0);
 	ExitToShell();
 }

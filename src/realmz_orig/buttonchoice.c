@@ -202,14 +202,14 @@ move_done:
 	if (gCurCtrl == showitembut) {
 		buttonrect = (**showitembut).contrlRect;
 		downbutton(1);
-		showcondition(charselectnew, charselectnew, 1);
+		showcondition(charselectnew, charselectnew, 1, 0, charselectnew);
 		upbutton(1);
 	}
 
 	if (gCurCtrl == showconditionbut) {
 		buttonrect = (**showconditionbut).contrlRect;
 		downbutton(1);
-		showcondition(charselectnew, charselectnew, 0);
+		showcondition(charselectnew, charselectnew, 0, 0, charselectnew);
 		upbutton(1);
 	}
 
@@ -448,7 +448,7 @@ godooritem:
 	} else {
 		if (!usedscroll) updatemain(1, -1);
 		updatecharshort(charselectnew, 0);
-		prep_spell();
+		updateprep();
 		t = 0;
 		if (spellinfo[23] > 2) t = charnum;
 		if (spellinfo[23] == 0) t = powerlevel - 1;

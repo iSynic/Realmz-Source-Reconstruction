@@ -7,10 +7,8 @@ short registergame(short mode)
 	char local_name[40];
 
 	bonus = 0;
-	if ((currentscenario == 8) || (currentscenario > 9)) {
-		bonus = serial;
-		BitClr(&bonus, 6L);
-		bonus /= (long)(short)(currentscenario * 666);
+	if ((currentscenario == 13) || (currentscenario > 14)) {
+		bonus = serial / (long)(short)((currentscenario - 5) * 666);
 	}
 
 	flashmessage((char *)"\pEnter your registration name for this scenario.", 40, 30, 0, -1);
@@ -18,7 +16,7 @@ short registergame(short mode)
 	flashmessage((char *)"\p", 40, 30, 0, -1);
 	strcpy(regname_33, gotword_33);
 
-	if (currentscenario > 9) {
+	if (currentscenario > 14) {
 		strcpy(local_name, gotword_33);
 		PtoCstr((unsigned char *)local_name);
 		StringToNum((StringPtr)gotword_33, &hash);
@@ -33,7 +31,6 @@ short registergame(short mode)
 				BitClr(&hash, (long)temp);
 		}
 		templong = serial;
-		BitClr(&templong, 6L);
 		NumToString(templong, tempstr);
 		for (tt = 1; tt <= tempstr[0]; tt++) {
 			long bitpos = tt - 95 + (short)(tempstr[tt] + tempstr[tt]);

@@ -44,12 +44,9 @@ char *destname;
 	}
 }
 
-/* Realmz 5.1.5 -- loadsavedgame_seg06.c */
-
-/****************************** loadsavedgame (CODE 06 + 0x51D2, 4318B) **********************/
-/* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */
-/* Changed in 5.1.5: 0x1470 c[6] first, 4 new save blocks + position checksum, 20 maps, 14 opts. */
-short loadsavedgame(void)
+/****************************** load (0xA004E92A, 5114B) *************************************/
+/* Realmz 6.1.2 saved-game loader with checkforerrors(), 20-option marks, and scenario fallback. */
+short load(void)
 {
 	FILE *fp = NULL, *op = NULL;
 	long serial = 0;
@@ -58,8 +55,7 @@ short loadsavedgame(void)
 	PicHandle picturehandle;
 	short choice, t;
 	Boolean showing = 0;
-	char hold[80];
-	char fname[80];
+	char hold[256];
 
 	strcpy(hold, ":Save:Game ");
 	choice = fileprep(1);
@@ -69,27 +65,26 @@ short loadsavedgame(void)
 	}
 	if (!choice) return 0;
 
-	/* Added in 3.3: low-disk-space check */
 	lowdisk = 0;
 	GetVInfo(0, tempstr, &temp, &templong);
 	if (templong < 512000L) lowdisk = 1;
 
 	switch (choice) {
-		case 4: strcat(hold, "A:"); break;
-		case 5: strcat(hold, "B:"); break;
-		case 6: strcat(hold, "C:"); break;
-		case 7: strcat(hold, "D:"); break;
-		case 8: strcat(hold, "E:"); break;
-		case 9: strcat(hold, "F:"); break;
-		case 10: strcat(hold, "G:"); break;
-		case 11: strcat(hold, "H:"); break;
-		case 12: strcat(hold, "I:"); break;
-		case 13: strcat(hold, "J:"); break;
+	case 4:  strcat(hold, "A:"); break;
+	case 5:  strcat(hold, "B:"); break;
+	case 6:  strcat(hold, "C:"); break;
+	case 7:  strcat(hold, "D:"); break;
+	case 8:  strcat(hold, "E:"); break;
+	case 9:  strcat(hold, "F:"); break;
+	case 10: strcat(hold, "G:"); break;
+	case 11: strcat(hold, "H:"); break;
+	case 12: strcat(hold, "I:"); break;
+	case 13: strcat(hold, "J:"); break;
 	}
 
-	strcpy(fname, hold);
-	strcat(fname, "Data I1");
-	if ((fp = fopen(fname, "rb")) == NULL) {
+	strcpy(filename, hold);
+	strcat(filename, "Data I1");
+	if ((fp = fopen(filename, "rb")) == NULL) {
 		warn(11);
 		return 0;
 	}
@@ -102,28 +97,29 @@ short loadsavedgame(void)
 		TextSize(32);
 		BackColor(blackColor);
 		ForeColor(yellowColor);
-		DialogStr(2, (char *)"\pLoading......Please wait.");
+		DialogStr(2, (StringPtr)"\pLoading......Please wait.");
 	} else {
 		if (!incombat_w) centerpict();
 		else centerfield(5, 5);
-		flashmessage("Reverting to a previously saved game, please wait...", 25, 350, -1, 0);
+		flashmessage("\pReverting to a previously saved game, please wait...", 25, 350, -1, 0);
 		showing = 1;
 		partyloss(1);
 	}
 
-	if (currentscenario < 5) currentscenario = 5;
+	if (currentscenario < 7) currentscenario = 10;
 	CheckItem(gGame, currentscenario, 0);
 	save_extra3[0] = 0;
 
-	strcpy(fname, hold);
-	strcat(fname, "Data I1");
-	if ((fp = fopen(fname, "rb")) == NULL) {
+	strcpy(filename, hold);
+	strcat(filename, "Data I1");
+	if ((fp = fopen(filename, "rb")) == NULL) {
 		warn(11);
 		return 0;
 	}
 
 	moneypool[2] = moneypool[1] = moneypool[0] = 0;
 	fread(c, 0x1470, 1, fp);
+	for (t = 0; t < 6; t++) fixup_char_read_612(&c[t]);
 	fread(&currentscenario, 2, 13, fp);
 	fread(&percent, 4, 2, fp);
 	fread(&deltax, 1, 0x1BE, fp);
@@ -145,6 +141,12 @@ short loadsavedgame(void)
 	fread(&checksum, 4, 1, fp);
 	fclose(fp);
 
+	for (t = 0; t <= charnum; t++) {
+		characterl = c[t];
+		checkforerrors();
+		c[t] = characterl;
+	}
+
 	if ((landlevel + floory + floorx + partyy + partyx + looky + lookx) != checksum) {
 		scratch2(6);
 	}
@@ -156,7 +158,7 @@ short loadsavedgame(void)
 		}
 	}
 
-	for (t = 0; t < 14; t++) {
+	for (t = 0; t < 20; t++) {
 		if (save_opts[t] == 0) SetItemMark(gOptionsMenu, t + 8, 0);
 		else if (save_opts[t] == 1) SetItemMark(gOptionsMenu, t + 8, 0x13);
 		else if (save_opts[t] == 2) SetItemMark(gOptionsMenu, t + 8, -41);
@@ -164,29 +166,35 @@ short loadsavedgame(void)
 
 	viewtype = 1;
 
-	if (!checkreg_515() && currentscenario > 5) {
-		CheckItem(gGame, 5, 1);
-		currentscenario = 5;
+	if (!checkreg_515() && currentscenario > 10) {
+		CheckItem(gGame, 10, 1);
+		currentscenario = 10;
 		strcpy(scenarioname, ":Scenarios:City of Bywater:");
-		if (showing) flashmessage("", 10, 10, -1, 0);
+		if (showing) flashmessage("\p", 10, 10, -1, 0);
 		warn(65);
 		return 0;
 	}
 
 	GetItem(gGame, currentscenario, tempstr);
 	PtoCstr(tempstr);
-	strcpy(fname, (char *)tempstr);
+	strcpy(filename, (char *)tempstr);
 	if (!openscenario((char *)tempstr, 0)) {
-		CheckItem(gGame, 5, 1);
-		strcpy(scenarioname, ":Scenarios:City of Bywater:");
-		currentscenario = 5;
-		if (showing) flashmessage("", 10, 10, -1, 0);
-		warn(69);
-		if (background) return 0;
-		quitgame(0);
+		currentscenario += 5;
+		GetItem(gGame, currentscenario, tempstr);
+		PtoCstr(tempstr);
+		strcpy(filename, (char *)tempstr);
+		if (!openscenario((char *)tempstr, 0)) {
+			CheckItem(gGame, 10, 1);
+			strcpy(scenarioname, ":Scenarios:City of Bywater:");
+			currentscenario = 10;
+			if (showing) flashmessage("\p", 10, 10, -1, 0);
+			warn(69);
+			if (background) return 0;
+			quitgame(0);
+		}
 	}
 
-	if ((CountResources('RLMZ') - 1 != currentscenario) && (CountResources('RLMZ') != 1)) {
+	if ((currentscenario < 20) && (CountResources('RLMZ') - 1 != currentscenario - 5) && (CountResources('RLMZ') != 1)) {
 		warn(92);
 		scratch(-502);
 	}
@@ -201,13 +209,6 @@ short loadsavedgame(void)
 		itemRect.bottom = itemRect.right = 320;
 		SetPort(splash);
 		DrawPicture(picturehandle, &itemRect);
-		GetIndString(tempstr, 1, 3);
-		getversion(2);
-		TextSize(18);
-		TextFace(bold);
-		ForeColor(redColor);
-		MoveTo(90, 15);
-		DrawString(scenario_title);
 	}
 
 	CheckItem(gGame, currentscenario, 1);
@@ -219,9 +220,9 @@ short loadsavedgame(void)
 	if (partycondition[0]) seg09_2396(partycondition[0] / 30 + 1);
 	else seg09_2396(0);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data H1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(66);
+	strcpy(filename, hold);
+	strcat(filename, "Data H1");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(66);
 	if ((op = fopen(":Data Files:CT", "w+b")) == NULL) scratch(67);
 	while (fread(&treasure_buf, sizeof(treasure_buf), 1, fp) == 1) {
 		if (!fwrite(&treasure_buf, sizeof(treasure_buf), 1, op)) scratch(68);
@@ -229,9 +230,9 @@ short loadsavedgame(void)
 	fclose(op);
 	fclose(fp);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data TD3");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(69);
+	strcpy(filename, hold);
+	strcat(filename, "Data TD3");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(69);
 	if ((op = fopen(":Data Files:CTD3", "w+b")) == NULL) scratch(70);
 	while (fread(ctd3_buf, sizeof(ctd3_buf), 1, fp) == 1) {
 		if (!fwrite(ctd3_buf, sizeof(ctd3_buf), 1, op)) scratch(71);
@@ -239,9 +240,9 @@ short loadsavedgame(void)
 	fclose(op);
 	fclose(fp);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data F1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(72);
+	strcpy(filename, hold);
+	strcat(filename, "Data F1");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(72);
 	if ((op = fopen(":Data Files:CE", "w+b")) == NULL) scratch(73);
 	while (fread(&enc_buf, sizeof(enc_buf), 1, fp) == 1) {
 		for (t = 0; t < 4; t++) fread(str_buf[t], 80, 1, fp);
@@ -253,9 +254,9 @@ short loadsavedgame(void)
 	fclose(op);
 	fclose(fp);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data G1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(76);
+	strcpy(filename, hold);
+	strcat(filename, "Data G1");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(76);
 	if ((op = fopen(":Data Files:CE2", "w+b")) == NULL) scratch(77);
 	while (fread(&enc2_buf, sizeof(enc2_buf), 1, fp) == 1) {
 		for (t = 0; t < 9; t++) fread(str_buf[t], 40, 1, fp);
@@ -267,9 +268,9 @@ short loadsavedgame(void)
 	fclose(op);
 	fclose(fp);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data D1");
-	if ((fp = fopen(fname, "rb")) == NULL) {
+	strcpy(filename, hold);
+	strcat(filename, "Data D1");
+	if ((fp = fopen(filename, "rb")) == NULL) {
 		warn(129);
 	} else {
 		if ((op = fopen(":Data Files:DN", "w+b")) == NULL) scratch(81);
@@ -279,9 +280,9 @@ short loadsavedgame(void)
 		fclose(op);
 		fclose(fp);
 
-		strcpy(fname, hold);
-		strcat(fname, "Data C1");
-		if ((fp = fopen(fname, "rb")) == NULL) scratch(83);
+		strcpy(filename, hold);
+		strcat(filename, "Data C1");
+		if ((fp = fopen(filename, "rb")) == NULL) scratch(83);
 		if ((op = fopen(":Data Files:WN", "w+b")) == NULL) scratch(84);
 		while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
 			if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(85);
@@ -291,9 +292,9 @@ short loadsavedgame(void)
 	}
 
 	t = 0;
-	strcpy(fname, hold);
-	strcat(fname, "Data B1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(86);
+	strcpy(filename, hold);
+	strcat(filename, "Data B1");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(86);
 	if ((op = fopen(":Data Files:CD", "w+b")) == NULL) scratch(87);
 	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 20) {
 		t++;
@@ -307,15 +308,14 @@ short loadsavedgame(void)
 	fclose(op);
 
 	t = 0;
-	strcpy(fname, hold);
-	strcat(fname, "Data A1");
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(91);
+	strcpy(filename, hold);
+	strcat(filename, "Data A1");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(91);
 	if ((op = fopen(":Data Files:CL", "w+b")) == NULL) scratch(92);
 	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 20) {
 		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
-		/* Added in 3.3: 90x90 landmap block */
 		fread(landmap, 0x1FA4, 1, fp);
 		if (!fwrite(&door, sizeof(door), 1, op)) scratch(93);
 		if (!fwrite(&field, sizeof(field), 1, op)) scratch(94);
@@ -325,10 +325,10 @@ short loadsavedgame(void)
 	fclose(fp);
 	fclose(op);
 
-	strcpy(fname, hold);
-	strcat(fname, "Data E1");
+	strcpy(filename, hold);
+	strcat(filename, "Data E1");
 	if ((op = fopen(":Data Files:CS", "w+b")) == NULL) scratch(96);
-	if ((fp = fopen(fname, "rb")) == NULL) scratch(97);
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(97);
 	while (fread(&logdata, sizeof(logdata), 1, fp)) {
 		if (!fwrite(&logdata, sizeof(logdata), 1, op)) scratch(98);
 	}
@@ -349,14 +349,24 @@ short loadsavedgame(void)
 		SetPort(background);
 		BackColor(blackColor);
 		ForeColor(yellowColor);
-		DialogStr(2, "");
+		DialogStr(2, (StringPtr)"\p");
 		BackColor(whiteColor);
 		ForeColor(blackColor);
-		if (showing && background) flashmessage("", 10, 10, -1, 0);
+		if (showing && background) flashmessage("\p", 10, 10, -1, 0);
 	} else {
-		if (showing) flashmessage("", 25, 350, -1, 0);
+		if (showing) flashmessage("\p", 25, 350, -1, 0);
 	}
 	NEW_515_seg02_35F4();
 	if (splash) DisposeWindow(splash);
 	return 1;
+}
+
+/* Realmz 6.1.2+ -- loadsavedgame_seg06.c */
+
+/****************************** loadsavedgame (delegates to load in loadsavedgame.c) *********/
+/* Updated in 6.1.2+: delegate to load() so handlemenuchoice.c uses the 6.1.2+ loader        */
+/* (currentscenario > 10 unregistered check, checkforerrors, 20 opts, RLMZ - 5, 800x600).    */
+short loadsavedgame(void)
+{
+	return load();
 }

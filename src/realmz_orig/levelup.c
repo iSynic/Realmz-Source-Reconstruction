@@ -23,6 +23,11 @@ char mode;
 	spellpoints = 0;
 	needupdate = 1;
 
+	/* Added in 6.1.2: unregistered piracy check on level-up */
+	if (Rand(100) < 15) {
+		if (!checkreg_515() && currentscenario > 10) scratch(452);
+	}
+
 	load_race_caste_515(c[character].race, c[character].caste);
 
 	characterl.normattacks = *(short *)(caste_rec_515 + 0x104) + *(short *)(race_rec_515 + 0xCC);
@@ -51,6 +56,14 @@ char mode;
 	if (*(short *)(caste_rec_515 + 0xEA) != 0) {
 		characterl.missile += Rand(*(short *)(caste_rec_515 + 0xEA));
 	}
+
+	/* Added in 6.1.2: ensure spellcaste is populated from caste record */
+	if (*(short *)(caste_rec_515 + 0x56) != 0)
+		characterl.spellcaste = 1;
+	else if (*(short *)(caste_rec_515 + 0x5C) != 0)
+		characterl.spellcaste = 2;
+	else if (*(short *)(caste_rec_515 + 0x62) != 0)
+		characterl.spellcaste = 3;
 
 	if (characterl.spellcaste == 1) {
 		if (characterl.level >= *(short *)(caste_rec_515 + 0x56) && characterl.level > 1) {

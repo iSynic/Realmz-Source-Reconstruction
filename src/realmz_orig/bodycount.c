@@ -26,7 +26,7 @@ void bodycount(void)
 		return;
 	}
 
-	MaxMem(&grow_g);
+	compactheap();
 
 	bodyc = GetNewDialog(173, 0L, (WindowPtr)-1L);
 	gCurrent = bodyc;
@@ -42,7 +42,6 @@ void bodycount(void)
 	TextFont(3);
 	TextSize(10);
 
-	grow_g = t;
 	sound(29999 + Rand(4));
 
 	for (t = 0; t < count - 1; t++) {
@@ -222,7 +221,7 @@ void updatenpcmenu(void)
 {
 	short t;
 
-	EnableItem(gNPC, 0);
+	DisableItem(gNPC, 0);
 
 	for (t = 1; t <= 20; t++) {
 		SetItem(gNPC, t, (StringPtr)"\p ");
@@ -231,14 +230,18 @@ void updatenpcmenu(void)
 	}
 
 	for (t = 1; t <= heldover; t++) {
+		EnableItem(gNPC, 0);
 		EnableItem(gNPC, t);
 		strcpy((char *)tempstr, holdover[t - 1].monname);
 		CtoPstr((char *)tempstr);
 		SetItem(gNPC, t, tempstr);
 		if (holdover[t - 1].iconid < 512)
 			SetItemIcon(gNPC, t, holdover[t - 1].iconid);
-		/* Realmz 4.1.2: clears target & beenattacked (does not clear guarding) */
 		holdover[t - 1].target = 0;
 		holdover[t - 1].beenattacked = 0;
 	}
+	SetMenuBar(myMenuBar);
+	InsertMenu(gSound, -1);
+	InsertMenu(gSpeed, -1);
+	DrawMenuBar();
 }

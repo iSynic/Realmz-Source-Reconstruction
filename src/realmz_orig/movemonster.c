@@ -80,7 +80,8 @@ doshift:
 	monster[monsterup].movement -= cost;
 	placemonster(monx + deltax, mony + deltay, monsterup);
 	drawbody(monsterup + 10, 0, 0);
-	sound(91);
+	if (monster[monsterup].underneath[1][1] > 999)
+		sound(tiledef_515[monster[monsterup].underneath[1][1] - 1000].sound);
 	collide(q[lightthresh], 0);
 	delay(delayspeed / 2);
 

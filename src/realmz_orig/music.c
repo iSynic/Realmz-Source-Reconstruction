@@ -37,8 +37,22 @@ void music(short mode, short song)
 	if (song != 0)
 	{
 		if (song == currentplay) return;
-		GetIndString(songname, 140, song);
-		PtoCstr(songname);
+		/* Updated in 6.1.2: support scenario Custom 1..3 Music tracks (15..17) */
+		if (song < 15) {
+			GetIndString(songname, 140, song);
+			PtoCstr(songname);
+		} else if (song == 15) {
+			makepath("Custom 1 Music");
+			strcpy((char *)songname, filename);
+		} else if (song == 16) {
+			makepath("Custom 2 Music");
+			strcpy((char *)songname, filename);
+		} else if (song == 17) {
+			makepath("Custom 3 Music");
+			strcpy((char *)songname, filename);
+		} else {
+			return;
+		}
 		mfp = fopen((char *)songname, "rb");
 		if (!mfp) return;
 		fclose(mfp);

@@ -84,17 +84,21 @@ void showmap(short mapnumber)
 	viewtype = -1;
 
 	if (themap.show < 0) {
-		scrolltext(themap.show, 129, 0);
+		movie(themap.show, 129, 0);
 	} else {
 		if (themap.pictid) {
-			picture = GetPicture(themap.pictid);
-			itemRect = (**picture).picFrame;
+			SetRect(&itemRect, 0, 0, 320, 320);
+			if (themap.pad[3] || themap.pad[4]) {
+				itemRect.bottom = themap.pad[3];
+				itemRect.right = themap.pad[4];
+			}
 			SetPort(look);
 			itemRect.left = (320 - itemRect.right) / 2;
 			itemRect.right += itemRect.left;
 			itemRect.top = (320 - itemRect.bottom) / 2;
 			itemRect.bottom += itemRect.top;
-			DrawPicture(picture, &itemRect);
+			SetPort(look);
+			pict(themap.pictid, itemRect);
 		} else {
 			mtemp = 320 / themap.iconsize;
 			if (mtemp * themap.iconsize < 320) mtemp++;

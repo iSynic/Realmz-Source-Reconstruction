@@ -1,10 +1,11 @@
 /* Realmz 3.3 -- compactitems.c */
 
 /**************** compactitems *****************/
-void compactitems(who)
-char who;
+void compactitems(short who)
 {
 	ItemSlot tempitem;
+
+	if ((who < 0) || (who > charnum)) return;
 
 	for (tt = 1; tt < c[who].numitems; tt++)
 	{

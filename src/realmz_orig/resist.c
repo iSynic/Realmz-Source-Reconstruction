@@ -2,12 +2,12 @@
 
 /****************************** resist (CODE 8 + 0x5358, 1090B) ******************************/
 /* Check spell resistance / DRV / magic screen / missile dodge. Returns 0, 1, or 2 (DRV). */
-short resist(who)
-char who;
+short resist(short who)
 {
 	short chance;
 
 	reply = 0;
+	if (who < 0) return 0;
 	/* Changed in 3.3: exclude damagetype == -9 from DRV check */
 	if ((spellinfo[26] < 0 && abs(spellinfo[26]) != 9) || spellinfo[27] == 0) {
 		chance = 35;

@@ -54,19 +54,21 @@ void cansee2(long fromx, long fromy)
 
 			for (tt = 0; tt < 6; tt++) {
 				if (curx == t) dx = 0;
-				hit = field[partyx + curx][partyy + cury];
-				if (hit > 999) {
-					hit -= 1000;
-					if (hit > 999) hit -= 1000;
-					if (hit > 999) hit -= 1000;
-				}
-				if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
-					(hit > 0) && (cury != fromy)) {
-					tt = 10;
-				}
+				/* Updated in 6.1.2: bounds-check before reading field[][] */
 				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
-					(partyy + cury >= 0) && (partyy + cury < 90))
+					(partyy + cury >= 0) && (partyy + cury < 90)) {
+					hit = field[partyx + curx][partyy + cury];
+					if (hit > 999) {
+						hit -= 1000;
+						if (hit > 999) hit -= 1000;
+						if (hit > 999) hit -= 1000;
+					}
+					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
+						(hit > 0) && (cury != fromy)) {
+						tt = 10;
+					}
 					site_buf[partyx + curx][partyy + cury] = 1;
+				}
 				curx += dx;
 				cury += dy;
 			}
@@ -83,19 +85,21 @@ void cansee2(long fromx, long fromy)
 
 			for (tt = 0; tt < 6; tt++) {
 				if (cury == t) dy = 0;
-				hit = field[partyx + curx][partyy + cury];
-				if (hit > 999) {
-					hit -= 1000;
-					if (hit > 999) hit -= 1000;
-					if (hit > 999) hit -= 1000;
-				}
-				if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
-					(hit > 0) && (curx != fromx)) {
-					tt = 10;
-				}
+				/* Updated in 6.1.2: bounds-check before reading field[][] */
 				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
-					(partyy + cury >= 0) && (partyy + cury < 90))
+					(partyy + cury >= 0) && (partyy + cury < 90)) {
+					hit = field[partyx + curx][partyy + cury];
+					if (hit > 999) {
+						hit -= 1000;
+						if (hit > 999) hit -= 1000;
+						if (hit > 999) hit -= 1000;
+					}
+					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
+						(hit > 0) && (curx != fromx)) {
+						tt = 10;
+					}
 					site_buf[partyx + curx][partyy + cury] = 1;
+				}
 				curx += dx;
 				cury += dy;
 			}

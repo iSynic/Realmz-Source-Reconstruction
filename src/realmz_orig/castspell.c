@@ -204,11 +204,6 @@ do_cast:
 			DrawDialog(spellwindow);
 			goto redraw_all;
 		}
-		if (spellinfo[29] < 0 && !encountflag && scribing_s != 2) {
-			warn(91);
-			DrawDialog(spellwindow);
-			goto redraw_all;
-		}
 		if ((incombat_s) && (!spellinfo[28]) && (!encountflag)) {
 			warn(23);
 			DrawDialog(spellwindow);
@@ -411,13 +406,13 @@ do_spell:
 					if (abs(spellinfo[10] * powerlevel * scribing_s) > c[charselectnew].spellpoints)
 						goto maxout;
 					break;
-				} else {
-					sound(6000);
-					goto back;
 				}
 			}
 			itemHit += dir;
-			if (itemHit < 1 || itemHit > 12) dir = -dir;
+			if (itemHit < 1 || itemHit > 12) {
+				if (dir == -1) goto back;
+				dir = -dir;
+			}
 		}
 
 updateinfo:

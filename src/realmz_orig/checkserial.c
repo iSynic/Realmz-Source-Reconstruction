@@ -9,8 +9,6 @@ void checkserial(void)
 	if ((gfp = fopen((char *)tempstr, "rb")) != NULL) {
 		fread(&appnum, sizeof(appnum), 1, gfp);
 		fclose(gfp);
-	} else {
-		fatalerr(7);
 	}
 
 	if (showserial == appnum) {

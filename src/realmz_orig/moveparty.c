@@ -32,12 +32,12 @@ char forward;
 	if (indung) return;
 
 	if (forward) {
-		temp = abs(field[looky + partyy + deltay][lookx + partyx + deltax]);
+		temp = abs(field[lookx + partyx + deltax][looky + partyy + deltay]);
 		if (temp > 999) temp -= 1000;
 		if (temp > 999) temp -= 1000;
 		if (temp > 999) temp -= 1000;
 		if (temp > 1 && temp < 201 && tiledef_515[temp].secret) {
-			BitSet(&field[looky + partyy + deltay][lookx + partyx + deltax], 2L);
+			BitSet(&field[lookx + partyx + deltax][looky + partyy + deltay], 2L);
 		}
 		if (logloaded || templeavail) {
 			campavail = TRUE;

@@ -187,6 +187,24 @@ void SetViewVariables(void)
 			break;
 	}
 
+	/* Added in 6.1.2: clamp view coordinates to >= 0 */
+	if (hp1 < 0) hp1 = 0;
+	if (hp2 < 0) hp2 = 0;
+	if (hp3 < 0) hp3 = 0;
+	if (hp4 < 0) hp4 = 0;
+	if (hm1 < 0) hm1 = 0;
+	if (hm2 < 0) hm2 = 0;
+	if (hm3 < 0) hm3 = 0;
+	if (hm4 < 0) hm4 = 0;
+	if (vp1 < 0) vp1 = 0;
+	if (vp2 < 0) vp2 = 0;
+	if (vp3 < 0) vp3 = 0;
+	if (vp4 < 0) vp4 = 0;
+	if (vm1 < 0) vm1 = 0;
+	if (vm2 < 0) vm2 = 0;
+	if (vm3 < 0) vm3 = 0;
+	if (vm4 < 0) vm4 = 0;
+
 	temphead = 1;
 
 	if ((head == 2) || (head == 4)) temphead = 2;

@@ -91,10 +91,10 @@ void combatmap(void)
 		}
 	}
 
-	/* Second pass: randomize decorations, trees, and foliage */
-	for (y = 0; y < 90; y++)
+	/* Second pass: randomize decorations, trees, and foliage (6.1.2: 2..87) */
+	for (y = 2; y < 88; y++)
 	{
-		for (x = 0; x < 90; x++)
+		for (x = 2; x < 88; x++)
 		{
 			if (indung)
 			{
@@ -188,7 +188,7 @@ void combatmap(void)
 				case 4:
 					if (Rand(100) < 20 && y > 0 && !twixt(tempfield[x][y - 1], 381, 391))
 					{
-						tempfield[x][y] = randrange(187, 191) + 200;
+						tempfield[x][y] = randrange(186, 190) + 200;
 						if (!twixt(tempfield[x][y - 1], 307, 311))
 							tempfield[x][y - 1] = tempfield[x][y] - 5;
 					}

@@ -157,6 +157,8 @@ cancel:
 		gCurrent = background;
 		BackColor(blackColor);
 	}
+	FlushEvents(everyEvent, 0);
 	itemHit = 0;
+	gTheEvent.message = 0;
 	return (oldchoice);
 }

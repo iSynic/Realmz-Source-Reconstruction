@@ -146,7 +146,8 @@ tryagain:
 				drawstr("\pItem ID Number:", 40, 20, 6000, -1);
 				getword();
 				for (loc_t = 0; loc_t < 20; loc_t++) booty_items[loc_t] = 0;
-				StringToNum((unsigned char *)gotword, (long *)booty_items);
+				StringToNum((unsigned char *)gotword, &freemem);
+				booty_items[0] = (short)freemem;
 				drawstr("\p", 40, 20, 0, -1);
 				booty(1);
 				updatemain(FALSE, -1);
@@ -164,9 +165,8 @@ tryagain:
 				DrawMenuBar();
 				goto out;
 			} else if (!strcmp(gotword, "change land")) {
-			if (indung) saveland(dunglevel);
-			else saveland(landlevel);
-			oldindung = indung;
+			if (indung) return 0;
+			saveland(landlevel);
 			drawstr("\pLand level: X: Y: ID/Bit:", 40, 20, 6000, -1);
 			getword();
 			StringToNum((unsigned char *)gotword, &freemem);
@@ -177,17 +177,14 @@ tryagain:
 			getword();
 			StringToNum((unsigned char *)gotword, &val3);
 			drawstr("\p", 40, 20, 0, -1);
-			if (freemem < 1) indung = 1;
-			else indung = 0;
-			loadland(abs((short)freemem) - 1, 1);
+			loadland(freemem, 1);
 			temp = (short)val1;
 			loc_y = (short)val2;
 			loc_id = (short)val3;
-			if (field[temp][loc_y] < 1000 && !indung) {
+			if (field[temp][loc_y] < 999 && field[temp][loc_y] > 0) {
 				field[temp][loc_y] = loc_id;
 			}
-			saveland(abs((short)freemem) - 1);
-			indung = oldindung;
+			saveland(freemem);
 			loadland(landlevel, 1);
 			centerpict();
 			in_func();
@@ -725,9 +722,8 @@ short encounter(short id, short mode)
 {
 	FILE *fp = NULL;
 	DialogPtr win;
-	long grow;
 
-	freemem = MaxMem(&grow);
+	compactheap();
 	needdungeonupdate = TRUE;
 	SetCCursor(sword);
 	if (mode) {

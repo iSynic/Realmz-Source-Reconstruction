@@ -51,3 +51,20 @@ short checkforitem(short id, short use, short who)
 	}
 	return 0;
 }
+
+/****************************** checkforcharge (0xA00322A4, 116B) ***************************/
+/* Added in 6.1.2: sum total remaining charges of item `id` across all party members. */
+short checkforcharge(short id)
+{
+	short total = 0;
+	short i, j;
+
+	for (i = 0; i <= charnum; i++) {
+		for (j = 0; j < c[i].numitems; j++) {
+			if (c[i].items[j].id == id) {
+				total += c[i].items[j].charge;
+			}
+		}
+	}
+	return total;
+}

@@ -14,6 +14,7 @@ void ploticon(short id)
 	}
 }
 
+
 /****************************** ploticon3 (CODE 8 + 0x31B4, 56B) *****************************/
 /* Draw cicn `id` scaled to `r` and immediately dispose the handle. */
 void ploticon3(short id, Rect r)
@@ -30,7 +31,7 @@ void ploticon3(short id, Rect r)
 /* Draw item icon and name in the shop/swap list (unidentified items use outline TextFace). */
 void plotitem(short id, short showcurse)
 {
-	loaditem(id);
+	loaditemnotype(id);
 	if (gCurCtrl == gRightCtrl) {
 		icon.left = 390;
 		if (!id && cr != -1) item.icon = 0;
