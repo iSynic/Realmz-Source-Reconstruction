@@ -325,8 +325,6 @@ skipmonster:
 
 	heldover = 0;
 
-	if (q[1] < 10) centerfield(pos[q[1]][0], pos[q[1]][1]);
-	else centerfield(monpos[q[1] - 10][0], monpos[q[1] - 10][1]);
 
 	DisableItem(gFile, 3);
 	DisableItem(gFile, 4);

@@ -1783,9 +1783,6 @@ extern MonsterRecord monster[100];
 extern SpellField spellfield[60];
 extern MCEntryPtr oldmcinfo;
 extern MCEntryPtr newmcinfo;
-extern DoorRecord stackdoor[20];
-extern short stackcounter[20];
-extern short stackindex;
 extern LastSpellSlot lastspell33[6];
 
 #define CHAR_EXP(idx)    (*(long *)((char *)&c[idx] + 0x44))

@@ -32,16 +32,19 @@ void ToolBoxInit(void)
 	InitDialogs(0L);
 	MaxApplZone();
 	InitCursor();
+	MyrInitCheckMemory();
 
-	/* Added in 6.1.2: remove old beta executables if present & check ColorGamma */
-	remove(":Realmz 6.0.5");
-	remove(":Realmz 6.1 b8");
+	/* Added in 6.1.2 / 7.0.9: remove old beta executables if present & check ColorGamma */
+	MyrRemove(":Realmz 6.0.5");
+	MyrRemove(":Realmz 6.1 b8");
 	if (!IsColorGammaAvailable()) {
 		nofade = TRUE;
 	}
 
 	applResRef = CurResFile();
-	OpenResFile("\p:Data Files:The Family Jewels");
+	jewelsrefnum = MyrOpenResFile("\p:Data Files:The Family Jewels");
+	divineref = MyrOpenResFile("\p:Divine Right Module");
+	divinexref_709 = MyrOpenResFile("\p:Divine Development X-tras");
 	base = GetPixPat(131);
 	light = GetPixPat(132);
 	dark = GetPixPat(133);
@@ -179,7 +182,7 @@ void ToolBoxInit(void)
 		SizeWindow(mat, width, depth, FALSE);
 	}
 
-	background = GetNewDialog(129, 0L, (WindowPtr)-1L);
+	background = GetNewDialog(1129, 0L, (WindowPtr)-1L);
 	MoveWindow(background, GlobalLeft + 1, GlobalTop + 1, FALSE);
 	ShowWindow(background);
 	SetPort(background);
@@ -221,6 +224,11 @@ void ToolBoxInit(void)
 	if (!reducesound) sound(20003);
 	if (!reducesound) delay(60);
 
+	getdivineuser();
+	if (!checkreg_515())
+	{
+		regdiv();
+	}
 	if (checkreg_515())
 	{
 		showreg = TRUE;

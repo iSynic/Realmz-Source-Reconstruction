@@ -1,8 +1,7 @@
-/* Realmz 7.0.4 -- newland.c */
+/* Realmz 4.1.2 -- newland.c */
 #define loaddoor2 loaddoor
-/****************************** newland (0xA0060294, 31922B) ***************************/
-/* Executes overland/dungeon/combat encounter scripts, special tiles, and opcodes.
- * Updated in 7.0.4: ECODE execution stack (pushonstack/pulloffstack) + regscen_pc_custom. */
+/****************************** newland (0xA0071DDE, 16686B) ***************************/
+/* Executes overland/dungeon/combat encounter scripts, special tiles, and opcodes. */
 short newland(long px, long py, short mode, short flag, short flag2)
 {
 	char step_cnt = 0;
@@ -28,7 +27,7 @@ short newland(long px, long py, short mode, short flag, short flag2)
 
 	fastspell_515 = 0;
 	last_cast_flag_515 = 0;
-	stackindex = 0;
+	ecstackptr_709 = 0;
 
 	if (mode != -1) {
 		keep_pos = 0;
@@ -90,7 +89,7 @@ run_one_op:
 		if (opcode < 0 && opcode != -14 && opcode != -23) {
 			ap_stack_flag = 1;
 			opcode = -opcode;
-		} else if (!stackindex) {
+		} else if (!ecstackptr_709) {
 			ap_stack_flag = 0;
 		}
 

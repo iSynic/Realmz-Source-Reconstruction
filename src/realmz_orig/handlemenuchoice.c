@@ -1,75 +1,6 @@
-/* Realmz 7.0.4 -- handlemenuchoice.c */
+/* Realmz 6.1.2 -- handlemenuchoice.c */
 
-/****************************** RedrawAllRealmz (0xA0048952, 68B) ****************************/
-void RedrawAllRealmz(void)
-{
-	if (FrontWindow() == gWindow) {
-		updatemain(0, 0);
-	}
-	if (indung && viewtype == 1) {
-		updatemain(0, 0);
-		UpdateWindow(FALSE);
-	}
-}
-
-/****************************** DoFreeBeforeQuit (0xA00489A8, 522B) **************************/
-void DoFreeBeforeQuit(void)
-{
-	if (music_active == 1 && !music_disabled) {
-		MADStopDriver();
-		CleanDriver();
-		MADDisposeMusic();
-		MADDisposeDriver();
-	}
-	MyrRemove(":Data Files:Data I1");
-	MyrRemove(":Data Files:Data I2");
-	MyrRemove(":Data Files:CTD3");
-	MyrRemove(":Data Files:CE");
-	MyrRemove(":Data Files:CLD");
-	MyrRemove(":Data Files:CE2");
-	MyrRemove(":Data Files:CL");
-	MyrRemove(":Data Files:DN");
-	MyrRemove(":Data Files:WN");
-	MyrRemove(":Data Files:CD");
-	MyrRemove(":Data Files:CT");
-	MyrRemove(":Data Files:CS");
-	if (charnum > -1) {
-		for (t = 0; t <= charnum; t++) savechar(t);
-	}
-	if (!no_gamma) {
-		sound(26260);
-		show_splash(90);
-	}
-	if (!no_gamma) fade_gamma(1, 25);
-	for (t = 0; t < 60; t++) {
-		if (FrontWindow()) DisposeWindow(FrontWindow());
-	}
-	gMainDevice = GetMainDevice();
-	if (currentDepth != (**(**gMainDevice).gdPMap).pixelSize) {
-		SetDepth(gMainDevice, currentDepth, 4, 8);
-	}
-	temp = origvol;
-	SetSoundVol(temp);
-	if (!no_gamma) fade_gamma(0, 25);
-	FlushEvents(everyEvent, 0);
-}
-
-/****************************** DoQuitRealmz (0xA0048BC6, 94B) *******************************/
-short DoQuitRealmz(void)
-{
-	if (!background) {
-		if (!incombat204) {
-			if (question(1)) savegame(0);
-		} else {
-			if (!question(10)) return (0);
-		}
-	}
-	setfiletype(":Character Files:Data CD", "CDat");
-	DoFreeBeforeQuit();
-	return (1);
-}
-
-/***************************** HandleMenuChoice (0xA0048C34, 7822B) **********/
+/***************************** HandleMenuChoice (0xA00484A0, 7776B) **********/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */
 /* Updated in 6.1.2: orderform/showcontactinfo/movie in Apple/Prefs/Music, editracecaste,
  * Global scenario open/end scripts, cases 5/6 install/uninstall, warn(138) reg check. */
@@ -90,6 +21,39 @@ short HandleMenuChoice(void)
 	if (menuChoice < 0) return (0);
 
 	switch (theMenu) {
+	case 139: /* Divine Right 7.0.9 Developer Menu (warp, editstring, party boost) */
+		if (!usercheck2()) return (0);
+		switch (theItem) {
+		case 1:
+			if (FrontWindow() == background) return (0);
+			tempdung = indung;
+			warp();
+			if (indung && !tempdung) threed(0, (short)partyx, (short)partyy, 1);
+			updatemain(FALSE, 0);
+			return (0);
+		case 2:
+			editstring();
+			return (0);
+		case 3:
+			for (t = 0; t <= charnum; t++) {
+				c[t].money[0] += 200;
+				c[t].money[2] += 200;
+				if (c[t].spellpointsmax != 0) {
+					c[t].spellpoints = 400;
+					c[t].spellpointsmax = 400;
+				}
+				for (tt = 0; tt < 7; tt++) {
+					c[t].pad3b[tt] = 0;
+					for (tempdx = 0; tempdx < 12; tempdx++)
+						c[t].spellbook[tt][tempdx] = 1;
+				}
+			}
+			updatecanlist();
+			updatemain(FALSE, 0);
+			return (0);
+		}
+		break;
+
 	case 136: /* Character / Party menu */
 		switch (theItem) {
 		case 1:
@@ -139,7 +103,7 @@ short HandleMenuChoice(void)
 			CheckItem(gMusic, 1, music_on);
 			return (0);
 		case 2:
-			movie(1152, 129, 0);
+			movie(1136, 129, 0);
 			goto update_after_movie;
 		}
 		if (theItem > 7) {
@@ -206,23 +170,11 @@ short HandleMenuChoice(void)
 		case 11:
 			movie(1135, 129, 0);
 			break;
-		case 12:
-			movie(1136, 129, 0);
-			break;
 		case 13:
-			movie(1137, 129, 0);
+			movie(1137, 128, 0);
 			break;
 		case 14:
-			movie(1138, 129, 0);
-			break;
-		case 15:
-			movie(1139, 129, 0);
-			break;
-		case 17:
-			movie(1150, 128, 0);
-			break;
-		case 18:
-			movie(1151, 128, 0);
+			movie(1138, 128, 0);
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
@@ -313,7 +265,10 @@ short HandleMenuChoice(void)
 		case 6:
 			in_func();
 			editracecaste();
-			RedrawAllRealmz();
+			if (indung && viewtype == 1) {
+				updatemain(FALSE, 0);
+				UpdateWindow(FALSE);
+			}
 			if (incombat204) {
 				out_func();
 				centerstage(0);
@@ -333,40 +288,33 @@ short HandleMenuChoice(void)
 		case 17:
 			movie(1128, 128, 0);
 			break;
-		case 21:
+		case 18:
 			movie(1130, 129, 0);
 			break;
-		case 22:
+		case 19:
 			movie(1129, 129, 0);
 			break;
-		case 23:
+		case 20:
 			movie(1132, 129, 0);
 			break;
-		case 24:
+		case 21:
 			movie(1131, 129, 0);
 			break;
-		case 25:
+		case 22:
 			movie(1134, 129, 0);
 			break;
-		case 26:
+		case 23:
 			movie(1133, 129, 0);
-			break;
-		case 27:
-			movie(1136, 129, 0);
-			break;
-		case 28:
-			movie(1135, 129, 0);
-			break;
-		case 29:
-			movie(1138, 129, 0);
 			break;
 		}
 		break;
 
 	case 129: /* File menu */
 		switch (theItem) {
-		case 6: /* Quit Realmz */
-			if (DoQuitRealmz()) ExitToShell();
+		case 6: /* Quit Realmz (7.0.9: calls DoQuitRealmz) */
+			if (DoQuitRealmz()) {
+				ExitToShell();
+			}
 			break;
 		case 3: /* Save Current Game */
 			savegame(0);

@@ -1,161 +1,171 @@
-/* Realmz 7.0.4 -- MyrRealmz.c (Myriad 1999 cross-platform compatibility layer) */
+/* Realmz 7.0.9 (Divine Right 7.0.9) -- myr.c */
+/* Metrowerks CW 68k / Myriad cross-platform abstraction layer (20 functions) */
 
-/****************************** MyrCopyScreen (0xA005E5F8, 40B) ******************************/
-void MyrCopyScreen(CGrafPtr portSource, CGrafPtr portDest, Rect *rectSource, Rect *rectDest, short mode)
+/****************************** MyrInitCheckMemory (0xA005474C, 8B) *************************/
+void MyrInitCheckMemory(void)
 {
-	CopyBits(&((GrafPtr)portSource)->portBits, &((GrafPtr)portDest)->portBits,
-	         rectSource, rectDest, mode, (RgnHandle)0L);
 }
 
-/****************************** MyrCopyMask (0xA005E630, 46B) ********************************/
-void MyrCopyMask(CGrafPtr portSource, CGrafPtr masque, CGrafPtr portDest,
-                 Rect *rectSource, Rect *rectMask, Rect *rectDest)
+/****************************** MyrCheckMemory (0xA005476A, 8B) *****************************/
+void MyrCheckMemory(short tag)
 {
-	CopyMask(&((GrafPtr)portSource)->portBits, &((GrafPtr)masque)->portBits,
-	         &((GrafPtr)portDest)->portBits, rectSource, rectMask, rectDest);
+	(void)tag;
 }
 
-/****************************** MyrCopyIconMask (0xA005E66C, 48B) ****************************/
-void MyrCopyIconMask(CIconHandle icon, CGrafPtr portDest, Rect *rectDest)
+/****************************** MyrCopyScreen (0xA00607BA, 40B) *****************************/
+void MyrCopyScreen(BitMap *srcBits, BitMap *dstBits, Rect *srcRect, Rect *dstRect, short mode, RgnHandle maskRgn)
 {
-	CopyBits(&(**icon).iconBMap, &((GrafPtr)portDest)->portBits,
-	         &(**icon).iconPMap.bounds, rectDest, 0, (RgnHandle)0L);
+	CopyBits(srcBits, dstBits, srcRect, dstRect, mode, maskRgn);
 }
 
-/****************************** MyrPreserveScreen (0xA005E6AE, 54B) **************************/
-void MyrPreserveScreen(CGrafPtr portDest, Rect *rectSource, Rect *rectDest)
+/****************************** MyrCopyMask (0xA00607F2, 46B) *******************************/
+void MyrCopyMask(BitMap *srcBits, BitMap *maskBits, BitMap *dstBits, Rect *srcRect, Rect *maskRect, Rect *dstRect)
 {
-	GrafPtr savedPort;
-	CGrafPort tempPort;
-
-	GetPort(&savedPort);
-	OpenCPort(&tempPort);
-	MyrCopyScreen((CGrafPtr)&tempPort, portDest, rectSource, rectDest, 0);
-	SetPort(savedPort);
-	CloseCPort(&tempPort);
+	CopyMask(srcBits, maskBits, dstBits, srcRect, maskRect, dstRect);
 }
 
-/****************************** MyrRestoreScreen (0xA005E6F8, 54B) ***************************/
-void MyrRestoreScreen(CGrafPtr portSource, Rect *rectSource, Rect *rectDest)
+/****************************** MyrCopyIconMask (0xA006082E, 48B) ***************************/
+void MyrCopyIconMask(BitMap *srcBits, BitMap *dstBits, Rect *srcRect, Rect *dstRect, short mode, RgnHandle maskRgn)
 {
-	GrafPtr savedPort;
-	CGrafPort tempPort;
-
-	GetPort(&savedPort);
-	OpenCPort(&tempPort);
-	MyrCopyScreen(portSource, (CGrafPtr)&tempPort, rectSource, rectDest, 0);
-	SetPort(savedPort);
-	CloseCPort(&tempPort);
+	CopyBits(srcBits, dstBits, srcRect, dstRect, mode, maskRgn);
 }
 
-/****************************** MyrScreenToScreen (0xA005E742, 36B) **************************/
-void MyrScreenToScreen(CGrafPtr portSource, CGrafPtr portDest, Rect *rectSource, Rect *rectDest, short mode)
+/****************************** MyrPreserveScreen (0xA0060870, 54B) *************************/
+void MyrPreserveScreen(BitMap *dstBits, Rect *srcRect, Rect *dstRect)
 {
-	CopyBits(&((GrafPtr)portSource)->portBits, &((GrafPtr)portDest)->portBits,
-	         rectSource, rectDest, mode, (RgnHandle)0L);
+	GrafPtr savePort;
+	CGrafPort cport;
+
+	GetPort(&savePort);
+	OpenCPort(&cport);
+	MyrCopyScreen((BitMap *)*cport.portPixMap, dstBits, srcRect, dstRect, srcCopy, 0L);
+	SetPort(savePort);
+	CloseCPort(&cport);
 }
 
-/****************************** MyrStrPtoC (0xA005E77A, 8B) **********************************/
-void MyrStrPtoC(char *str)
+/****************************** MyrRestoreScreen (0xA00608BA, 54B) **************************/
+void MyrRestoreScreen(BitMap *srcBits, Rect *srcRect, Rect *dstRect)
 {
-	(void)str;
+	GrafPtr savePort;
+	CGrafPort cport;
+
+	GetPort(&savePort);
+	OpenCPort(&cport);
+	MyrCopyScreen(srcBits, (BitMap *)*cport.portPixMap, srcRect, dstRect, srcCopy, 0L);
+	SetPort(savePort);
+	CloseCPort(&cport);
 }
 
-/****************************** MyrStrCtoP (0xA005E790, 8B) **********************************/
-void MyrStrCtoP(char *str)
+/****************************** MyrScreenToScreen (0xA0060904, 36B) *************************/
+void MyrScreenToScreen(Rect *srcRect, Rect *dstRect)
 {
-	(void)str;
+	GrafPtr curPort;
+
+	GetPort(&curPort);
+	CopyBits(&curPort->portBits, &curPort->portBits, srcRect, dstRect, srcCopy, 0L);
 }
 
-/****************************** MyrParamText (0xA005E7A6, 234B) ******************************/
-void MyrParamText(char *p1, char *p2, char *p3, char *p4)
+/****************************** MyrStrPtoC (0xA006093C, 8B) *********************************/
+void MyrStrPtoC(unsigned char *s)
 {
-	char c1[256];
-	char c2[256];
-	char c3[256];
-	char c4[256];
-
-	strcpy(c1, "");
-	strcpy(c2, "");
-	strcpy(c3, "");
-	strcpy(c4, "");
-	if (p1) BlockMove(p1, c1, 255);
-	if (p2) BlockMove(p2, c2, 255);
-	if (p3) BlockMove(p3, c3, 255);
-	if (p4) BlockMove(p4, c4, 255);
-	CtoPstr(c1);
-	CtoPstr(c2);
-	CtoPstr(c3);
-	CtoPstr(c4);
-	ParamText((StringPtr)c1, (StringPtr)c2, (StringPtr)c3, (StringPtr)c4);
+	PtoCstr(s);
 }
 
-/****************************** MyrAppendMenu (0xA005E8A0, 42B) ******************************/
-void MyrAppendMenu(MenuHandle menu, char *str)
+/****************************** MyrStrCtoP (0xA0060952, 8B) *********************************/
+void MyrStrCtoP(char *s)
 {
-	char chaine[256];
-
-	strcpy(chaine, str);
-	CtoPstr(chaine);
-	AppendMenu(menu, (StringPtr)chaine);
+	CtoPstr(s);
 }
 
-/****************************** MyrFopen (0xA005E8DA, 30B) ***********************************/
-FILE *MyrFopen(char *nomMac, char *type)
+/****************************** MyrParamText (0xA0060968, 234B) *****************************/
+void MyrParamText(char *p0, char *p1, char *p2, char *p3)
 {
-	return fopen(nomMac, type);
+	char b0[256], b1[256], b2[256], b3[256];
+
+	b0[0] = b1[0] = b2[0] = b3[0] = 0;
+	if (p0) strcpy(b0, p0);
+	if (p1) strcpy(b1, p1);
+	if (p2) strcpy(b2, p2);
+	if (p3) strcpy(b3, p3);
+	CtoPstr(b0);
+	CtoPstr(b1);
+	CtoPstr(b2);
+	CtoPstr(b3);
+	ParamText((StringPtr)b0, (StringPtr)b1, (StringPtr)b2, (StringPtr)b3);
 }
 
-/****************************** MyrOpenResFile (0xA005E904, 26B) *****************************/
-short MyrOpenResFile(unsigned char *nomMac)
-{
-	return OpenResFile(nomMac);
-}
-
-/****************************** MyrRemove (0xA005E930, 18B) **********************************/
-short MyrRemove(char *nomMac)
-{
-	return (short)remove(nomMac);
-}
-
-/****************************** MyrDrawCString (0xA005E94E, 40B) *****************************/
-void MyrDrawCString(char *str)
+/****************************** MyrAppendMenu (0xA0060A62, 42B) *****************************/
+void MyrAppendMenu(MenuHandle menu, char *cstr)
 {
 	char buf[256];
 
-	BlockMove(str, buf, 255);
-	buf[255] = 0;
+	strcpy(buf, cstr);
+	CtoPstr(buf);
+	AppendMenu(menu, (StringPtr)buf);
+}
+
+/****************************** MyrFopen (0xA0060A9C, 30B) **********************************/
+FILE *MyrFopen(char *path, char *mode)
+{
+	return fopen(path, mode);
+}
+
+/****************************** MyrOpenResFile (0xA0060AC6, 26B) ****************************/
+short MyrOpenResFile(unsigned char *pstr)
+{
+	return OpenResFile(pstr);
+}
+
+/****************************** MyrRemove (0xA0060AF2, 18B) *********************************/
+short MyrRemove(char *path)
+{
+	return (short)remove(path);
+}
+
+/****************************** MyrDrawCString (0xA0060B10, 40B) ****************************/
+void MyrDrawCString(char *cstr)
+{
+	char buf[256];
+
+	strcpy(buf, cstr);
 	CtoPstr(buf);
 	DrawString((StringPtr)buf);
 }
 
-/****************************** MyrPascalDiStr (0xA005E988, 50B) *****************************/
-void MyrPascalDiStr(short item, StringPtr str)
+/****************************** MyrPascalDiStr (0xA0060B4A, 50B) ****************************/
+void MyrPascalDiStr(short item, unsigned char *pstr)
 {
-	GetDItem(whichDialog, item, &itemType, &itemHandle, &itemRect);
-	SetIText(itemHandle, str);
+	short itemType;
+	Handle itemHandle;
+	Rect itemRect;
+
+	GetDItem(gCurrent, item, &itemType, &itemHandle, &itemRect);
+	SetIText(itemHandle, pstr);
 }
 
-/****************************** MyrCDiStr (0xA005E9CC, 74B) **********************************/
-void MyrCDiStr(short item, char *str)
+/****************************** MyrCDiStr (0xA0060B8E, 74B) *********************************/
+void MyrCDiStr(short item, char *cstr)
 {
 	char buf[256];
+	short itemType;
+	Handle itemHandle;
+	Rect itemRect;
 
-	strcpy(buf, str);
+	strcpy(buf, cstr);
 	CtoPstr(buf);
-	GetDItem(whichDialog, item, &itemType, &itemHandle, &itemRect);
+	GetDItem(gCurrent, item, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, (StringPtr)buf);
 }
 
-/****************************** MyrNumToString (0xA005EA22, 32B) *****************************/
-void MyrNumToString(long num, char *str)
+/****************************** MyrNumToString (0xA0060BE4, 32B) ****************************/
+void MyrNumToString(long n, char *buf)
 {
-	NumToString(num, (StringPtr)str);
-	PtoCstr(str);
+	NumToString(n, (StringPtr)buf);
+	PtoCstr((StringPtr)buf);
 }
 
-/****************************** MyrDump (0xA005EA54, 8B) *************************************/
-void MyrDump(char *str)
+/****************************** MyrDump (0xA0060C16, 8B) ************************************/
+void MyrDump(char *msg)
 {
-	(void)str;
+	(void)msg;
 }

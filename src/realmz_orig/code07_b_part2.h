@@ -777,7 +777,7 @@ summoned_one:
 
 			case 111:
 				/* Added in 6.2+: return from AP subroutine on call stack */
-				if (stackindex > 0) {
+				if (ecstackptr_709 > 0) {
 					idx = pulloffstack() + 1;
 					if (idx < 8) goto run_one_op;
 				}
@@ -785,7 +785,7 @@ summoned_one:
 
 			case 112:
 				/* Added in 6.2+: drop top entry from AP call stack */
-				if (stackindex > 0) stackindex--;
+				if (ecstackptr_709 > 0) ecstackptr_709--;
 				break;
 
 			case 76:

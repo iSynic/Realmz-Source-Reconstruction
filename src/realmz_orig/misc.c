@@ -1,10 +1,28 @@
 /* Realmz 6.1.2 -- misc.c */
 
-/****************************** usercheck2 (0xA005A164, 10B) *******************************/
-/* Added in 6.1.2: development menu access stub (always returns 1). */
+/****************************** usercheck2 (0xA005D324, 238B) ******************************/
+/* Updated in 7.0.9: verifies Divine Right scenario author / user registration. */
 short usercheck2(void)
 {
-	return 1;
+	FILE *fp;
+	char scen_user[256];
+
+	getdivineuser();
+	GetItem(gGame, currentscenario, tempstr);
+	PtoCstr(tempstr);
+	getfilename((char *)tempstr);
+	fp = MyrFopen(filename, "rb");
+	if (fp == NULL) {
+		strcpy(scen_user, "");
+	} else {
+		fseek(fp, 0x3CL, SEEK_SET);
+		fread(scen_user, 256, 1, fp);
+		fclose(fp);
+	}
+	PtoCstr((StringPtr)scen_user);
+	if (strlen(scen_user) == 0) return 1;
+	if (strcmp((char *)regname, scen_user) == 0) return 1;
+	return 0;
 }
 
 /****************************** updatescenarioavail (0xA005A17C, 332B) *********************/
@@ -244,7 +262,6 @@ short strength(register short st)
 		case 23: temp = 20;  damage = 5;  break;
 		case 24: temp = 25;  damage = 5;  break;
 		case 25: temp = 25;  damage = 6;  break;
-		/* Added in 7.0.4: extended strength table 26..30 */
 		case 26: temp = 30;  damage = 6;  break;
 		case 27: temp = 30;  damage = 7;  break;
 		case 28: temp = 35;  damage = 7;  break;
@@ -296,28 +313,28 @@ void xy(short mode)
 	MoveTo(352, 314);
 	if (mode) {
 		ForeColor(whiteColor);
-		MyrNumToString(themap.startx, (char *)tempstr);
-		MyrDrawCString((char *)tempstr);
+		NumToString(themap.startx, tempstr);
+		DrawString(tempstr);
 		MoveTo(406, 314);
-		MyrNumToString(themap.starty, (char *)tempstr);
-		MyrDrawCString((char *)tempstr);
+		NumToString(themap.starty, tempstr);
+		DrawString(tempstr);
 	} else {
 		if (indung) {
-			MyrNumToString(floorx, (char *)tempstr);
-			if (!hidexy_515) MyrDrawCString((char *)tempstr);
-			else MyrDrawCString("????");
+			NumToString(floorx, tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 			MoveTo(406, 314);
-			MyrNumToString(floory, (char *)tempstr);
-			if (!hidexy_515) MyrDrawCString((char *)tempstr);
-			else MyrDrawCString("????");
+			NumToString(floory, tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 		} else {
-			MyrNumToString(lookx + partyx, (char *)tempstr);
-			if (!hidexy_515) MyrDrawCString((char *)tempstr);
-			else MyrDrawCString("????");
+			NumToString(lookx + partyx, tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 			MoveTo(406, 314);
-			MyrNumToString(looky + partyy, (char *)tempstr);
-			if (!hidexy_515) MyrDrawCString((char *)tempstr);
-			else MyrDrawCString("????");
+			NumToString(looky + partyy, tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 		}
 	}
 }

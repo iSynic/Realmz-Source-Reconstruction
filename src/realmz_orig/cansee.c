@@ -26,12 +26,12 @@ short cansee(short fromx, short fromy, short tox, short toy)
 
 	for (t = 0; t < 128; t++) {
 		newhit = field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32];
-		/* Updated in 7.0.4: handle tile IDs > 2000 and > 3000 before opaque lookup */
+		/* Changed in 7.0.9: triple -1000 reduction for tiles >= 3000 */
 		if (newhit > 999) {
-			short idx = newhit - 1000;
-			if (idx > 999) idx = newhit - 2000;
-			if (idx > 999) idx -= 1000;
-			if (idx > 0 && tiledef_515[idx].opaque != 0)
+			newhit -= 1000;
+			if (newhit > 999) newhit -= 1000;
+			if (newhit > 999) newhit -= 1000;
+			if (newhit > 0 && tiledef_515[newhit].opaque != 0)
 				return 0;
 		}
 

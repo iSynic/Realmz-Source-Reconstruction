@@ -81,6 +81,9 @@ void newcharacter(register short level)
 		NEW_515_seg02_1348(level + 1, characterl.caste, -1);
 
 		characterl.pad6a2 = c_short[0x76];
+		characterl.ac = 0;
+		characterl.magst = 0;
+		characterl.maglu = 0;
 		characterl.tohit = c_short[0x72];
 		characterl.load = 0;
 		characterl.money[0] = 0;
