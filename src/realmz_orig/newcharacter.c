@@ -1,0 +1,352 @@
+/* Realmz 1.2.2 -- rollstats.c */
+
+/****************************** rollstats (0xA0072D1C, 3014B) ***********************/
+/* Interactive character stat roller dialog (race/caste tables, saves, levelup). */
+void rollstats(short level)
+{
+	char racebonus[9][7] = {
+		{0,0,0,0,0,0,0},{0,0,0,1,0,-2,0},{-1,0,0,1,-1,1,0},
+		{2,-1,0,-1,1,-2,0},{-1,0,0,1,0,0,2},{0,1,0,-1,0,0,0},
+		{1,0,0,-1,1,-1,0},{0,0,0,1,0,0,-1},{1,0,0,-1,1,-1,-1}
+	};
+	char castesave[5][8] = {
+		{45,50,50,55,55,40,35,50},{50,45,45,55,55,60,45,50},
+		{60,40,35,40,55,60,65,50},{55,45,45,45,55,65,65,50},
+		{55,40,35,40,55,65,65,50}
+	};
+	char castemin[8][6] = {
+		{9,5,6,6,7,6},{15,6,15,15,11,6},{12,9,13,6,9,17},{13,13,14,6,14,6},
+		{6,6,5,9,5,5},{5,9,6,6,5,6},{6,6,9,5,5,6},{5,9,6,6,5,6}
+	};
+	char racemin[9][6] = {
+		{6,5,5,5,5,5},{5,8,5,7,5,8},{5,8,5,7,5,8},
+		{9,5,5,5,15,5},{6,6,5,8,15,5},{6,7,5,5,8,5},
+		{8,5,5,5,12,5},{5,4,5,5,5,5},{6,5,5,5,13,5}
+	};
+	short i;
+	char *statptr;
+
+	for (i = 0; i < 7; i++) {
+		characterl.pad3b[i] = 0;
+		for (tt = 0; tt < 12; tt++) characterl.spellbook[i][tt] = 0;
+	}
+	for (i = 0; i < 15; i++) (&characterl.f1f1)[i] = 0;
+	for (i = 0; i < 20; i++) characterl.armor[i] = 0;
+	for (i = 0; i < 40; i++) characterl.condition[i] = 0;
+	for (tt = 0; tt < 12; tt++) characterl.special[tt] = 0;
+	for (i = 0; i < 30; i++) {
+		characterl.items[i].equip = 0;
+		characterl.items[i].ident = 0;
+		characterl.items[i].id = 0;
+		characterl.items[i].charge = 0;
+	}
+
+	characterl.weaponsound = 38;
+	gGeneration = GetNewDialog(128, 0L, (WindowPtr)-1L);
+	DrawDialog(gGeneration);
+	gCurrent = gGeneration;
+	SetPort(gGeneration);
+	DialogStr(19, (StringPtr)characterl.name);
+	ploticon3(characterl.portrait, itemRect);
+
+	for (;;) {
+		characterl.spellpointsmax = 0;
+		characterl.pad3b[0] = 0;
+		characterl.pad0c = 0;
+		characterl.numitems = 0;
+		characterl.nohands = 0;
+		characterl.missile = 0;
+		characterl.magres = 0;
+		characterl.level = 1;
+		characterl.f1ef = 2;
+		characterl.pad3b_odd = 2;
+		characterl.normattacks = 2;
+		getexp(level + 1, characterl.caste, -1);
+
+		for (i = 0; i < 8; i++) {
+			characterl.special[i] = 0;
+			characterl.save[i] = 0;
+		}
+		characterl.damage = 0;
+		characterl.magres = 0;
+		characterl.tohit = 0;
+		characterl.load = Rand(150);
+		characterl.money[0] = characterl.load;
+
+		statptr = &characterl.st;
+		for (i = 0; i < 7; i++) {
+			temp = racemin[characterl.race - 1][i];
+			if (temp < castemin[characterl.caste - 1][i])
+				temp = castemin[characterl.caste - 1][i];
+			*statptr++ = racebonus[characterl.race - 1][i] + randrange(temp, 18);
+		}
+
+		if (characterl.gender == 2) {
+			characterl.st--;
+			characterl.de++;
+		} else {
+			characterl.st++;
+			characterl.de--;
+		}
+
+		if (Rand(100) > 70) characterl.special[randrange(0, 7)]++;
+		if (Rand(100) > 85) characterl.special[randrange(0, 7)]++;
+		if (Rand(100) > 92) characterl.special[randrange(0, 7)]++;
+
+		characterl.staminamax = Rand(characterl.staminadice);
+		if (characterl.co > 15) characterl.staminamax++;
+		if (characterl.co > 16) characterl.staminamax++;
+		if ((characterl.co > 17) && (characterl.caste != 8) && (characterl.caste != 6))
+			characterl.staminamax++;
+		if ((characterl.co > 18) && ((characterl.caste == 1) || (characterl.caste == 3) || (characterl.caste == 4)))
+			characterl.staminamax += characterl.co - 18;
+
+		strength(characterl.caste, characterl.st);
+		characterl.damage += damage;
+		characterl.tohit += temp;
+		characterl.magres = (characterl.wi + characterl.in) / 10;
+		if (characterl.caste > 5) characterl.magres *= 2;
+
+		characterl.ac = 20;
+		if (characterl.de < 6) characterl.ac = 26 - characterl.de;
+		else if (characterl.de > 14) characterl.ac = 34 - characterl.de;
+		characterl.dodge = characterl.de * 2;
+
+		switch (characterl.race) {
+			case 1:
+				characterl.age = randrange(15, 20);
+				for (i = 0; i < level; i++) characterl.age += Rand(2);
+				break;
+			case 2:
+				characterl.magres += 3;
+				characterl.age = randrange(75, 100);
+				for (i = 0; i < level; i++) characterl.age += Rand(24);
+				characterl.save[0] += 25;
+				characterl.save[2] -= 10;
+				break;
+			case 3:
+				characterl.missile += 5;
+				characterl.pad0c = -5;
+				characterl.magres += 3;
+				characterl.age = randrange(75, 100);
+				for (i = 0; i < level; i++) characterl.age += Rand(24);
+				characterl.save[0] += 25;
+				characterl.save[2] -= 5;
+				characterl.save[4] -= 5;
+				break;
+			case 4:
+				characterl.missile = -5;
+				characterl.pad0c = 10;
+				characterl.age = randrange(15, 20);
+				for (i = 0; i < level; i++) characterl.age += Rand(2);
+				characterl.save[0] -= 10;
+				characterl.save[1] += 5;
+				characterl.save[2] += 5;
+				characterl.save[4] += 5;
+				characterl.save[6] -= 5;
+				break;
+			case 5:
+				characterl.missile += 10;
+				characterl.pad0c = -10;
+				characterl.magres += 6;
+				characterl.age = randrange(25, 40);
+				for (i = 0; i < level; i++) characterl.age += Rand(6);
+				characterl.save[2] += 10;
+				characterl.save[6] += 5;
+				break;
+			case 6:
+				characterl.missile -= 5;
+				characterl.pad0c = 5;
+				characterl.magres += 4;
+				characterl.age = randrange(70, 90);
+				for (i = 0; i < level; i++) characterl.age += Rand(10);
+				characterl.save[2] += 10;
+				characterl.save[3] -= 10;
+				characterl.save[4] += 5;
+				characterl.save[6] += 5;
+				break;
+			case 7:
+				characterl.missile -= 5;
+				characterl.pad0c = 5;
+				characterl.magres += 5;
+				characterl.age = randrange(100, 120);
+				for (i = 0; i < level; i++) characterl.age += Rand(16);
+				characterl.save[6] += 10;
+				characterl.save[4] += 15;
+				characterl.save[3] -= 10;
+				break;
+			case 8:
+				characterl.magres += 2;
+				characterl.age = randrange(25, 40);
+				for (i = 0; i < level; i++) characterl.age += Rand(6);
+				characterl.save[0] = 45;
+				break;
+			case 9:
+				characterl.age = randrange(15, 20);
+				for (i = 0; i < level; i++) characterl.age += Rand(2);
+				characterl.save[0] -= 10;
+				characterl.save[1] += 5;
+				characterl.save[2] += 5;
+				characterl.save[4] += 5;
+				characterl.save[6] -= 5;
+				break;
+		}
+
+		switch (characterl.caste) {
+			case 1:
+				characterl.missile += 5;
+				characterl.tohit += 5;
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
+				break;
+			case 2:
+				characterl.missile += 4;
+				characterl.save[5] += 10;
+				characterl.tohit += 4;
+				characterl.f1ef = 1;
+				characterl.staminamax += Rand(characterl.staminadice);
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[1][i];
+				break;
+			case 3:
+				characterl.missile = 0;
+				characterl.condition[22] = -1;
+				characterl.tohit += 5;
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
+				break;
+			case 4:
+				characterl.tohit += 5;
+				characterl.missile += 15;
+				characterl.staminamax += Rand(characterl.staminadice);
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
+				break;
+			case 5:
+				characterl.missile += 4;
+				characterl.tohit += 3;
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[1][i];
+				break;
+			case 6:
+				characterl.tohit = 2;
+				characterl.missile += 3;
+				characterl.spellpointsmax = Rand(characterl.wi) + characterl.in + 4;
+				addspells(6, 1);
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[2][i];
+				break;
+			case 7:
+				characterl.tohit += 4;
+				characterl.missile = 0;
+				characterl.spellpointsmax = Rand(characterl.in) + characterl.wi + 4;
+				addspells(7, 1);
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[3][i];
+				break;
+			case 8:
+				characterl.tohit += 3;
+				characterl.missile += 3;
+				characterl.spellpointsmax = Rand(characterl.in + characterl.wi) + 10;
+				addspells(8, 1);
+				for (i = 0; i < 8; i++) characterl.save[i] += castesave[4][i];
+				break;
+		}
+
+		characterl.age *= 365;
+		characterl.spellpoints = characterl.spellpointsmax;
+		movecalc(-1);
+		characterl.stamina = characterl.staminamax;
+		updatespec(characterl.caste, 1);
+
+		if (level) {
+			c[0] = characterl;
+			for (i = 0; i < level; i++) {
+				levelup(0, 1);
+				characterl = c[0];
+				updatespec(characterl.caste, 0);
+			}
+		}
+
+		ShowStats();
+		for (;;) {
+			FlushEvents(everyEvent, 0);
+			ModalDialog(0L, &itemHit);
+			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
+			if (itemHit == 2) {
+				c[0] = characterl;
+				downbutton(0);
+				showpartyinfo(0, 0, 1);
+				upbutton(0);
+			} else if (itemHit == 3) {
+				c[0] = characterl;
+				downbutton(0);
+				showpartyinfo(0, 0, 0);
+				upbutton(0);
+			} else {
+				sound(130);
+			}
+			if ((itemHit == 17) || (itemHit == 1)) {
+				ploticon3(133, buttonrect);
+				return;
+			}
+			if (itemHit == 4) {
+				downbutton(0);
+				showspecial();
+				SetPort(gGeneration);
+				gCurrent = gGeneration;
+				ShowStats();
+				continue;
+			}
+			if (itemHit == 18) break;
+		}
+		ploticon3(133, buttonrect);
+		ploticon3(134, buttonrect);
+	}
+}
+
+/* Realmz 1.2.2 -- newcharacter_seg15.c */
+
+/****************************** newcharacter (CODE 15 + 0x0BEC, 384B) ************************/
+/* Drives the full character creation wizard (name, race, caste, stats, spells, save) */
+void newcharacter(void)
+{
+	short race;
+
+	HiliteMenu(0);
+	if (!Name(0)) {
+		SetPort(background);
+		BackColor(blackColor);
+		DrawDialog(background);
+		return;
+	}
+	/* Non-registered demo builds restrict new characters to race 0 (Human) */
+	if (checkdemo()) {
+		race = selectportrait();
+	} else {
+		race = 0;
+		deletechar(characterl.name, 1);
+		addcharlist(characterl.name, 1);
+	}
+	Gender();
+	chooseclass();
+	pickrace();
+	pickclass();
+	flag_2239 = 1;
+	characterl.portrait = 263;
+	if (characterl.gender == 2) characterl.portrait = 257;
+	pickportrait();
+	characterl.iconid = 9000;
+	if (characterl.caste > 5) characterl.iconid = 9050;
+	iconselect();
+	rollstats(race);
+	if (characterl.spellpoints && characterl.caste != 3 && characterl.caste != 7) {
+		for (t = 0; t < 7; t++) {
+			for (tt = 0; tt < 12; tt++) {
+				characterl.spellbook[t][tt] = 0;
+			}
+		}
+		spelllist(0);
+		gCurrent = gGeneration;
+		ShowStats();
+	}
+	if (yesno(2)) savechar_1a44(-1);
+	else deletechar(characterl.name, 0);
+	SetPort(background);
+	BackColor(blackColor);
+	DisposDialog(gGeneration);
+	DrawDialog(background);
+}

@@ -1,0 +1,19 @@
+# Realmz Source Reconstruction (`1.2.2`)
+
+Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
+
+- **Snapshot**: `1.2.2` (1 / 22)
+- **Original Compiler**: THINK C 5.0.1 (68k, 10-slot segmented)
+- **Audio Dependency**: None (Sound Manager SFX only)
+- **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
+- **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
+
+## Version History
+
+| Tag | Year | Summary |
+|---|---:|---|
+| `v1.2.2` | 1994 | Initial Classic Mac 68k C89 baseline (THINK C 5.0.1, Sound Manager SFX). |
+
+## License
+
+Non-commercial historical preservation under **CC BY-NC-SA 4.0** (see `LICENSE`). Original Realmz game and design © Tim Phillips / Fantasoft.
