@@ -26,13 +26,16 @@ void ToolBoxInit(void)
 
 	if ((fp = fopen(":Data Files:Realmz Preferences", "rb")) != 0L)
 	{
-		fread(pref_buf, 32, 1, fp);
+		fread(pref_buf, 40, 1, fp);
 		fclose(fp);
 	}
 	else
 	{
 		fp = fopen(":Data Files:Realmz Preferences", "wb");
-		fwrite(pref_buf, 32, 1, fp);
+		fwrite(pref_buf, 40, 1, fp);
+		GetIndString(tempstr, 90, 3);
+		for (t = 0; t < 10; t++)
+			fwrite(tempstr, 256, 1, fp);
 		fclose(fp);
 		setfiletype(":Data Files:Realmz Preferences", "data");
 	}
@@ -140,7 +143,7 @@ void ToolBoxInit(void)
 	DrawDialog(background);
 	ForeColor(yellowColor);
 	BackColor(blackColor);
-	getversion((unsigned char *)tempstr, 1);
+	GetVersStr((char *)tempstr, 1);
 	DialogStr(3, (char *)tempstr);
 	PtoCstr(tempstr);
 	strcpy((char *)regname, (char *)tempstr);
@@ -161,9 +164,10 @@ void ToolBoxInit(void)
 	HLock((Handle)stop);
 	SetCCursor(sword);
 
-	OpenResFile("\p:Override");
-	OpenResFile("\p:Development");
+	OpenResFile("\pDevelopment");
 	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
+	OpenResFile("\p:Realmz Portraits");
+	OpenResFile("\p:Realmz Sounds");
 
 	if (!reducesound) sound(20003);
 	if (!reducesound) delay(60);

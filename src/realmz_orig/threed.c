@@ -1,282 +1,14 @@
-/* Realmz 1.2.2 -- threed_seg10.c */
+/* Realmz 2.0.4 -- threed.c */
 
-/****************************** threed (CODE 10 + 0x3E40, 1946B) ****************************/
-/* Main 2D dungeon exploration event loop handling movement, walls, and controls */
-void threed(id, gox, goy, dir)
-long id;
-short gox, goy;
-char dir;
-{
-	long checktime;
-	short wall;
-	Boolean skiptime = TRUE;
-	Boolean holddown = FALSE;
-	Boolean bringbacktag;
-	char moved;
-	WindowPtr whichWindow;
-	CCrsrHandle curs;
-
-	editon = bringbacktag = 0;
-	indung = TRUE;
-
-	if (id >= 0) {
-		loadland(id, TRUE);
-		curdir = 0;
-		lastdir = -1;
-		floorx = gox;
-		floory = goy;
-		head = dir;
-	}
-
-update:
-	SetPort(mainwin);
-
-	for (;;) {
-		for (t = -1; t < 2; t++) {
-			for (tt = -1; tt < 2; tt++) {
-				BitClr(&field[t + floory][tt + floorx], 8);
-			}
-		}
-
-		checktime = TickCount();
-		updatewalls(floorx - 10, floory - 10);
-
-		if (!skiptime) {
-			if (checkforsecret(FALSE))
-				updatewalls(floorx - 10, floory - 10);
-		}
-
-		if (bringbacktag) goto bringback;
-
-		if (!skiptime) sound(10118);
-
-	startover:
-		for (;;) {
-			key = moved = skiptime = 0;
-			WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-			point = gTheEvent.where;
-			GlobalToLocal(&point);
-
-			if (!suspended) {
-				if (!PtInRect(point, &backrect)) {
-					SetCCursor(sword);
-					lastdir = 20;
-				} else {
-					curdir = 0;
-					if (point.v > 152) curdir = 3;
-					if (point.v > 168) curdir += 3;
-					if (point.h > 158) curdir += 1;
-					if (point.h > 168) curdir += 1;
-					if (curdir == 0) {
-						if (point.v < point.h)
-							curdir = 1;
-						else
-							curdir = 3;
-					}
-					if (curdir == 2) {
-						if (point.h < abs(point.v - 320))
-							curdir = 1;
-						else
-							curdir = 5;
-					}
-					if (curdir == 6) {
-						if (point.h < abs(point.v - 320))
-							curdir = 3;
-						else
-							curdir = 7;
-					}
-					if (curdir == 8) {
-						if (point.v < point.h)
-							curdir = 5;
-						else
-							curdir = 7;
-					}
-					if (curdir != lastdir) {
-						curs = GetCCursor(curdir + 138);
-						SetCCursor(curs);
-						DisposCCursor(curs);
-						lastdir = curdir;
-					}
-				}
-			}
-
-			tickcheck();
-
-			if (BitAnd(gTheEvent.modifiers, alphaLock))
-				warn(21);
-
-			if (Button() && holddown)
-				goto mousecontent;
-
-			holddown = FALSE;
-
-			switch (gTheEvent.what) {
-			case mouseDown:
-				thePart = FindWindow(gTheEvent.where, &whichWindow);
-				if (thePart == inMenuBar) {
-					menuChoice = MenuSelect(gTheEvent.where);
-				gomenu:
-					HandleMenuChoice(0);
-					skiptime = TRUE;
-					SetPort(look);
-					ForeColor(blackColor);
-					BackColor(whiteColor);
-					SetPort(mainwin);
-					if (!indung) return;
-					goto update;
-				}
-				if (thePart == inContent)
-					goto mousecontent;
-				break;
-
-			case keyDown:
-			case autoKey:
-				key = gTheEvent.message;
-				FlushEvents(everyEvent, 0);
-				if (BitAnd(gTheEvent.modifiers, cmdKey)) {
-					commandkey = BitAnd(gTheEvent.message, charCodeMask);
-					menuChoice = MenuKey(commandkey);
-					goto gomenu;
-				}
-				switch (key) {
-				case 0x5b38:
-				case 0x7e1e:
-					goto dir_up;
-				case 0x5634:
-				case 0x7b1c:
-					goto dir_left;
-				case 0x5836:
-				case 0x7c1d:
-					goto dir_right;
-				case 0x5432:
-				case 0x7d1f:
-					goto dir_down;
-				}
-				goto domove;
-
-			case 15:
-				if ((gTheEvent.message >> 24) == 1) {
-					if (suspended) {
-						sound(20003);
-						suspended = FALSE;
-						updatemain(FALSE, 0);
-						FlushEvents(everyEvent, 0);
-					} else {
-						suspended = TRUE;
-					}
-				}
-				break;
-			}
-		}
-
-	mousecontent:
-		holddown = TRUE;
-		point = gTheEvent.where;
-		GlobalToLocal(&point);
-		if (!PtInRect(point, &backrect)) {
-			thePart = FindControl(point, mainwin, &gCurCtrl);
-			buttonchoice(0);
-			FlushEvents(everyEvent, 0);
-			skiptime = TRUE;
-			SetPort(look);
-			ForeColor(blackColor);
-			BackColor(whiteColor);
-			SetPort(mainwin);
-			goto update;
-		}
-
-		switch (curdir) {
-		case 1:
-		dir_up:
-			head = 1;
-			stepdx = 0;
-			stepdy = -1;
-			break;
-		case 3:
-		dir_left:
-			head = 4;
-			stepdx = -1;
-			stepdy = 0;
-			break;
-		case 5:
-		dir_right:
-			head = 2;
-			stepdx = 1;
-			stepdy = 0;
-			break;
-		case 7:
-		dir_down:
-			head = 3;
-			stepdx = 0;
-			stepdy = 1;
-			break;
-		default:
-			goto startover;
-		}
-
-	domove:
-		if (fat > 134) {
-			warn(54);
-			goto startover;
-		}
-		check_067_seg03();
-		moved = 1;
-
-		if ((incamp) || (templeavail) || (logloaded)) {
-			incamp = templeavail = logloaded = inshop = currentlog = 0;
-			updatecontrols();
-			if (!skiptime) timeclick(2, 1);
-		}
-
-		wall = field[floory + stepdy][floorx + stepdx];
-		if ((wall == 0) || BitTst(&wall, 14) || BitTst(&wall, 13)) {
-		canstep:
-			if (!skiptime) timeclick(1, 1);
-			if (BitTst(&wall, 14) || BitTst(&wall, 13)) {
-				if (Rand(10) < 4) sound(134);
-			}
-			floorx += stepdx;
-			floory += stepdy;
-		} else if (BitTst(&wall, 8 - head)) {
-			sound(85);
-			BitSet(&field[floory + stepdy][floorx + stepdx], 9);
-			goto canstep;
-		} else if (BitTst(&wall, 10) || BitTst(&wall, 3)) {
-			goto canstep;
-		} else {
-			sound(10121);
-		}
-
-		while (TickCount() < checktime + 15) ;
-		key = 0;
-		if (BitTst(&wall, 3)) {
-			bringbacktag = TRUE;
-			continue;
-		}
-		goto checkmoved;
-
-	bringback:
-		bringbacktag = FALSE;
-		if (newland(floorx, floory, 0, 0)) {
-			stepdx = -stepdx;
-			stepdy = -stepdy;
-			goto domove;
-		}
-		if (!indung) return;
-
-	checkmoved:
-		if (!moved) goto startover;
-		goto update;
-	}
-}
-/* Realmz 1.2.2 -- threed.c */
-/****************************** updatewalls (CODE 10 + 0x460A, 352B) ****************************/
-/* Renders the 20x20 2D dungeon wall grid into gbuff2 and blits to look window */
+/****************************** updatewalls (CODE 10 + 0x5628, 512B) ****************************/
+/* Renders the 20x20 2D dungeon wall grid or 3D raycast view into look window */
 void updatewalls(long x, long y)
 {
 	long t, tt;
 
 	SetPort(look);
+	if (FrontWindow() != look)
+		SelectWindow(look);
 	CopyBits(*gthePixels, *gbuff2, &tiny[15], &backrect, 0, 0L);
 
 	box.top = -16;
@@ -305,7 +37,7 @@ void updatewalls(long x, long y)
 	xy(0);
 }
 
-/****************************** plotwall (CODE 10 + 0x476A, 120B) ****************************/
+/****************************** plotwall (CODE 10 + 0x5828, 120B) ****************************/
 /* Composites bit-flagged wall/door tiles from gthePixels onto gbuff2 at box */
 void plotwall(short id)
 {
@@ -321,5 +53,318 @@ void plotwall(short id)
 	for (t = 0; t < stop; t++) {
 		if (BitTst(&id, 15 - t))
 			CopyBits(*gthePixels, *gbuff2, &tiny[t], &box, 36, 0L);
+	}
+}
+
+/****************************** threed (CODE 10 + 0x58A0, 3036B) ****************************/
+/* Main 2D/3D dungeon exploration event loop handling movement, walls, and controls */
+void threed(id, gox, goy, dir)
+long id;
+short gox, goy;
+char dir;
+{
+	long checktime;
+	short wall;
+	Boolean forward = FALSE, skiptime = TRUE;
+	Boolean bringbacktag, goodkey;
+	char rep = FALSE;
+	WindowPtr whichWindow;
+
+	editon = bringbacktag = needdungeonupdate = 0;
+	indung = TRUE;
+
+	if (id >= 0) {
+		loadland(id, TRUE);
+		curdir = 0;
+		lastdir = -1;
+		floorx = gox;
+		floory = goy;
+		head = dir;
+	}
+
+update:
+	for (t = -1; t < 2; t++) {
+		for (tt = -1; tt < 2; tt++) {
+			BitClr(&field[t + floory][tt + floorx], 8);
+		}
+	}
+
+move:
+	checktime = TickCount();
+	updatewalls(floorx - 10, floory - 10);
+
+	if (!skiptime) {
+		if (checkforsecret(FALSE))
+			updatewalls(floorx - 10, floory - 10);
+	}
+
+	if (bringbacktag) goto bringback;
+
+	if (!skiptime) sound(10118);
+
+	for (;;) {
+	startover:
+		key = goodkey = skiptime = forward = 0;
+
+		if (BitAnd(gTheEvent.modifiers, alphaLock))
+			warn(21);
+
+		SystemTask();
+		GetNextEvent(everyEvent, &gTheEvent);
+
+		if (IsDialogEvent(&gTheEvent)) {
+			DialogSelect(&gTheEvent, &dummy, &itemHit);
+			continue;
+		}
+
+		point = gTheEvent.where;
+		GlobalToLocal(&point);
+
+		if (!suspended) {
+			if (!PtInRect(point, &backrect)) {
+				SetCCursor(sword);
+				lastdir = 20;
+			} else {
+				SetCCursor(nokeys);
+			}
+		}
+
+		tickcheck();
+
+		switch (gTheEvent.what) {
+		case updateEvt:
+			BeginUpdate(mainwin);
+			EndUpdate(mainwin);
+			BeginUpdate(look);
+			EndUpdate(look);
+			BeginUpdate(gWindow);
+			EndUpdate(gWindow);
+			break;
+
+		case 15:
+			if ((gTheEvent.message >> 24) == 1) {
+				if (suspended) {
+					compactheap();
+					needdungeonupdate = TRUE;
+					suspended = FALSE;
+					updatemain(FALSE, 0);
+					FlushEvents(everyEvent, 0);
+				} else {
+					suspended = TRUE;
+				}
+			}
+			break;
+
+		case mouseDown:
+			thePart = FindWindow(gTheEvent.where, &whichWindow);
+			switch (thePart) {
+			case inMenuBar:
+				compactheap();
+				menuChoice = MenuSelect(gTheEvent.where);
+			gomenu:
+				HandleMenuChoice(0);
+				skiptime = TRUE;
+				SetPort(look);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				SetPort(mainwin);
+				if (revertgame) return;
+				if (!indung) return;
+				goto update;
+
+			case inSysWindow:
+				SystemClick(&gTheEvent, whichWindow);
+				break;
+
+			case inContent:
+				point = gTheEvent.where;
+				GlobalToLocal(&point);
+				if (PtInRect(point, &backrect)) {
+					warn(94);
+				} else {
+					thePart = FindControl(point, mainwin, &gCurCtrl);
+					rep = FALSE;
+				goback:
+					rep = buttonchoice204(rep);
+					if (revertgame) return;
+					if (!indung) return;
+					switch (rep) {
+					case -2:
+						if (shopavail) gCurCtrl = shopbut;
+						else gCurCtrl = tradebut;
+						goto goback;
+					case -1:
+						gCurCtrl = itemsbut;
+						goto goback;
+					case -3:
+						updatemain(FALSE, -1);
+						break;
+					}
+					FlushEvents(everyEvent, 0);
+					skiptime = TRUE;
+					SetPort(look);
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					SetPort(mainwin);
+					goto update;
+				}
+				break;
+			}
+			break;
+
+		case autoKey:
+		case keyDown:
+			ObscureCursor();
+			key = gTheEvent.message;
+			FlushEvents(everyEvent, 0);
+			if (BitAnd(gTheEvent.modifiers, cmdKey)) {
+				commandkey = BitAnd(gTheEvent.message, charCodeMask);
+				menuChoice = MenuKey(commandkey);
+				goto gomenu;
+			}
+			stepdx = stepdy = 0;
+			gCurCtrl = 0L;
+
+			switch (key) {
+			case 0x2370:
+				if ((!inspell) && (checkfortype(charselectnew, 13, TRUE)))
+					gCurCtrl = viewspellsbut;
+				break;
+			case 0x286b:
+				if ((!inspell) && (checkfortype(charselectnew, 13, TRUE))) {
+					if ((incamp) && (c[charselectnew].stamina > 0))
+						gCurCtrl = overviewbut;
+				}
+				break;
+			case 0x0863:
+				gCurCtrl = campbut;
+				break;
+			case 0x2269:
+				gCurCtrl = itemsbut;
+				break;
+			case 0x2e6d:
+				gCurCtrl = swapbut;
+				break;
+			case 0x0173:
+				gCurCtrl = castspellsbut;
+				break;
+			case 0x1174:
+				if (charnum) gCurCtrl = tradebut;
+				break;
+			case 0x0468:
+				gCurCtrl = barbut;
+				break;
+			case 0x0f72:
+				if (incamp == TRUE) gCurCtrl = rest;
+				break;
+			case 0x0e65:
+				if ((!incamp) && (!shopavail) && (!templeavail))
+					gCurCtrl = shopbut;
+				break;
+			case 0x0061:
+				if (!incamp) gCurCtrl = overviewbut;
+				break;
+			case 0x0567:
+				if ((!incamp) && ((shopavail) || (templeavail)))
+					gCurCtrl = shopbut;
+				break;
+
+			case 0x5b38:
+			case 0x7e1e:
+				reRender = forward = TRUE;
+				switch (head) {
+				case 1: stepdy = -1; break;
+				case 2: stepdx = 1; break;
+				case 3: stepdy = 1; break;
+				case 4: stepdx = -1; break;
+				}
+				break;
+
+			case 0x5432:
+			case 0x7d1f:
+				reRender = TRUE;
+				switch (head) {
+				case 1: stepdy = 1; break;
+				case 2: stepdx = -1; break;
+				case 3: stepdy = -1; break;
+				case 4: stepdx = 1; break;
+				}
+				break;
+
+			case 0x5836:
+			case 0x7c1d:
+				head++;
+				reRender = TRUE;
+				break;
+
+			case 0x5634:
+			case 0x7b1c:
+				head--;
+				reRender = TRUE;
+				break;
+			}
+
+			if (head > 4) head = 1;
+			if (head < 1) head = 4;
+			if (gCurCtrl != 0L) goto goback;
+
+		makemove:
+			if ((!stepdx) && (!stepdy)) goto update;
+			if (fat > 134) {
+				warn(54);
+				goto startover;
+			}
+			check_067_seg03();
+			goodkey = TRUE;
+			if ((incamp) || (templeavail) || (shopavail)) {
+				incamp = templeavail = shopavail = inshop = currentlog = 0;
+				updatecontrols();
+				if (!skiptime) timeclick(2, 1);
+				if (revertgame) return;
+				if (!indung) return;
+			}
+			wall = field[floory + stepdy][floorx + stepdx];
+			if ((wall) && (!BitTst(&wall, 14)) && (!BitTst(&wall, 13))) {
+				if ((BitTst(&wall, 8 - head)) && (forward)) {
+					sound(85);
+					BitSet(&field[floory + stepdy][floorx + stepdx], 9);
+					goto check1;
+				}
+				if ((BitTst(&wall, 10)) || (BitTst(&wall, 3))) goto check1;
+				if (!BitTst(&wall, 15)) goto check1;
+				sound(10121);
+			} else {
+			check1:
+				if (!skiptime) timeclick(1, 1);
+				if (revertgame) return;
+				if (!indung) return;
+				if (BitAnd(wall, 6)) {
+					if ((!BitTst(&wall, 2)) && (Rand(10) < 4))
+						sound(134);
+				}
+				floorx += stepdx;
+				floory += stepdy;
+			}
+
+			while (TickCount() < checktime + 15) ;
+			key = 0;
+			if (BitTst(&wall, 3)) {
+				bringbacktag = TRUE;
+				goto move;
+			bringback:
+				bringbacktag = FALSE;
+				if (newland(floorx, floory, 0, 0)) {
+					if (revertgame) return;
+					if (!indung) return;
+					stepdx = -stepdx;
+					stepdy = -stepdy;
+					goto makemove;
+				}
+				if (revertgame) return;
+				if (!indung) return;
+			}
+			if (goodkey) goto update;
+			break;
+		}
 	}
 }

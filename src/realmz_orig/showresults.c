@@ -104,7 +104,7 @@ char mode;
 	}
 	if (incombat && changed) {
 		combatupdate2(start);
-		updatecontrols();
+		updatecontrols(start);
 	}
 	return count - 2;
 }

@@ -23,7 +23,6 @@ void quitgame(void)
 	remove(":Current:CD");
 	remove(":Current:CT");
 	remove(":Current:CS");
-	remove(":Current:Journal");
 	temp = origvol;
 	SetSoundVol(temp);
 	delay(60);

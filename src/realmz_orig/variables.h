@@ -835,7 +835,6 @@ extern BitMap gmaps_bm;
 extern ControlHandle goitems;
 extern long gold_bonus;
 extern RGBColor goldcolor;
-#define demodata gotword
 extern char gotword[256];
 extern RGBColor greencolor;
 extern Rect greybox;
@@ -846,7 +845,7 @@ extern short has_action_99b8;
 extern char head;
 extern ControlHandle helms;
 extern char hide;
-#define hidedesktop (gPrefs204.f_pref_hidedesktop)
+extern char hidedesktop;
 extern short hm1;
 extern short hm2;
 extern short hm3;
@@ -934,7 +933,7 @@ extern char manualbandage;
 extern char map_e808[10];
 extern char map_e812[10];
 extern char map_known[20];
-#define maprect textrect
+extern Rect maprect;
 extern short mapshiftx;
 extern short mapshifty;
 extern unsigned char mapstats2[22][2];

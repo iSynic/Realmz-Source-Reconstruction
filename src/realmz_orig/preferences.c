@@ -67,10 +67,6 @@ void preferences(void)
 	SetCtlValue((ControlHandle)itemHandle, pref_showbleedmessage);
 	GetDItem(preferwindow, 24, &itemType, &itemHandle, &itemRect);
 	SetCtlValue((ControlHandle)itemHandle, pref_shownextroundmessage);
-	GetDItem(preferwindow, 25, &itemType, &itemHandle, &itemRect);
-	SetCtlValue((ControlHandle)itemHandle, pref_auto256);
-	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
-	SetCtlValue((ControlHandle)itemHandle, pref_autoweapswitch);
 
 backup:
 	TextFont(defaultfont);
@@ -116,10 +112,6 @@ backup:
 	pref_showbleedmessage = GetCtlValue((ControlHandle)itemHandle);
 	GetDItem(preferwindow, 24, &itemType, &itemHandle, &itemRect);
 	pref_shownextroundmessage = GetCtlValue((ControlHandle)itemHandle);
-	GetDItem(preferwindow, 25, &itemType, &itemHandle, &itemRect);
-	pref_auto256 = GetCtlValue((ControlHandle)itemHandle);
-	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
-	pref_autoweapswitch = GetCtlValue((ControlHandle)itemHandle);
 
 	for (;;) {
 		FlushEvents(everyEvent, 0);
@@ -131,7 +123,7 @@ backup:
 			sound(141);
 			if ((fp = fopen(":Data Files:Realmz Preferences", "w+b")) == NULL)
 				scratch(3);
-			fwrite(prefdata, 32, 1, fp);
+			fwrite(prefdata, 40, 1, fp);
 			fclose(fp);
 			DisposDialog(preferwindow);
 			if (FrontWindow() == background) DrawDialog(background);

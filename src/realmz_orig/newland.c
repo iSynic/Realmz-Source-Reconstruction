@@ -50,7 +50,7 @@ run_one_op:
 
 		switch (opcode) {
 			case 99:
-				flashmessage((char *)"\pEnter your registration name as it appears on your registration form for this scenario.", 40, 23, 0, -1);
+				flashmessage((char *)"\pEnter your registration name as it appears on line 1 of the registration form.", 40, 23, 0, -1);
 				getreginput();
 				flashmessage((char *)"\p", 40, 23, 0, -1);
 				StringToNum(reg_str, &reg_num);
@@ -63,7 +63,7 @@ run_one_op:
 				fclose(fp);
 				templong = (reg_num / reg_a + 24) * reg_b - 256;
 				reg_num = templong;
-				flashmessage((char *)"\pNow enter your registration number as it appears on your registration form for this scenario.", 40, 23, 0, -1);
+				flashmessage((char *)"\pNow enter your registration number as it appears on line 2 of the registration form for this scenario.", 40, 23, 0, -1);
 				getreginput();
 				StringToNum(reg_str, &reg_num);
 				flashmessage((char *)"\p", 40, 23, 0, -1);
@@ -84,6 +84,9 @@ run_one_op:
 				centerpict();
 				break;
 
+			case 98:
+				break;
+
 			case 97:
 				if (!dung_torch) warn(96);
 				dung_torch = 1;
@@ -98,19 +101,19 @@ run_one_op:
 			case 95:
 				dung_dir = (char)i;
 				if (i < 0) dung_dir = Rand(4);
-				updatewalls(dungx - 10, dungy - 10);
+				centerpict();
 				break;
 
 			case 94:
 				if (dung_dark) warn(99);
 				dung_dark = 0;
-				updatewalls(dungx - 10, dungy - 10);
+				centerpict();
 				break;
 
 			case 93:
 				if (!dung_dark) warn(98);
 				dung_dark = 1;
-				updatewalls(dungx - 10, dungy - 10);
+				centerpict();
 				break;
 
 			case 92:
@@ -837,6 +840,8 @@ do_load_door:
 							if (Rand(100) <= extracode[1]) track[i] = 1;
 						} else if (extracode[0] == 4) {
 							if (!check_52_4(extracode[1], i)) track[i] = 1;
+						} else if (extracode[0] == 5) {
+							if (!check_52_5(extracode[1], i)) track[i] = 1;
 						}
 					}
 				}

@@ -29,7 +29,7 @@ void MenuInit(void)
 	AddResMenu(gApple, 'DRVR');
 	for (t = 1; t < 20; t++) {
 		AppendMenu(gScenario, "\p------------");
-		DisableItem(gScenario, t + 3);
+		DisableItem(gScenario, t + 2);
 	}
 	if (doreg()) {
 		for (t = 5; t < 20; t++) {

@@ -45,6 +45,6 @@ void partyloss(short mode)
 	charnum = -1;
 	fat = 4;
 	cleartarget();
-	for (t = 1; t < 20; t++) DisableItem(gSpellMenu, t + 3);
+	for (t = 1; t < 20; t++) DisableItem(gSpellMenu, t + 2);
 	if (!mode) MainLoop();
 }

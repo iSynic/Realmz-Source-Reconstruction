@@ -33,6 +33,48 @@ char view, mode;
 	ShowStats();
 	charselectnew = view;
 
+recheck:
+	statptr = &characterl.st;
+	for (t = 0; t < 7; t++) {
+		holdval = *statptr++;
+		if ((holdval < 3) || (holdval > 25)) {
+			switch (t) {
+				case 0:
+					flashmessage("\pThis characters strength is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 1:
+					flashmessage("\pThis characters intelligence is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 2:
+					flashmessage("\pThis characters wisdom is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 3:
+					flashmessage("\pThis characters dexterity is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 4:
+					flashmessage("\pThis characters constitution is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 5:
+					flashmessage("\pThis characters karisma is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+				case 6:
+					flashmessage("\pThis characters luck is not valid.  Please enter what it should be.  Between 3 and 25", 30, 330, 0, 6000);
+					break;
+			}
+			getnumber();
+			StringToNum((StringPtr)gotword, &templong);
+			if ((templong > 2) && (templong < 26)) {
+				holdval = *statptr--;
+				*statptr++ = templong;
+				c[charselectnew] = characterl;
+				ShowStats();
+				savecharacter(charselectnew, 0);
+			} else {
+				warn(86);
+				goto recheck;
+			}
+		}
+	}
 	for (;;) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
@@ -76,6 +118,7 @@ char view, mode;
 			calcw(charselectnew);
 			characterl = c[charselectnew];
 			ShowStats();
+			goto recheck;
 		}
 		if ((itemHit == 72) || (itemHit == 1)) {
 			GetDItem(gGeneration, 72, &itemType, &itemHandle, &itemRect);

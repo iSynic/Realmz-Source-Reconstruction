@@ -302,7 +302,7 @@ char b;
 		DrawPicture(gMainPic, &r);
 		updatetorch();
 		tickcheck();
-		updatecontrols();
+		updatecontrols(charselectnew);
 		timeclick(0L);
 		if (revertgame) return;
 	}

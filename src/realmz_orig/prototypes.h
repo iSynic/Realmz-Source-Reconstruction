@@ -1,5 +1,5 @@
 /*
- * Realmz 2.0.4 -- Unified cross-segment function prototypes (prototypes.h)
+ * Realmz 1.6.2 -- Unified cross-segment function prototypes (prototypes.h)
  */
 
 #ifndef REALMZ_PROTOTYPES_H
@@ -67,6 +67,7 @@ extern void checkkeypad(); /* checkkeypad.c */
 extern void checkmoney(); /* checkmoneypool.c */
 extern Boolean checkrange(); /* checkrange-checkforitem.c */
 extern short checksave(); /* files_seg12.c */
+extern short checkstat(short stat, short who); /* checkstat.c */
 extern short choice2(short id1, short id2); /* question.c */
 extern void chooseclass(); /* class.c */
 extern void cleartarget(); /* misc.c */
@@ -190,6 +191,7 @@ extern void seg09_2396(short id); /* showresults_seg09.c */
 extern short selectportrait(); /* selectportrait.c */
 extern void setfilekind(); /* files.c */
 extern void setfiletype(); /* files.c */
+extern void setfree(long serialnum); /* setfree.c */
 extern void setspellsmenu(); /* mapstuff.c */
 extern void shareware(); /* share-movecost-dialog.c */
 extern short shopchoice(short key); /* main.c */
@@ -233,6 +235,7 @@ extern void updatebootymoney(); /* booty.c */
 extern void updatechar(); /* updatechar.c */
 extern void updatecharinfo(); /* updatecharinfo.c */
 extern void updatecharshort(); /* updatecharshort.c */
+extern void updatecompass(); /* MacrocosmMain.c */
 extern void updatecontrols(); /* updatecontrols.c */
 extern void updatefat(); /* updatefat.c */
 extern void updateitems(); /* updateitems.c */
@@ -267,6 +270,7 @@ extern short moveparty_ret();
 /* Cross-segment symbol aliases verified against Realmz 2.0.4 A5 jump table */
 #define CharacterGen newcharacter
 #define DoMenu HandleMenuChoice
+#define GetVersStr getversion
 #define ScrollProc(code) scrollitems(gCurCtrl, (code))
 #define Showitems openshop
 #define _GetIndString GetIndString
@@ -285,6 +289,8 @@ extern short moveparty_ret();
 #define check_067_seg03 checkmoney
 #define check_43a twixt
 #define check_52_4 checksave
+#define check_52_5 checkstat
+#define check_registered checkdemo
 #define checkmoneypool checkmoney
 #define combataction combatchoice
 #define combaterrors combaterror
@@ -303,6 +309,7 @@ extern short moveparty_ret();
 #define getfilename makepath
 #define getitemstr getselection
 #define getmovecost seg09_15ae
+#define getnumber getword
 #define getorder getchoice
 #define getreginput getword
 #define gettargets getchoice

@@ -523,7 +523,7 @@ tryagain:
 
 	if (itemHit == 5) {
 		if (!enc2.choiceresult) goto nochoice;
-		loc_reply = actionpicker();
+		loc_reply = actionpicker(mode);
 		updatemain(TRUE, -1);
 		if (!loc_reply) goto backup;
 		temp = 0;
