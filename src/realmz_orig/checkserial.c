@@ -18,6 +18,7 @@ void checkserial(void)
 	} else if (appnum > 0) {
 		same = FALSE;
 		serial = appnum;
+		BitSet(&serial, 8);
 		BitSet(&serial, 6);
 		regflag = 0;
 		appnum = serial;

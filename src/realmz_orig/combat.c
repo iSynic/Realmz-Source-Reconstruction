@@ -114,6 +114,7 @@ tryspell:
 			    !monster[monsterup].condition[29] &&
 			    !monster[monsterup].condition[39] &&
 			    !monster[monsterup].condition[1] &&
+			    !nomagic_mon_515 &&
 			    !monster[monsterup].pad4_c) {
 				for (spellloop = 0; spellloop < monster[monsterup].pad2a_0[7]; spellloop++) {
 					for (t = 0; t < 30; t++) {

@@ -3,7 +3,7 @@
 /* Data-driven in 5.1.5: loads RaceRecord/CasteRecord via load_race_caste_515 and clamps via clamp_515 */
 void updatespec(short caste, short mode)
 {
-	signed char demodif[12][14] = {
+	signed char demodif[14][14] = {
 		{ -5, -4, -3, -2, -1,  1,  1,  2,  2,  3,  3,  4,  4,  4 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
@@ -15,10 +15,12 @@ void updatespec(short caste, short mode)
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
-		{-25,-20,-15,-10, -5,  5, 10, 15, 20, 25, 30, 35, 40, 45 }
+		{-25,-20,-15,-10, -5,  5, 10, 15, 20, 25, 30, 35, 40, 45 },
+		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
+		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 }
 	};
 	unsigned char range_tbl[14] = { 3, 4, 5, 6, 7, 17, 18, 19, 20, 21, 22, 23, 24, 25 };
-	signed char stmodif[12][14] = {
+	signed char stmodif[14][14] = {
 		{ -5, -4, -3, -2, -1,  1,  1,  1,  2,  2,  2,  3,  3,  3 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
@@ -29,6 +31,8 @@ void updatespec(short caste, short mode)
 		{-10, -8, -6, -4, -2,  2,  4,  6,  8, 10, 12, 14, 16, 18 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{-75,-60,-45,-30,-15,  5, 10, 15, 20, 25, 30, 35, 40, 45 },
+		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
+		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 },
 		{  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 }
 	};
@@ -50,7 +54,7 @@ void updatespec(short caste, short mode)
 		}
 		for (tt = 0; tt < 14; tt++) {
 			if (range_tbl[tt] == (unsigned char)characterl.st) {
-				for (t = 0; t < 12; t++) {
+				for (t = 0; t < 14; t++) {
 					if (caste_base[t] != 0)
 						characterl.spec[t] += (short)stmodif[t][tt];
 				}
@@ -58,7 +62,7 @@ void updatespec(short caste, short mode)
 		}
 		for (tt = 0; tt < 14; tt++) {
 			if (range_tbl[tt] == (unsigned char)characterl.de) {
-				for (t = 0; t < 12; t++) {
+				for (t = 0; t < 14; t++) {
 					if (caste_base[t] != 0)
 						characterl.spec[t] += (short)demodif[t][tt];
 				}

@@ -75,7 +75,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 				break;
 		}
 		if (BitAnd(gTheEvent.modifiers, cmdKey) && (gTheEvent.message == 0x21174L)) {
-			if ((fp = fopen(indung ? ":Data Files:DN" : ":Data Files:WN", "a+b")) != NULL) {
+			if ((fp = fopen(":Data Files:Journal", "a+b")) != NULL) {
 				fwrite(tempstr, sizeof(tempstr), 1, fp);
 				fclose(fp);
 				flashmessage("\pNote Taken.", 30, 355, 20, 145);
@@ -136,7 +136,7 @@ char checkforrandom;
 
 			for (t = 0; t <= charnum; t++) {
 				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) &&
-				    (!c[t].condition[25])) {
+				    (!c[t].condition[25]) && (!no_regen_515)) {
 					chunk = c[t].level / 2;
 					if (chunk < 1) chunk = 1;
 					c[t].spellpoints += chunk;
@@ -147,7 +147,7 @@ char checkforrandom;
 			}
 			/* Added in 3.3: regenerate NPC spell points */
 			for (t = 0; t < numnpcs; t++) {
-				if (npc33[t].sp < npc33[t].maxsp_33) {
+				if ((npc33[t].sp < npc33[t].maxsp_33) && (!no_regen_515)) {
 					chunk = npc33[t].hd / 2;
 					if (!chunk) chunk = 1;
 					npc33[t].sp += chunk;

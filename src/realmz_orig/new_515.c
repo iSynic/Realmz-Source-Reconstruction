@@ -283,12 +283,36 @@ short NEW_515_seg02_3320(short id, short mode)
 	return slot + 8999;
 }
 
-/****************************** NEW_515_seg02_355C (CODE 02 + 0x35B2, 180B) ******************/
-/* Load 0x198-byte race record and/or 0x240-byte caste record directly from :Data Files:. */
+/****************************** NEW_515_seg02_4D1A (CODE 02 + 0x4D1A, 62B) *******************/
+/* Open scenario or default Data Race file into race_caste_fp. */
+short NEW_515_seg02_4D1A(void)
+{
+	makepath("Data Race");
+	race_caste_fp = fopen(filename, "rb");
+	if (race_caste_fp == NULL) {
+		race_caste_fp = fopen(":Data Files:Data Race", "rb");
+	}
+	return 0;
+}
+
+/****************************** NEW_515_seg02_4D58 (CODE 02 + 0x4D58, 62B) *******************/
+/* Open scenario or default Data Caste file into race_caste_fp. */
+short NEW_515_seg02_4D58(void)
+{
+	makepath("Data Caste");
+	race_caste_fp = fopen(filename, "rb");
+	if (race_caste_fp == NULL) {
+		race_caste_fp = fopen(":Data Files:Data Caste", "rb");
+	}
+	return 0;
+}
+
+/****************************** NEW_515_seg02_355C (CODE 02 + 0x355C, 152B) ******************/
+/* Load 0x198-byte race record and/or 0x240-byte caste record into race_rec_515/caste_rec_515. */
 short NEW_515_seg02_355C(short raceId, short casteId)
 {
 	if (raceId != 0) {
-		race_caste_fp = fopen(":Data Files:Data Race", "rb");
+		NEW_515_seg02_4D1A();
 		if (race_caste_fp != NULL) {
 			fseek(race_caste_fp, (long)(raceId - 1) * 0x198L, SEEK_SET);
 			fread(race_rec_515, 0x198, 1, race_caste_fp);
@@ -296,7 +320,7 @@ short NEW_515_seg02_355C(short raceId, short casteId)
 		}
 	}
 	if (casteId != 0) {
-		race_caste_fp = fopen(":Data Files:Data Caste", "rb");
+		NEW_515_seg02_4D58();
 		if (race_caste_fp != NULL) {
 			fseek(race_caste_fp, (long)(casteId - 1) * 0x240L, SEEK_SET);
 			fread(caste_rec_515, 0x240, 1, race_caste_fp);
@@ -897,7 +921,7 @@ void pickrace_515(short mode)
 	short i, j;
 
 	if (mode == 0) {
-		race_caste_fp = fopen(":Data Files:Data Race", "rb");
+		open_data_races_515();
 		for (tt = 0; tt < 30; tt++) {
 			fread(race_rec_515, 0x198, 1, race_caste_fp);
 			for (t = 0; t < 30; t++) {
@@ -1251,6 +1275,14 @@ short showiteminfo_515(short id, short ident, short charge, short flag)
 				GetIndString(tempstr, 136, item.sp1 - 19);
 				DialogStr(line++, tempstr);
 			}
+			if (item.sp1 == -10) {
+				strcpy(buf, "This item inflicts the condition:   ");
+				GetIndString(tempstr, 133, item.sp2 - 19);
+				PtoCstr(tempstr);
+				strcat(buf, (char *)tempstr);
+				CtoPstr(buf);
+				DialogStr(line++, (StringPtr)buf);
+			}
 			if (item.sp2 > 1100) {
 				loadspell2(item.sp2);
 				strcpy(buf, "This item stores the spell:   ");
@@ -1274,8 +1306,11 @@ short showiteminfo_515(short id, short ident, short charge, short flag)
 			    item.caste[14] + item.caste[15] + item.caste[16]) {
 				DialogStr(line++, (StringPtr)"\pThis weapon does special damage.");
 			}
+			if (item.type < 0 || item.type == 25 || item.type == 23) {
+				DialogStr(line++, (StringPtr)"\pThis special item is only available in this scenario.  It will not transfer to other scenarios.");
+			}
 			if (item.sp1 == 121) {
-				DialogStr(line++, (StringPtr)"\pThis weapon gains double magical plus to kit during combat.  A +2 weapon will hit as a +4 weapon.");
+				DialogStr(line++, (StringPtr)"\pThis weapon gains double magical plus to hit during combat.  Example: A +2 weapon will hit as a +4 weapon but do damage as a +2 weapon.");
 			}
 			if (item.sp1 == 120) {
 				DialogStr(line++, (StringPtr)"\pThis weapon ALWAYS hits in combat.");

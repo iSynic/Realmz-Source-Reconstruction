@@ -196,9 +196,9 @@ onemoretime:
 
 	for (tt = 0; tt < 13; tt++) {
 		for (t = 0; t < 13; t++) {
-			if ((battle.grid[t][tt]) && (nummon33 < 100)) {
+			if ((battle.battle[t][tt]) && (nummon33 < 100)) {
 				monster33[nummon33].magtohit = 0;
-				fseek(fp, abs(battle.grid[t][tt]) * sizeof(monster33[0]), SEEK_SET);
+				fseek(fp, abs(battle.battle[t][tt]) * sizeof(monster33[0]), SEEK_SET);
 				fread(&monster33[nummon33], sizeof(monster33[0]), 1, fp);
 
 				if (!monster33[nummon33].hd) goto skipmonster;
@@ -254,7 +254,7 @@ good:
 				temp = monster33[nummon33].spellpoints / 10;
 				monster33[nummon33].spellpoints += randrange(-temp, temp);
 
-				if (battle.grid[t][tt] < 0) monster33[nummon33].traiter = 0;
+				if (battle.battle[t][tt] < 0) monster33[nummon33].traiter = 0;
 
 				monster33[nummon33].stamina = monster33[nummon33].bonus;
 				for (loop = 0; loop < monster33[nummon33].hd; loop++)

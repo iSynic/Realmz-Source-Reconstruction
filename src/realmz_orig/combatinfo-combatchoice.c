@@ -269,7 +269,7 @@ skipload=inspell33=TRUE; combatupdate2(lastshown); goto wand;
 if(G==castspellsbut)
 {
 /* Changed in 5.1.5: 2-arg cancast, last_cast_flag_515 check on SP refund */
-if(!cancast(charup))
+if(!cancast(charup,0))
 {
 if(quickcast_flag && last_cast_flag_515==1) C[charup].spellpoints+=abs(SP[10]*powerlevel);
 quickcast_flag=0; inspell33=0; sound(143); return;

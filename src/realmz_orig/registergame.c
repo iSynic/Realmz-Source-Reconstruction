@@ -9,7 +9,7 @@ short registergame(short mode)
 	bonus = 0;
 	if ((currentscenario == 8) || (currentscenario > 9)) {
 		bonus = serial;
-		BitSet(&bonus, 8L);
+		BitClr(&bonus, 6L);
 		bonus /= (long)(short)(currentscenario * 666);
 	}
 
@@ -33,7 +33,7 @@ short registergame(short mode)
 				BitClr(&hash, (long)temp);
 		}
 		templong = serial;
-		BitSet(&templong, 8L);
+		BitClr(&templong, 6L);
 		NumToString(templong, tempstr);
 		for (tt = 1; tt <= tempstr[0]; tt++) {
 			long bitpos = tt - 95 + (short)(tempstr[tt] + tempstr[tt]);
@@ -73,7 +73,7 @@ short registergame(short mode)
 	if (FrontWindow() == look) {
 		SetPort(splash_win_33);
 		RGBBackColor(&greycolor);
-		EraseRect(&maprect);
+		EraseRect(&splash_rect_33);
 	}
 
 	if (reg_num_33 < 0) reg_num_33 = -reg_num_33;
@@ -99,7 +99,6 @@ short registergame(short mode)
 	if (FrontWindow() == look) {
 		SetPort(splash_win_33);
 		RGBBackColor(&greycolor);
-		moveparty(-1);
 	}
 	return 0;
 }

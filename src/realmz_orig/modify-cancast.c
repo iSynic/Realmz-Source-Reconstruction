@@ -36,13 +36,17 @@ void modify(short mode)
 	updatemain(TRUE, -1);
 }
 
-/****************************** cancast (0xA007015E, 158B) *****************************/
+/****************************** cancast (0xA007015E, 188B) *****************************/
 /* Returns TRUE if party member who is able to cast spells right now. */
-short cancast(short who)
+short cancast(short who, short quiet)
 {
 	short ok = TRUE;
 
 	if (who < 0 || who > charnum) return FALSE;
+	if (nomagic_party_515 && !quiet) {
+		warn(113);
+		return FALSE;
+	}
 	if (who < 6) {
 		if (c[who].condition[29] || c[who].condition[39] || c[who].condition[1] ||
 		    c[who].condition[5] || c[who].condition[25] ||

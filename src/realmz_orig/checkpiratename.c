@@ -63,6 +63,7 @@ void checkpiratename(short force)
 		(!strcmp(gotword_33, "realmz")) ||
 		(!strcmp(gotword_33, "bratburdr")) ||
 		(force == 1)) {
+		BitSet(&reg_serial_33, 8L);
 		BitSet(&reg_serial_33, 6L);
 		reg_check_33 = reg_serial_33;
 		reg_flag_33 = 0;

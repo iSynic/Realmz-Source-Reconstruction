@@ -265,7 +265,8 @@ short GetDialogNum(short number)
 	return (short)tempvalue;
 }
 
-/****************************** xy (0xA002188A, 336B) **********************************/
+/****************************** xy (0xA002188A, 408B) **********************************/
+/* Changed in 5.1.5: draws "?" when hidexy_515 is non-zero. */
 void xy(short mode)
 {
 	Rect r;
@@ -296,16 +297,20 @@ void xy(short mode)
 	} else {
 		if (indung) {
 			NumToString(floorx, tempstr);
-			DrawString(tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 			MoveTo(406, 314);
 			NumToString(floory, tempstr);
-			DrawString(tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 		} else {
 			NumToString(lookx + partyx, tempstr);
-			DrawString(tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 			MoveTo(406, 314);
 			NumToString(looky + partyy, tempstr);
-			DrawString(tempstr);
+			if (!hidexy_515) DrawString(tempstr);
+			else DrawString("\p?");
 		}
 	}
 }

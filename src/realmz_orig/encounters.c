@@ -129,7 +129,19 @@ tryagain:
 			centerpict();
 			in_func();
 			goto out;
+		} else if (!strcmp(gotword, "boat")) {
+			drawstr("\p0 = Leave Boat", 40, 20, 6000, -1);
+			getword();
+			StringToNum((unsigned char *)gotword, &freemem);
+			cheat_666_515 = (freemem == 666);
+			centerpict();
+			in_func();
+			goto out;
 		} else {
+			if (!strcmp(gotword, "turn")) {
+				drawstr("\pTurning Enabled.", 40, 20, 6000, -1);
+				needupdate_flag = 1;
+			}
 			if (!strcmp(gotword, "give item")) {
 				drawstr("\pItem ID Number:", 40, 20, 6000, -1);
 				getword();
@@ -151,7 +163,7 @@ tryagain:
 				InsertMenu(gMenu2, -1);
 				DrawMenuBar();
 				goto out;
-			} else if (!strcmp(gotword, "alter land")) {
+			} else if (!strcmp(gotword, "change land")) {
 			if (indung) saveland(dunglevel);
 			else saveland(landlevel);
 			oldindung = indung;

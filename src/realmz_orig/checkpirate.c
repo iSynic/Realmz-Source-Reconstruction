@@ -34,14 +34,18 @@ void checkpirate(long serial)
 	}
 
 	if (found == 1) {
+		BitSet(&reg_serial_33, 8L);
 		BitSet(&reg_serial_33, 6L);
 		reg_serial_33 += Rand(32000) + 32000;
 		reg_flag_33 = 0;
 		reg_check_33 = reg_serial_33;
 		save_prefs_a();
 		remove(":Realmz PC Editor 5.0 copy");
+		remove(":Realmz PC Editor 5.1.2");
+		remove(":Realmz PC Editor 5.1.2 copy");
 		remove(":Realmz PC Editor");
 		remove(":Realmz 5.0 Copy");
 		remove(":Realmz Copy");
+		remove(":Realmz");
 	}
 }

@@ -36,7 +36,7 @@ short castspell(void)
 	dir = 1;
 
 selectagain:
-	if (!cancast(charselectnew)) {
+	if (!cancast(charselectnew, 1)) {
 		charselectnew++;
 		if (charselectnew > charnum + 1) {
 			charselectnew = 0;
@@ -246,11 +246,11 @@ do_cancel:
 			if (itemHit == 39) {
 				charselectnew--;
 				if (charselectnew < 0) charselectnew = charnum;
-				if (cancast(charselectnew)) loop = 0;
+				if (cancast(charselectnew, 1)) loop = 0;
 			} else {
 				charselectnew++;
 				if (charselectnew > charnum) charselectnew = 0;
-				if (cancast(charselectnew)) loop = 0;
+				if (cancast(charselectnew, 1)) loop = 0;
 			}
 		}
 		sound(141);

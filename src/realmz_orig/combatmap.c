@@ -126,6 +126,9 @@ void combatmap(void)
 					case 9:
 						if (Rand(100) < 20) tempfield[x][y] = randrange(159, 171) + 200;
 						break;
+					case 10:
+						if (Rand(100) < 20) tempfield[x][y] = randrange(172, 180) + 200;
+						break;
 					}
 				}
 			}
@@ -187,10 +190,23 @@ void combatmap(void)
 					{
 						tempfield[x][y] = randrange(187, 191) + 200;
 						if (!twixt(tempfield[x][y - 1], 307, 311))
-							tempfield[x][y - 1] = tempfield[x][y] - 6;
+							tempfield[x][y - 1] = tempfield[x][y] - 5;
 					}
 					else if (Rand(100) < 10)
 						tempfield[x][y] = randrange(159, 171) + 200;
+					else
+						tempfield[x][y] = base_t;
+					break;
+
+				case 5:
+					if (Rand(100) < 20 && y > 0 && !twixt(tempfield[x][y - 1], 391, 400))
+					{
+						tempfield[x][y] = randrange(196, 200) + 200;
+						if (!twixt(tempfield[x][y - 1], 317, 321))
+							tempfield[x][y - 1] = tempfield[x][y] - 5;
+					}
+					else if (Rand(100) < 10)
+						tempfield[x][y] = randrange(172, 180) + 200;
 					else
 						tempfield[x][y] = base_t;
 					break;

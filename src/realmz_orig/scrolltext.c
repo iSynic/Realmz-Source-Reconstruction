@@ -19,11 +19,11 @@ void scrolltext(short textid, short patid, short align)
 	register PixPatHandle ppat;
 	register PixMapHandle pm;
 
-	r = backrect;
+	r = box;
 	GetPort(&saveport);
-	SetRect(&backrect, 0, 0, 320, 320);
+	SetRect(&box, 0, 0, 320, 320);
 	GetGWorld(&oldport, &olddev);
-	NewGWorld(&gw, 8, &backrect, 0L, 0L, 0L);
+	NewGWorld(&gw, 8, &box, 0L, 0L, 0L);
 	SetGWorld(gw, 0L);
 	pm = gw->portPixMap;
 	SetPort((GrafPtr)gw);
@@ -34,7 +34,7 @@ void scrolltext(short textid, short patid, short align)
 	TextMode(srcOr);
 	ppat = GetPixPat(patid);
 	BackPixPat(ppat);
-	EraseRect(&backrect);
+	EraseRect(&box);
 	SetGWorld(oldport, olddev);
 
 	win = GetNewCWindow(131, 0L, (WindowPtr)-1L);
@@ -62,9 +62,9 @@ void scrolltext(short textid, short patid, short align)
 		while (Button());
 		t0 = TickCount();
 		TEScroll(0, -1, te);
-		EraseRect(&backrect);
+		EraseRect(&box);
 		TEUpdate(&r, te);
-		CopyBits((BitMap *)*pm, &win->portBits, &backrect, &backrect, srcCopy, 0L);
+		CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
 		while (TickCount() < t0 + 3);
 		SystemTask();
 		gotEvent = GetNextEvent(everyEvent, &gTheEvent);

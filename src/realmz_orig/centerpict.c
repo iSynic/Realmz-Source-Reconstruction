@@ -173,7 +173,8 @@ void centerpict(void)
 	if (charnum < 0) charnum = 0;
 	if (party_icon_9927) iconhand = GetCIcon(145);
 	else if (in_horse) {
-		iconhand = GetCIcon(13006 - killparty);
+		if (land_type_515 == 10) iconhand = GetCIcon(13008 - killparty);
+		else iconhand = GetCIcon(13006 - killparty);
 	}
 	else if (inboat) iconhand = GetCIcon(178);
 	else if (custom_party_icon_515[land_type_515] == 0)

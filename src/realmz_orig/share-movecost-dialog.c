@@ -75,6 +75,7 @@ void shareware(void)
 
 		if (num == 911) {
 rereg_notice:
+			BitSet(&regnum, 8L);
 			BitSet(&regnum, 6L);
 			savepref();
 			flashmessage((char *)"\pIf you have registered your copy with Fantasoft, contact us to get your new codes for this version.", 150, 50, 0, 1101);
@@ -99,6 +100,7 @@ rereg_notice:
 			FlushEvents(everyEvent, 0);
 			GetNextEvent(everyEvent, &gTheEvent);
 			regnum = templong;
+			BitSet(&regnum, 8L);
 			BitSet(&regnum, 6L);
 			regserial = regnum;
 			getappname();

@@ -84,7 +84,7 @@ void reduce(void)
 			if (c[i].spellpoints < 0) c[i].spellpoints = 0;
 			updatecharshort(i, 0);
 		}
-		if (c[i].condition[33] && c[i].spellpointsmax && c[i].stamina > 0) {
+		if (c[i].condition[33] && c[i].spellpointsmax && c[i].stamina > 0 && !no_regen_515) {
 			c[i].spellpoints += abs(c[i].condition[33]);
 			if (c[i].spellpoints > c[i].spellpointsmax) c[i].spellpoints = c[i].spellpointsmax;
 			updatecharshort(i, 0);

@@ -611,6 +611,8 @@ extern short NEW_515_seg02_35F4(); /* new_515_seg02.c */
 extern short NEW_515_seg02_373A(); /* new_515_seg02.c */
 extern short NEW_515_seg02_388C(); /* new_515_seg02.c */
 extern void NEW_515_seg02_3F00(); /* new_515_seg02.c */
+extern short NEW_515_seg02_4D1A(); /* new_515_seg02.c */
+extern short NEW_515_seg02_4D58(); /* new_515_seg02.c */
 extern short NEW_515_seg03_2748(); /* new_515_seg03.c */
 extern short NEW_515_seg03_3472(); /* new_515_seg03.c */
 extern short NEW_515_seg03_4598(); /* new_515_seg03.c */
@@ -624,6 +626,7 @@ extern short NEW_515_seg14_28A6(); /* new_515_seg14.c */
 #define selectmusic NEW_515_seg02_3F00
 #define DialogSignedNum NEW_515_seg02_329C
 #define load_race_caste_515 NEW_515_seg02_355C
+#define open_data_races_515 NEW_515_seg02_4D1A
 #define loaditem_515 NEW_515_seg06_6478
 #define NEW_515_seg05_2710 getnumspells
 #define NEW_515_seg08_0A96 clamp_515

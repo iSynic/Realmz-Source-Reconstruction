@@ -164,8 +164,8 @@ void getpref(void)
 		serial = Rand(21987);
 		serial *= Rand(666);
 		serial += Rand(32000);
-		BitSet(&serial, 6);
 		BitSet(&serial, 8);
+		BitSet(&serial, 6);
 		appnum = serial;
 
 		getappname();

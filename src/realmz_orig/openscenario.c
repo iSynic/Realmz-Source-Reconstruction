@@ -49,12 +49,11 @@ char mode;
 		gScenRes = OpenResFile((StringPtr)respath);
 		CountResources('RLMZ');
 
-		/* Load or initialize Data Solids (1024 B) */
+		/* Added in 5.1.5: load or initialize Data Solids (1024 B) */
 		strcpy(path, scenarioname);
 		strcat(path, "Data Solids");
 		if ((fp = fopen(path, "rb")) == 0L)
 		{
-			SysBeep(20);
 			fp = fopen(path, "w+b");
 			for (t = 0; t < 1024; t++) scen_global_515[t] = 0;
 			if (fp) fwrite(scen_global_515, 1024L, 1, fp);
@@ -65,6 +64,14 @@ char mode;
 		}
 		if (fp) fclose(fp);
 
+		/* Added in 5.1.5: load Data Spell (3150 B) if present */
+		strcpy(path, scenarioname);
+		strcat(path, "Data Spell");
+		if ((fp = fopen(path, "rb")) != 0L)
+		{
+			fread(scen_extra_515, 3150L, 1, fp);
+			fclose(fp);
+		}
 		return 1;
 	}
 	else

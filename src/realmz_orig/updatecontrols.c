@@ -31,7 +31,7 @@ void updatecontrols(void)
 	selectrect.right = 330;
 	DrawPicture(marker, &selectrect);
 	charselectold = charselectnew;
-	if (cancast(charselectnew) && !inspell) pict(162, controlrect);
+	if (cancast(charselectnew, 1) && !inspell) pict(162, controlrect);
 	else pict(154, controlrect);
 	controlrect.left += 50;
 	controlrect.right += 50;

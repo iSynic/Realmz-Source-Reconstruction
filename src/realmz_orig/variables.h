@@ -19,7 +19,7 @@
 #include "realmz_globals.h"
 
 typedef struct {
-	short grid[13][13];
+	short battle[13][13];
 	char dist;
 	char pad;
 	short messagebefore;

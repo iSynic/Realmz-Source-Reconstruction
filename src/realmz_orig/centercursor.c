@@ -201,6 +201,7 @@ void ToolBoxInit(void)
 	fclose(fp);
 
 	OpenResFile("\p:Data Files:Custom Names");
+	customnames_ref = OpenResFile("\p:Data Files:Scenario Names");
 	OpenResFile("\p:Realmz Sounds");
 	OpenResFile("\p:Data Files:Data 1");
 	OpenResFile("\p:Realmz Aux A");
@@ -222,6 +223,7 @@ void ToolBoxInit(void)
 			serial33 = (long)Rand(21987) * (long)Rand(666);
 			appnum33 = serial33 + Rand(32000);
 			serial33 = appnum33;
+			BitSet(&serial33, 8);
 			BitSet(&serial33, 6);
 			getappname();
 			if ((fp = fopen((char *)tempstr, "r+b")) != 0L)
@@ -403,7 +405,7 @@ void ToolBoxInit(void)
 	fread(spelldata33, 12600, 1, fp);
 	fclose(fp);
 
-	race_caste_fp = fopen(":Data Files:Data Race", "rb");
+	open_data_races_515();
 	for (t = 0; t < 30; t++)
 	{
 		fread(race_rec_515, 0x198, 1, race_caste_fp);
