@@ -75,6 +75,7 @@ short mode;
 	ident_flag = 0;
 	incombat = 0;
 	compactheap();
+	updatecanlist();
 	if (blankround > 8) mode = 2;
 	killparty = 0;
 	blankround = 0;
@@ -124,7 +125,7 @@ short mode;
 		for (t = 0; t < 100; t++) {
 			if (MON[t].attacks[5][3] != -1) MON[t].stamina = 0;
 		}
-		bodycount();
+		if (!noholdover_62) bodycount();
 		for (t = 0; t < heldover; t++) {
 			if (holdover[t].items[0] < 200) holdover[t].weapon = holdover[t].items[0];
 		}
@@ -132,7 +133,7 @@ short mode;
 		return;
 	}
 
-	bodycount();
+	if (!noholdover_62) bodycount();
 	for (t = 0; t < heldover; t++) {
 		if (holdover[t].items[0] < 200) holdover[t].weapon = holdover[t].items[0];
 	}
@@ -355,9 +356,9 @@ update2:
 			updatepictbox(t, 1, 0);
 			temprect.top += 50;
 			temprect.bottom += 50;
+			SetPort(bootywindow);
 			ForeColor(blackColor);
 			BackColor(whiteColor);
-			SetPort(bootywindow);
 			BackPixPat(myPixPat);
 			if (t < charnum)
 				CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
@@ -810,10 +811,13 @@ iteminfoupdate:
 
 		if ((gCurCtrl == detect) && (detectavial)) {
 forceident:
-			if (!identflag)
-				flashmessage((char *)"\pDiscovering magical items.", 350, 312, 60, 6001);
-			else
-				flashmessage((char *)"\pIdentifying items.", 350, 312, 60, 6001);
+			if (!identflag) {
+				if (shownextroundmessage)
+					flashmessage((char *)"\pDiscovering magical items.", 350, 312, 60, 6001);
+			} else {
+				if (shownextroundmessage)
+					flashmessage((char *)"\pIdentifying items.", 350, 312, 60, 6001);
+			}
 			SetPort(bootywindow);
 			if (!identflag) ploticon3(129, (**detect).contrlRect);
 			for (t = 0; t < 1000; t++) {

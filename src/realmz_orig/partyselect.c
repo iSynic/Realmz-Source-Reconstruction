@@ -265,6 +265,8 @@ void partyselect(short mode)
 		fclose(fp);
 		setfiletype(":Character Files:Data CD", "CDat");
 		flashmessage((StringPtr)"\pYour Data CD file may be damaged or missing. You need to IMPORT your PCs.", 15, 60, 0, 6000);
+	} else {
+		fclose(fp);
 	}
 
 	GetItem(gGame, currentscenario, tempstr);

@@ -34,6 +34,7 @@ void warn(short str)
 	else if (background) SetPort(background);
 	else if (about_dlg) SetPort(about_dlg);
 	else if (mainwin) SetPort(mainwin);
+	else return;
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	CopyBits(&screenBits, *gbuff2, &itemRect, &blit, 0, 0L);
@@ -60,9 +61,9 @@ void warn(short str)
 	SetCCursor(sword);
 	/* Changed in 4.1.2: no longer clears inspell204 */
 	itemHit = flag_67d2 = 0;
+	SetPort(oldport);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
-	SetPort(oldport);
 	CopyBits(*gbuff2, &screenBits, &blit, &itemRect, 0, 0L);
 	RGBBackColor(&back);
 	RGBForeColor(&fore);

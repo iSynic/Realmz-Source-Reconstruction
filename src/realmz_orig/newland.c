@@ -84,6 +84,13 @@ run_ops:
 run_one_op:
 		opcode = curdoor.op[idx];
 		i = curdoor.val[idx];
+		/* Added in 6.2: negative 16-bit opcode (except -14 and -23) enables AP call stack */
+		if (opcode < 0 && opcode != -14 && opcode != -23) {
+			ap_stack_flag = 1;
+			opcode = -opcode;
+		} else if (!ap_stack_pos) {
+			ap_stack_flag = 0;
+		}
 
 		switch (opcode) {
 #include "code07_b_part2.h"

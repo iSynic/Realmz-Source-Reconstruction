@@ -107,6 +107,7 @@ for(t=0;t<=charnum;t++)
 {
 if(C[t].bleeding)
 {
+if(shownextroundmessage)
 flashmessage("Bandaging wounded character.",30,100,120,10105);
 C[t].bleeding=FALSE;
 if(Rand(100)<50) sound(10121);
@@ -122,6 +123,7 @@ if((undead33)&&(turnundead_avail)&&(!C[charup].traiter)&&(!C[charup].hasturned)&
 B.top=366; B.bottom=404; B.left=522; B.right=555;
 downbutton(TRUE); C[charup].hasturned=TRUE;
 temptemp=C[charup].spec[13];
+if(shownextroundmessage)
 flashmessage("Attempting to turn any undead or nether spawn.",30,100,120,659);
 for(t=0;t<nummon33;t++)
 {
@@ -268,6 +270,15 @@ if((itemused)&&(inspell33))
 combatupdate(lastshown);
 skipload=inspell33=TRUE; combatupdate2(lastshown); goto wand;
 }
+if(itemused<-99)
+{
+SetRect(&itemRect,0,321,308,460);
+SetPort(mainwin);
+pict(203,itemRect);
+in();
+newland(0L,0L,1,abs(itemused)-100,0);
+return;
+}
 }
 if(G==castspellsbut)
 {
@@ -299,7 +310,7 @@ scenario_md_num=0; warn(102);
 do
 {
 if(trypick++>100) { sumsize=200; sumsizelow=1; }
-if(trypick>400) { flashmessage("\p",50,30,0,26260); inspell33=0; fclose(pickfile); return; }
+if(trypick>400) { if(shownextroundmessage) flashmessage("\p",50,30,0,26260); inspell33=0; fclose(pickfile); return; }
 if(itemused)
 {
 loaditem_515(itemused);
@@ -763,6 +774,7 @@ deltax=deltay=0;
 if((pos[charup][0]+deltax+fieldx<1)||(pos[charup][1]+deltay+fieldy<1)||
 (pos[charup][0]+deltax+fieldx>88)||(pos[charup][1]+deltay+fieldy>88))
 {
+if(shownextroundmessage)
 flashmessage("Sorry...This PCs position forces him to flee from battle.",100,100,0,6000);
 goto forceflee;
 }
@@ -784,6 +796,7 @@ getup(FALSE); return;
 }
 }
 moveforward:
+if(C[charup].condition[25]>0) { canundo_33=0; C[charup].condition[25]=0; }
 pass=hit=-1; beenattacked=C[charup].pad1a;
 checkforenemy(0); checkforenemy(1);
 loopposs:

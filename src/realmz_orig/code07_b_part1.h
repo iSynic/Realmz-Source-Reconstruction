@@ -360,20 +360,25 @@ do_teleport:
 				loadextracode(i);
 				if (checkforitem(extracode[0], -1, 0)) {
 					if (extracode[1] == 0) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						loaddoor2(extracode[3]);
 						goto run_ops;
 					} else if (extracode[1] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[3];
 						goto do_enc1;
 					} else if (extracode[1] == 2) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[3];
 						goto do_enc2;
 					}
 				} else if (!extracode[2]) {
 					if (extracode[1] == 0) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						loaddoor2(extracode[4]);
 						goto run_ops;
 					} else if (extracode[1] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[4];
 						goto do_enc1;
 					} else if (extracode[1] == 2) {
@@ -435,6 +440,8 @@ do_teleport:
 				goto finish_enc;
 
 			case 25:
+				ap_stack_pos = 0;
+				ap_stack_flag = 0;
 				keep_pos = 1;
 				enc_mode = 0;
 				saved_y = (char)py;

@@ -569,7 +569,9 @@ extern short yesno(); /* question.c */
 #define upbutton_1 upbutton
 #define update_light updatelight
 #define update_npcs updatenpcmenu
-#define updatecanlist() updateitems(0, 10)
+extern void updatecanlist(); /* ap_stack_62.c */
+extern void pushonstack(); /* ap_stack_62.c */
+extern short pulloffstack(); /* ap_stack_62.c */
 #define updatechar3 updatefat
 #define updatecharshort2 updatecharshort
 #define updatenpcs updatenpcmenu

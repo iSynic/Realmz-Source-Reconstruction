@@ -19,12 +19,14 @@ short movemonster(void)
 
 	tempcost = cost = 0;
 	temptarget = monster[monsterup].target;
-	if (temptarget < 9) {
+	if (temptarget < 9 && temptarget > -1) {
 		tar[0] = pos[temptarget][0];
 		tar[1] = pos[temptarget][1];
-	} else {
+	} else if (temptarget > 9) {
 		tar[0] = monpos[temptarget - 10][0];
 		tar[1] = monpos[temptarget - 10][1];
+	} else {
+		return FALSE;
 	}
 
 	monx = monpos[monsterup][0];

@@ -112,6 +112,7 @@ short checksave(short kind, short who)
 	short roll;
 
 	roll = Rand(100);
+	if (kind < 0 || kind > 7) return 1;
 	if (inspell_33)
 	{
 		if (spell_e1c > 1) return 0;
@@ -131,7 +132,7 @@ short checksave(short kind, short who)
 		avg /= 6;
 		if (avg + mod >= roll) return 1;
 	}
-	else
+	else if (kind < 7 && kind > -1)
 	{
 		if ((mon33[who - 10].save[kind] + mod >= roll) || (mon33[who - 10].immune[kind])) return 1;
 		if (mon33[who - 10].undead_flag && (kind == 5 || kind == 4 || kind == 0)) return 1;

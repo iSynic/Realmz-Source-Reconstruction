@@ -457,7 +457,7 @@ short HandleMenuChoice(void)
 				FlushEvents(everyEvent, 0);
 				ModalDialog(0L, &itemHit);
 				if (itemHit == 2 && orignoteid != notenum) {
-					DialogStr(2, "\pSorry....You can only edit a note you are standing on.");
+					DialogStr(2, "\pSorry, you can only edit a note you are standing on.");
 					sound(6000);
 					delay(60);
 					DialogStr(2, note204.string);

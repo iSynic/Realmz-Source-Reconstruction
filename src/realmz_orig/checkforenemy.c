@@ -115,6 +115,7 @@ newenemy:
 			monster[monsterup].attacknum++;
 			monster[monsterup].pad4_a = 0;
 			monster[monsterup].movement -= 3;
+			if (monster[monsterup].target < 0) break;
 			if (attack2(monsterup + 10, monster[monsterup].target, attackloop)) {
 				num = 0;
 				goto newenemy;

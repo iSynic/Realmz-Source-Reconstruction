@@ -21,9 +21,22 @@ short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 
 	OffsetRect(&locRect, GlobalLeft, GlobalTop);
 
-	if (look) SetPort(look);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
+	if (look) {
+		SetPort(look);
+		ForeColor(blackColor);
+		BackColor(whiteColor);
+	} else if (mainwin) {
+		SetPort(mainwin);
+		ForeColor(blackColor);
+		BackColor(whiteColor);
+	}
+	if (!thePort) {
+		if (flashwindow) {
+			DisposDialog(flashwindow);
+			flashwindow = 0L;
+		}
+		return 0;
+	}
 
 	if (toplay) sound(toplay);
 

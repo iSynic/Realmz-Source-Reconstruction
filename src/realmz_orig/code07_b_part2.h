@@ -467,6 +467,12 @@
 				flag_07cc = (char)i;
 				break;
 
+			case 105:
+				/* Added in 6.2: toggle noholdover_62 flag for combat/booty */
+				noholdover_62 = 0;
+				if (i == 1) noholdover_62 = 1;
+				break;
+
 			case 106:
 				/* Changed in 4.1.2: guard early return on extracode[1] */
 				loadextracode(i);
@@ -508,6 +514,105 @@
 				for (r = 0; r <= charnum; r++) c[idx].inbattle = 1;
 				updatemain(0, 0);
 				if (party_lost) goto run_ops;
+				break;
+
+			case 111:
+				/* Added in 6.2: return from AP subroutine on call stack */
+				if (ap_stack_pos > 0) {
+					idx = pulloffstack() + 1;
+					if (idx < 8) goto run_one_op;
+				}
+				break;
+
+			case 112:
+				/* Added in 6.2: drop top entry from AP call stack */
+				if (ap_stack_pos > 0) ap_stack_pos--;
+				break;
+
+			case 76:
+				/* Added in 6.2: modify scenario counter & branch on threshold */
+				loadextracode(i);
+				if (extracode[0] < 100) {
+					slot_idx = (short)((char)quest_flag[extracode[0]]) + extracode[1];
+					if (slot_idx < -127) slot_idx = -127;
+					if (slot_idx > 127) slot_idx = 127;
+					quest_flag[extracode[0]] = (char)slot_idx;
+				}
+				if (extracode[3] && ((short)((char)quest_flag[extracode[0]]) >= extracode[3])) {
+					if (extracode[2] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						loaddoor2(extracode[4]);
+						goto run_ops;
+					} else if (extracode[2] == 2) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[4];
+						goto do_enc1;
+					} else if (extracode[2] == 3) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[4];
+						goto do_enc2;
+					}
+				}
+				break;
+
+			case 77:
+				/* Added in 6.2: branch on scenario counter >= threshold */
+				loadextracode(i);
+				reply = ((short)((char)quest_flag[extracode[0]]) >= extracode[1]) ? 1 : 0;
+				if ((!reply && extracode[3]) || (reply && extracode[4])) {
+					if (extracode[2] == 0) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						loaddoor2(extracode[reply + 3]);
+						goto run_ops;
+					} else if (extracode[2] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[reply + 3];
+						goto do_enc1;
+					} else if (extracode[2] == 2) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[reply + 3];
+						goto do_enc2;
+					}
+				}
+				break;
+
+			case 78:
+				/* Added in 6.2: branch on tiledef_515 property or tile ID */
+				loadextracode(i);
+				slot_idx = field[lookx + partyx][looky + partyy];
+				BitClr(&slot_idx, 2);
+				BitClr(&slot_idx, 1);
+				if (slot_idx > 999) slot_idx -= 1000;
+				if (slot_idx > 999) slot_idx -= 1000;
+				if (slot_idx > 999) slot_idx -= 1000;
+				if (slot_idx < -999) slot_idx += 1000;
+				if (slot_idx < -999) slot_idx += 1000;
+				if (slot_idx < -999) slot_idx += 1000;
+				reply = 0;
+				switch (extracode[0]) {
+				case 1: if (tiledef_515[slot_idx].boatblock) reply = 1; break;
+				case 2: if (tiledef_515[slot_idx].boatflag) reply = 1; break;
+				case 3: if (tiledef_515[slot_idx].secret) reply = 1; break;
+				case 4: if (tiledef_515[slot_idx].opaque) reply = 1; break;
+				case 5: if (tiledef_515[slot_idx].extra[0]) reply = 1; break;
+				case 6: if (tiledef_515[slot_idx].extra[1]) reply = 1; break;
+				case 7: if (slot_idx == extracode[1]) reply = 1; break;
+				}
+				if ((!reply && extracode[3]) || (reply && extracode[4])) {
+					if (extracode[2] == 0) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						loaddoor2(extracode[reply + 3]);
+						goto run_ops;
+					} else if (extracode[2] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[reply + 3];
+						goto do_enc1;
+					} else if (extracode[2] == 2) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
+						i = extracode[reply + 3];
+						goto do_enc2;
+					}
+				}
 				break;
 
 			case 119:

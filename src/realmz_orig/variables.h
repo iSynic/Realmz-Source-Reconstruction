@@ -262,8 +262,8 @@ typedef struct {
 	char pad0_2;            /* +0x02 */
 	unsigned char pict;     /* +0x03 */
 	unsigned char hd;       /* +0x04 */
-	char ac;                /* +0x05 */
-	char movementmax;       /* +0x06 */
+	unsigned char ac;       /* +0x05 */
+	unsigned char movementmax; /* +0x06 */
 	char weaponimmune;      /* +0x07 (Added in 3.3: -1 silver, -2 bludgeon, >0 specific weapon) */
 	char traiter;           /* +0x08 */
 	char size;              /* +0x09 */
@@ -313,8 +313,8 @@ typedef struct {
 	unsigned char dx;          /* +0x02 */
 	unsigned char pict;        /* +0x03 */
 	unsigned char movementmax; /* +0x04 */
-	char ac;                   /* +0x05 */
-	char magres;               /* +0x06 */
+	unsigned char ac;          /* +0x05 */
+	unsigned char magres;      /* +0x06 */
 	char dist;                 /* +0x07 */
 	char traiter;              /* +0x08 */
 	char size;                 /* +0x09 */
@@ -1862,6 +1862,11 @@ typedef struct {
 #define monsterturn  monsterturn_33
 
 
+extern char noholdover_62;
+extern char ap_stack_flag;
+extern short ap_stack_pos;
+extern short ap_step_stack[20];
+extern DoorRec ap_stack[20];
 
 
 /* Binary-truth shop availability aliases (single flag in original 68k binaries) */

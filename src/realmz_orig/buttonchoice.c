@@ -301,6 +301,7 @@ moveon:
 	if (gCurCtrl == shopbut) {
 		sound(141);
 		if (logloaded) {
+			if (globalmacro[4]) reply_v = newland(0L, 0L, 1, globalmacro[4], 0);
 			ploticon3(129, (**shopbut).contrlRect);
 			characterl = c[charselectnew];
 			cl = charselectnew;
@@ -311,6 +312,7 @@ moveon:
 			reply_v = seeshop(0);
 			return reply_v;
 		} else if (templeavail) {
+			if (globalmacro[5]) reply_v = newland(0L, 0L, 1, globalmacro[5], 0);
 			intemple = 1;
 			ploticon3(129, (**shopbut).contrlRect);
 			in_func();

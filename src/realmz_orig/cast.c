@@ -110,6 +110,82 @@ bypass:
 
 		oldorig = orig;
 
+		/* Added in 6.2: procedural QuickDraw beam/oval spell animations (styles 20..24) */
+		switch (spellinfo[19]) {
+		case 20:
+			PenMode(2);
+			temp = -1;
+			for (t = -4; t < 4; t++) {
+				temp++;
+				PenSize(abs(t), abs(t));
+				MoveTo(orig.left + 16, orig.top + 16);
+				LineTo(dest.left + 16, dest.top + 16);
+				MoveTo(orig.left + 16, orig.top + 16);
+				delay(1);
+				LineTo(dest.left + 16, dest.top + 16);
+			}
+			PenNormal();
+			break;
+		case 21:
+			PenMode(2);
+			temp = -1;
+			for (t = -4; t < 4; t++) {
+				temp++;
+				dest.left += Rand(10) - 5;
+				dest.top += Rand(10) - 5;
+				PenSize(abs(t), abs(t));
+				MoveTo(orig.left + 16, orig.top + 16);
+				LineTo(dest.left + 16, dest.top + 16);
+				MoveTo(orig.left + 16, orig.top + 16);
+				delay(1);
+				LineTo(dest.left + 16, dest.top + 16);
+			}
+			PenNormal();
+			break;
+		case 22:
+			PenMode(2);
+			PenSize(4, 4);
+			oldorig = dest;
+			InsetRect(&dest, 12, 12);
+			for (t = 0; t < 8; t++) {
+				FrameOval(&dest);
+				delay(1);
+				FrameOval(&dest);
+				InsetRect(&dest, -4, -4);
+			}
+			PenNormal();
+			break;
+		case 23:
+			PenMode(2);
+			PenSize(4, 4);
+			oldorig = dest;
+			InsetRect(&dest, -32, -32);
+			for (t = 0; t < 8; t++) {
+				FrameOval(&dest);
+				delay(1);
+				FrameOval(&dest);
+				InsetRect(&dest, 4, 4);
+			}
+			PenNormal();
+			break;
+		case 24:
+			PenMode(2);
+			PenSize(4, 4);
+			oldorig = dest;
+			InsetRect(&dest, -32, -32);
+			for (t = 0; t < 8; t++) {
+				FrameOval(&dest);
+				InsetRect(&dest, 32 - t * 8, 32 - t * 8);
+				FrameOval(&dest);
+				delay(1);
+				FrameOval(&dest);
+				InsetRect(&dest, t * 8 - 32, t * 8 - 32);
+				FrameOval(&dest);
+				InsetRect(&dest, 4, 4);
+			}
+			PenNormal();
+			break;
+		default:
 		for (t = 0; t < times; t++) {
 			newhit = abs(field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32]);
 
@@ -170,6 +246,8 @@ returncalc:
 			}
 pushon:
 			oldorig = orig;
+		}
+			break;
 		}
 
 		if (SectRect(&oldorig, &copyrect, &test))

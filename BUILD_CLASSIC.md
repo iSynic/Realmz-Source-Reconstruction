@@ -1,4 +1,4 @@
-# Building Realmz `6.1.2` (Classic Mac 68k)
+# Building Realmz `6.2` (Classic Mac 68k)
 
 ## Target Environment
 - **Original Compiler / ABI**: Metrowerks CodeWarrior 68k Far-Model (CODE 1)
@@ -11,8 +11,8 @@
 - **Runtime Assets**: Merge `resources/Realmz_resources.rsrc` into the application's resource fork. At runtime, place the app alongside Realmz's `Data Files/` (including `Data Files/The Family Jewels`) and `Scenarios/`.
 
 ## Automated Build & Verification
-For an automated, one-command Classic Mac 68k build (via THINK C 5.0.1 in Systemless) and differential verification against the original `6.1.2` binary, see [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp):
+For an automated, one-command Classic Mac 68k build (via THINK C 5.0.1 in Systemless) and differential verification against the original `6.2` binary, see [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp):
 
 ```bash
-python tools/build_unified_app.py 6.1.2
+python tools/build_unified_app.py 6.2
 ```
