@@ -265,6 +265,7 @@ short HandleMenuChoice(void)
 			innotes = TRUE;
 			info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
 			SetPort(info2);
+			BackPixPat(greyPat);
 			gCurrent = info2;
 			TextFont(defaultfont);
 			ForeColor(yellowColor);

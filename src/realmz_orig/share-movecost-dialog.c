@@ -22,10 +22,12 @@ void shareware(void)
 
 		about_dlg = GetNewDialog(166, 0L, (WindowPtr)-1L);
 		SetPort(about_dlg);
+		BackPixPat(backpat);
 		TextFont(font);
 		ForeColor(yellowColor);
 		MoveWindow(about_dlg, leftshift, topshift + 20, 0);
 		ShowWindow(about_dlg);
+		EraseRect(&thePort->portRect);
 		DrawDialog(about_dlg);
 		GetDItem(about_dlg, 3, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");
@@ -72,6 +74,7 @@ void shareware(void)
 			getword();
 			flashmessage("", 40, 30, -1, 0);
 			StringToNum((StringPtr)demodata, &templong);
+			checkpirate(templong);
 			if (!BitTst(&templong, 8)) {
 				warn(77);
 				DisposDialog(about_dlg);
@@ -92,6 +95,16 @@ void shareware(void)
 			getpref();
 			flashmessage((char *)"\pResetting this copy to the old serial number.  You may now register with your old registration code.", 40, 30, 0, 0);
 			flashmessage((char *)"\pYou will now have to run Realmz again.", 40, 30, 0, 0);
+			exit(0);
+		} else if (num == 123) {
+			flashmessage((char *)"\pEnter the code you got from Fantasoft.", 40, 30, -1, 0);
+			getword();
+			flashmessage("", 40, 30, -1, 0);
+			StringToNum((StringPtr)demodata, &templong);
+			if (regserial / 666 == templong) {
+				openpref(5);
+				flashmessage((char *)"\pStay Honest.", 40, 30, 60, 0);
+			}
 			exit(0);
 		}
 

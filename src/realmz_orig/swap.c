@@ -24,6 +24,7 @@ short swap(void)
 	gCurrent = gswap;
 	SetPort(gswap);
 	/* Added in 3.3: set background pixpat */
+	BackPixPat(greyppat);
 	TextFont(font);
 	TextSize(22);
 	MoveWindow(gswap, winx + 80, winy + 5, FALSE);

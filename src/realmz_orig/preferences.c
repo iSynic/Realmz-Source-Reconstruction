@@ -15,6 +15,7 @@ void preferences(void)
 refresh:
 	SetPort(preferwindow);
 	ForeColor(yellowColor);
+	BackPixPat(base);
 	TextFont(defaultfont);
 	TextFace(bold);
 

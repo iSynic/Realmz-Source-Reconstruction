@@ -11,6 +11,7 @@ void showspecial(void)
 	SetPort(dlg);
 	TextFont(font);
 	gCurrent = dlg;
+	BackPixPat(backpat);
 	ForeColor(yellowColor);
 	if (!soundoff) sound(647);
 	for (t = 17; t < 31; t++) {

@@ -117,8 +117,8 @@ void MenuInit(void)
 	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Realmz PC Editor");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.2");
 	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.0");
-	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 2.5.2");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);

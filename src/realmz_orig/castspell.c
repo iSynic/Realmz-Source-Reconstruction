@@ -55,6 +55,7 @@ selectagain:
 	gCurrent = spellwindow;
 	SetPort(spellwindow);
 	/* Added in 3.3: background PixPat and EraseRect */
+	BackPixPat(gBackPixPat);
 	TextFont(font);
 	MoveWindow(spellwindow, winx_a4c8 + 350, winy_a4c6, false);
 	ShowWindow(spellwindow);
@@ -151,6 +152,7 @@ redraw_all:
 		if (!spellhelp) spellhelp = GetNewDialog(169, 0L, (WindowPtr)-1L);
 		SetPort(spellhelp);
 		TextFont(font);
+		BackPixPat(gBackPixPat);
 		ForeColor(yellowColor);
 		if (c[charselectnew].caste == 3)
 			GetIndString(tempstr, -(castlevel + 2000), castnum + 1);

@@ -8,6 +8,7 @@ void updatebooty(short mon)
 
 	SetPort(bootywindow);
 	/* Added in 3.3: set background PixPat */
+	BackPixPat(greypat);
 	TextSize(14);
 	/* Changed in 3.3: TextMode(1) instead of TextMode(0) */
 	TextMode(1);

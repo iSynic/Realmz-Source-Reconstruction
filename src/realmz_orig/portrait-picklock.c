@@ -16,6 +16,7 @@ void pickportrait(short mode)
 	gCurrent = portrait;
 	SetPort(portrait);
 	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
@@ -140,6 +141,7 @@ short picklock(short who, short type)
 	gGeneration = GetNewDialog(142, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
 	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	gCurrent = gGeneration;
 	EraseRect(&thePort->portRect);
 	ForeColor(yellowColor);

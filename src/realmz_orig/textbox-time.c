@@ -48,6 +48,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	TextFace(0);
 	/* Added in 3.3: TextMode(1) and BackPixPat(grey_ppat) */
 	TextMode(1);
+	BackPixPat(grey_ppat);
 	messagetext = TENew(&userect, &userect);
 	TESetText(tempstr, 255, messagetext);
 	TESetSelect(0, 1, messagetext);
@@ -231,6 +232,7 @@ char checkforrandom;
 
 	SetPort(mainwin);
 	/* Changed in 3.3: BackPixPat and EraseRect before drawing clock/day */
+	BackPixPat(grey_ppat);
 	itemRect.top = 375;
 	itemRect.bottom = 389;
 	itemRect.left = 560;

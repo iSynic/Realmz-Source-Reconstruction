@@ -86,6 +86,7 @@ short items(void)
 	MoveWindow(charstat, GlobalLeft + 285, GlobalTop, FALSE);
 	ShowWindow(charstat);
 	SetPort(charstat);
+	BackPixPat(gBackPat);
 	EraseRect(&thePort->portRect);
 	DrawDialog(charstat);
 	SetPort(itemswindow);
@@ -717,6 +718,7 @@ backup:
 				         c[charselectnew].items[itemselectnew + incr_w].ident,
 				         c[charselectnew].items[itemselectnew + incr_w].charge,
 				         c[charselectnew].items[itemselectnew + incr_w].equip);
+				BackPixPat(gBackPat);
 				DrawDialog(charstat);
 				goto backup;
 			}
@@ -967,6 +969,7 @@ void iteminfo(short id, short ident, short charge, short flag)
 	GetDItem(info, 2, &itemType, &itemHandle, &icon);
 	MoveWindow(info, leftshift + 285, topshift, 0);
 	ShowWindow(info);
+	BackPixPat(backpat);
 	EraseRect(&thePort->portRect);
 	DrawDialog(info);
 

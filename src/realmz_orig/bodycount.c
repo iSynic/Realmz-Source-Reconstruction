@@ -29,6 +29,7 @@ void bodycount(void)
 	bodyc = GetNewDialog(173, 0L, (WindowPtr)-1L);
 	gCurrent = bodyc;
 	SetPort(bodyc);
+	BackPixPat(base);
 	ForeColor(yellowColor);
 	MoveWindow(bodyc, leftshift, downshift, 0);
 	ShowWindow(bodyc);

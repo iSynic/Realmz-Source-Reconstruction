@@ -156,6 +156,7 @@ void updateprep(void)
 			highlightbox(1);
 		}
 	}
+	BackPixPat(gBackPat);
 	itemRect.bottom = 300;
 	itemRect.left = 320;
 	EraseRect(&itemRect);
@@ -270,6 +271,7 @@ void xy(short mode)
 	Rect r;
 
 	SetPort(mainwin);
+	BackPixPat(gBackPat);
 	RGBBackColor(&greycolor);
 	r.top = 302;
 	r.bottom = r.top + 16;
@@ -327,6 +329,9 @@ void scratch(short location)
 	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 3.2", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
 	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
@@ -341,6 +346,10 @@ void scratch(short location)
 	strcat(loc, numbuf);
 
 	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
+		strcat(loc, "B");
+		fclose(errfp);
+	}
+	if ((errfp = fopen(":Data Files: Data  I2", "rb")) != NULL) {
 		strcat(loc, "B");
 		fclose(errfp);
 	}
@@ -395,6 +404,7 @@ void scratch(short location)
 
 	dlg = GetNewDialog(168, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
+	BackPixPat(gBackPat);
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);
@@ -422,6 +432,9 @@ void scratch2(short location)
 	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 3.2", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
 	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
@@ -436,6 +449,10 @@ void scratch2(short location)
 	strcat(loc, numbuf);
 
 	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
+		strcat(loc, "B");
+		fclose(errfp);
+	}
+	if ((errfp = fopen(":Data Files: Data  I2", "rb")) != NULL) {
 		strcat(loc, "B");
 		fclose(errfp);
 	}
@@ -467,6 +484,7 @@ void scratch2(short location)
 	ParamText((StringPtr)loc, tempstr, "\p", "\p");
 	dlg = GetNewDialog(168, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
+	BackPixPat(gBackPat);
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);

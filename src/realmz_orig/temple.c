@@ -29,6 +29,7 @@ short temple(void)
 	MoveWindow(templewindow, GlobalLeft + 20, GlobalTop + 19, FALSE);
 	ShowWindow(templewindow);
 	SetPort(templewindow);
+	BackPixPat(grey_ppat);
 
 bigupdate:
 	SelectWindow(templewindow);

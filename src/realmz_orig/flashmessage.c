@@ -32,6 +32,7 @@ short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 		ParamText("\p", strc, "\p", "\p");
 		flashwindow = GetNewDialog(156, 0L, (WindowPtr)-1L);
 		SetPort(flashwindow);
+		BackPixPat(greyPat);
 		TextFont(defaultfont);
 		ForeColor(yellowColor);
 		MoveWindow(flashwindow, x + GlobalLeft, y + GlobalTop, FALSE);

@@ -20,6 +20,7 @@ short fileprep(short mode)
 	SetCCursor(sword);
 	savewindow = GetNewDialog(139, 0L, (WindowPtr)-1L);
 	SetPort(savewindow);
+	BackPixPat(greyPat);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gCurrent = savewindow;

@@ -24,6 +24,7 @@ short actionpicker(void)
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
 	/* Added in 3.3: custom PixPat background */
+	BackPixPat(myPixPat);
 	TextFont(font);
 	ForeColor(blackColor);
 	BackColor(whiteColor);

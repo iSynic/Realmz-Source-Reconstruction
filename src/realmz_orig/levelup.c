@@ -140,6 +140,7 @@ char mode;
 	if (!mode) {
 		levelup = GetNewDialog(150, 0L, (WindowPtr)-1L);
 		SetPort(levelup);
+		BackPixPat(gBackPat);
 		MoveWindow(levelup, GlobalLeft + 18, GlobalTop + 44, 0);
 		ShowWindow(levelup);
 		EraseRect(&thePort->portRect);

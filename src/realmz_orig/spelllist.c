@@ -19,6 +19,7 @@ Boolean lockflag;
 	ShowWindow(spellwin);
 	SetPort(spellwin);
 	/* Added in 3.3: fill background pixpat */
+	BackPixPat(greyppat);
 	EraseRect(&thePort->portRect);
 	gCurrent = spellwin;
 	ForeColor(yellowColor);

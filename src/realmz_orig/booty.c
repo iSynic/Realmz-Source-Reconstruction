@@ -216,6 +216,7 @@ short mode;
 
 	bootywindow = GetNewCWindow(130, 0L, (WindowPtr)-1L);
 	SetPort(bootywindow);
+	BackPixPat(myPixPat);
 	TextFont(font);
 	MoveWindow(bootywindow, GlobalLeft, GlobalTop, 0);
 	ShowWindow(bootywindow);
@@ -225,6 +226,7 @@ short mode;
 
 update2:
 	SetPort(bootywindow);
+	BackPixPat(myPixPat);
 	for (t = 0; t < 7; t++) {
 		for (tt = 0; tt < 6; tt++) {
 			temp = list[bootyitemindex * 6 + t * 6 + tt];
@@ -261,6 +263,7 @@ update2:
 
 	if (make) {
 		SetPort(bootywindow);
+		BackPixPat(myPixPat);
 		charb = NewControl(bootywindow, &ic, (StringPtr)"\p", 1, 0, 0, 0, 0, 0L);
 		updatechar(0, 4);
 		ic.top = 0;
@@ -277,6 +280,7 @@ update2:
 			ForeColor(blackColor);
 			BackColor(whiteColor);
 			SetPort(bootywindow);
+			BackPixPat(myPixPat);
 			if (t < charnum)
 				CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
 			ic.top += 50;
@@ -473,6 +477,7 @@ update2:
 						ForeColor(blackColor);
 						BackColor(whiteColor);
 						SetPort(bootywindow);
+						BackPixPat(myPixPat);
 						if (t < charnum)
 							CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
 						ic.top += 50;
@@ -562,6 +567,7 @@ update2:
 			do_equip();
 iteminfoupdate:
 			SetPort(bootywindow);
+			BackPixPat(myPixPat);
 			ForeColor(blackColor);
 			BackColor(whiteColor);
 			CopyBits(*gbuff2, &bootywindow->portBits, &backrect, &magicrect, 0, 0L);

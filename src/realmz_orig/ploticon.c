@@ -42,6 +42,7 @@ void plotitem(short id, short showcurse)
 	icon.right = icon.left + 250;
 	MoveTo(icon.left + 34, icon.bottom - 15);
 	/* Added in 3.3: restore patterned background before erasing */
+	BackPixPat(whitepat);
 	EraseRect(&icon);
 	icon.right = icon.left + 32;
 	if (item.icon) {
@@ -128,6 +129,7 @@ void updateport(void)
 
 	SetPort(gshop);
 	/* Added in 3.3: set patterned background */
+	BackPixPat(gBackPat);
 	checkrect.top = 388;
 	checkrect.left = 262;
 	checkrect.right = checkrect.left + 22;
@@ -152,4 +154,5 @@ void updateport(void)
 		OffsetRect(&checkrect, -52, 24);
 	}
 	/* Added in 3.3: restore patterned background */
+	BackPixPat(whitepat);
 }

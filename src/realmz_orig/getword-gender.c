@@ -12,6 +12,7 @@ void getword(void)
 
 	win = GetNewDialog(157, 0L, (WindowPtr)-1L);
 	SetPort(win);
+	BackPixPat(greyPat);
 	TextFont(defaultfont);
 	TextSize(18);
 	ForeColor(yellowColor);
@@ -41,6 +42,7 @@ void Gender(void)
 	oldhit = 2;
 	gGeneration = GetNewDialog(133, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
+	BackPixPat(greyPat);
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);

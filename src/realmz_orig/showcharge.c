@@ -11,5 +11,6 @@ void showcharge2(short ch, short ident)
 			string(ch);
 		}
 		ForeColor(blackColor);
+		showitemstats();
 	}
 }

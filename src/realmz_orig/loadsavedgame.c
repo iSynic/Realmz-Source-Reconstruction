@@ -139,7 +139,12 @@ short loadsavedgame(void)
 	fread(save_buf_3000, 3000, 1, fp);
 
 	if (reg_flag == 'B') {
-		if (fread(reg_name_buf, 0x28, 1, fp)) {
+		if (!fread(reg_name_buf, 0x28, 1, fp)) {
+			if (showing) flashmessage("", 25, 350, -1, 0);
+			showing = 0;
+			warn(125);
+			if (!registergame(1)) quitgame(0);
+		} else {
 			strcpy(reg_name_cur, reg_name_buf);
 			checkpiratename();
 		}

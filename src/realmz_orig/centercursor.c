@@ -33,6 +33,11 @@ void ToolBoxInit(void)
 	MaxApplZone();
 	InitCursor();
 
+	gScenRes = OpenResFile("\p:Alternate Realmz Interface");
+	base = GetPixPat(131);
+	light = GetPixPat(132);
+	dark = GetPixPat(133);
+	whitepat = GetPixPat(134);
 	applResRef = CurResFile();
 
 	dev = GetMainDevice();
@@ -54,6 +59,7 @@ void ToolBoxInit(void)
 		fread(regname33, 40, 1, fp);
 		fclose(fp);
 		BitSet(&serial33, 8);
+		checkpirate(appnum33, &appnum33);
 		savepref();
 		remove(":Data Files:Data D");
 		checkpref_path();
@@ -236,6 +242,8 @@ void ToolBoxInit(void)
 
 	OpenResFile("\p:Realmz Portraits");
 	OpenResFile("\p:Realmz Sounds");
+	if (development)
+		OpenResFile("\p:Scenario Development Kit:Bag of Holding");
 	OpenResFile("\p:Data Files:Data 1");
 	OpenResFile("\p:Data Files:Data ID");
 	OpenResFile("\p:Realmz Aux A");
@@ -275,6 +283,11 @@ void ToolBoxInit(void)
 	t = GetNextEvent(everyEvent, &gTheEvent);
 	if (BitAnd(gTheEvent.modifiers, alphaLock))
 		warn(21);
+	if (BitAnd(gTheEvent.modifiers, controlKey))
+	{
+		rename(":Data Files: Data I1", ":Data Files:Data I1");
+		rename(":Data Files: Data  I2", ":Data Files:Data I2");
+	}
 
 	gMainPic1 = GetPicture(160);
 	HLock((Handle)gMainPic1);

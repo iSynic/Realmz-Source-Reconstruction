@@ -193,6 +193,7 @@ short moveicon(void)
 	}
 
 	/* Changed in 3.3: uses BackPixPat(shopbgpat), eraseshopname, eraseshopstats */
+	BackPixPat(shopbgpat);
 	EraseRect(&iconstore);
 	sound(83);
 	ForeColor(yellowColor);

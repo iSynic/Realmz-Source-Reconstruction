@@ -41,6 +41,7 @@ void warn(short str)
 	ParamText(tempstr, "\p", "\p", "\p");
 	warning = GetNewDialog(140, 0L, (WindowPtr)-1L);
 	SetPort(warning);
+	BackPixPat(backpat);
 	TextFont(font);
 	SetCCursor(mouse);
 	ForeColor(yellowColor);

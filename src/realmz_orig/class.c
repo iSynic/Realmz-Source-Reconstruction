@@ -10,6 +10,7 @@ void chooseclass(void)
 	gStop_s = false;
 	SetPort(gGeneration);
 	/* Added in 3.3: background PixPat and EraseRect */
+	BackPixPat(gBackPixPat);
 	TextSize(21);
 	ForeColor(yellowColor);
 	TextFont(font);
@@ -78,6 +79,7 @@ void pickclass(void)
 	gStop = 0;
 	SetPort(gGeneration);
 	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextSize(18);
 	ForeColor(yellowColor);
 	TextFont(font);

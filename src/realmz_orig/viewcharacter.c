@@ -14,6 +14,7 @@ char view, mode;
 	gGeneration = GetNewDialog(138, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
 	/* Added in 3.3: BackPixPat, EraseRect, and SetCCursor(sword) */
+	BackPixPat(greypat);
 	MoveWindow(gGeneration, GlobalLeft + 24, GlobalTop + 15, false);
 	ShowWindow(gGeneration);
 	EraseRect(&gGeneration->portRect);

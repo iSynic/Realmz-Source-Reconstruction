@@ -16,6 +16,7 @@ void iconselect(short mode)
 	win = GetNewDialog(170, 0L, (WindowPtr)-1L);
 	gCurrent = win;
 	SetPort(win);
+	BackPixPat(greyPat);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
@@ -166,6 +167,7 @@ void partyselect(short mode)
 	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(party);
 	SetPort(party);
+	BackPixPat(gBackPat);
 	EraseRect(&thePort->portRect);
 
 	/* Added in 3.3: ensure :Character Files:Data CD exists */
@@ -188,6 +190,7 @@ void partyselect(short mode)
 	for (i = 0; i <= charnum; i++) c[i].inbattle = 1;
 bigupdate:
 	SetPort(party);
+	BackPixPat(gBackPat);
 	TextFont(font);
 	ForeColor(yellowColor);
 	TextSize(17);
@@ -613,6 +616,7 @@ short selectportrait(void)
 	gGeneration = GetNewDialog(161, 0L, (WindowPtr)-1L);
 	gStop33 = 0;
 	SetPort(gGeneration);
+	BackPixPat(base);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	MoveWindow(gGeneration, GlobalLeft + 206, GlobalTop + 134, FALSE);
