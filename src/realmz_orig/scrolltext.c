@@ -61,9 +61,9 @@ void scrolltext(short textid, short patid, short align)
 		while (Button());
 		t0 = TickCount();
 		TEScroll(0, -1, te);
-		EraseRect(&box);
+		EraseRect(&backrect);
 		TEUpdate(&r, te);
-		CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
+		CopyBits((BitMap *)*pm, &win->portBits, &backrect, &backrect, srcCopy, 0L);
 		while (TickCount() < t0 + 3);
 		SystemTask();
 		gotEvent = GetNextEvent(everyEvent, &gTheEvent);
@@ -80,9 +80,9 @@ void scrolltext(short textid, short patid, short align)
 			if (point.v < gTheEvent.where.v) TEScroll(0, -25, te);
 			else if (point.v > gTheEvent.where.v) TEScroll(0, 25, te);
 			gTheEvent.where.v = point.v;
-			EraseRect(&box);
+			EraseRect(&backrect);
 			TEUpdate(&r, te);
-			CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
+			CopyBits((BitMap *)*pm, &win->portBits, &backrect, &backrect, srcCopy, 0L);
 		}
 	}
 done:

@@ -57,6 +57,17 @@ void savepref(void)
 	(**(PrefHandle33)new_data_handle).allowunique = allowunique;
 	(**(PrefHandle33)new_data_handle).defaultfont = defaultfont;
 	(**(PrefHandle33)new_data_handle).serial = serial;
+	(**(PrefHandle33)new_data_handle).autonote = autonote;
+	(**(PrefHandle33)new_data_handle).blank1 = 0;
+	(**(PrefHandle33)new_data_handle).blank2 = 0;
+	(**(PrefHandle33)new_data_handle).blank3 = 0;
+	(**(PrefHandle33)new_data_handle).blank4 = 0;
+	(**(PrefHandle33)new_data_handle).blank5 = 0;
+	(**(PrefHandle33)new_data_handle).blank6 = 0;
+	(**(PrefHandle33)new_data_handle).blank7 = 0;
+	(**(PrefHandle33)new_data_handle).blank8 = 0;
+	(**(PrefHandle33)new_data_handle).blank9 = 0;
+	(**(PrefHandle33)new_data_handle).blank10 = 0;
 
 	showserial = serial;
 	BitSet(&showserial, 8);
@@ -137,6 +148,18 @@ void getpref(void)
 	byte_count = prefs->name_str[0] + 1;
 	BlockMove(source_str, Name_String, byte_count);
 
+	autonote = prefs->autonote;
+	blank1 = prefs->blank1;
+	blank2 = prefs->blank2;
+	blank3 = prefs->blank3;
+	blank4 = prefs->blank4;
+	blank5 = prefs->blank5;
+	blank6 = prefs->blank6;
+	blank7 = prefs->blank7;
+	blank8 = prefs->blank8;
+	blank9 = prefs->blank9;
+	blank10 = prefs->blank10;
+
 	if (!serial) {
 		serial = Rand(32000);
 		serial *= Rand(1000);
@@ -158,9 +181,9 @@ void getpref(void)
 	UseResFile(oldresfile);
 }
 
-/* Realmz 3.0 -- pref_seg14.c */
+/* Realmz 3.3 -- pref_seg14.c */
 
-/************************* createpref (CODE 14, 160B in 3.0) *****************************/
+/************************* createpref (CODE 14 + 0x3A6E, 194B) ***************************/
 short createpref(FSSpec pref_FSSpec, short mode)
 {
 	short file_ref_num;
@@ -171,7 +194,6 @@ short createpref(FSSpec pref_FSSpec, short mode)
 	short res_attributes;
 	short oldresfile;
 
-	(void)mode;
 	oldresfile = CurResFile();
 	UseResFile(Appl_Rsrc_Fork_Ref_Num);
 	app_handle = Get1Resource('PRFN', PREF_RES_ID);
@@ -195,7 +217,7 @@ short createpref(FSSpec pref_FSSpec, short mode)
 	return file_ref_num;
 }
 
-/************************* openpref (CODE 14 + 0x3E96, 272B in 3.0) **********************/
+/************************* openpref (CODE 14 + 0x3B30, 448B) *****************************/
 short openpref(short mode)
 {
 	Str255 pref_file_name;
@@ -222,7 +244,7 @@ short openpref(short mode)
 	}
 
 	if ((file_ref_num == -1) && (!mode))
-		file_ref_num = createpref(pref_FSSpec, 0);
+		file_ref_num = createpref(pref_FSSpec, mode);
 
 	if (mode) return dummyrefnum;
 	return file_ref_num;

@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- checkpirate.c */
-/****************************** checkpirate (CODE 2 + 0x6AC0, 616B) *************************/
-/* Added in 3.3: checks serial number against 100-entry piracy blacklist */
+/* Realmz 3.1 -- checkpirate.c */
+/****************************** checkpirate (CODE 10 + 0x0004, 70B) *************************/
+/* Realmz 3.1: checks serial number against 76-entry piracy blacklist (DATA 0 @ A5-0x15851) */
 void checkpirate(long serial)
 {
 	Boolean found = 0;
@@ -21,59 +21,25 @@ void checkpirate(long serial)
 		10010630L, 11113461L, 740408L, 14982945L, 164372L,
 		1697495L, 11403250L, 7376L, 17663L, 25524992L,
 		307806044L, 11112988L, 8740286L, 14058072L, 10589232L,
-		26542635L, 1238331947L, 11201520L, 28596362L, 27040295L,
-		13612749L, 13063202L, 1888300270L, 334536530L, 245392317L,
-		518323596L, 1253079968L, 1238331947L, 0L, 0L,
+		26542635L, 0L, 0L, 0L, 0L,
+		0L, 0L, 0L, 0L, 0L,
+		0L, 0L, 0L, 0L, 0L,
 		0L, 0L, 0L, 0L, 0L,
 		0L, 0L, 0L, 0L, 0L
 	};
 
-	for (t = 0; t < 100; t++) {
+	for (t = 0; t < 76; t++) {
 		if ((bad[t] == serial) && (serial != 0) && (bad[t] != 0))
 			found = 1;
 	}
-
 	if (found == 1) {
 		BitSet(&reg_serial_33, 8L);
-		reg_serial_33 += 1;
+		reg_serial_33 += Rand(32000) + 32000;
 		reg_check_33 = reg_serial_33;
-		rename(":Data Files:Data SUB", ":Data Files:Data SU8");
+		rename(":Data Files:Data I1", ":Data Files: Data I1");
 		rename(":Data Files:CL", ":Data Files:CU");
 		reg_flag_33 = 0;
-		save_prefs_a();
-		remove(":Realmz PC Editor");
-		remove(":Realmz PC Editor 3.0");
-		remove(":Realmz PC Editor copy");
-		remove(":Realmz 2.5");
-		remove(":Realmz 2.4");
-		remove(":Realmz 2.3.3");
-		remove(":Realmz 2.3.2");
-		remove(":Realmz 2.3.1");
-		remove(":Realmz 2.3");
-		remove(":Realmz 2.2.2");
-		remove(":Realmz 2.2.1");
-		remove(":Realmz 2.2");
-		remove(":Realmz 2.1.1");
-		remove(":Realmz 2.0.4");
-		remove(":Realmz 2.0.3");
-		remove(":Realmz 2.0.2");
-		remove(":Realmz 2.0.1");
-		remove(":Realmz 2.0.2");
-		remove(":Realmz 1.6.3");
-		remove(":Realmz 1.6.2");
-		remove(":Realmz 1.6.1");
-		remove(":Realmz 1.6");
-		remove(":Realmz 1.5.5");
-		remove(":Realmz 1.5.4");
-		remove(":Realmz 1.5.3");
-		remove(":Realmz 1.5.2");
-		remove(":Realmz 1.5.1");
-		remove(":Realmz 1.5");
-		remove(":Realmz 1.3");
-		remove(":Realmz 1.3.1");
-		remove(":Realmz 1.3.2");
-		remove(":Realmz 1.2");
-		remove(":Realmz 1.2.1");
-		remove(":Realmz 1.2.2");
+		savepref();
+		scratch2(999);
 	}
 }

@@ -36,7 +36,6 @@ void quitgame(void)
 	remove(":Data Files:CD");
 	remove(":Data Files:CT");
 	remove(":Data Files:CS");
-	remove(":Data Files:Journal");
 	temp = origvol;
 	SetSoundVol(temp);
 	FlushEvents(everyEvent, 0);

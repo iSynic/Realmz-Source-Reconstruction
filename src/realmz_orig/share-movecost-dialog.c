@@ -26,7 +26,6 @@ void shareware(void)
 		ForeColor(yellowColor);
 		MoveWindow(about_dlg, leftshift, topshift + 20, 0);
 		ShowWindow(about_dlg);
-		EraseRect(&thePort->portRect);
 		DrawDialog(about_dlg);
 		GetDItem(about_dlg, 3, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");
@@ -73,7 +72,6 @@ void shareware(void)
 			getword();
 			flashmessage("", 40, 30, -1, 0);
 			StringToNum((StringPtr)demodata, &templong);
-			checkpirate(templong);
 			if (!BitTst(&templong, 8)) {
 				warn(77);
 				DisposDialog(about_dlg);

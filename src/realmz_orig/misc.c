@@ -340,6 +340,11 @@ void scratch(short location)
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
 
+	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
+		strcat(loc, "B");
+		fclose(errfp);
+	}
+
 	strcat(loc, " CS");
 	NumToString(currentscenario - 5, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
@@ -429,6 +434,11 @@ void scratch2(short location)
 	NumToString(errcode, (StringPtr)numbuf);
 	PtoCstr((StringPtr)numbuf);
 	strcat(loc, numbuf);
+
+	if ((errfp = fopen(":Data Files: Data I1", "rb")) != NULL) {
+		strcat(loc, "B");
+		fclose(errfp);
+	}
 
 	strcat(loc, " ");
 	BitSet(&errflags, 8);
