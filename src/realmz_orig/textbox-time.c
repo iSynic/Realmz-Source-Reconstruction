@@ -69,7 +69,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 				break;
 		}
 		if (BitAnd(gTheEvent.modifiers, cmdKey) && (gTheEvent.message == 0x21174L)) {
-			if ((fp = fopen(":Current:Journal", "a+b")) != NULL) {
+			if ((fp = fopen(":Data Files:Journal", "a+b")) != NULL) {
 				fwrite(tempstr, sizeof(tempstr), 1, fp);
 				fclose(fp);
 				flashmessage("\pNote Taken.", 30, 355, 20, 145);
@@ -145,7 +145,7 @@ char checkforrandom;
 					tmptr->tm_hour -= 24;
 					timeindex = -1;
 
-					if ((fp = fopen(":Current:CTD3", "r+b")) == NULL) scratch(201);
+					if ((fp = fopen(":Data Files:CTD3", "r+b")) == NULL) scratch(201);
 					fseek(fp, (timeindex + 1) * sizeof(dotime204), SEEK_SET);
 					doday = FALSE;
 					do {

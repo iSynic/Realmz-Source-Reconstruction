@@ -10,7 +10,7 @@ short thiefenc(void)
 	needdungeonupdate = TRUE;
 	SetRect(&buttonrect, 0, 0, 0, 0);
 
-	if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(51);
+	if ((fp = fopen(":Data Files:CT", "rb")) == NULL) scratch(51);
 	fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
 	fread(&thief, sizeof(ThiefRecord), 1, fp);
 	fclose(fp);
@@ -160,7 +160,7 @@ update:
 			reply = 0;
 		out:
 			if (enc2.thiefsuccess) {
-				if ((fp = fopen(":Current:CT", "r+b")) == NULL) scratch(52);
+				if ((fp = fopen(":Data Files:CT", "r+b")) == NULL) scratch(52);
 				fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
 				fwrite(&thief, sizeof(ThiefRecord), 1, fp);
 				fclose(fp);
@@ -207,7 +207,7 @@ short encounter(short id, short mode)
 	SetCCursor(sword);
 	if (mode) {
 		sound(20005);
-		if ((fp = fopen(":Current:Data CE", "rb")) == NULL) scratch(53);
+		if ((fp = fopen(":Data Files:Data CE", "rb")) == NULL) scratch(53);
 		fseek(fp, id * (sizeof(EncRecord) + 320), SEEK_SET);
 		fread(&enc, sizeof(EncRecord), 1, fp);
 		for (t = 0; t < 4; t++) {
@@ -393,7 +393,7 @@ tryagain:
 		sound(spellinfo2.sound2 + 600);
 
 		if ((spellinfo2.special == 65 || spellinfo2.special == 70) && enc2.hasthief) {
-			if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(54);
+			if ((fp = fopen(":Data Files:CT", "rb")) == NULL) scratch(54);
 			fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
 			fread(&thief, sizeof(ThiefRecord), 1, fp);
 			fclose(fp);

@@ -1,10 +1,10 @@
-# Realmz Source Reconstruction (`2.0.4`)
+# Realmz Source Reconstruction (`2.2`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `2.0.4` (4 / 22)
+- **Snapshot**: `2.2` (5 / 22)
 - **Original Compiler**: THINK C 5.0.1 (68k, 10-slot segmented)
-- **Audio Dependency**: None (Sound Manager SFX only)
+- **Audio Dependency**: `libs/playerpro4_early/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
 
@@ -16,6 +16,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v1.5.4` | 1994 | Compressed resource support and early gameplay/UI fixes. |
 | `v1.6.2` | 1995 | Desktop backdrop preference handling and scenario polish. |
 | `v2.0.4` | 1995 | Expanded 2.x engine mechanics, preferences, and scenario support. |
+| `v2.2` | 1995 | Added background MOD/MAD music support via early PlayerPRO 4 (pre-'BGGB'). |
 
 ## License
 

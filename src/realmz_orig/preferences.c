@@ -71,6 +71,10 @@ void preferences(void)
 	SetCtlValue((ControlHandle)itemHandle, pref_auto256);
 	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
 	SetCtlValue((ControlHandle)itemHandle, pref_autoweapswitch);
+	GetDItem(preferwindow, 28, &itemType, &itemHandle, &itemRect);
+	SetCtlValue((ControlHandle)itemHandle, pref_disablemusic);
+	GetDItem(preferwindow, 29, &itemType, &itemHandle, &itemRect);
+	SetCtlValue((ControlHandle)itemHandle, pref_disablenpcs);
 
 backup:
 	TextFont(defaultfont);
@@ -120,6 +124,10 @@ backup:
 	pref_auto256 = GetCtlValue((ControlHandle)itemHandle);
 	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
 	pref_autoweapswitch = GetCtlValue((ControlHandle)itemHandle);
+	GetDItem(preferwindow, 28, &itemType, &itemHandle, &itemRect);
+	pref_disablemusic = GetCtlValue((ControlHandle)itemHandle);
+	GetDItem(preferwindow, 29, &itemType, &itemHandle, &itemRect);
+	pref_disablenpcs = GetCtlValue((ControlHandle)itemHandle);
 
 	for (;;) {
 		FlushEvents(everyEvent, 0);

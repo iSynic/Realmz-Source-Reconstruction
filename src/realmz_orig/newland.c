@@ -205,7 +205,7 @@ run_one_op:
 				saved_door = saved_door_orig = curdoor;
 do_enc1:
 				cur_enc_id = i;
-				if ((fp = fopen(":Current:CE", "rb")) == NULL) scratch(124);
+				if ((fp = fopen(":Data Files:CE", "rb")) == NULL) scratch(124);
 				fseek(fp, (long)i * 0x1AA, 0);
 				fread(&enc1, 0x6A, 1, fp);
 				for (idx = 0; idx < 4; idx++) {
@@ -247,7 +247,7 @@ do_enc2_save:
 				saved_door = saved_door_orig = curdoor;
 do_enc2:
 				cur_enc_id = i;
-				if ((fp = fopen(":Current:CE2", "rb")) == NULL) scratch(125);
+				if ((fp = fopen(":Data Files:CE2", "rb")) == NULL) scratch(125);
 				fseek(fp, (long)i * 0x208, 0);
 				fread(&enc2, 0xA0, 1, fp);
 				for (idx = 0; idx < 9; idx++) {
@@ -708,7 +708,7 @@ do_load_door:
 
 			case 41:
 				loadextracode(i);
-				if ((fp = fopen(":Current:CE", "r+b")) == NULL) scratch(127);
+				if ((fp = fopen(":Data Files:CE", "r+b")) == NULL) scratch(127);
 				fseek(fp, (long)extracode[0] * 0x1AA, 0);
 				fread(ce_buf, 0x6A, 1, fp);
 				ce_buf[0x5F + extracode[1]] = 0;
@@ -877,7 +877,7 @@ do_load_door:
 
 			case 54:
 				loadextracode(i);
-				if ((fp = fopen(":Current:CTD3", "r+b")) == NULL) scratch(129);
+				if ((fp = fopen(":Data Files:CTD3", "r+b")) == NULL) scratch(129);
 				fseek(fp, (long)extracode[0] * 0x28, 0);
 				fread(ctd3_rec, 0x28, 1, fp);
 				ctd3_rec[2] = extracode[1];

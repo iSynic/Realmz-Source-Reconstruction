@@ -161,7 +161,7 @@ void ToolBoxInit(void)
 	DialogStr(2, "Loading......Please wait.");
 
 	notecursor = GetCCursor(133);
-	HLock((Handle)notecursor);
+	if (notecursor) HLock((Handle)notecursor);
 	sword = GetCCursor(128);
 	HLock((Handle)sword);
 	ask = GetCCursor(131);

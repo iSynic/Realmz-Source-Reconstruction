@@ -1,6 +1,6 @@
 /* Realmz 2.0.4 -- save-direction-order.c */
 /****************************** savegame (CODE 9 + 0x0004, 2718B) ****************************/
-/* Copies active :Current: working files and party state into :Save:Game A..J: */
+/* Copies active :Data Files: working files and party state into :Save:Game A..J: */
 void savegame(short mode)
 {
 	FILE *op = NULL;
@@ -40,7 +40,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data D1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(135);
-	if ((fp = fopen(":Current:DN", "rb")) == NULL) scratch(136);
+	if ((fp = fopen(":Data Files:DN", "rb")) == NULL) scratch(136);
 	while (fread(&note_buf204, sizeof(note_buf204), 1, fp) == 1) {
 		fwrite(&note_buf204, sizeof(note_buf204), 1, op);
 	}
@@ -51,7 +51,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data C1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(137);
-	if ((fp = fopen(":Current:WN", "rb")) == NULL) scratch(138);
+	if ((fp = fopen(":Data Files:WN", "rb")) == NULL) scratch(138);
 	while (fread(&note_buf204, sizeof(note_buf204), 1, fp) == 1) {
 		fwrite(&note_buf204, sizeof(note_buf204), 1, op);
 	}
@@ -62,7 +62,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data TD3");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(139);
-	if ((fp = fopen(":Current:CTD3", "rb")) == NULL) scratch(140);
+	if ((fp = fopen(":Data Files:CTD3", "rb")) == NULL) scratch(140);
 	while (fread(&dotime_buf, sizeof(dotime_buf), 1, fp) == 1) {
 		fwrite(&dotime_buf, sizeof(dotime_buf), 1, op);
 	}
@@ -72,7 +72,7 @@ void savegame(short mode)
 
 	strcpy(filename, hold);
 	strcat(filename, "Journal");
-	if ((fp = fopen(":Current:Journal", "rb")) != NULL) {
+	if ((fp = fopen(":Data Files:Journal", "rb")) != NULL) {
 		if ((op = fopen(filename, "w+b")) == NULL) scratch(395);
 		while (fread(&tempstr, 256, 1, fp) == 1) {
 			fwrite(&tempstr, 256, 1, op);
@@ -85,7 +85,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data H1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(141);
-	if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(142);
+	if ((fp = fopen(":Data Files:CT", "rb")) == NULL) scratch(142);
 	while (fread(&treasure_buf, sizeof(treasure_buf), 1, fp) == 1) {
 		fwrite(&treasure_buf, sizeof(treasure_buf), 1, op);
 	}
@@ -97,7 +97,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data F1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(143);
-	if ((fp = fopen(":Current:CE", "rb")) == NULL) scratch(144);
+	if ((fp = fopen(":Data Files:CE", "rb")) == NULL) scratch(144);
 	while (fread(&enc_buf, sizeof(enc_buf), 1, fp) == 1) {
 		for (t = 0; t < 4; t++) fread(str_buf[t], 80, 1, fp);
 		fwrite(&enc_buf, sizeof(enc_buf), 1, op);
@@ -110,7 +110,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data G1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(145);
-	if ((fp = fopen(":Current:CE2", "rb")) == NULL) scratch(146);
+	if ((fp = fopen(":Data Files:CE2", "rb")) == NULL) scratch(146);
 	while (fread(&enc2_buf, sizeof(enc2_buf), 1, fp) == 1) {
 		for (t = 0; t < 9; t++) fread(str_buf[t], 40, 1, fp);
 		fwrite(&enc2_buf, sizeof(enc2_buf), 1, op);
@@ -138,7 +138,7 @@ void savegame(short mode)
 	strcpy(filename, hold);
 	strcat(filename, "Data B1");
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(148);
-	if ((op = fopen(":Current:CD", "rb")) == NULL) scratch(149);
+	if ((op = fopen(":Data Files:CD", "rb")) == NULL) scratch(149);
 	while (fread(&door, sizeof(door), 1, op) == 1) {
 		fread(&field, sizeof(field), 1, op);
 		fread(&randlevel, sizeof(randlevel), 1, op);
@@ -152,7 +152,7 @@ void savegame(short mode)
 
 	strcpy(filename, hold);
 	strcat(filename, "Data A1");
-	if ((op = fopen(":Current:CL", "rb")) == NULL) scratch(150);
+	if ((op = fopen(":Data Files:CL", "rb")) == NULL) scratch(150);
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(151);
 	while (fread(&door, sizeof(door), 1, op) == 1) {
 		fread(&field, sizeof(field), 1, op);
@@ -175,15 +175,15 @@ void savegame(short mode)
 }
 
 /****************************** saveland (CODE 9 + 0x0AA2, 182B) *****************************/
-/* Writes the current 20,844-byte (0x516C) land or dungeon map level back to :Current: */
+/* Writes the current 20,844-byte (0x516C) land or dungeon map level back to :Data Files: */
 void saveland(long num)
 {
 	FILE *fp = NULL;
 
 	if (indung) {
-		if ((fp = fopen(":Current:CD", "r+b")) == NULL) scratch(152);
+		if ((fp = fopen(":Data Files:CD", "r+b")) == NULL) scratch(152);
 	} else {
-		if ((fp = fopen(":Current:CL", "r+b")) == NULL) scratch(153);
+		if ((fp = fopen(":Data Files:CL", "r+b")) == NULL) scratch(153);
 	}
 	fseek(fp, num * 0x516cL, 0);
 	fwrite(&door, 4000, 1, fp);
@@ -229,19 +229,19 @@ void order(void)
 }
 
 /****************************** save_0b38 (CODE 9 + 0x0E08, 188B) ****************************/
-/* Writes an encounter record back to :Current:CE (mode 1) or :Current:CE2 */
+/* Writes an encounter record back to :Data Files:CE (mode 1) or :Data Files:CE2 */
 void save_0b38(short id, short mode)
 {
 	FILE *fp = NULL;
 
 	if (mode == 1) {
-		fp = fopen(":Current:CE", "r+b");
+		fp = fopen(":Data Files:CE", "r+b");
 		if (!fp) scratch(154);
 		fseek(fp, (long)id * 0x1aa, 0);
 		fwrite(rec1_0b38, 0x6a, 1, fp);
 		fclose(fp);
 	} else {
-		fp = fopen(":Current:CE2", "r+b");
+		fp = fopen(":Data Files:CE2", "r+b");
 		if (!fp) scratch(155);
 		fseek(fp, (long)id * 0x208, 0);
 		fwrite(rec2_0b38, 0xa0, 1, fp);

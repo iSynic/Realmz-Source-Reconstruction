@@ -204,10 +204,10 @@ short HandleMenuChoice(void)
 			tempdy = floory204;
 
 			if (indung) {
-				if ((fp = fopen(":Current:DN", "r+b")) == NULL) scratch(61);
+				if ((fp = fopen(":Data Files:DN", "r+b")) == NULL) scratch(61);
 				noteid = 10000L * dunglevel + floorx204 * 90 + floory204;
 			} else {
-				if ((fp = fopen(":Current:WN", "r+b")) == NULL) scratch(62);
+				if ((fp = fopen(":Data Files:WN", "r+b")) == NULL) scratch(62);
 				noteid = 10000L * landlevel + ((lookx + partyx) * 90) + looky + partyy;
 			}
 
@@ -259,9 +259,9 @@ short HandleMenuChoice(void)
 				note204.y = looky + partyy;
 			}
 			if (indung) {
-				if ((fp = fopen(":Current:DN", "a+b")) == NULL) scratch(63);
+				if ((fp = fopen(":Data Files:DN", "a+b")) == NULL) scratch(63);
 			} else {
-				if ((fp = fopen(":Current:WN", "a+b")) == NULL) scratch(64);
+				if ((fp = fopen(":Data Files:WN", "a+b")) == NULL) scratch(64);
 			}
 			GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
 			GetIText(itemHandle, note204.string);

@@ -6,7 +6,7 @@ void loadlog(short id)
 	FILE *fp = NULL;
 
 	if (id) currentlog = id;
-	if ((fp = fopen(":Current:CS", "rb")) == NULL) scratch(99);
+	if ((fp = fopen(":Data Files:CS", "rb")) == NULL) scratch(99);
 	fseek(fp, currentlog * (long)sizeof(logdata), SEEK_SET);
 	fread(&logdata, sizeof(logdata), 1, fp);
 	fclose(fp);
@@ -26,13 +26,13 @@ char *destname;
 	FILE *fp = NULL, *fp2;
 
 	if (mode == 1) {
-		if ((fp = fopen(":Current:CS", "r+b")) == NULL) scratch(100);
+		if ((fp = fopen(":Data Files:CS", "r+b")) == NULL) scratch(100);
 		fseek(fp, currentlog * (long)sizeof(logdata), SEEK_SET);
 		fwrite(&logdata, sizeof(logdata), 1, fp);
 		fclose(fp);
 	}
 	if (mode == 2) {
-		if ((fp = fopen(":Current:CS", "rb")) == NULL) scratch(101);
+		if ((fp = fopen(":Data Files:CS", "rb")) == NULL) scratch(101);
 		if ((fp2 = fopen(destname, "wb")) == NULL) scratch(102);
 		while (fread(&logdata, sizeof(logdata), 1, fp)) {
 			if (!fwrite(&logdata, sizeof(logdata), 1, fp2)) scratch(103);
@@ -47,7 +47,7 @@ char *destname;
 /* Realmz 2.0.4 -- loadsavedgame_seg06.c */
 
 /****************************** loadsavedgame (CODE 06 + 0x38B4, 3788B) **********************/
-/* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Current:. */
+/* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */
 short loadsavedgame(void)
 {
 	FILE *fp = NULL, *op = NULL;
@@ -188,7 +188,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Journal");
 	if ((fp = fopen(fname, "rb")) != NULL) {
-		if ((op = fopen(":Current:Journal", "w+b")) == NULL) scratch(398);
+		if ((op = fopen(":Data Files:Journal", "w+b")) == NULL) scratch(398);
 		while (fread(tempstr, 256, 1, fp) == 1) {
 			if (!fwrite(tempstr, 256, 1, op)) scratch(397);
 		}
@@ -199,7 +199,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data H1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(66);
-	if ((op = fopen(":Current:CT", "w+b")) == NULL) scratch(67);
+	if ((op = fopen(":Data Files:CT", "w+b")) == NULL) scratch(67);
 	while (fread(&treasure_buf, sizeof(treasure_buf), 1, fp) == 1) {
 		if (!fwrite(&treasure_buf, sizeof(treasure_buf), 1, op)) scratch(68);
 	}
@@ -209,7 +209,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data TD3");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(69);
-	if ((op = fopen(":Current:CTD3", "w+b")) == NULL) scratch(70);
+	if ((op = fopen(":Data Files:CTD3", "w+b")) == NULL) scratch(70);
 	while (fread(ctd3_buf, sizeof(ctd3_buf), 1, fp) == 1) {
 		if (!fwrite(ctd3_buf, sizeof(ctd3_buf), 1, op)) scratch(71);
 	}
@@ -219,7 +219,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data F1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(72);
-	if ((op = fopen(":Current:CE", "w+b")) == NULL) scratch(73);
+	if ((op = fopen(":Data Files:CE", "w+b")) == NULL) scratch(73);
 	while (fread(&enc_buf, sizeof(enc_buf), 1, fp) == 1) {
 		for (t = 0; t < 4; t++) fread(str_buf[t], 80, 1, fp);
 		if (!fwrite(&enc_buf, sizeof(enc_buf), 1, op)) scratch(74);
@@ -233,7 +233,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data G1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(76);
-	if ((op = fopen(":Current:CE2", "w+b")) == NULL) scratch(77);
+	if ((op = fopen(":Data Files:CE2", "w+b")) == NULL) scratch(77);
 	while (fread(&enc2_buf, sizeof(enc2_buf), 1, fp) == 1) {
 		for (t = 0; t < 9; t++) fread(str_buf[t], 40, 1, fp);
 		if (!fwrite(&enc2_buf, sizeof(enc2_buf), 1, op)) scratch(78);
@@ -247,7 +247,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data D1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(80);
-	if ((op = fopen(":Current:DN", "w+b")) == NULL) scratch(81);
+	if ((op = fopen(":Data Files:DN", "w+b")) == NULL) scratch(81);
 	while (fread(note_buf204, sizeof(note_buf204), 1, fp) == 1) {
 		if (!fwrite(note_buf204, sizeof(note_buf204), 1, op)) scratch(82);
 	}
@@ -257,7 +257,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data C1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(83);
-	if ((op = fopen(":Current:WN", "w+b")) == NULL) scratch(84);
+	if ((op = fopen(":Data Files:WN", "w+b")) == NULL) scratch(84);
 	while (fread(note_buf204, sizeof(note_buf204), 1, fp) == 1) {
 		if (!fwrite(note_buf204, sizeof(note_buf204), 1, op)) scratch(85);
 	}
@@ -267,7 +267,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data B1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(86);
-	if ((op = fopen(":Current:CD", "w+b")) == NULL) scratch(87);
+	if ((op = fopen(":Data Files:CD", "w+b")) == NULL) scratch(87);
 	while (fread(&door, sizeof(door), 1, fp) == 1) {
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
@@ -281,7 +281,7 @@ short loadsavedgame(void)
 	strcpy(fname, hold);
 	strcat(fname, "Data A1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(91);
-	if ((op = fopen(":Current:CL", "w+b")) == NULL) scratch(92);
+	if ((op = fopen(":Data Files:CL", "w+b")) == NULL) scratch(92);
 	while (fread(&door, sizeof(door), 1, fp) == 1) {
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
@@ -294,7 +294,7 @@ short loadsavedgame(void)
 
 	strcpy(fname, hold);
 	strcat(fname, "Data E1");
-	if ((op = fopen(":Current:CS", "w+b")) == NULL) scratch(96);
+	if ((op = fopen(":Data Files:CS", "w+b")) == NULL) scratch(96);
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(97);
 	while (fread(&logdata, sizeof(logdata), 1, fp)) {
 		if (!fwrite(&logdata, sizeof(logdata), 1, op)) scratch(98);
