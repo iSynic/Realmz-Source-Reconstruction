@@ -49,6 +49,7 @@
 						return 1;
 					}
 					if (extracode[1] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						loaddoor2(extracode[2]);
 						goto run_ops;
 					} else if (extracode[1] == 2) {
@@ -364,12 +365,12 @@ do_teleport:
 						loaddoor2(extracode[3]);
 						goto run_ops;
 					} else if (extracode[1] == 1) {
-						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[3];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc1;
 					} else if (extracode[1] == 2) {
-						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[3];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc2;
 					}
 				} else if (!extracode[2]) {
@@ -378,11 +379,12 @@ do_teleport:
 						loaddoor2(extracode[4]);
 						goto run_ops;
 					} else if (extracode[1] == 1) {
-						if (ap_stack_flag) pushonstack(curdoor, idx);
 						i = extracode[4];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc1;
 					} else if (extracode[1] == 2) {
 						i = extracode[4];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc2;
 					}
 				}
@@ -440,7 +442,7 @@ do_teleport:
 				goto finish_enc;
 
 			case 25:
-				ap_stack_pos = 0;
+				stackindex = 0;
 				ap_stack_flag = 0;
 				keep_pos = 1;
 				enc_mode = 0;
@@ -505,10 +507,13 @@ do_teleport:
 			case 31:
 				pickchar(0, 0, sub_flag);
 				loadextracode(i);
-				if (Rand(100) > extracode[1] + c[track[0]].spec[extracode[0]])
+				if (Rand(100) > extracode[1] + c[track[0]].spec[extracode[0]]) {
+					if (ap_stack_flag) pushonstack(curdoor, idx);
 					loaddoor2(extracode[4]);
-				else
+				} else {
+					if (ap_stack_flag) pushonstack(curdoor, idx);
 					loaddoor2(extracode[3]);
+				}
 				idx = -1;
 				break;
 
@@ -602,13 +607,16 @@ do_load_door:
 				cnt = (char)partycondition[extracode[3]];
 				if (((reply == 1) && !cnt) || ((!reply) && cnt)) {
 					if (extracode[1] == 1) {
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						loaddoor2(extracode[2]);
 						goto run_ops;
 					} else if (extracode[1] == 2) {
 						i = extracode[2];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc1;
 					} else if (extracode[1] == 3) {
 						i = extracode[2];
+						if (ap_stack_flag) pushonstack(curdoor, idx);
 						goto do_enc2_save;
 					}
 					idx = 8;
@@ -831,8 +839,8 @@ do_load_door:
 				} else {
 					if (c[extracode[1] - 1].condition[extracode[0]]) reply = 1;
 				}
-				if (reply) loaddoor2(extracode[3]);
-				else loaddoor2(extracode[4]);
+				if (reply) { if (ap_stack_flag) pushonstack(curdoor, idx); loaddoor2(extracode[3]); }
+				else { if (ap_stack_flag) pushonstack(curdoor, idx); loaddoor2(extracode[4]); }
 				idx = -1;
 				break;
 
@@ -876,6 +884,7 @@ do_load_door:
 						moveparty(-1);
 						return 1;
 					}
+					if (ap_stack_flag) pushonstack(curdoor, idx);
 					loaddoor2(flee_door);
 					idx = -1;
 				}

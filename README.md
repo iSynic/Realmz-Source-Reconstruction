@@ -1,8 +1,8 @@
-# Realmz Source Reconstruction (`6.2`)
+# Realmz Source Reconstruction (`7.0.4`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `6.2` (18 / 22)
+- **Snapshot**: `7.0.4` (19 / 22)
 - **Original Compiler**: Metrowerks CodeWarrior 68k Far-Model (CODE 1)
 - **Audio Dependency**: `libs/playerpro5/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
@@ -30,6 +30,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v5.1.5` | 1998 | Snow tileset, per-scenario Data Spell/Race/Caste overrides, and final THINK C release. |
 | `v6.1.2` | 1999 | CodeWarrior 68k Far-Model port, The Family Jewels resource split, and PlayerPRO 5 (MADH). |
 | `v6.2` | 1999 | 20-deep AP subroutine call stack, new AP opcodes (76-78, 105, 111-112), and new spell animations. |
+| `v7.0.4` | 2000 | Myriad Myr* portability wrappers, stat cap raised to 30, and extended attacks/round. |
 
 ## License
 

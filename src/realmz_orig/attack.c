@@ -435,8 +435,8 @@ doit:
 					break;
 				}
 			} else {
-				/* Updated in 6.2: unsigned magres > 99 (>= 100) */
-				if ((unsigned char)MON2[chare - 10].movementmax > 99) goto missed;
+				/* Added in 3.3: high movement/HD check */
+				if (MON2[chare - 10].movementmax > 100) goto missed;
 				switch (t) {
 				case 1:
 					if ((!savevs(5, chare)) && (MON2[chare - 10].condition[0] > -1)) {

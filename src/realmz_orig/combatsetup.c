@@ -133,7 +133,7 @@ good2:
 			monster33[t].underneath[0][1] = monster33[t].underneath[1][1] = 0;
 	}
 
-	if (heldover && !noholdover_62) {
+	if (heldover) {
 		for (t = 0; t < heldover; t++) {
 			monster33[nummon33] = holdover[t];
 			monster33[nummon33].target = start = -1;
@@ -323,7 +323,7 @@ skipmonster:
 		updatelight(t, 0);
 	}
 
-	if (!noholdover_62) heldover = 0;
+	heldover = 0;
 
 	if (q[1] < 10) centerfield(pos[q[1]][0], pos[q[1]][1]);
 	else centerfield(monpos[q[1] - 10][0], monpos[q[1] - 10][1]);

@@ -173,7 +173,7 @@ short resolvespell(void)
 				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
 				sound(658);
 				spelleffect(charup, 0);
-				if (!spellinfo[24]) c[charup].pad3b_odd = 0;
+				if (spellinfo[24]) lightthresh--;
 				c[charup].pad1a = 1;
 			} else {
 				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
@@ -206,11 +206,11 @@ short resolvespell(void)
 		}
 	}
 	if (spellinfo[23] == 9) {
-		if (incombat && shownextroundmessage) {
+		if (incombat) {
 			flashmessage((StringPtr)"\pThis spell affects all those friendly to the caster.", 305, 322, -1, 6001);
 			delay(60);
 		}
-	} else if (spellinfo[23] == 10 && incombat && shownextroundmessage) {
+	} else if (spellinfo[23] == 10 && incombat) {
 		flashmessage((StringPtr)"\pThis spell affects all enemies of the caster.", 305, 322, -1, 6001);
 		delay(60);
 	}

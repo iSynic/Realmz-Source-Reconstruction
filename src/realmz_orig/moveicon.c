@@ -30,12 +30,10 @@ short moveicon(void)
 		tempid = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].id;
 		charge1 = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].charge;
 		identified = characterl.items[gshopitem + GetCtlValue(charitemsvert) - 1].ident;
-		/* Updated in 6.2: shop item-ID range restriction uses outcount == 2 */
+		/* Added in 6.1.2: shop item-ID range restriction */
 		if (((acceptlowrange1 != 0) || (acceptlowrange2 != 0)) && (cr == -1)) {
-			char outcount = 0;
-			if (!twixt(tempid, acceptlowrange1, accepthighrange1) && acceptlowrange1 != 0) outcount++;
-			if (!twixt(tempid, acceptlowrange2, accepthighrange2) && acceptlowrange2 != 0) outcount++;
-			if (outcount == 2) {
+			if ((!twixt(tempid, acceptlowrange1, accepthighrange1) && acceptlowrange1 != 0) ||
+			    (!twixt(tempid, acceptlowrange2, accepthighrange2) && acceptlowrange2 != 0)) {
 				ShowCursor();
 				warn(140);
 				return 0;
@@ -49,12 +47,10 @@ short moveicon(void)
 		} else {
 			tempid = theshop_id[shopselection + shopindex - 1];
 			identified = 1;
-			/* Updated in 6.2: shop item-ID range restriction uses outcount == 2 */
+			/* Added in 6.1.2: shop item-ID range restriction */
 			if ((acceptlowrange1 != 0) || (acceptlowrange2 != 0)) {
-				char outcount = 0;
-				if (!twixt(tempid, acceptlowrange1, accepthighrange1) && acceptlowrange1 != 0) outcount++;
-				if (!twixt(tempid, acceptlowrange2, accepthighrange2) && acceptlowrange2 != 0) outcount++;
-				if (outcount == 2) {
+				if ((!twixt(tempid, acceptlowrange1, accepthighrange1) && acceptlowrange1 != 0) ||
+				    (!twixt(tempid, acceptlowrange2, accepthighrange2) && acceptlowrange2 != 0)) {
 					ShowCursor();
 					warn(140);
 					return 0;

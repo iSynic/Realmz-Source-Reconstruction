@@ -31,7 +31,7 @@ void MenuInit(void)
 	gSpeed = GetMenu(134);
 	InsertMenu(gSpeed, -1);
 
-	for (t = 1; t < 22; t++) {
+	for (t = 1; t < 21; t++) {
 		AppendMenu(gScenario, "\p------------");
 		DisableItem(gScenario, t + 3);
 	}
@@ -149,16 +149,15 @@ void MenuInit(void)
 	temp = OpenResFile("\p:Character Editor 6.0");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.1");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.2.1");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.2.2");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.3");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0.3");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.0");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.1");
+	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.1.2");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.0");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.1");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.0.2");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 7.1.0");
 	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.0 DEMO");
-	if (temp == -1) temp = OpenResFile("\p:Character Editor 6.2 DEMO");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);

@@ -1,13 +1,13 @@
-/* Realmz 4.1.2 -- newland.c */
+/* Realmz 7.0.4 -- newland.c */
 #define loaddoor2 loaddoor
-/****************************** newland (0xA0071DDE, 16686B) ***************************/
-/* Executes overland/dungeon/combat encounter scripts, special tiles, and opcodes. */
+/****************************** newland (0xA0060294, 31922B) ***************************/
+/* Executes overland/dungeon/combat encounter scripts, special tiles, and opcodes.
+ * Updated in 7.0.4: ECODE execution stack (pushonstack/pulloffstack) + regscen_pc_custom. */
 short newland(long px, long py, short mode, short flag, short flag2)
 {
 	char step_cnt = 0;
 	short cur_enc_id, saved_idx, enc1_id, enc2_id;
-	short opcode;
-	char saved_y, moved_flag = 0;
+	short opcode, saved_y, moved_flag = 0;
 	char sub_flag, apply_cond, keep_pos = 0, saved_mode;
 	DoorRec saved_door, saved_door_orig;
 	char ce_buf[0x6A];
@@ -19,6 +19,7 @@ short newland(long px, long py, short mode, short flag, short flag2)
 	short slot_idx;
 	short sx, sy, sr_lo, sr_hi, dx, dy;
 	Rect summon_bounds;
+	static char ap_stack_flag = 0;
 
 	(void)step_cnt;
 	(void)saved_idx;
@@ -27,6 +28,7 @@ short newland(long px, long py, short mode, short flag, short flag2)
 
 	fastspell_515 = 0;
 	last_cast_flag_515 = 0;
+	stackindex = 0;
 
 	if (mode != -1) {
 		keep_pos = 0;
@@ -84,11 +86,11 @@ run_ops:
 run_one_op:
 		opcode = curdoor.op[idx];
 		i = curdoor.val[idx];
-		/* Added in 6.2: negative 16-bit opcode (except -14 and -23) enables AP call stack */
+		/* Negative 16-bit opcode (except -14 and -23) enables AP call stack */
 		if (opcode < 0 && opcode != -14 && opcode != -23) {
 			ap_stack_flag = 1;
 			opcode = -opcode;
-		} else if (!ap_stack_pos) {
+		} else if (!stackindex) {
 			ap_stack_flag = 0;
 		}
 

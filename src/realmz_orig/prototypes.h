@@ -569,9 +569,7 @@ extern short yesno(); /* question.c */
 #define upbutton_1 upbutton
 #define update_light updatelight
 #define update_npcs updatenpcmenu
-extern void updatecanlist(); /* ap_stack_62.c */
-extern void pushonstack(); /* ap_stack_62.c */
-extern short pulloffstack(); /* ap_stack_62.c */
+/* updatecanlist() is a real function in 7.0.4 (updatecanlist.c) */
 #define updatechar3 updatefat
 #define updatecharshort2 updatecharshort
 #define updatenpcs updatenpcmenu
@@ -662,8 +660,34 @@ extern short load(); /* loadsavedgame.c */
 extern short checkforerrors(); /* main.c */
 extern long compactheap(); /* main.c */
 extern void fadeinout(); /* main.c */
-extern short specailabs(); /* main.c */
 extern short regscen(); /* main.c */
+extern short regscen_pc_custom(); /* main.c */
+extern void MyrInitCheckMemory(); /* main.c */
+extern void MyrCheckMemory(); /* main.c */
+extern void RedrawAllRealmz(); /* handlemenuchoice.c */
+extern void DoFreeBeforeQuit(); /* handlemenuchoice.c */
+extern short DoQuitRealmz(); /* handlemenuchoice.c */
+extern void MyrCopyScreen(); /* MyrRealmz.c */
+extern void MyrCopyMask(); /* MyrRealmz.c */
+extern void MyrCopyIconMask(); /* MyrRealmz.c */
+extern void MyrPreserveScreen(); /* MyrRealmz.c */
+extern void MyrRestoreScreen(); /* MyrRealmz.c */
+extern void MyrScreenToScreen(); /* MyrRealmz.c */
+extern void MyrStrPtoC(); /* MyrRealmz.c */
+extern void MyrStrCtoP(); /* MyrRealmz.c */
+extern void MyrParamText(); /* MyrRealmz.c */
+extern void MyrAppendMenu(); /* MyrRealmz.c */
+extern FILE *MyrFopen(); /* MyrRealmz.c */
+extern short MyrOpenResFile(); /* MyrRealmz.c */
+extern short MyrRemove(); /* MyrRealmz.c */
+extern void MyrDrawCString(); /* MyrRealmz.c */
+extern void MyrPascalDiStr(); /* MyrRealmz.c */
+extern void MyrCDiStr(); /* MyrRealmz.c */
+extern void MyrNumToString(); /* MyrRealmz.c */
+extern void MyrDump(); /* MyrRealmz.c */
+extern void pushonstack(); /* stack.c */
+extern short pulloffstack(); /* stack.c */
+extern void updatecanlist(); /* updatecanlist.c */
 extern void aboutrealmz(); /* main.c */
 extern void setfree2(); /* setfree.c */
 extern OSErr SetIndString();

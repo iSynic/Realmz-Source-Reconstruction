@@ -110,82 +110,65 @@ bypass:
 
 		oldorig = orig;
 
-		/* Added in 6.2: procedural QuickDraw beam/oval spell animations (styles 20..24) */
-		switch (spellinfo[19]) {
-		case 20:
-			PenMode(2);
-			temp = -1;
-			for (t = -4; t < 4; t++) {
-				temp++;
-				PenSize(abs(t), abs(t));
-				MoveTo(orig.left + 16, orig.top + 16);
-				LineTo(dest.left + 16, dest.top + 16);
-				MoveTo(orig.left + 16, orig.top + 16);
-				delay(1);
-				LineTo(dest.left + 16, dest.top + 16);
+		/* Added in 7.0.4: special vector/oval XOR spell animations (spellinfo[19] == 20..24) */
+		if (spellinfo[19] >= 20 && spellinfo[19] <= 24) {
+			short s;
+			Rect animr = dest;
+			PenMode(patXor);
+			switch (spellinfo[19]) {
+			case 20:
+			case 21:
+				for (s = -4; s <= 3; s++) {
+					short jx = (spellinfo[19] == 21) ? (Rand(10) - 5) : 0;
+					short jy = (spellinfo[19] == 21) ? (Rand(10) - 5) : 0;
+					PenSize(abs(s), abs(s));
+					MoveTo(orig.left + 16, orig.top + 16);
+					LineTo(dest.left + 16 + jx, dest.top + 16 + jy);
+					delay(1);
+					MoveTo(orig.left + 16, orig.top + 16);
+					LineTo(dest.left + 16 + jx, dest.top + 16 + jy);
+				}
+				break;
+			case 22:
+				PenSize(4, 4);
+				InsetRect(&animr, 12, 12);
+				for (s = 0; s < 8; s++) {
+					FrameOval(&animr);
+					delay(1);
+					FrameOval(&animr);
+					InsetRect(&animr, -4, -4);
+				}
+				break;
+			case 23:
+				PenSize(4, 4);
+				InsetRect(&animr, -32, -32);
+				for (s = 0; s < 8; s++) {
+					FrameOval(&animr);
+					delay(1);
+					FrameOval(&animr);
+					InsetRect(&animr, 4, 4);
+				}
+				break;
+			case 24:
+				PenSize(4, 4);
+				InsetRect(&animr, -32, -32);
+				for (s = 0; s < 8; s++) {
+					short delta = 32 - s * 8;
+					FrameOval(&animr);
+					InsetRect(&animr, delta, delta);
+					FrameOval(&animr);
+					delay(1);
+					FrameOval(&animr);
+					InsetRect(&animr, -delta, -delta);
+					FrameOval(&animr);
+					InsetRect(&animr, 4, 4);
+				}
+				break;
 			}
 			PenNormal();
-			break;
-		case 21:
-			PenMode(2);
-			temp = -1;
-			for (t = -4; t < 4; t++) {
-				temp++;
-				dest.left += Rand(10) - 5;
-				dest.top += Rand(10) - 5;
-				PenSize(abs(t), abs(t));
-				MoveTo(orig.left + 16, orig.top + 16);
-				LineTo(dest.left + 16, dest.top + 16);
-				MoveTo(orig.left + 16, orig.top + 16);
-				delay(1);
-				LineTo(dest.left + 16, dest.top + 16);
-			}
-			PenNormal();
-			break;
-		case 22:
-			PenMode(2);
-			PenSize(4, 4);
-			oldorig = dest;
-			InsetRect(&dest, 12, 12);
-			for (t = 0; t < 8; t++) {
-				FrameOval(&dest);
-				delay(1);
-				FrameOval(&dest);
-				InsetRect(&dest, -4, -4);
-			}
-			PenNormal();
-			break;
-		case 23:
-			PenMode(2);
-			PenSize(4, 4);
-			oldorig = dest;
-			InsetRect(&dest, -32, -32);
-			for (t = 0; t < 8; t++) {
-				FrameOval(&dest);
-				delay(1);
-				FrameOval(&dest);
-				InsetRect(&dest, 4, 4);
-			}
-			PenNormal();
-			break;
-		case 24:
-			PenMode(2);
-			PenSize(4, 4);
-			oldorig = dest;
-			InsetRect(&dest, -32, -32);
-			for (t = 0; t < 8; t++) {
-				FrameOval(&dest);
-				InsetRect(&dest, 32 - t * 8, 32 - t * 8);
-				FrameOval(&dest);
-				delay(1);
-				FrameOval(&dest);
-				InsetRect(&dest, t * 8 - 32, t * 8 - 32);
-				FrameOval(&dest);
-				InsetRect(&dest, 4, 4);
-			}
-			PenNormal();
-			break;
-		default:
+			goto anim_done;
+		}
+
 		for (t = 0; t < times; t++) {
 			newhit = abs(field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32]);
 
@@ -247,12 +230,11 @@ returncalc:
 pushon:
 			oldorig = orig;
 		}
-			break;
-		}
 
 		if (SectRect(&oldorig, &copyrect, &test))
 			CopyBits(*gstorePixels, &look->portBits, &store, &oldorig, 0, 0L);
 
+anim_done:
 		if ((spellinfo[23] != 6) && (!bad)) spelltargets(loop_g, -1, 0, 0);
 
 		target_g[loop_g][0] = target_g[loop_g][1] = -1;

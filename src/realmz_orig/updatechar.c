@@ -64,28 +64,29 @@ char who, mode;
 		temp = c[who].normattacks + c[who].attackbonus;
 		if (c[who].condition[23]) temp *= 2;
 		if (c[who].condition[6]) temp /= 2;
+		/* Updated in 7.0.4: extended attacks/round display up to 19/2 and ">  10" via MyrDrawCString */
 		switch (temp) {
-			case 0: DrawString("\p0   1"); break;
-			case 1: DrawString("\p1   2"); break;
-			case 2: DrawString("\p1   1"); break;
-			case 3: DrawString("\p3   2"); break;
-			case 4: DrawString("\p2   1"); break;
-			case 5: DrawString("\p5   2"); break;
-			case 6: DrawString("\p3   1"); break;
-			case 7: DrawString("\p7   2"); break;
-			case 8: DrawString("\p4   1"); break;
-			case 9: DrawString("\p9   2"); break;
-			case 10: DrawString("\p5   1"); break;
-			case 11: MoveTo(596, ydist); DrawString("\p11  2"); break;
-			case 12: DrawString("\p6   1"); break;
-			case 13: DrawString("\p13  2"); break;
-			case 14: DrawString("\p7   1"); break;
-			case 15: DrawString("\p15  2"); break;
-			case 16: DrawString("\p8   1"); break;
-			case 17: DrawString("\p17  2"); break;
-			case 18: DrawString("\p9   1"); break;
-			case 19: DrawString("\p19  2"); break;
-			default: DrawString("\p>  10"); break;
+			case 0: MyrDrawCString("0   1"); break;
+			case 1: MyrDrawCString("1   2"); break;
+			case 2: MyrDrawCString("1   1"); break;
+			case 3: MyrDrawCString("3   2"); break;
+			case 4: MyrDrawCString("2   1"); break;
+			case 5: MyrDrawCString("5   2"); break;
+			case 6: MyrDrawCString("3   1"); break;
+			case 7: MyrDrawCString("7   2"); break;
+			case 8: MyrDrawCString("4   1"); break;
+			case 9: MyrDrawCString("9   2"); break;
+			case 10: MyrDrawCString("5   1"); break;
+			case 11: MoveTo(596, ydist); MyrDrawCString("11  2"); break;
+			case 12: MyrDrawCString("6   1"); break;
+			case 13: MyrDrawCString("13  2"); break;
+			case 14: MyrDrawCString("7   1"); break;
+			case 15: MyrDrawCString("15  2"); break;
+			case 16: MyrDrawCString("8   1"); break;
+			case 17: MyrDrawCString("17  2"); break;
+			case 18: MyrDrawCString("9   1"); break;
+			case 19: MyrDrawCString("19  2"); break;
+			default: MyrDrawCString(">  10"); break;
 		}
 	} else {
 		/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */

@@ -34,6 +34,7 @@ void updatecompass(void)
 			pict(10138, testRect);
 			break;
 	}
+	ForeColor(blackColor);
 }
 
 /************************* UpdateWindow (CODE 14 + 0x140A, 522B) *************************/

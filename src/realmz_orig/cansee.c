@@ -26,9 +26,14 @@ short cansee(short fromx, short fromy, short tox, short toy)
 
 	for (t = 0; t < 128; t++) {
 		newhit = field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32];
-		/* Changed in 5.1.5: uses 40-byte tiledef_515[].opaque instead of mapstats2[12] */
-		if ((newhit > 999) && (tiledef_515[newhit - 1000].opaque != 0))
-			return 0;
+		/* Updated in 7.0.4: handle tile IDs > 2000 and > 3000 before opaque lookup */
+		if (newhit > 999) {
+			short idx = newhit - 1000;
+			if (idx > 999) idx = newhit - 2000;
+			if (idx > 999) idx -= 1000;
+			if (idx > 0 && tiledef_515[idx].opaque != 0)
+				return 0;
+		}
 
 		party += stepy;
 		partx += stepx;

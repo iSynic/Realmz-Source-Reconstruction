@@ -244,6 +244,12 @@ short strength(register short st)
 		case 23: temp = 20;  damage = 5;  break;
 		case 24: temp = 25;  damage = 5;  break;
 		case 25: temp = 25;  damage = 6;  break;
+		/* Added in 7.0.4: extended strength table 26..30 */
+		case 26: temp = 30;  damage = 6;  break;
+		case 27: temp = 30;  damage = 7;  break;
+		case 28: temp = 35;  damage = 7;  break;
+		case 29: temp = 35;  damage = 8;  break;
+		case 30: temp = 40;  damage = 8;  break;
 	}
 	maxbonus = *(short *)(caste_rec_515 + 0xDE);
 	if (damage > maxbonus) damage = maxbonus;
@@ -290,28 +296,28 @@ void xy(short mode)
 	MoveTo(352, 314);
 	if (mode) {
 		ForeColor(whiteColor);
-		NumToString(themap.startx, tempstr);
-		DrawString(tempstr);
+		MyrNumToString(themap.startx, (char *)tempstr);
+		MyrDrawCString((char *)tempstr);
 		MoveTo(406, 314);
-		NumToString(themap.starty, tempstr);
-		DrawString(tempstr);
+		MyrNumToString(themap.starty, (char *)tempstr);
+		MyrDrawCString((char *)tempstr);
 	} else {
 		if (indung) {
-			NumToString(floorx, tempstr);
-			if (!hidexy_515) DrawString(tempstr);
-			else DrawString("\p?");
+			MyrNumToString(floorx, (char *)tempstr);
+			if (!hidexy_515) MyrDrawCString((char *)tempstr);
+			else MyrDrawCString("????");
 			MoveTo(406, 314);
-			NumToString(floory, tempstr);
-			if (!hidexy_515) DrawString(tempstr);
-			else DrawString("\p?");
+			MyrNumToString(floory, (char *)tempstr);
+			if (!hidexy_515) MyrDrawCString((char *)tempstr);
+			else MyrDrawCString("????");
 		} else {
-			NumToString(lookx + partyx, tempstr);
-			if (!hidexy_515) DrawString(tempstr);
-			else DrawString("\p?");
+			MyrNumToString(lookx + partyx, (char *)tempstr);
+			if (!hidexy_515) MyrDrawCString((char *)tempstr);
+			else MyrDrawCString("????");
 			MoveTo(406, 314);
-			NumToString(looky + partyy, tempstr);
-			if (!hidexy_515) DrawString(tempstr);
-			else DrawString("\p?");
+			MyrNumToString(looky + partyy, (char *)tempstr);
+			if (!hidexy_515) MyrDrawCString((char *)tempstr);
+			else MyrDrawCString("????");
 		}
 	}
 }

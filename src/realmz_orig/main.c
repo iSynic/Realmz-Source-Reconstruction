@@ -432,19 +432,109 @@ void fadeinout(short mode, short speed)
 	else fade_gamma(1, speed);
 }
 
-/****************************** specailabs (0xA0053ED4, 24B) *********************************/
-/* 16-bit absolute value helper used by regscen(). */
-short specailabs(short i)
+/****************************** MyrInitCheckMemory (0xA005280A, 8B) **************************/
+void MyrInitCheckMemory(void)
 {
-	if (i < 0) i = -i;
-	return i;
 }
 
-/****************************** regscen (0xA005315C, 3438B) **********************************/
+/****************************** MyrCheckMemory (0xA0052828, 8B) ******************************/
+void MyrCheckMemory(void)
+{
+}
+
+/****************************** regscen (0xA0053EA6, 3422B) **********************************/
 /* Scenario registration dialog wrapper (delegates to registergame in unified build). */
 short regscen(short quietmode)
 {
 	return registergame(quietmode);
+}
+
+/****************************** regscen_pc_custom (0xA0054C0E, 1318B) ************************/
+/* Custom scenario registration code verifier (7.0.4 PC/Mac custom scenario support). */
+short regscen_pc_custom(void)
+{
+	long expected, entered;
+	short slen;
+	char namebuf[40];
+	char cs1[24], cs2[24];
+	char scenname[64];
+	FILE *fp;
+
+	flashmessage("Now enter your registration name for this scenario.", 30, 40, 0, -1);
+	getword();
+	flashmessage("", 30, 40, 0, -1);
+	PtoCstr((unsigned char *)gotword);
+	for (tt = 0; tt < 26; tt++) {
+		char ch = gotword[tt];
+		if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 32);
+		namebuf[tt] = ch;
+	}
+	namebuf[26] = 0;
+	expected = serial;
+	slen = (short)strlen(namebuf);
+	for (tt = 1; tt < slen; tt++) {
+		if (namebuf[tt] != 0) {
+			expected = expected + (short)(namebuf[tt] * tt)
+			         - (short)(namebuf[tt] * namebuf[tt - 1]);
+		}
+	}
+	if (serial / 333 != 0 && expected != 0) {
+		long denom1 = (serial / 333) * 456;
+		long denom2 = expected * 96;
+		if (denom1 != 0 && denom2 != 0) {
+			expected = ((expected + 999) % denom1) + 999
+			         + (((serial / 333 + 450) % denom2) * 512);
+		}
+	}
+	getfilename("Data CS");
+	fp = MyrFopen(filename, "rb");
+	if (fp == NULL) {
+		scratch(700);
+		return (0);
+	}
+	fseek(fp, 20, 0);
+	fread(cs1, 20, 1, fp);
+	fread(cs2, 20, 1, fp);
+	fclose(fp);
+	for (t = 0; t < 20; t++) {
+		cs1[t] = (char)(cs1[t] - cs2[t]);
+		if (cs1[t] >= 'a' && cs1[t] <= 'z') cs1[t] = (char)(cs1[t] - 32);
+		if (cs2[t] >= 'a' && cs2[t] <= 'z') cs2[t] = (char)(cs2[t] - 32);
+	}
+	cs1[20] = 0;
+	cs2[20] = 0;
+	slen = (short)strlen(cs1);
+	for (t = 0; t < slen; t++) expected += (short)((unsigned char)cs1[t] * 1689);
+	slen = (short)strlen(cs2);
+	for (t = 0; t < slen; t++) expected -= (short)((unsigned char)cs2[t] * 423);
+
+	GetItem(gGame, currentscenario, (StringPtr)scenname);
+	PtoCstr(scenname);
+	for (t = 0; t < 60; t++) {
+		if (scenname[t] >= 'a' && scenname[t] <= 'z') scenname[t] = (char)(scenname[t] - 32);
+	}
+	slen = (short)strlen(scenname);
+	for (t = 0; t < slen; t++) expected += (long)((unsigned char)scenname[t]) * 112233L;
+
+	flashmessage("Now enter your registration number for this scenario.", 30, 40, 0, -1);
+	getword();
+	StringToNum((ConstStr255Param)gotword, &entered);
+	flashmessage("", 30, 40, 0, -1);
+	if (FrontWindow() == gWindow) {
+		RGBColor blk;
+		blk.red = blk.green = blk.blue = 0;
+		SetPort(gWindow);
+		RGBBackColor(&blk);
+		EraseRect(&gWindow->portRect);
+	}
+	if (expected == entered) {
+		FlushEvents(everyEvent, 0);
+		flashmessage("Please keep your registration name and number in a safe place.  We cannot stress this enough.", 50, 150, 0, 1101);
+		flashmessage("If you begin a NEW ADVENTURE, you will need to re-enter these codes at this point in the future.", 50, 150, 0, 1100);
+		flashmessage("Do not distribute any saved game files beyond this point for any reason.  Thanks and have fun.", 50, 150, 0, 1102);
+		return (1);
+	}
+	return (0);
 }
 
 /****************************** aboutrealmz (0xA0072032, 1844B) ******************************/

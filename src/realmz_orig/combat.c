@@ -320,7 +320,7 @@ checktarget:
 gottarget:
 						monster[monsterup].target = temp;
 					}
-					if (monster[monsterup].target < 10 && monster[monsterup].target > -1) {
+					if (monster[monsterup].target < 10) {
 						tx = pos[(short)monster[monsterup].target][0];
 						ty = pos[(short)monster[monsterup].target][1];
 					} else {
