@@ -1,1 +1,1 @@
-/* Realmz 1.2.2 -- combat_tile_tables.h (extracted from DATA 0 0xa410..0xacc8) */
+/* Realmz 2.0.4 -- combat_tile_tables.h (extracted from DATA 0 0x9f46..0xa738) */

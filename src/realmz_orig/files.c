@@ -1,50 +1,45 @@
-/* Realmz 1.2.2 -- files.c */
+/* Realmz 2.0.4 -- files.c */
 
-/****************************** err_2e (CODE 15 + 0x16AC, 16B) *******************************/
-/* Fatal data-file error handler: shows warn(46) and exits via quitgame() */
-void err_2e(void)
+/****************************** savechar (0xA007118C, 414B) ****************************/
+/* Strips scenario-only/cursed items and writes character to :Character Files:<name>. */
+void savechar(who)
+char who;
 {
-	warn(46);
-	quitgame();
-}
+	FILE *fp = NULL;
+	short t;
+	CharRecord tempchar, tempsave;
 
-/****************************** err_38 (CODE 15 + 0x16BC, 18B) *******************************/
-/* Fatal memory/IO error handler: shows warn(56) and terminates immediately */
-void err_38(void)
-{
-	warn(56);
-	exit(0);
-}
-
-/****************************** checksave (CODE 15 + 0x16CE, 234B) ***************************/
-/* Rolls a d100 saving throw (kind 0..5, or 6 = average of all 6 for monsters) */
-short checksave(short kind, short who)
-{
-	short avg = 0;
-	short mod;
-
-	temp = Rand(100);
-	if (spell_e1c > 1) return 0;
-	mod = caster_d58 * spell_e1b + spell_e18;
-	if (who < 9) {
-		if (c[who].save[kind] + mod >= temp) return 1;
-	} else if (kind == 6) {
-		char *p;
-		kind = 0;
-		p = monster[who - 10].save;
-		for (; kind < 6; kind++) avg += p[kind];
-		avg /= 6;
-		if (avg + mod >= temp) return 1;
+	if (who < 0) {
+		tempchar = characterl;
 	} else {
-		if ((monster[who - 10].save[kind] + mod >= temp) || (monster[who - 10].immune[kind])) return 1;
+		tempsave = c[who];
+		for (t = 0; t < c[who].numitems; t++) {
+			loaditem(c[who].items[t].id);
+			if (item.type == 25 || item.type == 23 || item.type < 0) {
+				item.type = abs(item.type);
+				dropitem(who, c[who].items[t].id, t, 0);
+				t--;
+			}
+		}
+		tempchar = c[who];
+		c[who] = tempsave;
 	}
-	return 0;
+
+	deletechar(tempchar.name, 1);
+	addcharlist(tempchar.name, tempchar.race);
+
+	if (doreg() || tempchar.level < 4) {
+		strcpy(filename, ":Character Files:");
+		strcat(filename, tempchar.name);
+		if ((fp = fopen(filename, "w+b")) == NULL) scratch(2);
+		fwrite(&tempchar, sizeof(tempchar), 1, fp);
+		if (fp) fclose(fp);
+		setfilekind(filename, tempchar.caste);
+	}
 }
 
-/* Realmz 1.2.2 -- files_seg15.c */
-
-/****************************** setfiletype (CODE 15 + 0x1BA0, 82B) **************************/
-/* Sets a file's Mac Finder type and 'RLMZ' creator code */
+/****************************** setfiletype (0xA007132A, 82B) **************************/
+/* Sets a file's Mac Finder type and 'RLMZ' creator code. */
 void setfiletype(char *name, char *type)
 {
 	CtoPstr(name);
@@ -54,21 +49,58 @@ void setfiletype(char *name, char *type)
 	SetFInfo((unsigned char *)name, 0, &gFInfo);
 }
 
-/****************************** setfilekind (CODE 15 + 0x1BF2, 184B) *************************/
-/* Maps character caste / file kind (1..8) to its 4-char Mac Finder file type */
+/****************************** setfilekind (0xA007137C, 184B) *************************/
+/* Maps character caste (1..8) to its 4-char Mac Finder file type. */
 void setfilekind(name, kind)
 char *name;
 char kind;
 {
 	switch (kind) {
 		case 0: break;
-		case 1: setfiletype(name, "SAVE"); break;
-		case 2: setfiletype(name, "CHAR"); break;
-		case 3: setfiletype(name, "PART"); break;
-		case 4: setfiletype(name, "MAPD"); break;
-		case 5: setfiletype(name, "LOGD"); break;
-		case 6: setfiletype(name, "ITEM"); break;
-		case 7: setfiletype(name, "MONS"); break;
-		case 8: setfiletype(name, "SPEL"); break;
+		case 1: setfiletype(name, "Figh"); break;
+		case 2: setfiletype(name, "Monk"); break;
+		case 3: setfiletype(name, "Pala"); break;
+		case 4: setfiletype(name, "Rang"); break;
+		case 5: setfiletype(name, "Thie"); break;
+		case 6: setfiletype(name, "Magi"); break;
+		case 7: setfiletype(name, "Cler"); break;
+		case 8: setfiletype(name, "Ench"); break;
 	}
+}
+
+/* Realmz 2.0.4 -- files_seg12.c */
+
+/****************************** checksave (CODE 12 + 0x1D08, 258B) ***************************/
+/* Rolls a d100 saving throw (kind 0..5, or 7 = average of all 6; undead immunity in 2.0.4) */
+short checksave(short kind, short who)
+{
+	short avg = 0;
+	short mod = 0;
+	short roll;
+
+	roll = Rand(100);
+	if (incombat204)
+	{
+		if (spell_e1c > 1) return 0;
+		mod = caster_d58 * spell_e1b + spell_e18;
+	}
+	if (who < 9)
+	{
+		if (c[who].save[kind] + mod >= roll) return 1;
+	}
+	else if (kind == 7)
+	{
+		char *p;
+		kind = 0;
+		p = mon204[who - 10].save;
+		for (; kind < 6; kind++) avg += p[kind];
+		avg /= 6;
+		if (avg + mod >= roll) return 1;
+	}
+	else
+	{
+		if ((mon204[who - 10].save[kind] + mod >= roll) || (mon204[who - 10].immune[kind])) return 1;
+		if (mon204[who - 10].undead_flag && (kind == 5 || kind == 4 || kind == 0)) return 1;
+	}
+	return 0;
 }

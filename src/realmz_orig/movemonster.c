@@ -1,16 +1,17 @@
-/* Realmz 1.2.2 -- movemonster.c */
-/****************************** movemonster (0xA00722B0, 1536B) ************************/
+/* Realmz 2.0.4 -- movemonster.c */
+
+/****************************** movemonster (0xA0073736, 1536B) ************************/
 /* Advances the active monster one step toward (or fleeing from) its combat target. */
 short movemonster(void)
 {
 	register char retreat = 1;
 	short monhit[4];
-	char targetx, targety;
+	char tar[2];
 	short numtry = 0;
 	char tempcost, cost;
-	register char monx, mony;
-	register short idx;
 	register char temptarget;
+	register short idx;
+	register char mony, monx;
 
 	if (monster[monsterup].condition[0]) {
 		retreat = -1;
@@ -20,11 +21,11 @@ short movemonster(void)
 	tempcost = cost = 0;
 	temptarget = monster[monsterup].target;
 	if (temptarget < 9) {
-		targetx = pos[temptarget][0];
-		targety = pos[temptarget][1];
+		tar[0] = pos[temptarget][0];
+		tar[1] = pos[temptarget][1];
 	} else {
-		targetx = monpos[temptarget - 10][0];
-		targety = monpos[temptarget - 10][1];
+		tar[0] = monpos[temptarget - 10][0];
+		tar[1] = monpos[temptarget - 10][1];
 	}
 
 	monx = monpos[monsterup][0];
@@ -32,10 +33,10 @@ short movemonster(void)
 	size = monster[monsterup].size;
 	deltax = deltay = 0;
 
-	if (monx < targetx) deltax = 1 * retreat;
-	if (monx > targetx) deltax = -1 * retreat;
-	if (mony < targety) deltay = 1 * retreat;
-	if (mony > targety) deltay = -1 * retreat;
+	if (monx < tar[0]) deltax = 1 * retreat;
+	if (monx > tar[0]) deltax = -1 * retreat;
+	if (mony < tar[1]) deltay = 1 * retreat;
+	if (mony > tar[1]) deltay = -1 * retreat;
 
 	monster[monsterup].lr = deltax;
 	monster[monsterup].pad6_odd = deltay;
@@ -80,7 +81,7 @@ doshift:
 	monster[monsterup].movement -= cost;
 	placemonster(monx + deltax, mony + deltay, monsterup);
 	drawbody(monsterup + 10, 0, 0);
-	sound(10000);
+	sound(91);
 	collide(q[lightthresh], 0);
 	delay(delayspeed / 2);
 

@@ -1,6 +1,7 @@
-/* Realmz 1.2.2 -- combatmap.c */
+/* Realmz 2.0.4 -- combatmap.c */
 
-/********************************* combatmap ***********************/
+/********************************* combatmap (CODE 3 + 0x7268, 3014B) ************************/
+/* Expand 30x30 overland/dungeon area around party into 90x90 tactical combat grid. */
 void combatmap(void)
 {
 	char unused_b, rowtoggle, count;
@@ -64,6 +65,7 @@ void combatmap(void)
 					for (ttt = 0; ttt < 3; ttt++)
 					{
 						temp = field[t + x][tt + y];
+						BitClr(&temp, 1L);
 						if (temp > 999)
 						{
 							temp -= 1000;
@@ -93,6 +95,15 @@ retry_tile:
 						{
 							temp -= 169;
 							tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_spec1[temp][tttt][ttt];
+						}
+						else if (twixt(temp, 184, 185))
+						{
+							tempfield[t * 3 + ttt][tt * 3 + tttt] = -3;
+						}
+						else if (twixt(temp, 187, 189))
+						{
+							temp -= 187;
+							tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_spec3[temp][tttt][ttt];
 						}
 						else if (twixt(temp, land_min_wall, land_max_wall))
 						{
@@ -132,11 +143,7 @@ retry_tile:
 						}
 						else
 						{
-							getfilename("Data SID");
-							if ((fp = fopen(filename, "rb")) == NULL) scratch(8);
-							fseek(fp, (long)abs(temp) * 2, SEEK_SET);
-							fread(&temp, 2, 1, fp);
-							fclose(fp);
+							temp = 155;
 							goto retry_tile;
 						}
 					}
@@ -197,6 +204,13 @@ retry_tile:
 						field[tt][x] = randrange(land_spec_lo, land_spec_hi);
 					else
 						field[tt][x] = randrange(land_base_lo, land_base_hi);
+					break;
+
+				case -5:
+					if (Rand(100) < 86)
+						field[tt][x] = Rand(2) + 185;
+					else
+						field[tt][x] = Rand(2) + 187;
 					break;
 				}
 			}

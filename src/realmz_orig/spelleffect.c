@@ -1,10 +1,10 @@
-/* Realmz 1.2.2 -- spelleffect.c */
+/* Realmz 2.0.4 -- spelleffect.c */
 
-/****************************** spelleffect (CODE 10 + 0x0EFC, 556B) ****************************/
+/****************************** spelleffect (CODE 10 + 0x1D12, 604B) ****************************/
 void spelleffect(short t)
 {
 	short start, tt, end;
-	Rect store;
+	Rect store, temprect;
 
 	store.top = store.left = 0;
 	store.bottom = store.right = 64;
@@ -47,10 +47,12 @@ void spelleffect(short t)
 		}
 		CopyBits(&look->portBits, *gbuff2, &bodyrect, &store, 0, 0L);
 		for (tt = start; tt < start + 8; tt++) {
-			CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
+			if (SectRect(&bodyrect, &lookrect, &temprect))
+				CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
 			ploticon3(tt, bodyrect);
 			delay(1 + delayspeed / 30);
 		}
-		CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
+		if (SectRect(&bodyrect, &lookrect, &temprect))
+			CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
 	}
 }

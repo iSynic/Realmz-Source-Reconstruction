@@ -1,6 +1,5 @@
-/* Realmz 1.2.2 -- fastplot.c */
-
-/********************************* fastplot (CODE 05 + 0x1140, 216B) *********/
+/* Realmz 2.0.4 -- fastplot.c */
+/********************************* fastplot (CODE 05 + 0x0004, 216B) *********/
 /* Blit a 32x32 tile from gthePixels into look (where==0) or gbuff (where==1). */
 void fastplot(id, destrect, mode, where)
 short id;

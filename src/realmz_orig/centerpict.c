@@ -1,7 +1,7 @@
-/* Realmz 1.2.2 -- animatespell.c */
+/* Realmz 2.0.4 -- centerpict.c */
 
-/**************************** animatespell (CODE 2 + 0x744A, 2458B) ***************************/
-/* Animates spell projectile travel across the combat field and resolves hits (cast.c) */
+/**************************** animatespell (CODE 3 + 0x14E4, 2468B) ***************************/
+/* Animates spell projectile travel across the combat field and resolves hits */
 void animatespell(tnum, who)
 char tnum;
 unsigned char who;
@@ -18,7 +18,8 @@ unsigned char who;
 	store.right = 608;
 	store.bottom = 64;
 
-	SetRect(&copyrect, 32, 32, 288, 288);
+	SetCCursor(sword);
+	SetRect(&copyrect, 33, 33, 287, 287);
 	blankround = 0;
 
 	center_who(who);
@@ -116,7 +117,7 @@ bypass:
 				if (check_43a(newhit, f70e_a, f70f_b)) {
 					sound(-10082);
 					if (target_g[loop_g][1] < 3) {
-					bodyground(target_g[loop_g][0]);
+						bodyground(target_g[loop_g][0]);
 						drawbody(target_g[loop_g][0], 0, 0);
 					}
 					target_g[loop_g][0] = target_g[loop_g][1] = -1;
@@ -182,9 +183,8 @@ pushon:
 	SetPort(look);
 }
 
-/* Realmz 1.2.2 -- centerpict_seg03.c */
-
-/****************************** centerpict (CODE 3 + 0x0004, 1634B) **************************/
+/* Realmz 2.0.4 -- centerpict_seg03.c */
+/****************************** centerpict (CODE 3 + 0x211A, 1718B) **************************/
 /* Center and redraw the overland 10x10 tile viewport (or dungeon walls if indung). */
 void centerpict(void)
 {
@@ -207,6 +207,10 @@ void centerpict(void)
 		}
 		SetPort(mainwin);
 		return;
+	}
+
+	if (FrontWindow() != look && FrontWindow() != otherwin_a43c) {
+		SelectWindow(look);
 	}
 
 	/********** recenter party viewport on (5,5) and clamp to [0..80] **********/
@@ -288,11 +292,11 @@ void centerpict(void)
 				source.bottom = source.top + 32;
 				CopyBits((BitMap *)*gthePixels, *gbuff1, &source, &icon, 0, 0L);
 				if (issecret) {
-					fastplot(184, icon, 36, 1);
+					fastplot(37, icon, 36, 1);
 					issecret = 0;
 				}
 				if (isnote) {
-					fastplot(185, icon, 36, 1);
+					fastplot(168, icon, 36, 1);
 					isnote = 0;
 				}
 			}
@@ -327,7 +331,8 @@ void centerpict(void)
 	iconhand = 0L;
 	if (charnum > 5) charnum = 5;
 	if (charnum < 0) charnum = 0;
-	if (incamp) iconhand = GetCIcon(178);
+	if (party_icon_9927) iconhand = GetCIcon(145);
+	else if (incamp) iconhand = GetCIcon(178);
 	else if (inboat) iconhand = GetCIcon(175);
 	else iconhand = GetCIcon(13000 + charnum - killparty);
 
@@ -358,7 +363,7 @@ void centerpict(void)
 	SetPort(mainwin);
 }
 
-/****************************** nexttarget (CODE 3 + 0x0666, 302B) ***************************/
+/****************************** nexttarget (CODE 3 + 0x27D0, 286B) ***************************/
 /* Cycle through the combat turn queue (q[1..56]) in direction `dir` and center on target. */
 void nexttarget(dir)
 char dir;
@@ -375,13 +380,13 @@ char dir;
 	target = who;
 	/********** center combat viewport on party member or monster **********/
 	if (target < 9) {
-		centermap(pos[target][0] - (spellx - 5) * inspell, pos[target][1] - (spelly - 5) * inspell);
+		centerfield(pos[target][0] - (spellx - 5) * inspell_s, pos[target][1] - (spelly - 5) * inspell_s);
 	} else {
-		centermap(monpos[target - 10][0] - (spellx - 5) * inspell, monpos[target - 10][1] - (spelly - 5) * inspell);
+		centerfield(monpos[target - 10][0] - (spellx - 5) * inspell_s, monpos[target - 10][1] - (spelly - 5) * inspell_s);
 	}
 	if (dir) sound(147);
 	drawbody(target, 1, 0);
-	flashflag = 1; /* flash selection reticle on target */
+	flashflag = 1;
 	combatupdate2(target);
 	flashflag = 0;
 }

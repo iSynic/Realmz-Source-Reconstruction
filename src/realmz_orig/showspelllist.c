@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- showspelllist.c */
+/* Realmz 2.0.4 -- showspelllist.c */
 
-/************************** showspelllist (CODE 2 + 0x708E, 322B) ***************************/
+/************************** showspelllist (CODE 3 + 0x13A2, 322B) ***************************/
 /* Draws the 12 spell slots for the active caster and spell level */
 void showspelllist(void)
 {
@@ -18,8 +18,8 @@ void showspelllist(void)
 		if (c[charselectnew].spellbook[castlevel][t]) {
 			loadspell(caste, castlevel, t);
 			GetIndString(tempstr, base + castlevel, t + 1);
-			if (((incombat) && (spellinfo[22])) || ((!incombat) && (spellinfo[23])) ||
-				(scribing == 2) || (encountflag)) {
+			if (((incombat_s) && (spellinfo[22])) || ((!incombat_s) && (spellinfo[23])) ||
+				(scribing_s == 2) || (encountflag)) {
 				upbutton(0);
 				ForeColor(yellowColor);
 				DialogStr(t + 1, tempstr);

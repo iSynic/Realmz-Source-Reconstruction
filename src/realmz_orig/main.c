@@ -1,254 +1,11 @@
-/* Realmz 1.2.2 -- main.c */
-/*************************** ToolBoxInit (CODE 15 + 0x0004, 2098B) ***************************/
-/* Initializes Mac Toolbox, checks 8-bit display and manual, loads prefs/sound/UI resources  */
-void ToolBoxInit(void)
-{
-	register GDHandle dev;
-
-	MoreMasters();
-	MoreMasters();
-	MoreMasters();
-	InitGraf(&thePort);
-	GetDateTime((unsigned long *)&randSeed);
-	InitFonts();
-	InitWindows();
-	InitMenus();
-	TEInit();
-	InitDialogs(0L);
-	MaxApplZone();
-	InitCursor();
-
-	charnum = -1;
-	dev = GetMainDevice();
-	gColorTable = (**(**dev).gdPMap).pmTable;
-
-	if ((**(**dev).gdPMap).pixelSize != 8)
-	{
-		ParamText("\pSorry, this monitor must be set to 256 colors.", "\p", "\p", "\p");
-		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
-		SetPort(background);
-		ForeColor(yellowColor);
-		SysBeep(20);
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		exit(0);
-	}
-
-	if (((**(**dev).gdPMap).bounds.bottom - (**(**dev).gdPMap).bounds.top) < 460)
-	{
-		ParamText("\pSorry, this monitor is not displaying 640 X 480 pixels or greater.", "\p", "\p", "\p");
-		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
-		SetPort(background);
-		ForeColor(yellowColor);
-		SysBeep(20);
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		exit(0);
-	}
-
-	gColorTable = (**(**dev).gdPMap).pmTable;
-
-	if ((fp = fopen(":Realmz Manual", "rb")) == 0L)
-	{
-		ParamText("\pSorry, The file 'Realmz Manual' is a required file for Realmz to run.", "\p", "\p", "\p");
-		background = GetNewDialog(151, 0L, (WindowPtr)-1L);
-		SetPort(background);
-		ForeColor(yellowColor);
-		SysBeep(20);
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		exit(0);
-	}
-	fclose(fp);
-
-	if ((fp = fopen(":Data Files:Realmz Preferences", "rb")) != 0L)
-	{
-		fread(&delayspeed, 20, 1, fp);
-		fclose(fp);
-	}
-	else
-	{
-		fp = fopen(":Data Files:Realmz Preferences", "wb");
-		fclose(fp);
-	}
-
-	for (t = 0; t < numchannel + 3; t++)
-	{
-		SndNewChannel(&sndchan[t], sampledSynth, initMono + initNoDrop, 0L);
-		sndchan[t]->qLength = 128;
-	}
-
-	GetSoundVol(&origvol);
-	if (soundvol == 0)
-		soundvol = 4;
-	SetSoundVol(soundvol);
-
-	initbuffers();
-	fadeinout(1, 0);
-
-	background = GetNewDialog(129, 0L, (WindowPtr)-1L);
-	SetPort(background);
-	gCurrent = background;
-	DrawDialog(background);
-	ForeColor(yellowColor);
-	BackColor(blackColor);
-	GetVersStr((char *)tempstr);
-	DialogStr(3, (char *)tempstr);
-	PtoCstr(tempstr);
-	strcpy((char *)regname, (char *)tempstr);
-	CtoPstr((char *)regname);
-	TextSize(32);
-	TextFont(font);
-	DialogStr(2, "Loading......Please wait.");
-
-	sword = GetCCursor(128);
-	HLock((Handle)sword);
-	ask = GetCCursor(131);
-	HLock((Handle)ask);
-	mouse = GetCCursor(129);
-	HLock((Handle)mouse);
-	stop = GetCCursor(130);
-	HLock((Handle)stop);
-	SetCCursor(sword);
-
-	OpenResFile("\p:Data Files:Data C");
-	OpenResFile("\pDevelopment");
-	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
-
-	sound(20003);
-	delay(60);
-	if (doreg())
-	{
-		showreg = TRUE;
-		ParamText("\pFantasoft Inc.", "\p", "\p", "\p");
-		flashmessage("This is a registered copy.", 15, 60, -1, 0);
-	}
-
-	fadeinout(128, 1);
-	delay(200);
-
-	gMainDevice = GetGDevice();
-	gColorTable = (**(**gMainDevice).gdPMap).pmTable;
-	HandToHand((Handle *)&gColorTable);
-	(**gColorTable).ctFlags = 0;
-	for (t = 0; t <= (**gColorTable).ctSize; t++)
-		(**gColorTable).ctTable[t].value = t;
-	(**gthePixels).pmTable = gColorTable;
-	(**gbuff2pm).pmTable = gColorTable;
-	(**gbuff3pm).pmTable = gColorTable;
-
-	MenuInit();
-	SetMenuBar(gMenuBar);
-	InsertMenu(gMenu1, -1);
-	InsertMenu(gMenu2, -1);
-	DrawMenuBar();
-
-	gCurrent = background;
-	maxchan = numchannel + 2;
-
-	grey = GetPicture(402);
-	marker = GetPicture(403);
-	blank = TRUE;
-	picLightGreen = GetPicture(147);
-	picLightRed = GetPicture(150);
-	picLightYellow = GetPicture(146);
-	picGen = GetPicture(21);
-
-	bm288.bounds.top = 0;
-	bm288.bounds.left = 0;
-	bm288.bounds.bottom = 288;
-	bm288.bounds.right = 288;
-	bm288.rowBytes = 36;
-	currentlog = -1;
-
-	showmagic = GetCIcon(2001);
-	HLock((Handle)showmagic);
-	bm288.baseAddr = NewPtrClear(288 * bm288.rowBytes);
-	oldCopyBits = (Ptr)GetTrapAddress(0xA85D);
-
-	for (tt = 0; tt < 6; tt++)
-	{
-		for (t = 0; t < 4; t++)
-		{
-			tiny[t + tt * 4].top = tt * 16;
-			tiny[t + tt * 4].left = 576 + t * 16;
-			tiny[t + tt * 4].right = tiny[t + tt * 4].left + 16;
-			tiny[t + tt * 4].bottom = tiny[t + tt * 4].top + 16;
-		}
-	}
-
-	strcpy((char *)&gFInfo.fdCreator, "RLMZ");
-
-	greencolor.green = 65535;
-	darkgrey.green = darkgrey.red = darkgrey.blue = 0x4444;
-	lightgrey.green = lightgrey.red = lightgrey.blue = 0xAAAA;
-	greencolor.green = 65535;
-	goldcolor.red = 65535;
-	goldcolor.blue = 8992;
-	goldcolor.green = 50514;
-	greycolor.green = greycolor.red = greycolor.blue = 30583;
-	cyancolor.green = cyancolor.blue = 65535;
-
-	greybox.top = 405;
-	greybox.bottom = 406;
-	greybox.left = 607;
-	greybox.right = 608;
-
-	bigspellrect.top = 0;
-	bigspellrect.bottom = 224;
-	bigspellrect.left = 0;
-	bigspellrect.right = 224;
-
-	buttons.top = 321;
-	buttons.left = 308;
-	buttons.bottom = 410;
-	buttons.right = 640;
-
-	info.top = 321;
-	info.left = 0;
-	info.right = 308;
-	info.bottom = 460;
-
-	sizestore.top = 32;
-	sizestore.bottom = 96;
-	sizestore.left = 576;
-	sizestore.right = 640;
-
-	backrect.top = 0;
-	backrect.bottom = 320;
-	backrect.left = 0;
-	backrect.right = 320;
-
-	spellrect.top = 335;
-	spellrect.left = 567;
-	spellrect.bottom = spellrect.top + 64;
-	spellrect.right = spellrect.left + 64;
-
-	infosmall.top = 410;
-	infosmall.left = 408;
-	infosmall.right = 640;
-	infosmall.bottom = 460;
-
-	textrect.top = 333;
-	textrect.left = 12;
-	textrect.right = 296;
-	textrect.bottom = 451;
-
-	spell.top = 335;
-	spell.left = 527;
-	spell.right = spell.left + 32;
-	spell.bottom = spell.top + 32;
-
-	campavail = TRUE;
-	canshop = FALSE;
-	up = FALSE;
-}
-
-/**************************** shopchoice (CODE 15 + 0x25A8, 4206B) ***************************/
+/* Realmz 2.0.4 -- main.c */
+/**************************** shopchoice (CODE 3 + 0x3D26, 4056B) ****************************/
 /* Handles all shop/inventory window button clicks, scrollbar tracking, and item actions     */
-void shopchoice(short key)
+short shopchoice(short key)
 {
+	Rect pickrect;
 	register char update = FALSE;
+	register short idx;
 
 	didattack = FALSE;
 	SetPort(gshop);
@@ -269,28 +26,28 @@ void shopchoice(short key)
 		temp = shopselection;
 		if ((gCurCtrl == goitems) || (key == 0x2269))
 		{
-			sound(141);
-			ploticon3(129, (**goitems).contrlRect);
+			ploticon3(132, (**goitems).contrlRect);
 			if (canshop)
 				saveshop(1, "");
 			if ((moneypool[0]) || (moneypool[1]) || (moneypool[2]))
 			{
 				c[cl] = characterl;
 				if (cr != -1) c[cr] = characterr;
-				if (question(6))
+				shop_flag_a9f0 = 1;
+				if (question(-6))
 					swap_money();
 			}
-			moneypool[0] = moneypool[1] = moneypool[2] = 0;
 			DisposeWindow(gshop);
-			inshop = FALSE;
 			charselectnew = cl;
-			items_entry();
+			inshop = FALSE;
+			moneypool[0] = moneypool[1] = moneypool[2] = 0;
+			return -1;
 		}
 
-		if (gCurCtrl == moneybut)
+		if ((gCurCtrl == moneybut) || (key == 0x2e6d))
 		{
 			sound(141);
-			ploticon3(129, (**moneybut).contrlRect);
+			ploticon3(132, (**moneybut).contrlRect);
 			c[cl] = characterl;
 			if (cr != -1) c[cr] = characterr;
 			swap_money();
@@ -301,6 +58,16 @@ void shopchoice(short key)
 
 		if (canshop)
 		{
+			if ((gCurCtrl == shopctl_f17e) && (cr != -1))
+			{
+				gCurCtrl = weapons;
+				SetRect(&itemRect, 0, 387, 640, 460);
+				pict(148, itemRect);
+				itemRect.top = 402;
+				itemRect.left = 17;
+				itemRect.bottom = 434;
+				plotportrait(characterl.portrait, itemRect, characterl.caste);
+			}
 			if (gCurCtrl == weapons)
 			{
 				sound(141);
@@ -367,97 +134,66 @@ void shopchoice(short key)
 			ploticon3(134, (**shareshop).contrlRect);
 		}
 
-		if ((gCurCtrl == rightarrow) || (key == 0x7B1C))
+		if (gCurCtrl == rightarrow)
 		{
-			ploticon3(135, (**rightarrow).contrlRect);
-			c[cl] = characterl;
-			movecalc(cl);
-			cl++;
-			if (cl == cr)
-				cl++;
-			if (cl > charnum)
-				cl = 0;
-			if (cl == cr)
-				cl++;
-			gCurCtrl = leftarrow;
-			compactitems(cl);
-			change(1, 0);
-			SetPort(gshop);
-			ploticon3(136, (**rightarrow).contrlRect);
+			GetMouse(&point);
+			SetRect(&pickrect, 314, 388, 336, 410);
+			for (idx = 0; idx <= charnum; idx++)
+			{
+				if (idx == 3) OffsetRect(&pickrect, 24, -71);
+				if (PtInRect(point, &pickrect))
+				{
+					if ((cl == idx) || (cr == idx) || (idx > charnum))
+					{
+						sound(142);
+					}
+					else
+					{
+						if (cr != -1) {
+							c[cr] = characterr;
+							movecalc(cr);
+							compactitems(cr);
+						}
+						cr = idx;
+						change(1, 0);
+						SetPort(gshop);
+					}
+				}
+				OffsetRect(&pickrect, 0, 24);
+			}
 		}
 
 		if (gCurCtrl == leftarrow)
 		{
-			ploticon3(135, (**leftarrow).contrlRect);
-			c[cl] = characterl;
-			movecalc(cl);
-			cl--;
-			if (cl == cr)
-				cl--;
-			if (cl < 0)
-				cl = charnum;
-			if (cl == cr)
-				cl--;
-			gCurCtrl = leftarrow;
-			compactitems(cl);
-			change(1, 0);
-			SetPort(gshop);
-			ploticon3(136, (**leftarrow).contrlRect);
-		}
-
-		if ((gCurCtrl == rightarrowr) || (key == 0x7C1D))
-		{
-			ploticon3(135, (**rightarrowr).contrlRect);
-			if (cr != -1) {
-				c[cr] = characterr;
-				movecalc(cr);
-			}
-			cr++;
-			if (cr == cl)
-				cr++;
-			if (cr > charnum)
+			GetMouse(&point);
+			SetRect(&pickrect, 262, 388, 284, 410);
+			for (idx = 0; idx <= charnum; idx++)
 			{
-				if (canshop)
-					cr = -1;
-				else
-					cr = 0;
+				if (idx == 3) OffsetRect(&pickrect, 24, -71);
+				if (PtInRect(point, &pickrect))
+				{
+					if ((cl == idx) || (cr == idx) || (idx > charnum))
+					{
+						sound(142);
+					}
+					else
+					{
+						c[cl] = characterl;
+						movecalc(cl);
+						compactitems(cl);
+						cl = idx;
+						change(1, 0);
+						SetPort(gshop);
+					}
+				}
+				OffsetRect(&pickrect, 0, 24);
 			}
-			if (cr == cl)
-				cr++;
-			gCurCtrl = rightarrow;
-			didattack = 3;
-			compactitems(cr);
-			change(1, 0);
-		}
-
-		if (gCurCtrl == leftarrowr)
-		{
-			ploticon3(135, (**leftarrowr).contrlRect);
-			if (cr != -1) {
-				c[cr] = characterr;
-				movecalc(cr);
-			}
-			cr--;
-			if (cr == cl)
-				cr--;
-			if (cr < 0)
-			{
-				if (canshop)
-					cr = -1;
-				else
-					cr = charnum;
-			}
-			if (cr == cl)
-				cr--;
-			didattack = 2;
-			gCurCtrl = rightarrow;
-			compactitems(cr);
-			change(1, 0);
 		}
 
 		if (gCurCtrl == leftcharacter)
 		{
 			ploticon3(129, (**leftcharacter).contrlRect);
+			sound(141);
 			charselectnew = cl;
 			movecalc(cl);
 			viewcharacter(cl, 0);
@@ -467,6 +203,7 @@ void shopchoice(short key)
 		if ((gCurCtrl == rightcharacter) && (shop == FALSE))
 		{
 			ploticon3(129, (**rightcharacter).contrlRect);
+			sound(141);
 			charselectnew = cr;
 			movecalc(cr);
 			viewcharacter(cr, 0);
@@ -486,7 +223,7 @@ void shopchoice(short key)
 		{
 			gCurCtrl = shopitemsvert;
 			SetCtlValue(shopitemsvert, 0);
-			Display();
+			Display(0);
 		}
 	}
 
@@ -512,6 +249,7 @@ void shopchoice(short key)
 		threed(-1L, 0L, 0L);
 		}
 		mainloop2(-1);
+		return 1;
 	}
 
 	if (gCurCtrl == shopitemsvert)
@@ -520,7 +258,7 @@ void shopchoice(short key)
 		{
 			thePart = TrackControl(shopitemsvert, point, 0L);
 			skip = TRUE;
-			Display();
+			Display(0);
 			skip = FALSE;
 		}
 		else
@@ -532,7 +270,7 @@ void shopchoice(short key)
 		{
 			thePart = TrackControl(charitemsvert, point, 0L);
 			skip = TRUE;
-			Display();
+			Display(0);
 			skip = FALSE;
 		}
 		else
@@ -629,15 +367,19 @@ void shopchoice(short key)
 				moveicon();
 		}
 	}
+	return 0;
 }
 
-/*************************** scrollitems (CODE 15 + 0x1F28, 1664B) ***************************/
-/* Control action callback for scrolling shop and character inventory item lists             */
+/* Realmz 2.0.4 -- main_seg07.c */
+
+/****************************** scrollitems (0xA00714C6, 1774B) ************************/
+/* Control action callback for scrolling shop and character inventory item lists. */
 pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 {
 	Rect rect;
-	register short charge;
+	register Boolean isshop = 0;
 	register short scroll;
+	register short charge;
 
 	curControlValue = GetCtlValue(gCurCtrl);
 	maxControlValue = GetCtlMax(gCurCtrl);
@@ -663,11 +405,11 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 				icon.top = 336;
 				if (shop == TRUE)
 				{
-					charge = 0;
 					tempid = theshop_id[shopselection + curControlValue + 8];
 					if (tempid < 2000)
 					{
 						loaditem(tempid);
+						isshop = 1;
 						charge = item.pad1a[2];
 					}
 					identified = TRUE;
@@ -676,6 +418,7 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 				{
 					tempid = characterr.items[curControlValue + 8].id;
 					identified = characterr.items[curControlValue + 8].ident;
+					charge = characterr.items[curControlValue + 8].charge;
 					shopequip = characterr.items[curControlValue + 8].equip;
 				}
 				if (gCurCtrl == charitemsvert)
@@ -684,6 +427,7 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 					identified = characterl.items[curControlValue + 8].ident;
 					charge = characterl.items[curControlValue + 8].charge;
 					shopequip = characterl.items[curControlValue + 8].equip;
+					isshop = 0;
 				}
 				if (skip == TRUE)
 				{
@@ -692,8 +436,8 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 					charge = characterl.items[curControlValue - 1].charge;
 					shopequip = characterl.items[curControlValue - 1].equip;
 				}
-				ploticon(tempid);
-				showcharge2(charge);
+				ploticon(tempid, isshop);
+				if (tempid) showcharge2(charge);
 				shopequip = FALSE;
 			}
 		}
@@ -718,10 +462,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 			{
 				if (cr == -1)
 				{
-					charge = 0;
 					tempid = theshop_id[shopselection + curControlValue + 8];
 					if (tempid < 2000)
 					{
+						isshop = 1;
 						loaditem(tempid);
 						charge = item.pad1a[2];
 					}
@@ -732,10 +476,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 					icon.top = 16 + 40 * characterr.numitems;
 					if (icon.top > 336)
 						icon.top = 336;
-					tempid = characterr.items[curControlValue + middle + 8].id;
-					identified = characterr.items[curControlValue + middle + 8].ident;
-					charge = characterr.items[curControlValue + middle + 8].charge;
-					shopequip = characterr.items[curControlValue + middle + 8].equip;
+					tempid = characterr.items[8 + middle + curControlValue].id;
+					identified = characterr.items[8 + middle + curControlValue].ident;
+					charge = characterr.items[8 + middle + curControlValue].charge;
+					shopequip = characterr.items[8 + middle + curControlValue].equip;
 				}
 			}
 			else
@@ -743,10 +487,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 				icon.top = 40 * characterl.numitems - 24;
 				if (icon.top > 336)
 					icon.top = 336;
-				tempid = characterl.items[curControlValue + middle + 8].id;
-				identified = characterl.items[curControlValue + middle + 8].ident;
-				charge = characterl.items[curControlValue + middle + 8].charge;
-				shopequip = characterl.items[curControlValue + middle + 8].equip;
+				tempid = characterl.items[8 + middle + curControlValue].id;
+				identified = characterl.items[8 + middle + curControlValue].ident;
+				charge = characterl.items[8 + middle + curControlValue].charge;
+				shopequip = characterl.items[8 + middle + curControlValue].equip;
 				if (skip == TRUE)
 				{
 					tempid = characterl.items[characterl.numitems - 1].id;
@@ -754,8 +498,8 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 					charge = characterl.items[characterl.numitems - 1].charge;
 				}
 			}
-			ploticon(tempid);
-			showcharge2(charge);
+			ploticon(tempid, isshop);
+			if (tempid) showcharge2(charge);
 			shopequip = FALSE;
 		}
 		break;
@@ -771,10 +515,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 			icon.top = 16;
 			if (shop == TRUE)
 			{
-				charge = 0;
 				tempid = theshop_id[shopselection + curControlValue];
 				if (tempid < 2000)
 				{
+					isshop = 1;
 					loaditem(tempid);
 					charge = item.pad1a[2];
 				}
@@ -794,8 +538,8 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 				charge = characterl.items[curControlValue].charge;
 				shopequip = characterl.items[curControlValue].equip;
 			}
-			ploticon(tempid);
-			showcharge2(charge);
+			ploticon(tempid, isshop);
+			if (tempid) showcharge2(charge);
 			shopequip = FALSE;
 		}
 		break;
@@ -813,10 +557,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 				icon.top = 16;
 				if (shop == TRUE)
 				{
-					charge = 0;
 					tempid = theshop_id[shopselection + curControlValue];
 					if (tempid < 2000)
 					{
+						isshop = 1;
 						loaditem(tempid);
 						charge = item.pad1a[2];
 					}
@@ -835,9 +579,10 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 					identified = characterl.items[curControlValue].ident;
 					charge = characterl.items[curControlValue].charge;
 					shopequip = characterl.items[curControlValue].equip;
+					isshop = 0;
 				}
-				ploticon(tempid);
-				showcharge2(charge);
+				ploticon(tempid, isshop);
+				if (tempid) showcharge2(charge);
 				shopequip = FALSE;
 			}
 		}
@@ -847,135 +592,16 @@ pascal void scrollitems(ControlHandle dummycontrol, short theCode)
 	SetCtlValue(gCurCtrl, curControlValue);
 }
 
-/* Realmz 1.2.2 -- main_seg15.c */
-/****************************** main (CODE 15 + 0x0836, 106B) ********************************/
-/* Program entry point: initializes Toolbox, volume, registration flash, and enters MainLoop */
-void realmz_main(void)
+/* Realmz 2.0.4 -- main_seg12.c */
+
+/****************************** drawparty (CODE 12 + 0x1B48, 72B) ****************************/
+/* Redraws all active party members (0..charnum) in the right-hand roster panel */
+void drawparty(mode)
+char mode;
 {
-	ToolBoxInit();
-	SetSoundVol(soundvol);
-	BackColor(blackColor);
-	if (showreg)
-	{
-		flashmessage("", 15, 60, -1, 0);
-		showreg = FALSE;
-	}
-	DialogStr(2, "");
-	DialogStr(3, "");
-	ForeColor(blackColor);
-	BackColor(whiteColor);
-	MainLoop();
-}
+	short m;
 
-/****************************** MainLoop (CODE 15 + 0x08A0, 50B) *****************************/
-/* Installs the main menu bar and runs the top-level event dispatch loop forever */
-void MainLoop(void)
-{
-	SetMenuBar(gMenuBar);
-	InsertMenu(gMenu1, -1);
-	InsertMenu(gMenu2, -1);
-	DrawMenuBar();
-	FlushEvents(everyEvent, 0);
-	for (;;) HandleEvent();
-}
-
-/****************************** HandleEvent (CODE 15 + 0x08D4, 318B) *************************/
-/* Processes one WaitNextEvent: Caps Lock warning, suspend/resume, menu bar, and Cmd-keys */
-void HandleEvent(void)
-{
-	WindowPtr whichWindow;
-
-	WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-	tickcheck();
-	if (BitAnd(gTheEvent.modifiers, alphaLock)) warn(21);
-	switch (gTheEvent.what) {
-		case 15: /* osEvt: MultiFinder suspend/resume notification */
-			if ((gTheEvent.message >> 24) == 1) {
-				if (suspended) {
-					sound(20003);
-					SetPort(background);
-					BackColor(blackColor);
-					suspended = 0;
-					DrawDialog(background);
-					TextFont(font);
-					FlushEvents(everyEvent, 0);
-				} else {
-					suspended = 1;
-				}
-			}
-			break;
-		case mouseDown:
-			thePart = FindWindow(gTheEvent.where, &whichWindow);
-			switch (thePart) {
-				case inMenuBar:
-					menuChoice = MenuSelect(gTheEvent.where);
-					DoMenu(0);
-					break;
-			}
-			break;
-		case keyDown:
-			if (BitAnd(gTheEvent.modifiers, cmdKey)) {
-				commandkey = BitAnd(gTheEvent.message, charCodeMask);
-				menuChoice = MenuKey(commandkey);
-				DoMenu(0);
-			}
-			break;
-	}
-}
-
-/****************************** showgold (CODE 15 + 0x0A12, 122B) ****************************/
-/* Redraws active character's gold and the party gold pool in the shop window */
-void showgold(void)
-{
-	SetPort(gshop);
-	TextSize(16);
-	RGBForeColor(&shopcolor);
-	RGBBackColor(&greycolor);
-	MoveTo(462, 405);
-	DrawString("\p          ");
-	MoveTo(462, 426);
-	DrawString("\p          ");
-	MoveTo(462, 405);
-	string(characterl.money[0]);
-	MoveTo(462, 426);
-	NumToString(moneypool[0], tempstr);
-	DrawString(tempstr);
-	BackColor(whiteColor);
-}
-
-/* Realmz 1.2.2 -- updatemain.c */
-
-/****************************** updatemain (CODE 15 + 0x1264, 194B) **************************/
-/* Restores main menu bar, redraws party panel or cached backdrop, and bottom HUD */
-void updatemain(a, b)
-char a;
-char b;
-{
-	Rect r;
-
-	SetMenuBar(gMenuBar);
-	InsertMenu(gMenu1, -1);
-	InsertMenu(gMenu2, -1);
-	DrawMenuBar();
-	SetPort(mainwin);
-	TextFont(font);
-	if (!b || needupdate) drawparty(0);
-	else {
-		restoreback();
-		updatepartyselect();
-	}
-	if (!incombat) {
-		if (!a) centerpict(0);
-		updatechar3(1, 0, 0);
-		r.top = 321;
-		r.left = 0;
-		r.bottom = 460;
-		r.right = 640;
-		DrawPicture(gMainPic, &r);
-		updatetorch();
-		tickcheck();
-		updatecontrols(charselectnew);
-	timeclick(0L);
-	}
-	SetPort(mainwin);
+	partyflag = 0;
+	updateprep();
+	for (t = 0, m = mode; t <= charnum; t++) updatechar(t, m);
 }

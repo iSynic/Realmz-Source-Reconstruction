@@ -1,5 +1,6 @@
-/* Realmz 1.2.2 -- cansee.c */
-/***************************** cansee (CODE 2 + 0x5DDA, 630B) *******************************/
+/* Realmz 2.0.4 -- cansee.c */
+
+/***************************** cansee (CODE 2 + 0x674A, 630B) *******************************/
 /* Raycasts between two combat grid tiles to test line-of-sight */
 short cansee(fromx, fromy, tox, toy)
 char fromx, fromy, tox, toy;

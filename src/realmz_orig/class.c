@@ -1,17 +1,19 @@
-/* Realmz 1.2.2 -- class.c */
+/* Realmz 2.0.4 -- class.c */
 
-/****************************** chooseclass (CODE 3 + 0x18E4, 656B) **************************/
-/* Run character creation caste-selection dialog (DLOG 131) and set staminadice. */
+/****************************** chooseclass (CODE 3 + 0x4CFE, 594B) **************************/
+/* Run character creation caste-selection dialog (DLOG 131). */
 void chooseclass(void)
 {
 	short oldhit = 2;
 
 	gGeneration = GetNewDialog(131, 0L, (WindowPtr)-1L);
-	gStop = false;
+	gStop_s = false;
 	SetPort(gGeneration);
 	TextSize(21);
 	ForeColor(yellowColor);
 	TextFont(font);
+	MoveWindow(gGeneration, winx_a4c8 + 240, winy_a4c6 + 72, false);
+	ShowWindow(gGeneration);
 
 	for (t = 2; t < 10; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
@@ -22,7 +24,7 @@ void chooseclass(void)
 		DrawString(tempstr);
 	}
 
-	while (!gStop) {
+	while (!gStop_s) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		if (itemHit != 18 && itemHit != 1) {
@@ -35,13 +37,13 @@ void chooseclass(void)
 			GetDItem(gGeneration, itemHit + 8, &itemType, &itemHandle, &itemRect);
 			DrawPicture(picLightGreen, &itemRect);
 			oldhit = itemHit;
-			upbutton(0);
+			upbutton_1(0);
 		}
 		if (itemHit == 18 || itemHit == 1) {
 			if (characterl.caste) {
 				GetDItem(gGeneration, 18, &itemType, &itemHandle, &buttonrect);
 				ploticon3(133, buttonrect);
-				gStop = true;
+				gStop_s = true;
 				sound(6001);
 			} else {
 				sound(6000);
@@ -49,16 +51,12 @@ void chooseclass(void)
 		}
 	}
 
-	if (characterl.caste == 1 || characterl.caste == 3) characterl.staminadice = 10;
-	if (characterl.caste == 2 || characterl.caste == 6) characterl.staminadice = 4;
-	if (characterl.caste == 4 || characterl.caste > 6) characterl.staminadice = 8;
-	if (characterl.caste == 5) characterl.staminadice = 6;
 	DisposDialog(gGeneration);
 }
 
-/* Realmz 1.2.2 -- class_seg08.c */
+/* Realmz 2.0.4 -- class_seg08.c */
 
-/****************************** pickclass (CODE 8 + 0x2254, 682B) ****************************/
+/****************************** pickclass (CODE 8 + 0x3374, 722B) ****************************/
 /* Character generation social/background class selection dialog (DLOG 130, STR# 130). */
 void pickclass(void)
 {
@@ -80,6 +78,8 @@ void pickclass(void)
 	TextSize(18);
 	ForeColor(yellowColor);
 	TextFont(font);
+	MoveWindow(gGeneration, GlobalLeft + 240, GlobalTop + 72, FALSE);
+	ShowWindow(gGeneration);
 	for (t = 2; t < 9; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");

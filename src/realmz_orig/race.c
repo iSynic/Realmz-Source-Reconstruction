@@ -1,5 +1,6 @@
-/* Realmz 1.2.2 -- race.c */
-/****************************** pickrace (CODE 8 + 0x1C86, 696B) *****************************/
+/* Realmz 2.0.4 -- race.c */
+
+/****************************** pickrace (CODE 8 + 0x2D0A, 736B) *****************************/
 /* Character generation race selection dialog (DLOG 134, STR# 129, 9 races x 8 castes). */
 void pickrace(void)
 {
@@ -21,6 +22,8 @@ void pickrace(void)
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);
+	MoveWindow(gGeneration, GlobalLeft + 240, GlobalTop + 25, FALSE);
+	ShowWindow(gGeneration);
 	for (t = 2; t < 11; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");

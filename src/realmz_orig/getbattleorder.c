@@ -1,23 +1,23 @@
-/* Realmz 1.2.2 -- getbattleorder.c */
-/***************** getbattleorder (CODE 05 + 0x199A, 768B) *******************/
+/* Realmz 2.0.4 -- getbattleorder.c */
+
+/***************** getbattleorder (CODE 05 + 0x0D06, 752B) *******************/
 /* Build combat initiative queue q[] with surprise handling and agility sort. */
 void getbattleorder(short suprise)
 {
 	short loc_temp, temp2, loc_t, test;
 	char possible[6];
-	char possibleindex, left;
-	unsigned char mon_left;
+	char possibleindex, left, adjust;
 
 	left = charnum - killparty;
-	test = 0;
-	possibleindex = 0;
-	up = 0;
-	killmon = 0;
+	test = possibleindex = killmon = up = adjust = 0;
 
 	for (loc_t = 0; loc_t <= charnum; loc_t++) {
 		if (c[loc_t].stamina > 0) {
 			possible[possibleindex++] = loc_t;
-			if (c[loc_t].condition[25]) left++;
+			if (c[loc_t].condition[25]) {
+				left++;
+				adjust++;
+			}
 		}
 	}
 
@@ -32,19 +32,18 @@ void getbattleorder(short suprise)
 		for (loc_t = 0; loc_t < possibleindex; loc_t++) q[56 - loc_t] = possible[loc_t];
 		goto pushon;
 	default:
-		while (left != -1) {
-			loc_temp = Rand(charnum + nummon - killparty + 1);
+		while (left + 1) {
+			loc_temp = Rand(charnum + nummon - killparty + 1 + adjust);
 			if (q[loc_temp] == -1) {
-				q[loc_temp] = possible[possibleindex - 1];
+				q[loc_temp] = possible[possibleindex-- - 1];
 				left--;
-				possibleindex--;
 			}
 		}
 	pushon:
-		mon_left = nummon;
-		while (mon_left) {
-			loc_temp = Rand(charnum + nummon - killparty + 1);
-			if (q[loc_temp] == -1) q[loc_temp] = 9 + mon_left--;
+		left = nummon;
+		while (left) {
+			loc_temp = Rand(charnum + nummon - killparty + 1 + adjust);
+			if (q[loc_temp] == -1) q[loc_temp] = 9 + left--;
 		}
 		for (loc_t = 1; loc_t <= charnum + nummon; loc_t++) {
 			for (tt = loc_t; tt <= charnum + nummon; tt++) {

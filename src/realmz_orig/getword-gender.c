@@ -1,7 +1,6 @@
-/* Realmz 1.2.2 -- getword-gender.c */
-
-/******************************** getword (CODE 05 + 0x2EB2, 146B) ***********/
-/* Prompt player for a keyword in DLOG 157 and store Pascal string in demodata. */
+/* Realmz 2.0.4 -- getword-gender.c */
+/******************************** getword (CODE 05 + 0x328C, 224B) ***********/
+/* Prompt player for a keyword in DLOG 157 and store Pascal string in gotword. */
 void getword(void)
 {
 	DialogPtr win;
@@ -13,22 +12,26 @@ void getword(void)
 
 	win = GetNewDialog(157, 0L, (WindowPtr)-1L);
 	SetPort(win);
+	TextFont(defaultfont);
 	TextSize(18);
-	TextFont(font);
 	ForeColor(yellowColor);
+	MoveWindow(win, GlobalLeft + 30, GlobalTop + 110, FALSE);
+	ShowWindow(win);
 
 	do {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
-	} while (itemHit != 1);
+	} while (itemHit != 4);
 
+	GetDItem(win, 4, &itemType, &itemHandle, &buttonrect);
+	ploticon3(129, buttonrect);
 	GetDItem(win, 2, &itemType, &itemHandle, &itemRect);
-	GetIText(itemHandle, (unsigned char *)demodata);
+	GetIText(itemHandle, (unsigned char *)gotword);
 	DisposDialog(win);
 	SetCCursor(sword);
 }
 
-/***************************** Gender (CODE 05 + 0x2F44, 612B) ***************/
+/***************************** Gender (CODE 05 + 0x336C, 652B) ***************/
 /* Character generation gender picker dialog (DLOG 133). */
 void Gender(void)
 {
@@ -40,7 +43,9 @@ void Gender(void)
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);
-	gStop = FALSE;
+	gStop204 = FALSE;
+	MoveWindow(gGeneration, GlobalLeft + 147, GlobalTop + 125, FALSE);
+	ShowWindow(gGeneration);
 
 	GetDItem(gGeneration, 2, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, "\p");
@@ -54,7 +59,7 @@ void Gender(void)
 	MoveTo(itemRect.left + 30, itemRect.top + 25);
 	DrawString("\pFemale");
 
-	while (gStop == FALSE) {
+	while (gStop204 == FALSE) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 
@@ -73,7 +78,7 @@ void Gender(void)
 			GetDItem(gGeneration, 6, &itemType, &itemHandle, &buttonrect);
 			ploticon3(133, buttonrect);
 			sound(6001);
-			gStop = TRUE;
+			gStop204 = TRUE;
 		} else if (itemHit == 6 || itemHit == 1) {
 			sound(6000);
 		}

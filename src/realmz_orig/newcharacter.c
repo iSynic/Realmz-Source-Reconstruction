@@ -1,8 +1,7 @@
-/* Realmz 1.2.2 -- rollstats.c */
-
-/****************************** rollstats (0xA0072D1C, 3014B) ***********************/
+/* Realmz 2.0.4 -- newcharacter.c */
+/****************************** rollstats (0xA0074222, 3082B) ***********************/
 /* Interactive character stat roller dialog (race/caste tables, saves, levelup). */
-void rollstats(short level)
+void rollstats(register short level)
 {
 	char racebonus[9][7] = {
 		{0,0,0,0,0,0,0},{0,0,0,1,0,-2,0},{-1,0,0,1,-1,1,0},
@@ -14,16 +13,16 @@ void rollstats(short level)
 		{60,40,35,40,55,60,65,50},{55,45,45,45,55,65,65,50},
 		{55,40,35,40,55,65,65,50}
 	};
-	char castemin[8][6] = {
-		{9,5,6,6,7,6},{15,6,15,15,11,6},{12,9,13,6,9,17},{13,13,14,6,14,6},
-		{6,6,5,9,5,5},{5,9,6,6,5,6},{6,6,9,5,5,6},{5,9,6,6,5,6}
+	char castemin[8][7] = {
+		{9,5,6,6,7,6,0},{15,6,15,15,11,6,0},{12,9,13,6,9,17,0},{13,13,14,6,14,6,0},
+		{6,6,5,9,5,5,7},{5,9,6,6,5,6,0},{6,6,9,5,5,6,0},{5,9,6,6,5,6,0}
 	};
-	char racemin[9][6] = {
-		{6,5,5,5,5,5},{5,8,5,7,5,8},{5,8,5,7,5,8},
-		{9,5,5,5,15,5},{6,6,5,8,15,5},{6,7,5,5,8,5},
-		{8,5,5,5,12,5},{5,4,5,5,5,5},{6,5,5,5,13,5}
+	char racemin[9][7] = {
+		{6,5,5,5,5,5,3},{5,8,5,7,5,8,3},{5,8,5,7,5,8,3},
+		{9,5,5,5,15,5,3},{6,6,5,8,15,5,8},{6,7,5,5,8,5,3},
+		{8,5,5,5,12,5,3},{5,4,5,5,5,5,3},{6,5,5,5,13,5,3}
 	};
-	short i;
+	short i, staminadice;
 	char *statptr;
 
 	for (i = 0; i < 7; i++) {
@@ -37,17 +36,19 @@ void rollstats(short level)
 	for (i = 0; i < 30; i++) {
 		characterl.items[i].equip = 0;
 		characterl.items[i].ident = 0;
-		characterl.items[i].id = 0;
-		characterl.items[i].charge = 0;
+		characterl.items[i].id = characterl.items[i].charge = 0;
 	}
 
-	characterl.weaponsound = 38;
+	characterl.weaponsound = characterl.gender * 8 + 30;
 	gGeneration = GetNewDialog(128, 0L, (WindowPtr)-1L);
-	DrawDialog(gGeneration);
+	MoveWindow(gGeneration, gScreenRect.left + 12, gScreenRect.top + 15, 0);
+	ShowWindow(gGeneration);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
-	DialogStr(19, (StringPtr)characterl.name);
-	ploticon3(characterl.portrait, itemRect);
+	DialogStr(15, "\p");
+	pict(154, itemRect);
+	GetDItem(gGeneration, 68, &itemType, &itemHandle, &itemRect);
+	plotportrait(characterl.portrait, itemRect, characterl.caste);
 
 	for (;;) {
 		characterl.spellpointsmax = 0;
@@ -57,6 +58,7 @@ void rollstats(short level)
 		characterl.nohands = 0;
 		characterl.missile = 0;
 		characterl.magres = 0;
+		characterl.inbattle = 1;
 		characterl.level = 1;
 		characterl.f1ef = 2;
 		characterl.pad3b_odd = 2;
@@ -70,6 +72,8 @@ void rollstats(short level)
 		characterl.damage = 0;
 		characterl.magres = 0;
 		characterl.tohit = 0;
+		characterl.money[2] = 0;
+		characterl.money[1] = 0;
 		characterl.load = Rand(150);
 		characterl.money[0] = characterl.load;
 
@@ -93,12 +97,16 @@ void rollstats(short level)
 		if (Rand(100) > 85) characterl.special[randrange(0, 7)]++;
 		if (Rand(100) > 92) characterl.special[randrange(0, 7)]++;
 
-		characterl.staminamax = Rand(characterl.staminadice);
+		staminadice = 10;
+		if ((characterl.caste == 8) || (characterl.caste == 6)) staminadice = 4;
+		if ((characterl.caste == 4) || (characterl.caste == 7)) staminadice = 8;
+		if ((characterl.caste == 5) || (characterl.caste == 2)) staminadice = 6;
+		characterl.staminamax = Rand(staminadice);
 		if (characterl.co > 15) characterl.staminamax++;
 		if (characterl.co > 16) characterl.staminamax++;
 		if ((characterl.co > 17) && (characterl.caste != 8) && (characterl.caste != 6))
 			characterl.staminamax++;
-		if ((characterl.co > 18) && ((characterl.caste == 1) || (characterl.caste == 3) || (characterl.caste == 4)))
+		if ((characterl.co > 18) && (characterl.caste < 5))
 			characterl.staminamax += characterl.co - 18;
 
 		strength(characterl.caste, characterl.st);
@@ -202,8 +210,8 @@ void rollstats(short level)
 				characterl.missile += 4;
 				characterl.save[5] += 10;
 				characterl.tohit += 4;
-				characterl.f1ef = 1;
-				characterl.staminamax += Rand(characterl.staminadice);
+				characterl.f1ef = 4;
+				characterl.staminamax += Rand(staminadice);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[1][i];
 				break;
 			case 3:
@@ -215,7 +223,7 @@ void rollstats(short level)
 			case 4:
 				characterl.tohit += 5;
 				characterl.missile += 15;
-				characterl.staminamax += Rand(characterl.staminadice);
+				characterl.staminamax += Rand(staminadice);
 				for (i = 0; i < 8; i++) characterl.save[i] += castesave[0][i];
 				break;
 			case 5:
@@ -266,19 +274,7 @@ void rollstats(short level)
 			FlushEvents(everyEvent, 0);
 			ModalDialog(0L, &itemHit);
 			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
-			if (itemHit == 2) {
-				c[0] = characterl;
-				downbutton(0);
-				showpartyinfo(0, 0, 1);
-				upbutton(0);
-			} else if (itemHit == 3) {
-				c[0] = characterl;
-				downbutton(0);
-				showpartyinfo(0, 0, 0);
-				upbutton(0);
-			} else {
-				sound(130);
-			}
+			sound(130);
 			if ((itemHit == 17) || (itemHit == 1)) {
 				ploticon3(133, buttonrect);
 				return;
@@ -298,25 +294,28 @@ void rollstats(short level)
 	}
 }
 
-/* Realmz 1.2.2 -- newcharacter_seg15.c */
+/* Realmz 2.0.4 -- newcharacter_seg12.c */
 
-/****************************** newcharacter (CODE 15 + 0x0BEC, 384B) ************************/
+/****************************** newcharacter (CODE 12 + 0x1088, 382B) ************************/
 /* Drives the full character creation wizard (name, race, caste, stats, spells, save) */
 void newcharacter(void)
 {
 	short race;
 
 	HiliteMenu(0);
-	if (!Name(0)) {
+	if (!Name(0))
+	{
 		SetPort(background);
 		BackColor(blackColor);
 		DrawDialog(background);
 		return;
 	}
-	/* Non-registered demo builds restrict new characters to race 0 (Human) */
-	if (checkdemo()) {
+	if (checkdemo())
+	{
 		race = selectportrait();
-	} else {
+	}
+	else
+	{
 		race = 0;
 		deletechar(characterl.name, 1);
 		addcharlist(characterl.name, 1);
@@ -326,24 +325,26 @@ void newcharacter(void)
 	pickrace();
 	pickclass();
 	flag_2239 = 1;
-	characterl.portrait = 263;
-	if (characterl.gender == 2) characterl.portrait = 257;
-	pickportrait();
 	characterl.iconid = 9000;
 	if (characterl.caste > 5) characterl.iconid = 9050;
 	iconselect();
-	rollstats(race);
-	if (characterl.spellpoints && characterl.caste != 3 && characterl.caste != 7) {
-		for (t = 0; t < 7; t++) {
-			for (tt = 0; tt < 12; tt++) {
+	characterl.portrait = 257;
+	pickportrait();
+	rollstats();
+	if (characterl.spellpoints && characterl.caste != 3 && characterl.caste != 7)
+	{
+		for (t = 0; t < 7; t++)
+		{
+			for (tt = 0; tt < 12; tt++)
+			{
 				characterl.spellbook[t][tt] = 0;
 			}
 		}
-		spelllist(0);
+		spelllist();
 		gCurrent = gGeneration;
 		ShowStats();
 	}
-	if (yesno(2)) savechar_1a44(-1);
+	if (yesno(2)) savechar(-1, 0);
 	else deletechar(characterl.name, 0);
 	SetPort(background);
 	BackColor(blackColor);

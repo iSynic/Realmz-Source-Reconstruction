@@ -1,8 +1,7 @@
-/* Realmz 1.2.2 -- levelup.c */
+/* Realmz 2.0.4 -- levelup.c */
 
-/****************************** levelup (CODE 06 + 0x0422, 1854B) ***************************/
-/* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150.
- * 1.2.2 hardcodes all 8 castes and checks racial maxage[9] for death by old age. */
+/****************************** levelup (CODE 06 + 0x30F4, 1984B) ***************************/
+/* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150. */
 short levelup(character, mode)
 char character;
 char mode;
@@ -11,18 +10,14 @@ char mode;
 	Boolean alive = 1;
 	short temp;
 	char tohit, spellpoints, stamina, magres;
-	short unused[1];
-	short maxage[9] = {100, 1200, 1200, 100, 300, 500, 750, 300, 100}; /* max lifespan (years) by race 1..9 */
 
 	if (!mode) sound(3002);
 	c[character].level++;
 	characterl = c[character];
-	stamina = spellpoints = tohit = magres = 0;
+	spellpoints = tohit = 0;
 	needupdate = 1;
-	/********** check if character has exceeded racial max lifespan **********/
 	templong = characterl.age;
 	templong = templong / 365;
-	if (templong >= maxage[characterl.race - 1]) alive = 0;
 
 	/********** award caste-specific bonuses, attacks, and spells **********/
 	switch (characterl.caste) {
@@ -32,10 +27,10 @@ char mode;
 			characterl.dodge++;
 			characterl.spec[2] += randrange(0, 1);
 			switch (characterl.level) {
-				case 5: characterl.normattacks = 3; break;
-				case 10: characterl.normattacks = 4; break;
-				case 15: characterl.normattacks = 5; break;
-				case 20: characterl.normattacks = 6; break;
+				case 5: characterl.normattacks++; break;
+				case 10: characterl.normattacks++; break;
+				case 15: characterl.normattacks++; break;
+				case 20: characterl.normattacks++; break;
 			}
 			break;
 		case 2: /* Martial Artist */
@@ -45,17 +40,24 @@ char mode;
 			characterl.dodge++;
 			characterl.spec[2] += randrange(0, 2);
 			switch (characterl.level) {
-				case 4: characterl.normattacks = 3; break;
-				case 5: characterl.condition[15]--; break;
-				case 7: characterl.normattacks = 4; break;
-				case 10: characterl.condition[14]--; break;
-				case 11: characterl.normattacks = 5; break;
-				case 15:
-					characterl.normattacks = 6;
-					characterl.condition[10]--;
+				case 4: characterl.normattacks++; break;
+				case 5:
+					if (characterl.condition[15] > 0) characterl.condition[15] = -1;
+					else characterl.condition[15]--;
 					break;
-				case 19: characterl.normattacks = 7; break;
-				case 23: characterl.normattacks = 8; break;
+				case 7: characterl.normattacks++; break;
+				case 10:
+					if (characterl.condition[14] > 0) characterl.condition[14] = -1;
+					else characterl.condition[14]--;
+					break;
+				case 11: characterl.normattacks++; break;
+				case 15:
+					characterl.normattacks++;
+					if (characterl.condition[10] > 0) characterl.condition[10] = -1;
+					else characterl.condition[10]--;
+					break;
+				case 19: characterl.normattacks++; break;
+				case 23: characterl.normattacks++; break;
 			}
 			break;
 		case 3: /* Crusader */
@@ -63,12 +65,12 @@ char mode;
 			characterl.dodge++;
 			characterl.spec[2] += randrange(0, 1);
 			if (characterl.level > 6) spellpoints = characterl.level + Rand(characterl.wi + 3);
-			addspells(3, characterl.level - 6);
+			addspells(3, characterl.level);
 			switch (characterl.level) {
-				case 6: characterl.normattacks = 3; break;
-				case 12: characterl.normattacks = 4; break;
-				case 18: characterl.normattacks = 5; break;
-				case 24: characterl.normattacks = 6; break;
+				case 6: characterl.normattacks++; break;
+				case 12: characterl.normattacks++; break;
+				case 18: characterl.normattacks++; break;
+				case 24: characterl.normattacks++; break;
 			}
 			break;
 		case 4: /* Archer */
@@ -77,10 +79,10 @@ char mode;
 			characterl.dodge++;
 			characterl.missile += Rand(6) + 1;
 			switch (characterl.level) {
-				case 5: characterl.normattacks = 3; break;
-				case 11: characterl.normattacks = 4; break;
-				case 17: characterl.normattacks = 5; break;
-				case 23: characterl.normattacks = 6; break;
+				case 5: characterl.normattacks++; break;
+				case 11: characterl.normattacks++; break;
+				case 17: characterl.normattacks++; break;
+				case 23: characterl.normattacks++; break;
 			}
 			break;
 		case 5: /* Rogue */
@@ -112,11 +114,15 @@ char mode;
 	characterl.spellpointsmax += spellpoints;
 
 	/********** roll stamina gain + Constitution bonuses **********/
-	stamina = Rand(characterl.staminadice);
+	temp = 10;
+	if (characterl.caste == 8 || characterl.caste == 6) temp = 4;
+	if (characterl.caste == 4 || characterl.caste == 7) temp = 8;
+	if (characterl.caste == 5 || characterl.caste == 2) temp = 6;
+	stamina = Rand(temp);
 	if (characterl.co > 15) stamina++;
 	if (characterl.co > 16) stamina++;
 	if (characterl.co > 17 && characterl.caste != 8 && characterl.caste != 6) stamina++;
-	if (characterl.co > 18 && (characterl.caste == 1 || characterl.caste == 3 || characterl.caste == 4)) {
+	if (characterl.co > 18 && characterl.caste < 5) {
 		stamina += characterl.co - 18;
 	}
 	characterl.stamina += stamina;
@@ -124,21 +130,25 @@ char mode;
 
 	/********** roll magic resistance increase **********/
 	temp = characterl.wi + characterl.in + characterl.co;
-	if (Rand(100) <= temp) magres++;
+	magres = (Rand(100) <= temp);
 	characterl.magres += magres;
 
 	/********** display level-up summary dialog (DLOG 150) **********/
 	if (!mode) {
 		levelup = GetNewDialog(150, 0L, (WindowPtr)-1L);
-		DrawDialog(levelup);
+		MoveWindow(levelup, GlobalLeft + 18, GlobalTop + 44, 0);
+		ShowWindow(levelup);
 		SetPort(levelup);
 		gCurrent = levelup;
 		TextFace(bold);
 		TextFont(font);
 		TextSize(16);
 		ForeColor(yellowColor);
-		DialogStr(2, "");
-		ploticon3(characterl.portrait, itemRect);
+		DrawDialog(levelup);
+		BeginUpdate(levelup);
+		EndUpdate(levelup);
+		GetDItem(levelup, 2, &itemType, &itemHandle, &itemRect);
+		plotportrait(characterl.portrait, itemRect, characterl.caste);
 		CtoPstr(characterl.name);
 		DialogStr(4, characterl.name);
 		PtoCstr((StringPtr)characterl.name);
@@ -146,6 +156,7 @@ char mode;
 		DialogNum(6, spellpoints);
 		DialogNum(7, magres);
 		DialogNum(8, 5);
+		if (characterl.normattacks > 8) characterl.normattacks = 8;
 		switch (characterl.normattacks) {
 			case 0: DialogStr(9, "0 / 1"); break;
 			case 1: DialogStr(9, "1 / 2"); break;
@@ -170,5 +181,6 @@ char mode;
 	}
 
 	c[character] = characterl;
+	if (!mode) savechar(character, 0);
 	return alive;
 }

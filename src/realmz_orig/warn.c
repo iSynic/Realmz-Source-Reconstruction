@@ -1,26 +1,10 @@
-/* Realmz 1.2.2 -- warn.c */
+/* Realmz 2.0.4 -- warn.c */
 
-/****************************** checkdemo (CODE 11 + 0x25B0, 104B) ***************************/
-/* Returns 1 if :Data Files:Data D contains the 40-byte registered user block, else 0 (demo) */
-short checkdemo(void)
-{
-	FILE *fp;
-
-	if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) return 0;
-	fread(&templong, 4, 1, fp);
-	if (!fread(&demodata, 40, 1, fp)) {
-		fclose(fp);
-		return 0;
-	}
-	fclose(fp);
-	return 1;
-}
-
-/****************************** warn (CODE 11 + 0x2618, 546B) ********************************/
+/****************************** warn (CODE 9 + 0x3856, 626B) *********************************/
 /* Saves screen rect into gbuff2, shows modal warning DLOG 140 (STR# 3), and restores screen */
 void warn(short str)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	RGBColor fore, back;
 	GrafPtr oldport;
 	Rect blit, itemRect;
@@ -35,9 +19,10 @@ void warn(short str)
 	blit.left = 0;
 	blit.right = 261;
 	itemRect.top = 40;
-	itemRect.left = 10;
-	itemRect.right = 271;
+	itemRect.left = 30;
+	itemRect.right = 291;
 	itemRect.bottom = 102;
+	OffsetRect(&itemRect, leftshift, topshift);
 	if (look) SetPort(mainwin);
 	if (inswap) SetPort(gswap);
 	else if (inbooty) SetPort(bootywindow);
@@ -47,7 +32,8 @@ void warn(short str)
 	else if (spellwindow) SetPort(spellwindow);
 	else if (inscroll) SetPort(scroll);
 	else if (background) SetPort(background);
-	else SetPort(mainwin);
+	else if (about_dlg) SetPort(about_dlg);
+	else if (mainwin) SetPort(mainwin);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	CopyBits(&screenBits, *gbuff2, &itemRect, &blit, 0, 0L);
@@ -55,8 +41,11 @@ void warn(short str)
 	ParamText(tempstr, "\p", "\p", "\p");
 	warning = GetNewDialog(140, 0L, (WindowPtr)-1L);
 	SetPort(warning);
+	TextFont(font);
 	SetCCursor(mouse);
 	ForeColor(yellowColor);
+	MoveWindow(warning, leftshift + 31, topshift + 41, 0);
+	ShowWindow(warning);
 	DrawDialog(warning);
 	sound(6000);
 	delay(10);
@@ -67,7 +56,7 @@ void warn(short str)
 	}
 	DisposDialog(warning);
 	SetCCursor(sword);
-	itemHit = inspell = 0;
+	itemHit = inspell204 = 0;
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	SetPort(oldport);
@@ -75,4 +64,27 @@ void warn(short str)
 	RGBBackColor(&back);
 	RGBForeColor(&fore);
 	FlushEvents(everyEvent, 0);
+}
+
+/* Realmz 2.0.4 -- warn_seg09.c */
+
+/****************************** checkdemo (CODE 9 + 0x1FA4, 122B) ****************************/
+/* Returns 1 if :Data Files:Data D contains the 40-byte registered user block, else 0 (demo) */
+short checkdemo(void)
+{
+	FILE *fp = NULL;
+	short dummy;
+
+	if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) return 0;
+	dummy = 1;
+	fread(&templong, 4, 1, fp);
+	dummy++;
+	if (!fread(&demodata, 40, 1, fp)) {
+		fclose(fp);
+		dummy++;
+		return 0;
+	}
+	fclose(fp);
+	dummy = 45;
+	return 1;
 }

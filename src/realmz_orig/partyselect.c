@@ -1,93 +1,168 @@
-/* Realmz 1.2.2 -- partyselect.c */
+/* Realmz 2.0.4 -- partyselect.c */
 
-/****************************** iconselect (CODE 05 + 0x3FC2, 528B) **********/
-/* Character icon browser dialog (DLOG 146, CIcon IDs 9000..9070). */
-void iconselect(void)
+/****************************** iconselect (CODE 05 + 0x4D62, 1636B) *********/
+/* Character combat icon picker dialog (DLOG 170, CIcon IDs 9000..9064). */
+void iconselect(short mode)
 {
 	GrafPtr oldport;
 	DialogPtr win;
-	short curicon;
+	short curicon, oldicon;
+	long grow;
 
+	freemem = MaxMem(&grow);
+	curicon = characterl.iconid;
 	GetPort(&oldport);
-	ParamText("\pSelect a character icon.", "\p", "\p", "\p");
-	win = GetNewDialog(146, 0L, (WindowPtr)-1L);
+	ParamText("\pSelect Character Combat Icon", "\p", "\p", "\p");
+	win = GetNewDialog(170, 0L, (WindowPtr)-1L);
+	gCurrent = win;
 	SetPort(win);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
 	ForeColor(yellowColor);
+	needdungeonupdate = TRUE;
+	MoveWindow(win, GlobalLeft + 15, GlobalTop, FALSE);
+	ShowWindow(win);
+	DrawDialog(win);
 
-	GetDItem(win, 8, &itemType, &itemHandle, &itemRect);
-	SetIText(itemHandle, "\p");
-	curicon = characterl.iconid;
-	ploticon3(curicon, itemRect);
+	for (t = 3; t < 68; t++) {
+		GetDItem(win, t, &itemType, &itemHandle, &buttonrect);
+		iconhand = GetCIcon(t + 8997);
+		if (iconhand) {
+			if ((*iconhand)->iconBMap.bounds.bottom == 32)
+				InsetRect(&buttonrect, 6, 6);
+			PlotCIcon(&buttonrect, iconhand);
+			if ((*iconhand)->iconBMap.bounds.bottom == 32)
+				InsetRect(&buttonrect, -6, -6);
+			DisposeCIcon(iconhand);
+		}
+		upbutton(FALSE);
+		if (t + 8997 == characterl.iconid) {
+			downbutton(FALSE);
+			oldicon = t;
+		}
+	}
 
-	gStop = FALSE;
-	while (gStop == FALSE) {
+	gStop204 = FALSE;
+	if (!mode) {
+		for (t = 0; t <= charnum; t++) {
+			GetDItem(win, t + 87, &itemType, &itemHandle, &itemRect);
+			plotportrait(c[t].portrait, itemRect, c[t].caste);
+			GetDItem(win, t + 81, &itemType, &itemHandle, &itemRect);
+			ploticon3(c[t].iconid, itemRect);
+			if (charselectnew == t) {
+				GetDItem(win, t + 69, &itemType, &itemHandle, &itemRect);
+				ploticon3(129, itemRect);
+			}
+			CtoPstr(c[t].name);
+			ForeColor(yellowColor);
+			DialogStr(t + 100, (unsigned char *)c[t].name);
+			PtoCstr((unsigned char *)c[t].name);
+			GetDItem(win, t + 93, &itemType, &itemHandle, &buttonrect);
+			downbutton(FALSE);
+		}
+	} else {
+		GetDItem(win, 69, &itemType, &itemHandle, &itemRect);
+		pict(154, itemRect);
+		GetDItem(win, 81, &itemType, &itemHandle, &itemRect);
+		plotportrait(characterl.iconid, itemRect, characterl.caste);
+		CtoPstr(characterl.name);
+		ForeColor(yellowColor);
+		DialogStr(100, (unsigned char *)characterl.name);
+		PtoCstr((unsigned char *)characterl.name);
+		GetDItem(win, 93, &itemType, &itemHandle, &buttonrect);
+		downbutton(FALSE);
+	}
+
+	BeginUpdate(win);
+	EndUpdate(win);
+
+	while (gStop204 == FALSE) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
 
 		if (itemHit < 3) {
-			gStop = TRUE;
 			GetDItem(win, 2, &itemType, &itemHandle, &buttonrect);
 			ploticon3(133, buttonrect);
+			gStop204 = TRUE;
 		}
-		if (itemHit > 3) {
-			ploticon3(135, buttonrect);
+
+		if (itemHit > 2 && itemHit < 68) {
+			GetDItem(win, characterl.iconid - 8997, &itemType, &itemHandle, &buttonrect);
+			upbutton(FALSE);
+			GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
+			downbutton(FALSE);
 			sound(130);
-			iconhand = 0L;
-			while (iconhand == 0L) {
-				if (itemHit == 4) curicon--;
-				if (itemHit == 5) curicon++;
-				if (curicon > 9070) curicon = 9000;
-				if (curicon < 9000) curicon = 9070;
-				iconhand = GetCIcon(curicon);
-			}
-			characterl.iconid = curicon;
-			GetDItem(win, 8, &itemType, &itemHandle, &itemRect);
-			EraseRect(&itemRect);
-			if (iconhand) {
-				PlotCIcon(&itemRect, iconhand);
-				DisposeCIcon(iconhand);
-			}
-			ploticon3(136, buttonrect);
+			characterl.iconid = itemHit + 8997;
+			GetDItem(win, charselectnew + 69, &itemType, &itemHandle, &itemRect);
+			pict(154, itemRect);
+			GetDItem(win, charselectnew + 81, &itemType, &itemHandle, &itemRect);
+			plotportrait(characterl.iconid, itemRect, characterl.caste);
+			oldicon = itemHit;
+		}
+
+		if (itemHit > 68 && itemHit < 75 && !mode) {
+			sound(141);
+			GetDItem(win, oldicon, &itemType, &itemHandle, &buttonrect);
+			upbutton(FALSE);
+			GetDItem(win, charselectnew + 69, &itemType, &itemHandle, &itemRect);
+			ploticon3(130, itemRect);
+			GetDItem(win, itemHit, &itemType, &itemHandle, &itemRect);
+			ploticon3(129, itemRect);
+			c[charselectnew] = characterl;
+			charselectnew = itemHit - 69;
+			characterl = c[charselectnew];
+			GetDItem(win, characterl.iconid - 8997, &itemType, &itemHandle, &buttonrect);
+			downbutton(FALSE);
+			oldicon = characterl.iconid - 8997;
 		}
 	}
 
-	sound(6001);
+	sound(141);
+	c[charselectnew] = characterl;
 	DisposDialog(win);
 	SetPort(oldport);
 }
 
-/* Realmz 1.2.2 -- partyselect_seg08.c */
-/****************************** partyselect (CODE 8 + 0x0004, 4640B) *************************/
+/* Realmz 2.0.4 -- partyselect_seg08.c */
+
+/****************************** partyselect (CODE 8 + 0x005A, 5212B) *************************/
 /* Party selection and difficulty dialog (DLOG 145): add/drop/import/inspect characters. */
 void partyselect(short mode)
 {
-	short filepick, oldcharpick, newcharpick, i, index, level, totallevel;
+	register Boolean danger = FALSE;
+	register short filepick, index, newcharpick, i;
+	short level, totallevel;
 	float total, required;
-	FILE *fp;
+	FILE *fp = NULL;
+	SFReply SFReplyRecord;
+	short oldcharpick;
 	char name[30];
+	SFTypeList types;
+	Point where;
 
+	strcpy((char *)types, "APPL");
 	oldcharpick = newcharpick = index = filepick = totallevel = required = 0;
+	needdungeonupdate = 1;
 	party = GetNewDialog(145, 0L, (WindowPtr)-1L);
-	sound(10004);
+	if (!demo) sound(10004);
+	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
+	ShowWindow(party);
 	GetItem(gGame, currentscenario, tempstr);
 	PtoCstr(tempstr);
 	getfilename((char *)tempstr);
-	if ((fp = fopen(filename, "rb")) == NULL) scratch();
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(130);
 	fread(&reclevel, sizeof(long), 1, fp);
 	fread(&maxlevel, sizeof(long), 1, fp);
 	fclose(fp);
 	if (doreg()) maxlevel = 999;
 	charselectnew = 0;
-	if (mode) {
-		maxlevel = 0;
-		for (i = 0; i <= charnum; i++) maxlevel += c[i].level;
-	}
+	for (i = 0; i <= charnum; i++) c[i].inbattle = 1;
 bigupdate:
 	SetPort(party);
+	TextSize(17);
+	TextFace(bold);
 	gCurrent = party;
 	for (i = 85; i < 88; i++) {
 		GetDItem(party, i, &itemType, &itemHandle, &buttonrect);
@@ -104,12 +179,12 @@ bigupdate:
 	}
 update:
 	SetPort(party);
+	if (mode || charnum > 1) DialogStr(89, "\p");
 	shortupdate(1);
 shortupdate:
 	gCurrent = party;
 	SetPort(party);
 	TextMode(1);
-	TextSize(18);
 	TextFont(font);
 	GetDItem(party, 86, &itemType, &itemHandle, &buttonrect);
 	downbutton(0);
@@ -135,24 +210,22 @@ shortupdate:
 	}
 	DialogNum(75, totallevel);
 	DialogNumLong(74, reclevel);
-	DialogNumLong(77, maxlevel);
+	if (maxlevel == 999) DialogStr(77, "\pNone");
+	else DialogNumLong(77, maxlevel);
 	total = totallevel;
 	required = reclevel;
-	if (!mode) {
-		hardpercent = 1 + (howhard * 0.25);
-		if (total) {
-			percent = (hardpercent * (required / total)) * 100;
-			temp = percent;
-			DialogNum(72, temp);
-		} else {
-			DialogStr(72, "\p");
-		}
-		percent /= 100;
-	} else {
-		temp = hardpercent * 100;
+	hardpercent = 1 + (howhard * 0.33L);
+	if (total) {
+		percent = (hardpercent * (required / total)) * 100;
+		if (percent < 20) percent = 20;
+		if (percent > 250) percent = 250;
+		temp = percent;
 		DialogNum(72, temp);
+	} else {
+		DialogStr(72, "\p");
 	}
-	if ((fp = fopen(":Data Files:Data CD", "rb")) == NULL) scratch();
+	percent /= 100;
+	if ((fp = fopen(":Data Files:Data CD", "rb")) == NULL) scratch(131);
 	fseek(fp, index * 32, SEEK_SET);
 	for (i = 2; i < 21; i++) {
 		if (i == filepick) ForeColor(yellowColor);
@@ -172,21 +245,18 @@ shortupdate:
 	fclose(fp);
 	ForeColor(yellowColor);
 	for (;;) {
+over:
 		gCurrent = party;
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(party, itemHit, &itemType, &itemHandle, &buttonrect);
 		if (itemHit > 79 && itemHit < 85) {
-			if (!mode) {
-				sound(144);
-				GetDItem(party, 82 + howhard, &itemType, &itemHandle, &itemRect);
-				InsetRect(&itemRect, 2, 2);
-				DrawPicture(picLightYellow, &itemRect);
-				howhard = itemHit - 82;
-				goto shortupdate;
-			} else {
-				sound(6000);
-			}
+			sound(144);
+			GetDItem(party, 82 + howhard, &itemType, &itemHandle, &itemRect);
+			InsetRect(&itemRect, 2, 2);
+			DrawPicture(picLightYellow, &itemRect);
+			howhard = itemHit - 82;
+			goto shortupdate;
 		}
 		if (itemHit > 37 && itemHit < 40) {
 			ploticon3(129, buttonrect);
@@ -214,30 +284,38 @@ shortupdate:
 			goto update;
 		}
 		if (itemHit == 88) {
-			ploticon3(129, buttonrect);
-			flashmessage("\pType the characters name you wish to import.", 200, 190, 662, -1);
-			SetPort(party);
-			getword();
-			flashmessage("\p", 200, 190, 662, -1);
-			SetPort(party);
-			ploticon3(130, buttonrect);
-			PtoCstr((StringPtr)demodata);
-			strcpy(filename, ":Character Files:");
-			strncat(filename, demodata, 30);
-			if ((fp = fopen(filename, "rb")) == NULL) {
-				SetPort(party);
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(38);
-				SetPort(party);
-				ForeColor(yellowColor);
-				RGBBackColor(&greycolor);
+			SFGetFile(where, tempstr, 0L, -1, types, 0L, &SFReplyRecord);
+			if (!SFReplyRecord.good) goto over;
+			GetFInfo(SFReplyRecord.fName, SFReplyRecord.vRefNum, &fileinfo);
+			if (fileinfo.fdType == 'Pala' || fileinfo.fdType == 'Figh' || fileinfo.fdType == 'Monk' ||
+				fileinfo.fdType == 'Rang' || fileinfo.fdType == 'Thie' || fileinfo.fdType == 'Magi' ||
+				fileinfo.fdType == 'Cler' || fileinfo.fdType == 'Ench') {
+				ploticon3(129, buttonrect);
+				PtoCstr((StringPtr)demodata);
+				PtoCstr(SFReplyRecord.fName);
+				strcpy(demodata, (char *)SFReplyRecord.fName);
+				strcpy(filename, ":Character Files:");
+				strncat(filename, demodata, 30);
+				ploticon3(130, buttonrect);
+				deletechar((char *)SFReplyRecord.fName, 1);
+				if ((fp = fopen(filename, "rb")) == NULL) {
+charerror:
+					SetPort(party);
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					warn(38);
+					SetPort(party);
+					ForeColor(yellowColor);
+					RGBBackColor(&greycolor);
+				} else {
+					fread(&characterl, sizeof(characterl), 1, fp);
+					fclose(fp);
+					addcharlist(characterl.name, characterl.level);
+				}
+				goto update;
 			} else {
-				fread(&characterl, sizeof(characterl), 1, fp);
-				fclose(fp);
-				addcharlist(characterl.name, characterl.level);
+				goto charerror;
 			}
-			goto update;
 		}
 		if (itemHit == 34) {
 			ploticon3(129, buttonrect);
@@ -323,39 +401,59 @@ shortupdate:
 				ForeColor(yellowColor);
 				RGBBackColor(&greycolor);
 			} else {
-				ploticon3(129, buttonrect);
-				sound(663);
-				addcharlist(c[newcharpick].name, c[newcharpick].level);
-				ForeColor(yellowColor);
-				if (doreg()) savecharacter(newcharpick);
-				DialogStr(61 + charnum, "\p");
-				if (c[newcharpick].stamina < 1 || c[newcharpick].condition[25]) killparty--;
-				for (i = newcharpick; i < charnum; i++) c[i] = c[i + 1];
-				GetDItem(party, newcharpick + 22, &itemType, &itemHandle, &itemRect);
-				itemRect.top = newcharpick * 50;
-				itemRect.bottom = 300;
-				itemRect.left -= 10;
-				itemRect.right = 640;
-				SetPort(party);
-				ScrollRect(&itemRect, 0, -50, 0L);
-				itemRect.left = 319;
-				itemRect.right = 640;
-				itemRect.top = 250;
-				itemRect.bottom = 300;
-				EraseRect(&itemRect);
-				charnum--;
-				oldcharpick = filepick = 0;
-				if (newcharpick > charnum) {
-					newcharpick--;
-					if (newcharpick < 0) newcharpick++;
+				danger = FALSE;
+				for (i = 0; i < c[newcharpick].numitems; i++) {
+					loaditem(c[newcharpick].items[i].id);
+					if (item.type == 25 || item.type == 23 || item.type < 0) danger = TRUE;
 				}
-				ploticon3(130, buttonrect);
-				goto shortupdate;
+				if (danger) {
+					SetPort(party);
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					warn(100);
+					SetPort(party);
+					ForeColor(yellowColor);
+					RGBBackColor(&greycolor);
+					gCurrent = party;
+					if (!yesno(13)) goto bigupdate;
+					danger = FALSE;
+					GetDItem(party, 13, &itemType, &itemHandle, &buttonrect);
+				}
+				if (!danger) {
+					ploticon3(129, buttonrect);
+					sound(663);
+					addcharlist(c[newcharpick].name, c[newcharpick].level);
+					ForeColor(yellowColor);
+					savecharacter(newcharpick, 0);
+					DialogStr(61 + charnum, "\p");
+					if (c[newcharpick].stamina < 1 || c[newcharpick].condition[25]) killparty--;
+					for (i = newcharpick; i < charnum; i++) c[i] = c[i + 1];
+					GetDItem(party, newcharpick + 22, &itemType, &itemHandle, &itemRect);
+					itemRect.top = newcharpick * 50;
+					itemRect.bottom = 300;
+					itemRect.left -= 10;
+					itemRect.right = 640;
+					SetPort(party);
+					ScrollRect(&itemRect, 0, -50, 0L);
+					itemRect.left = 319;
+					itemRect.right = 640;
+					itemRect.top = 250;
+					itemRect.bottom = 300;
+					EraseRect(&itemRect);
+					charnum--;
+					oldcharpick = filepick = 0;
+					if (newcharpick > charnum) {
+						newcharpick--;
+						if (newcharpick < 0) newcharpick++;
+					}
+					ploticon3(130, buttonrect);
+					goto bigupdate;
+				}
 			}
 		}
 		if (itemHit == 35 && charnum < 5 && filepick) {
 			temp = GetDialogNum(filepick + 40);
-			if (total + temp > maxlevel) {
+			if (total + temp > maxlevel && !mode) {
 				ForeColor(blackColor);
 				BackColor(whiteColor);
 				warn(64);
@@ -385,8 +483,18 @@ shortupdate:
 					RGBBackColor(&greycolor);
 					goto update;
 				}
-				fread(&c[charnum], sizeof(c[0]), 1, fp);
+				fread(&characterl, sizeof(characterl), 1, fp);
 				fclose(fp);
+				if (characterl.level > 3 && !doreg()) {
+					charnum--;
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					warn(76);
+					ForeColor(yellowColor);
+					RGBBackColor(&greycolor);
+					goto update;
+				}
+				c[charnum] = characterl;
 				deletechar(c[charnum].name, 1);
 				filepick = 0;
 				GetDItem(party, 22 + charnum, &itemType, &itemHandle, &itemRect);
@@ -402,57 +510,16 @@ shortupdate:
 	}
 }
 
-/* Realmz 1.2.2 -- partyselect_seg15.c */
+/* Realmz 2.0.4 -- partyselect_seg12.c */
 
-/****************************** selectportrait (CODE 15 + 0x0A8C, 352B) **********************/
-/* Modal race/portrait picker (DLOG 161, items 3..14) during character creation */
-short selectportrait(void)
-{
-	short sel = 0;
-	Boolean first = 1;
-
-	gGeneration = GetNewDialog(161, 0L, (WindowPtr)-1L);
-	gStop = 0;
-	SetPort(gGeneration);
-	ForeColor(yellowColor);
-	while (!gStop) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		if (itemHit > 2 && itemHit < 15) {
-			sound(130);
-			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
-			downbutton(0);
-			if (sel != itemHit && !first) {
-				GetDItem(gGeneration, sel, &itemType, &itemHandle, &buttonrect);
-				upbutton(0);
-			}
-			first = 0;
-			sel = itemHit;
-		}
-		if (itemHit == 1 || itemHit == 29) {
-			if (sel) {
-				GetDItem(gGeneration, 29, &itemType, &itemHandle, &buttonrect);
-				ploticon3(133, buttonrect);
-				sound(6001);
-				DisposDialog(gGeneration);
-				deletechar(characterl.name, 1);
-				addcharlist(characterl.name, sel - 2);
-				return sel - 3;
-			} else {
-				sound(6000);
-			}
-		}
-	}
-}
-
-/* Realmz 1.2.2 -- updatepartyselect.c */
-
-/****************************** updatepartyselect (CODE 15 + 0x1566, 104B) *******************/
+/****************************** updatepartyselect (CODE 12 + 0x1B90, 104B) *******************/
 /* Flushes dirty per-character select[] flags via fast partial updatecharshort() redraws */
 void updatepartyselect(void)
 {
-	for (t = 0; t <= charnum; t++) {
-		if (select[t]) {
+	for (t = 0; t <= charnum; t++)
+	{
+		if (select[t])
+		{
 			if (select[t] > 0) updatecharshort(t, 0);
 			else updatecharshort(t, 1);
 			select[t] = 0;

@@ -1,19 +1,18 @@
-/* Realmz 1.2.2 -- checkforenemy.c */
+/* Realmz 2.0.4 -- checkforenemy.c */
 
-/****************************** checkforenemy (CODE 3 + 0x0B3A, 1640B) ***********************/
+/****************************** checkforenemy (CODE 3 + 0x2D28, 1670B) ***********************/
 /* Scan adjacent tiles for hostile combatants; trigger opportunity/guarding attacks and melee. */
 short checkforenemy(code)
 char code;
 {
+	char num, t, tt, loopx, loopy, monx, mony, sz;
 	Boolean bad, tag, kill;
-	char num, t, tt, loopx, loopy, monx, mony, sz, attacknum;
 	short temp;
 
 	tag = 0;
 	num = 0;
 	kill = 0;
 	behind = 0;
-	attacknum = 0;
 
 	if (q[lightthresh] > 9) {
 		monx = monpos[monsterup][0];
@@ -102,10 +101,10 @@ newenemy:
 	/********** active monster executes its melee attacks **********/
 	if (num && q[lightthresh] > 9 && code != 2) {
 		monster[monsterup].target = enemy[Rand(num) - 1];
-		for (attackloop = attacknum; attackloop < monster[monsterup].pad2a_0[6]; attackloop++) {
+		for (attackloop = monster[monsterup].attacknum; attackloop < monster[monsterup].pad2a_0[6]; attackloop++) {
+			monster[monsterup].attacknum++;
 			monster[monsterup].pad4_a = 0;
-			monster[monsterup].movement = 0;
-			attacknum++;
+			monster[monsterup].movement -= 3;
 			if (attack2(monsterup + 10, monster[monsterup].target, attackloop)) {
 				num = 0;
 				goto newenemy;

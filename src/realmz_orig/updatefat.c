@@ -1,11 +1,11 @@
-/* Realmz 1.2.2 -- updatefat.c */
+/* Realmz 2.0.4 -- updatefat.c */
 
-/****************************** updatefat (CODE 11 + 0x1A62, 388B) ***************************/
+/****************************** updatefat (CODE 11 + 0x1A62, 402B) ***************************/
 /* Updates and draws the party fatigue bar (grey -> yellow > 70 -> red > 105) */
 void updatefat(show, num, erase)
 char show, num, erase;
 {
-	if (FrontWindow() == look) {
+	if ((FrontWindow() == look) || (FrontWindow() == campwindow)) {
 		SetPort(mainwin);
 		if (erase) {
 			buttonrect.top = 300;

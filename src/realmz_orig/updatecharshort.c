@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updatecharshort.c */
+/* Realmz 2.0.4 -- updatecharshort.c */
 
-/****************************** updatecharshort (CODE 11 + 0x1506, 506B) *********************/
+/****************************** updatecharshort (CODE 11 + 0x14D4, 550B) *********************/
 /* Fast partial redraw of a character's AC, stamina, and spell points in mainwin */
 void updatecharshort(who, forcebox)
 char who, forcebox;
@@ -14,6 +14,7 @@ char who, forcebox;
 	SetPort(mainwin);
 	RGBBackColor(&greycolor);
 	TextFont(font);
+	TextFace(bold);
 	TextMode(1);
 	TextSize(17);
 	if (forcebox) {
@@ -25,7 +26,8 @@ char who, forcebox;
 	box.left = 610;
 	box.right = 634;
 	ForeColor(yellowColor);
-	MoveTo(614, box.top + 11);
+	if (c[who].ac > -1) MoveTo(614, box.top + 11);
+	else MoveTo(600, box.top + 11);
 	NumToString(c[who].ac, tempstr);
 	EraseRect(&box);
 	DrawString(tempstr);

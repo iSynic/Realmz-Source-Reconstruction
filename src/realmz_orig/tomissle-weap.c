@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- tomissle-weap.c */
+/* Realmz 2.0.4 -- tomissle-weap.c */
 
-/****************************** finddxdy (CODE 10 + 0x4B2A, 274B) ****************************/
+/****************************** finddxdy (CODE 10 + 0x67C4, 274B) ****************************/
 /* Computes unit direction vector between attacker and target and loads missile sprite */
 void finddxdy(from, to)
 char from, to;
@@ -35,7 +35,7 @@ char from, to;
 	missileset(dx, dy);
 }
 
-/****************************** toweap (CODE 10 + 0x4C3C, 238B) ****************************/
+/****************************** toweap (CODE 10 + 0x68D6, 250B) ****************************/
 /* Switches character to melee weapon, equipping one from inventory if unarmed */
 void toweap(who)
 char who;
@@ -46,18 +46,18 @@ char who;
 		c[who].weaponsound = item.sound;
 		return;
 	}
-	c[who].weaponsound = 38;
+	c[who].weaponsound = c[who].gender * 8 + 30;
 	for (tt = 0; tt < c[who].numitems; tt++) {
 		if (twixt(c[who].items[tt].id, 0, 200)) {
 			loaditem(c[who].items[tt].id);
-			if (item.type == 2) {
+			if (abs(item.type) == 2) {
 				if (wear(who, tt, 0)) return;
 			}
 		}
 	}
 }
 
-/****************************** tomissle (CODE 10 + 0x4D2A, 118B) ****************************/
+/****************************** tomissle (CODE 10 + 0x69D0, 118B) ****************************/
 /* Returns 1 if character can fire a missile weapon (no adjacent enemy, has bow/ammo) */
 short tomissle(who)
 char who;
@@ -69,7 +69,7 @@ char who;
 	return (1);
 }
 
-/****************************** missileset (CODE 10 + 0x4DA0, 294B) ****************************/
+/****************************** missileset (CODE 10 + 0x6A46, 294B) ****************************/
 /* Loads directional missile CIcon and copies it into gthePixels offscreen sheet */
 void missileset(dx, dy)
 float dx, dy;

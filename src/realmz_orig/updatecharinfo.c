@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updatecharinfo.c */
+/* Realmz 2.0.4 -- updatecharinfo.c */
 
-/****************************** updatecharinfo (CODE 11 + 0x116A, 924B) **********************/
+/****************************** updatecharinfo (CODE 11 + 0x1138, 924B) **********************/
 /* Populates attributes, combat stats, load, and top 5 conditions in the charstat dialog */
 void updatecharinfo(void)
 {

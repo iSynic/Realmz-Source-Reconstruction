@@ -1,12 +1,16 @@
-/* Realmz 1.2.2 -- Display.c */
+/* Realmz 2.0.4 -- Display.c */
 
 /***************************** Display ****************************/
-void Display(void)
+void Display(short mode)
 {
 	short t, charge;
 	short start, stop;
+	long grow;
 
-	compactheap();
+	freemem = MaxMem(&grow);
+	SetPort(gshop);
+	updateshop();
+
 	if (gCurCtrl != charitemsvert) gCurCtrl = shopitemsvert;
 	curControlValue = GetCtlValue(gCurCtrl);
 
@@ -14,15 +18,12 @@ void Display(void)
 	start = 0;
 	stop = 9;
 
-	if (displaytag)
+	if ((displaytag) && (!mode))
 	{
 		start = gshopitem - 1;
 		if (displaytag == 1) stop = gshopitem;
 	}
 	displaytag = 0;
-
-	compactitems(cl);
-	compactitems(cr);
 
 	for (t = start; t < stop; t++)
 	{
@@ -60,64 +61,10 @@ void Display(void)
 		}
 
 		icon.top = 16 + t * 40;
-		ploticon(tempid);
+		if ((cr == -1) && (gCurCtrl == shopitemsvert)) ploticon(tempid, TRUE);
+		else ploticon(tempid, FALSE);
 		if (tempid) showcharge2(charge);
 		shopequip = FALSE;
 	}
-
 	if ((skiptest) || (skip)) return;
-
-	for (;;)
-	{
-		switch (shopflag)
-		{
-		case 1:
-			ploticon3(130, buttonrect);
-			break;
-		case 4:
-			itemRect.top = 0;
-			itemRect.bottom = 387;
-			itemRect.left = 263;
-			itemRect.right = itemRect.left + 114;
-			pict(170, itemRect);
-			HideControl(charitemsvert);
-			HideControl(shopitemsvert);
-			ShowControl(charitemsvert);
-			ShowControl(shopitemsvert);
-			break;
-		case 2:
-			ploticon3(136, (*shopbtn1)->contrlRect);
-			break;
-		case 3:
-			ploticon3(136, (*shopbtn2)->contrlRect);
-			break;
-		}
-		shopflag = 0;
-
-		WaitNextEvent(everyEvent, &gTheEvent, 0, NIL);
-		switch (gTheEvent.what)
-		{
-		case osEvt:
-			if ((gTheEvent.message >> 24) == 1)
-			{
-				if (suspended)
-				{
-					sound(20003);
-					suspended = FALSE;
-			updatemain(TRUE);
-					FlushEvents(everyEvent, 0);
-				}
-				else suspended = TRUE;
-			}
-			break;
-		case mouseDown:
-			handleshopevent(0);
-			break;
-		case keyDown:
-			t = gTheEvent.message;
-			gCurCtrl = NIL;
-			handleshopevent(t);
-			break;
-		}
-	}
 }

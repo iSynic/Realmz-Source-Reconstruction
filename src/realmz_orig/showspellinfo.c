@@ -1,5 +1,6 @@
-/* Realmz 1.2.2 -- showspellinfo.c */
-/****************************** showspellinfo (CODE 10 + 0x0004, 396B) ****************************/
+/* Realmz 2.0.4 -- showspellinfo.c */
+
+/****************************** showspellinfo (CODE 10 + 0x09F8, 520B) ****************************/
 void showspellinfo(void)
 {
 	short tempint;
@@ -48,6 +49,15 @@ void showspellinfo(void)
 			&(**iconhand).iconPMap.bounds, &bigspellrect, 0, 0L);
 		DisposeCIcon(iconhand);
 	}
+	if (spellinfo[0] + spellinfo[1] > 0) {
+		itemRect = spellrect;
+		itemRect.bottom -= 32;
+		itemRect.right -= 32;
+		OffsetRect(&itemRect, 0, -5);
+		iconhand = GetCIcon(14022);
+		PlotCIcon(&itemRect, iconhand);
+		DisposeCIcon(iconhand);
+	}
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	TextSize(14);
@@ -63,9 +73,7 @@ void showspellinfo(void)
 	string(powerlevel);
 }
 
-/* Realmz 1.2.2 -- showspellinfo_seg10.c */
-
-/****************************** spellinfoupdate (CODE 10 + 0x1128, 716B) ****************************/
+/****************************** spellinfoupdate (CODE 10 + 0x0C00, 834B) **************************/
 void spellinfoupdate(void)
 {
 	short tempint;
@@ -107,7 +115,7 @@ void spellinfoupdate(void)
 	TextSize(26);
 	TextFont(font);
 	DialogNum(54, powerlevel);
-	TextFont(0);
+	TextFont(defaultfont);
 	TextSize(12);
 	ForeColor(yellowColor);
 
@@ -143,4 +151,12 @@ void spellinfoupdate(void)
 	}
 	GetDItem(gCurrent, 16, &itemType, &itemHandle, &itemRect);
 	ploticon3(tempint, itemRect);
+	if ((incombat) && (spellinfo[0] + spellinfo[1] > 0)) {
+		itemRect.bottom -= 32;
+		itemRect.right -= 32;
+		OffsetRect(&itemRect, 0, -5);
+		iconhand = GetCIcon(14022);
+		PlotCIcon(&itemRect, iconhand);
+		DisposeCIcon(iconhand);
+	}
 }

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- bodyfield.c */
+/* Realmz 2.0.4 -- bodyfield.c */
 
-/******************************** bodyfield (CODE 2 + 0x2DF4, 256B) *******************/
+/******************************** bodyfield (CODE 2 + 0x30BE, 256B) *******************/
 /* Restores underlying combat map tiles when a body leaves its square */
 void bodyfield(short mon)
 {

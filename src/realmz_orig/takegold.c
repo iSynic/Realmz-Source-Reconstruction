@@ -1,32 +1,34 @@
-/* Realmz 1.2.2 -- takegold.c */
+/* Realmz 2.0.4 -- takegold.c */
 
-/****************************** takegold (CODE 10 + 0x2CC4, 202B) ****************************/
-short takegold(unsigned short gold)
+/****************************** takegold (CODE 10 + 0x41B4, 226B) ****************************/
+short takegold(unsigned short gold, short type)
 {
-	char charindex = 0;
-	unsigned short maxgold = 0;
-	unsigned short tempgold = gold;
 	short t;
+	char charindex = 0;
+	unsigned short maxgold[2];
+	unsigned short tempgold = gold;
 
-	if (gold < moneypool[0]) {
-		moneypool[0] -= gold;
+	if (gold < moneypool[type]) {
+		moneypool[type] -= gold;
 		return (TRUE);
 	} else {
-		maxgold = 0;
-		for (t = 0; t <= charnum; t++)
-			maxgold += c[t].money[0];
+		maxgold[0] = maxgold[1] = 0;
+		for (t = 0; t <= charnum; t++) {
+			maxgold[0] += c[t].money[0];
+			maxgold[1] += c[t].money[1];
+		}
 
-		if (gold > maxgold + moneypool[0]) {
+		if (gold > maxgold[type] + moneypool[type]) {
 			warn(50);
 			return (FALSE);
 		}
 
-		tempgold -= moneypool[0];
-		moneypool[0] = 0;
+		tempgold -= moneypool[type];
+		moneypool[type] = 0;
 		do {
-			if (c[charindex].money[0]) {
+			if (c[charindex].money[type]) {
 				tempgold--;
-				c[charindex].money[0]--;
+				c[charindex].money[type]--;
 				c[charindex].load--;
 			}
 			charindex++;
@@ -34,4 +36,5 @@ short takegold(unsigned short gold)
 				charindex = 0;
 		} while (tempgold);
 	}
+	return (TRUE);
 }

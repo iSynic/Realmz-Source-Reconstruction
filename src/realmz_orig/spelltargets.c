@@ -1,14 +1,15 @@
-/* Realmz 1.2.2 -- spelltargets.c */
+/* Realmz 2.0.4 -- spelltargets.c */
 
-/****************************** spelltargets (CODE 10 + 0x1F08, 1082B) ****************************/
-void spelltargets(short tnum, short who)
+/****************************** spelltargets (CODE 10 + 0x324E, 1402B) ****************************/
+short spelltargets(short tnum, short who, short mode)
 {
-	FILE *fp;
-	register short starty, t, tt;
-	short spellsize = 1;
-	short tempval, startx;
+	FILE *fp = NULL;
+	register short t, tt;
+	short targetcount = 0;
+	short startx, starty, temptraiter, miss, hit, spellsize = 1, tempval;
 	char area[7][7];
 
+	hit = miss = 0;
 	for (t = 0; t < 60; t++)
 		track[t] = 0;
 
@@ -22,18 +23,19 @@ void spelltargets(short tnum, short who)
 		spellsize += rotate;
 
 	if ((fp = fopen(":Data Files:Data AD", "rb")) == NULL)
-		scratch();
+		scratch(199);
 	fseek(fp, (spellsize - 1) * sizeof(area), 0);
 	fread(area, 49, 1, fp);
 	fclose(fp);
 
-	if (spellinfo[2]) {
+	if ((spellinfo[2]) && (!mode)) {
 		for (t = 0; t < 20; t++) {
 			if (!spellfield[t].active) {
-				((char *)&spellfield[t])[16] = powerlevel;
-				((char *)&spellfield[t])[17] = 0;
+				spellfield[t].phase = lightthresh;
+				spellfield[t].powerlevel = powerlevel;
+				spellfield[t].rotate = 0;
 				if (spellinfo[6])
-					((char *)&spellfield[t])[17] = rotate;
+					spellfield[t].rotate = rotate;
 				spellfield[t].shape = spellsize;
 				spellfield[t].x = target[0][0] - 3;
 				spellfield[t].y = target[0][1] - 3;
@@ -72,9 +74,9 @@ passout:
 				tempval = abs(field[t + startx][tt + starty]);
 				if (((tempval < 60) && (who == -1)) || (tempval == who)) {
 					if (spellinfo[27] != 9) {
-						if ((tempval < 9) && (c[tempval].condition[30]))
+						if ((tempval < 9) && (c[tempval].condition[30]) && (Rand(100) < 34))
 							track[q[lightthresh]] = TRUE;
-						else if ((tempval > 9) && (monster[tempval - 10].condition[30]))
+						else if ((tempval > 9) && (monster[tempval - 10].condition[30]) && (Rand(100) < 34))
 							track[q[lightthresh]] = TRUE;
 						else
 							track[tempval] = TRUE;
@@ -84,6 +86,37 @@ passout:
 				}
 			}
 		}
+	}
+
+	if (mode) {
+		temptraiter = monster[monsterup].traiter;
+		for (t = 0; t <= charnum; t++) {
+			if (track[t]) {
+				if (c[t].traiter != temptraiter) {
+					hit++;
+					if (c[t].spellpoints)
+						hit++;
+				} else {
+					miss++;
+				}
+			}
+		}
+		for (t = 10; t < 60; t++) {
+			if (track[t]) {
+				if (monster[t - 10].traiter != temptraiter)
+					hit += 1 + monster[t - 10].type0;
+				else
+					miss++;
+			}
+		}
+		if (spellinfo[8] == 4) {
+			tempval = hit;
+			hit = miss;
+			miss = tempval;
+		}
+		for (t = 0; t < 60; t++)
+			track[t] = 0;
+		return (hit - miss);
 	}
 
 	inspell = TRUE;

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updateitems.c */
+/* Realmz 2.0.4 -- updateitems.c */
 
-/****************************** updateitems (CODE 11 + 0x1BE6, 380B) *************************/
+/****************************** updateitems (CODE 11 + 0x1BF4, 422B) *************************/
 /* Redraws visible inventory rows [top..bottom] and selection marker in itemswindow */
 void updateitems(top, bottom)
 char top, bottom;
@@ -11,18 +11,22 @@ char top, bottom;
 	TextSize(15);
 	ForeColor(blackColor);
 	characterl = c[charselectnew];
+	if (!curitemswindow) curitemswindow = gitems;
 	for (t = top; t < bottom + 1; t++) {
 		icon.top = 15 + 40 * t;
 		icon.bottom = icon.top + 32;
+		icon.left = 10;
+		icon.right = 42;
 		if (characterl.items[t + incr].id) {
 			shopequip = characterl.items[t + incr].equip;
 			lg = characterl.items[t + incr].ident;
-			ploticon(characterl.items[t + incr].id);
+			ploticon(characterl.items[t + incr].id, 0);
 			showcharge2(characterl.items[t + incr].charge);
 		} else {
 			icon.left = 10;
 			icon.right = 283;
 			EraseRect(&icon);
+			icon.right = 42;
 		}
 	}
 	if (characterl.numitems <= itemselectnew) {

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updatespec.c */
+/* Realmz 2.0.4 -- updatespec.c */
 
-/****************************** updatespec (CODE 11 + 0x1F24, 626B) **************************/
+/****************************** updatespec (CODE 11 + 0x1F7A, 626B) **************************/
 /* Initializes (mode 1) or levels up (default) a character's 14 special ability percentages */
 void updatespec(short caste, short mode)
 {

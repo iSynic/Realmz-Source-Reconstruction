@@ -1,4 +1,4 @@
-/* Realmz 1.2.2 -- dropitem.c */
+/* Realmz 2.0.4 -- dropitem.c */
 
 /************************* dropitem **********************/
 void dropitem(who, itemid, itemnum, dropsound)

@@ -1,6 +1,5 @@
-/* Realmz 1.2.2 -- GWorldInit.c */
-
-/****************************** allocbuffers (CODE 15 + 0x1326, 308B) ************************/
+/* Realmz 2.0.4 -- GWorldInit.c */
+/****************************** allocbuffers (CODE 12 + 0x1A14, 308B) ************************/
 /* Allocates pixel storage for the 3 offscreen Color QuickDraw PixMaps (gthePixels, gbuff2/3) */
 short allocbuffers(void)
 {
@@ -15,11 +14,14 @@ short allocbuffers(void)
 	rb = (((*gthePixels)->pixelSize * ((w + 15) / 16)) * 2);
 	p = NewPtrClear((long)rb * h);
 	err = MemError();
-	if (!err) {
+	if (!err)
+	{
 		(*gthePixels)->rowBytes = rb | 0x8000;
 		(*gthePixels)->baseAddr = p;
-	} else {
-		err_38();
+	}
+	else
+	{
+		memout();
 	}
 
 	r = (*gbuff2pm)->bounds;
@@ -29,59 +31,112 @@ short allocbuffers(void)
 	sz = (long)rb * h;
 	p = NewPtrClear(sz);
 	err = MemError();
-	if (!err) {
+	if (!err)
+	{
 		(*gbuff2pm)->rowBytes = rb | 0x8000;
 		(*gbuff2pm)->baseAddr = p;
-	} else {
-		err_38();
+	}
+	else
+	{
+		memout();
 	}
 
 	p = NewPtrClear(sz);
 	err = MemError();
-	if (!err) {
+	if (!err)
+	{
 		(*gbuff3pm)->rowBytes = rb | 0x8000;
 		(*gbuff3pm)->baseAddr = p;
-	} else {
-		err_38();
+	}
+	else
+	{
+		memout();
 	}
 	return err;
 }
 
-/****************************** saveback (CODE 15 + 0x145A, 98B) *****************************/
-/* Snapshots the right-hand party panel of mainwin into offscreen buffer gbuff1 */
-void saveback(void)
-{
-	Rect r;
+/* Realmz 2.0.4 -- GWorldInit_seg12.c */
 
-	r = backrect;
-	r.right += 320;
-	r.left += 320;
-	SetPort(mainwin);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
-	CopyBits(&look->portBits, *gbuff1, &r, &backrect, 0, 0L);
-	RGBBackColor(&greycolor);
+/**************************** initbuffers (CODE 12 + 0x1EFA, 700B) ***************************/
+/* Allocates and configures the 3 offscreen 8-bit Color QuickDraw PixMaps and color table */
+void initbuffers(void)
+{
+	long unused;
+	Rect r;
+	register short err;
+
+	r.top = 0;
+	r.left = 0;
+	r.right = 640;
+	r.bottom = 320;
+	gMainDevice = GetMainDevice();
+	gthePixels = NewPixMap();
+	gbuff2pm = NewPixMap();
+	gbuff3pm = NewPixMap();
+	(**gthePixels).bounds = r;
+	(**gthePixels).pixelSize = 8;
+
+	r.top = 0;
+	r.left = 0;
+	r.right = 320;
+	r.bottom = 320;
+	(**gbuff2pm).bounds = r;
+	(**gbuff2pm).pixelSize = 8;
+	(**gbuff3pm).bounds = r;
+	(**gbuff3pm).pixelSize = 8;
+
+	allocbuffers();
+
+	gColorTable = (**(**gMainDevice).gdPMap).pmTable;
+	err = HandToHand((Handle *)&gColorTable);
+	if (err == noErr)
+	{
+		(**gColorTable).ctFlags = 0;
+		for (err = 0; err <= (**gColorTable).ctSize; err++)
+			(**gColorTable).ctTable[err].value = err;
+		DisposHandle((Handle)(**gthePixels).pmTable);
+		(**gthePixels).pmTable = gColorTable;
+		DisposHandle((Handle)(**gbuff2pm).pmTable);
+		(**gbuff2pm).pmTable = gColorTable;
+		DisposHandle((Handle)(**gbuff3pm).pmTable);
+		(**gbuff3pm).pmTable = gColorTable;
+	}
+	else
+		memout();
+
+	(**gthePixels).pixelType = 0;
+	(**gthePixels).cmpCount = 1;
+	(**gthePixels).cmpSize = 8;
+	(**gthePixels).packType = 0;
+	(**gthePixels).packSize = 0;
+	(**gthePixels).planeBytes = 0;
+	(**gthePixels).pmVersion = 0;
+
+	(**gbuff2pm).pixelType = 0;
+	(**gbuff2pm).cmpCount = 1;
+	(**gbuff2pm).cmpSize = 8;
+	(**gbuff2pm).packType = 0;
+	(**gbuff2pm).packSize = 0;
+	(**gbuff2pm).planeBytes = 0;
+	(**gbuff2pm).pmVersion = 0;
+
+	(**gbuff3pm).pixelType = 0;
+	(**gbuff3pm).cmpCount = 1;
+	(**gbuff3pm).cmpSize = 8;
+	(**gbuff3pm).packType = 0;
+	(**gbuff3pm).packSize = 0;
+	(**gbuff3pm).planeBytes = 0;
+	(**gbuff3pm).pmVersion = 0;
+
+	HNoPurge((Handle)gthePixels);
+	HNoPurge((Handle)gbuff2pm);
+	HNoPurge((Handle)gbuff3pm);
+	HLock((Handle)gthePixels);
+	HLock((Handle)gbuff2pm);
+	HLock((Handle)gbuff3pm);
 }
 
-/****************************** restoreback (CODE 15 + 0x14BC, 98B) **************************/
-/* Blits the cached party panel backdrop from gbuff1 back onto mainwin */
-void restoreback(void)
-{
-	Rect r;
-
-	r = backrect;
-	r.right += 320;
-	r.left += 320;
-	SetPort(mainwin);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
-	CopyBits(*gbuff1, &look->portBits, &backrect, &r, 0, 0L);
-	RGBBackColor(&greycolor);
-}
-
-/* Realmz 1.2.2 -- GWorldInit_seg15.c */
-
-/****************************** drawline (CODE 15 + 0x1CAA, 146B) ****************************/
+/****************************** drawline (CODE 12 + 0x21B6, 146B) ****************************/
 /* Draws a targeting line from active character to (linex, liney) and XOR-blits reticle */
 void drawline(void)
 {

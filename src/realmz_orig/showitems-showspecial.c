@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- showitems-showspecial.c */
+/* Realmz 2.0.4 -- showitems-showspecial.c */
 
-/****************************** showspecial (CODE 9 + 0x2714, 232B) **************************/
+/****************************** showspecial (CODE 9 + 0x3378, 268B) **************************/
 /* Displays a character's non-zero special abilities (STR# 1201) in DLOG 160 */
 void showspecial(void)
 {
@@ -9,9 +9,10 @@ void showspecial(void)
 
 	dlg = GetNewDialog(160, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
+	TextFont(font);
 	gCurrent = dlg;
 	ForeColor(yellowColor);
-	sound(647);
+	if (!soundoff) sound(647);
 	for (t = 17; t < 31; t++) {
 		if (characterl.spec[t - 17]) {
 			GetIndString(tempstr, 1201, t - 16);
@@ -20,24 +21,25 @@ void showspecial(void)
 		}
 	}
 	SizeWindow(dlg, 300, count * 32, false);
-	MoveWindow(dlg, 150, 30, false);
+	MoveWindow(dlg, leftshift + 150, topshift + 10, false);
+	ShowWindow(dlg);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &temp);
-	sound(647);
+	sound(141);
 	DisposDialog(dlg);
 }
 
-/****************************** drawspellfields (CODE 9 + 0x27FC, 380B) **********************/
+/****************************** drawspellfields (CODE 9 + 0x3484, 388B) **********************/
 /* Renders all active area-of-effect spell fields using 7x7 shape masks from Data AD */
 void drawspellfields(void)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	short t, sx, sy;
 	char x, y;
 	Rect r;
 	char mask[7][7];
 
-	if ((fp = fopen(":Data Files:Data AD", "rb")) == NULL) scratch();
+	if ((fp = fopen(":Data Files:Data AD", "rb")) == NULL) scratch(197);
 	for (t = 0; t < 20; t++) {
 		if (spellfield[t].active) {
 			fseek(fp, (spellfield[t].shape - 1) * 49L, SEEK_SET);

@@ -1,29 +1,37 @@
-/* Realmz 1.2.2 -- swap.c */
+/* Realmz 2.0.4 -- swap.c */
 
-/****************************** swap (CODE 10 + 0x2342, 2434B) ****************************/
+/****************************** swap (CODE 10 + 0x37C8, 2540B) ****************************/
 void swap(void)
 {
 	Rect rect2, rect1;
+	long grow;
 	short moneytype, looktype = 154;
 	char direction, wieght, times;
 
 	whichchar = charselectnew;
+	SetCCursor(mouse);
+	for (t = 0; t <= numsound; t++)
+		stopsound(t);
+	templong = MaxMem(&grow);
 	gswap = GetNewDialog(141, 0L, (WindowPtr)-1L);
 	gCurrent = gswap;
 	SetPort(gswap);
 	TextFont(font);
 	TextSize(22);
+	MoveWindow(gswap, winx + 80, winy + 5, FALSE);
+	ShowWindow(gswap);
 
 	if ((logloaded) || (templeavail))
 		looktype = 0;
 
 	inswap = TRUE;
-	sound(3003);
+	if (!nosound)
+		sound(3003);
 
 	GetDItem(gswap, 7, &itemType, &itemHandle, &itemRect);
 	pict(looktype, itemRect);
 	InsetRect(&itemRect, 9, 9);
-	ploticon3(2013, itemRect);
+	ploticon3(2002, itemRect);
 
 	GetDItem(gswap, 8, &itemType, &itemHandle, &itemRect);
 	pict(looktype, itemRect);
@@ -69,19 +77,22 @@ void swap(void)
 		itemRect.left += 19;
 		itemRect.right -= 9;
 		itemRect.bottom -= 9;
-		ploticon3(c[t].portrait, itemRect);
+		plotportrait(c[t].portrait, itemRect, c[t].caste);
 	}
 
 	updatemoney(0);
 	GetDItem(gswap, 23 + charselectnew, &itemType, &itemHandle, &charselectrect);
 	DrawPicture(marker, &charselectrect);
-	gQuit = FALSE;
 
-	while (!gQuit) {
+	if ((logloaded) || (templeavail))
+		DialogStr(64, "\pMoney Changing is available.");
+	else
+		DialogStr(64, "\pMoney Changing is not available.");
+
+	for (;;) {
 tryover:
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
-		DialogStr(64, "\p");
 		GetDItem(gswap, itemHit, &itemType, &itemHandle, &buttonrect);
 
 		if (itemHit == 2) {
@@ -138,7 +149,6 @@ tryover:
 		if (itemHit == 10) {
 			if ((!logloaded) && (!templeavail)) {
 				sound(6000);
-				DialogStr(64, "\pMoney Changing is not available.");
 				goto tryover;
 			}
 			ploticon3(129, buttonrect);
@@ -154,7 +164,6 @@ tryover:
 		if ((itemHit == 8) || (itemHit == 9)) {
 			if ((!logloaded) && (!templeavail)) {
 				sound(6000);
-				DialogStr(64, "\pMoney Changing is not available.");
 				goto tryover;
 			}
 			ploticon3(129, buttonrect);
@@ -186,7 +195,6 @@ tryover:
 		if (itemHit == 7) {
 			if ((!logloaded) && (!templeavail)) {
 				sound(6000);
-				DialogStr(64, "\pMoney Changing is not available.");
 				goto tryover;
 			}
 			ploticon3(129, buttonrect);

@@ -1,11 +1,14 @@
-/* Realmz 1.2.2 -- wear.c */
-/****************************** wear (CODE 11 + 0x0004, 1562B) *******************************/
-/* Equips an inventory item if race/caste/slot/hands allow and applies stat/condition bonuses */
+/* Realmz 2.0.4 -- wear.c */
+
+/****************************** wear (CODE 11 + 0x29B4, 1954B) *******************************/
+/* Equips an inventory item if unique/race/caste/slot/hands allow and applies bonuses */
 short wear(character, itemnum, play)
 short character, itemnum;
 char play;
 {
-	short unused_s;
+	short t;
+	Boolean correct;
+	short holdtype;
 	Rect box2;
 	Rect unused_r;
 
@@ -19,6 +22,17 @@ char play;
 	box2.top = box2.bottom - 119;
 	reply = false;
 	loaditem(c[character].items[itemnum].id);
+	item.type = holdtype = abs(item.type);
+	if (item.pad1a[1] < 0) {
+		for (t = 0; t <= charnum; t++) {
+			if (t != character) {
+				if (checkforitem(item.itemid, false, t)) {
+					warn(79);
+					return 0;
+				}
+			}
+		}
+	}
 	if ((incombat) && (c[character].condition[25])) play = false;
 	if (!item.race[c[character].race]) {
 		if (play) warn(30);
@@ -34,8 +48,20 @@ char play;
 	}
 	if (item.type > 1) {
 		if (c[character].armor[item.type]) {
-			warn(9);
-			goto out;
+			correct = false;
+			for (t = 0; t <= c[character].numitems; t++) {
+				loaditem(c[character].items[t].id);
+				if ((abs(item.type) == holdtype) && (c[character].items[t].equip)) correct = true;
+			}
+			if (correct) {
+				warn(9);
+				goto out;
+			} else {
+				loaditem(c[character].items[itemnum].id);
+				item.type = holdtype = abs(item.type);
+				c[character].armor[item.type] = 0;
+				if (item.nohands) c[character].nohands = 0;
+			}
 		}
 	}
 	switch (item.type) {
@@ -51,6 +77,7 @@ char play;
 				if (c[character].items[itemnum].ident) c[character].weaponnum = 1;
 				else c[character].weaponnum = 0;
 				reply = true;
+				*((char *)&c[character].pad6a2) = false;
 			}
 			break;
 		case 15:
@@ -58,6 +85,7 @@ char play;
 				c[character].armor[15] = item.itemid;
 				if (c[character].items[itemnum].ident) c[character].missilenum = 1;
 				else c[character].missilenum = 0;
+				*((char *)&c[character].pad6a2) = true;
 				reply = true;
 			}
 			break;
@@ -81,6 +109,9 @@ char play;
 					if (play) warn(31);
 					goto out;
 				}
+			} else {
+				warn(9);
+				goto out;
 			}
 			break;
 		default:
@@ -101,16 +132,19 @@ char play;
 		c[character].movebonus += item.movement;
 		movecalc(character);
 		if ((item.sp1 > 59) && (item.sp1 < 100)) c[character].condition[item.sp2] = 0;
-		if ((item.sp1 > 19) && (item.sp1 < 60)) c[character].condition[item.sp1 - 20] = item.sp2;
+		if ((item.sp1 > 19) && (item.sp1 < 60)) {
+			if (c[character].condition[item.sp1 - 20] > -1) c[character].condition[item.sp1 - 20] = 0;
+			c[character].condition[item.sp1 - 20] += item.sp2;
+		}
 		if (item.sp3) {
-			if (item.sp3 < 0) c[character].special[item.sp3 - 1] += item.sp5;
+			if (item.sp3 < 0) c[character].special[abs(item.sp3) - 1] += item.sp5;
 			else if (item.sp3 < 16) c[character].spec[item.sp3 - 1] += item.sp5;
-			else partycondition[item.sp3 - 30] += item.sp5;
+			else partycondition[item.sp3 - 30] -= item.sp5;
 		}
 		if (item.sp4) {
-			if (item.sp4 < 0) c[character].special[item.sp4 - 1] += item.sp5;
+			if (item.sp4 < 0) c[character].special[abs(item.sp4) - 1] += item.sp5;
 			else if (item.sp4 < 16) c[character].spec[item.sp4 - 1] += item.sp5;
-			else partycondition[item.sp4 - 30] += item.sp5;
+			else partycondition[item.sp4 - 30] -= item.sp5;
 		}
 	}
 	if (reply) if ((item.sound) && (play)) sound(600 + item.sound);

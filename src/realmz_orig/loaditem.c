@@ -1,14 +1,28 @@
-/* Realmz 1.2.2 -- loaditem.c */
-/****************************** loaditem (CODE 06 + 0x170C, 120B) ****************************/
-/* Load 100-byte ItemRecord `id` from scenario Data I1 into global `item`. */
+/* Realmz 2.0.4 -- loaditem.c */
+
+/****************************** loaditem (CODE 06 + 0x4948, 252B) ****************************/
+/* Copy 100-byte ItemRecord `id` from in-memory item tables (allweapons..allsupply) into `item`. */
 void loaditem(short id)
 {
-	FILE *fp;
+	short temp;
 
 	id = abs(id);
-	getfilename("Data I1");
-	if ((fp = fopen(filename, "rb")) == NULL) scratch();
-	fseek(fp, id * (long)sizeof(item), SEEK_SET);
-	if (!fread(&item, sizeof(item), 1, fp)) scratch();
-	fclose(fp);
+	temp = (id / 200) * 200;
+	switch (temp) {
+		case 0:
+			item = allweapons[id - temp];
+			break;
+		case 200:
+			item = allarmor[id - temp];
+			break;
+		case 400:
+			item = allhelms[id - temp];
+			break;
+		case 600:
+			item = allmagic[id - temp];
+			break;
+		case 800:
+			item = allsupply[id - temp];
+			break;
+	}
 }

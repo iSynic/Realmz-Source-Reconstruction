@@ -1,47 +1,50 @@
-/* Realmz 1.2.2 -- getscroll.c */
+/* Realmz 2.0.4 -- getscroll.c */
 
-/************************ getscroll (CODE 05 + 0x268A, 2060B) ****************/
+/************************ getscroll (CODE 05 + 0x19E2, 2198B) ****************/
 /* Scroll-case dialog (DLOG 154) allowing a character to cast from a scroll. */
 short getscroll(void)
 {
 	GrafPtr oldport;
 	short loc_hit;
 	short loc_t;
+	long grow;
 	Boolean first;
 
 	first = TRUE;
 	GetPort(&oldport);
-	sound(647);
+
+	for (loc_t = 0; loc_t <= numchannel; loc_t++) quiet(loc_t);
+	freemem = MaxMem(&grow);
+
+	if (!reducesound) sound(647);
 	inscroll = TRUE;
 	if (!initems) in_func();
 
 	scroll = GetNewDialog(154, 0L, (WindowPtr)-1L);
 	SetPort(scroll);
-	gStop = FALSE;
+	gStop204 = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
 	ForeColor(yellowColor);
+	MoveWindow(scroll, GlobalLeft + 358, GlobalTop + 9, FALSE);
+	ShowWindow(scroll);
 
-	if (incombat) charselectnew = charup;
+	if (incombat204) charselectnew = charup;
 	if (!checkfortype(charselectnew, 13, FALSE)) goto more;
 	first = FALSE;
 
 over:
 	SetPort(scroll);
 	RGBBackColor(&greycolor);
-	gStop = FALSE;
+	gStop204 = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
-	EraseRect(&scroll->portRect);
-	DrawDialog(scroll);
-
-over2:
 	ForeColor(yellowColor);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(19, (unsigned char *)c[charselectnew].name);
@@ -50,8 +53,7 @@ over2:
 	DialogStr(13, "\p");
 	pict(0, itemRect);
 	DialogStr(16, "\p");
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
-	ForeColor(yellowColor);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
 	cleartarget();
 
 	iconhand = 0L;
@@ -78,6 +80,7 @@ over2:
 		}
 	}
 
+backup:
 	SetPort(scroll);
 	for (;;) {
 		FlushEvents(everyEvent, 0);
@@ -87,9 +90,9 @@ over2:
 		if (loc_hit == 13) {
 			ploticon3(129, buttonrect);
 			sound(141);
-			viewcharacter(charselectnew, 0);
+			viewcharacter(charselectnew);
 			updatemain(FALSE, 0);
-			if (incombat) {
+			if (incombat204) {
 				centerstage(0);
 				combatupdate2(charup);
 				updatecontrols();
@@ -102,7 +105,7 @@ over2:
 		if (loc_hit == 12 || loc_hit == 1) {
 			ploticon3(129, buttonrect);
 			sound(141);
-			inspell = 0;
+			inspell204 = 0;
 			goto out;
 		}
 
@@ -119,7 +122,7 @@ over2:
 				ploticon3(136, buttonrect);
 				first = FALSE;
 			}
-			goto over2;
+			goto over;
 		}
 
 		if (c[charselectnew].stamina < 1) {
@@ -141,7 +144,7 @@ over2:
 		}
 
 		if (c[charselectnew].scrollcase[loc_hit - 7].powerlevel) {
-			if (incombat && charselectnew != charup) {
+			if (incombat204 && charselectnew != charup) {
 				if (!initems) SetPort(look);
 				else SetPort(itemswindow);
 				ForeColor(blackColor);
@@ -157,28 +160,60 @@ over2:
 			loadspell(castcaste, castlevel, castnum);
 			usescroll = TRUE;
 
-			if (!incombat && !spellinfo[29] && !encountflag) {
+			if (!incombat204 && !spellinfo[29] && !encountflag) {
 				if (question(-5)) c[charselectnew].scrollcase[loc_hit - 7].powerlevel = 0;
 				goto over;
 			}
-			if (incombat && !spellinfo[28]) {
-				if (question(-5)) c[charselectnew].scrollcase[loc_hit - 7].powerlevel = 0;
+			if (incombat204 && !spellinfo[28]) {
+				if (!initems) SetPort(look);
+				else SetPort(itemswindow);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				warn(23);
 				goto over;
 			}
 
 			c[charselectnew].scrollcase[loc_hit - 7].powerlevel = 0;
-			DisposDialog(scroll);
-			inscroll = FALSE;
-			SetPort(oldport);
-			if (encountflag) return (castcaste * 1000 + castlevel * 100 + castnum + 1);
-			castspell();
-			return (1);
+			if (!powerlevel) goto backup;
+			inspell204 = TRUE;
+			goto out;
 		}
 	}
 
 out:
+	if (inspell204) {
+		switch (c[charselectnew].caste) {
+		case 5:
+			if (Rand(100) > c[charselectnew].spec[12]) {
+				inspell204 = FALSE;
+				if (!initems) SetPort(look);
+				else SetPort(itemswindow);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				warn(73);
+				goto over;
+			}
+			break;
+		case 3:
+			if (c[charselectnew].level < 7) {
+				inspell204 = FALSE;
+				c[charselectnew].scrollcase[loc_hit - 7].powerlevel = powerlevel;
+				if (!initems) SetPort(look);
+				else SetPort(itemswindow);
+				ForeColor(blackColor);
+				BackColor(whiteColor);
+				warn(74);
+				goto over;
+			}
+			break;
+		}
+	}
+
 	DisposDialog(scroll);
-	inscroll = FALSE;
+	if (!initems) updatemain(TRUE, -1);
 	SetPort(oldport);
-	return (0);
+	inscroll = FALSE;
+	scroll = 0L;
+	if (incombat204) charselectnew = charup;
+	return (inspell204);
 }

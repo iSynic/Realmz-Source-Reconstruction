@@ -1,9 +1,9 @@
-/* Realmz 1.2.2 -- combatsetup.c */
+/* Realmz 2.0.4 -- combatsetup.c */
 
 /*************************** combatsetup **************************/
 short combatsetup(short mode, short suprise, short combatmode)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	Boolean swi = FALSE;
 	short temp, lr, ud, start, stop, looplr, loopud;
 	Rect goodrect;
@@ -20,7 +20,7 @@ short combatsetup(short mode, short suprise, short combatmode)
 	};
 	short direction;
 	short monx, mony, weapon, roll;
-	char shiftlr, udchar, loop;
+	char udchar, shiftlr, unused_c, loop;
 	BattleRecord battle;
 
 	if (mode)
@@ -35,27 +35,28 @@ short combatsetup(short mode, short suprise, short combatmode)
 		return (0);
 	}
 
-	goodrect.top = goodrect.left = 2;
-	goodrect.right = goodrect.bottom = 87;
+	goodrect.top = goodrect.left = 7;
+	goodrect.right = goodrect.bottom = 83;
 
 	fieldx = 45 + mapshiftx;
 	fieldy = 45 + mapshifty;
 
 	getfilename("Data BD");
-	fp = fopen(filename, "rb");
-	fseek(fp, (long)battlenum * sizeof(battle), SEEK_SET);
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(8);
+	fseek(fp, abs(battlenum) * sizeof(battle), SEEK_SET);
 	fread(&battle, sizeof(battle), 1, fp);
 	fclose(fp);
 
 	messageafter = battle.messageafter;
 	direction = Rand(360);
+	battle.dist = randrange(battle.dist / 2, battle.dist);
 	monx = cos(direction) * battle.dist - 5;
 	mony = sin(direction) * battle.dist - 5;
 
 	nummon = numenemy = undead = 0;
 
 	getfilename("Data MD");
-	fp = fopen(filename, "rb");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(9);
 
 	for (t = 0; t < 50; t++)
 	{
@@ -68,11 +69,14 @@ short combatsetup(short mode, short suprise, short combatmode)
 		{
 			if ((battle.battle[t][tt]) && (nummon < 49))
 			{
-				fseek(fp, (long)abs(battle.battle[t][tt]) * sizeof(monster[0]), SEEK_SET);
+				monster[nummon].pad5 = 0;
+				fseek(fp, abs(battle.battle[t][tt]) * sizeof(monster[0]), SEEK_SET);
 				fread(&monster[nummon], sizeof(monster[0]), 1, fp);
 
+				if (!monster[nummon].pad0_0) goto skipmonster;
+
 				monster[nummon].target = start = -1;
-				monster[nummon].pad0_4[3] = -1;
+				monster[incr].pad6[0] = 0;
 				stop = 1;
 				size = monster[nummon].size;
 
@@ -131,15 +135,15 @@ good:
 				weapon = monster[nummon].weapon;
 
 				/* Update for difficulty level */
-				monster[nummon].pad0_4[2] += (2 * howhard);
-				for (loop = 0; loop < 6; loop++) monster[nummon].save[loop] += 5 * howhard;
-				monster[nummon].pad0_4[1] -= howhard;
+				monster[nummon].pad0_4[2] += (3 * howhard);
+				for (loop = 0; loop < 6; loop++) monster[nummon].save[loop] += 7 * howhard;
+				monster[nummon].pad0_4[1] -= (2 * howhard);
 				monster[nummon].pad0_2 += howhard;
-				monster[nummon].pad0_4[0] += howhard;
 
-				monster[nummon].pad64[0] *= hardscale;
-				monster[nummon].stamina *= hardscale;
+				monster[nummon].pad64[0] *= (1 + (howhard * 0.33L));
+				monster[nummon].stamina *= (1 + (howhard * 0.33L));
 				if (monster[nummon].stamina < 1) monster[nummon].stamina = 1;
+				monster[nummon].stamina += (tyme_yday / (180 - (30 * howhard)));
 				monster[nummon].staminamax = monster[nummon].stamina;
 
 				if (weapon < 0)
@@ -159,28 +163,35 @@ good:
 				}
 				nummon++;
 			}
+skipmonster:
+			swi = FALSE;
 		}
 	}
 
 	numfoes = numenemy;
-	udchar = -1;
+	ud = -1;
 	shiftlr = 1;
 
 	if (abs(monpos[0][0] - 2) > abs(monpos[0][1])) swi = TRUE;
 	if (monpos[0][0] > 1) shiftlr = -1;
-	if (monpos[0][1] < 1) udchar = 1;
+	if (monpos[0][1] < 1) ud = 1;
 
 	for (t = 0; t <= charnum; t++)
 	{
 		start = -1;
 		stop = 1;
-		c[t].pad6a2 = 0;
+		c[t].traiter = c[t].bleeding = c[t].toggle = 0;
 		if (c[t].armor[2])
 		{
 			loaditem(c[t].armor[2]);
 			c[t].weaponsound = item.sound;
 		}
-		else c[t].weaponsound = 38;
+		else if (c[t].armor[15])
+		{
+			c[t].toggle = 1;
+			c[t].weaponsound = (30 + c[t].gender * 8);
+		}
+		else c[t].weaponsound = (30 + c[t].gender * 8);
 
 tryagain2:
 		for (loopud = start; loopud < stop; loopud++)
@@ -190,12 +201,12 @@ tryagain2:
 				if (!swi)
 				{
 					pos[t][0] = t - 3 * abs(t / 3) + abs(t / 3) * shiftlr + looplr;
-					pos[t][1] = (t / 3) * udchar + loopud;
+					pos[t][1] = (t / 3) * ud + loopud;
 				}
 				else
 				{
 					pos[t][0] = (t / 3) * shiftlr + looplr;
-					pos[t][1] = t - 3 * abs(t / 3) + abs(t / 3) * udchar + loopud;
+					pos[t][1] = t - 3 * abs(t / 3) + abs(t / 3) * ud + loopud;
 				}
 
 				point.h = pos[t][0] + fieldx;
@@ -203,9 +214,10 @@ tryagain2:
 
 				if (PtInRect(point, &goodrect))
 				{
-					if (field[pos[t][0] + fieldx][pos[t][1] + fieldy] > land_solid_max)
+					temp = field[pos[t][0] + fieldx][pos[t][1] + fieldy];
+					if (temp > land_solid_max)
 					{
-						c[t].pad2_10 = field[pos[t][0] + fieldx][pos[t][1] + fieldy];
+						c[t].pad2_10 = temp;
 						field[pos[t][0] + fieldx][pos[t][1] + fieldy] = t;
 						goto good2;
 					}
@@ -237,6 +249,7 @@ good2:
 
 	for (t = 0; t <= charnum; t++)
 	{
+		c[t].inbattle = TRUE;
 		c[t].pad1b = 0;
 		if ((c[t].stamina < 1) || ((combatmode) && (!track[t])))
 		{
@@ -245,17 +258,16 @@ good2:
 			q[c[t].position] = -1;
 			pos[t][0] = pos[t][1] = c[t].position = -1;
 		}
-		else c[t].inbattle = TRUE;
 		updatelight(t, FALSE);
 	}
 
-	if (suprise) flashmessage("", 100, 30, 0, -1);
+	if (suprise) flashmessage("", 30, 100, -1, 0);
 
 	if (q[1] < 10) centercombat(pos[q[1]][0], pos[q[1]][1]);
 	else centercombat(monpos[q[1] - 10][0], monpos[q[1] - 10][1]);
 
 	DisableItem(gFile, 5);
+	DisableItem(gFile, 6);
 	fclose(fp);
 	getup(FALSE);
-	return (0);
 }

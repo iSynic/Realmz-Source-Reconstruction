@@ -1,17 +1,18 @@
-/* Realmz 1.2.2 -- menuinit.c */
+/* Realmz 2.0.4 -- menuinit.c */
 
-/****************************** MenuInit (0xA0070004, 656B) ****************************/
-/* Initializes menu bars, scenario list, speed/sound marks, and preference checkmarks. */
+/****************************** MenuInit (CODE 11 + 0x03EE, 510B) ****************************/
+/* Builds the menu bar, populates map/scenario menus, checks registration & sound/speed marks */
 void MenuInit(void)
 {
-	short t;
-	long unused;
+	short t = 0;
+	FILE *fp = NULL;
 
-	t = 0;
 	copywright = GetNewMBar(129);
+	SetMenuBar(copywright);
+	copy_menu = GetMHandle(133);
 	myMenuBar = GetNewMBar(128);
 	SetMenuBar(myMenuBar);
-	gSpellMenu = GetMHandle(200);
+	gScenario = GetMHandle(200);
 	gApple = GetMHandle(128);
 	gFile = GetMHandle(129);
 	gGame = GetMHandle(130);
@@ -19,42 +20,128 @@ void MenuInit(void)
 	gParty = GetMHandle(136);
 	gBeast = GetMHandle(132);
 	prefer = GetMHandle(137);
-	currentscenario = 5;
-	CheckItem(gGame, 5, 1);
+	currentscenario = 0;
+	CheckItem(gGame, 5, true);
 	gSound = GetMenu(135);
 	InsertMenu(gSound, -1);
 	gSpeed = GetMenu(134);
 	InsertMenu(gSpeed, -1);
 	AddResMenu(gApple, 'DRVR');
-
 	for (t = 1; t < 20; t++) {
-		AppendMenu(gSpellMenu, "\p------------");
-		DisableItem(gSpellMenu, t + 2);
+		AppendMenu(gScenario, "\p------------");
+		DisableItem(gScenario, t + 3);
 	}
+	if (doreg()) {
+		for (t = 5; t < 20; t++) {
+			GetIndString(tempstr, 3, 1);
+			GetItem(gGame, t, tempstr);
+			if (StringWidth(tempstr)) {
+				PtoCstr(tempstr);
+				if (testscenario((char *)tempstr, 0)) EnableItem(gGame, t);
+				else DisableItem(gGame, t);
+			}
+		}
+	} else {
+		if (!seenit) aboutrealmz();
+		seenit = 1;
+	}
+	DisableItem(gScenario, 0);
+	SetItemMark(gSpeed, oldspeed, 19);
+	SetItemMark(gSound, volume + 1, 19);
+	currentscenario = 5;
+}
 
-	for (t = 6; t < 20; t++) {
-		GetIndString(tempstr, 3, 1);
-		GetIndString(tempstr, 6000, t - 5);
-		if (StringWidth(tempstr)) {
-			AppendMenu(gGame, tempstr);
-			PtoCstr(tempstr);
-			if (checkscen((char *)tempstr, 0))
-				EnableItem(gGame, t);
-			else
-				DisableItem(gGame, t);
+/****************************** updatemonstermenu (CODE 11 + 0x05EC, 938B) *******************/
+/* Loads or rebuilds and alphabetically sorts the scenario bestiary menu (Data MENU / Data MD) */
+void updatemonstermenu(short currentload)
+{
+	static short lastload;
+	short filecount;
+	short numofitems, t, tt, temp;
+	char name1[255], name2[255];
+	FILE *fp = NULL;
+	Boolean quickload;
+
+updatenewfile:
+	filecount = count = quickload = 0;
+	numofitems = CountMItems(gBeast);
+	getfilename("Data MENU");
+	if ((fp = fopen(filename, "rb")) == NULL) goto neednewfile;
+	if (!fread(&menupos, sizeof(menupos), 1, fp)) {
+		fclose(fp);
+		goto neednewfile;
+	}
+	quickload = true;
+	fclose(fp);
+
+neednewfile:
+	if (lastload != currentload) {
+		getfilename("Data MD");
+		if ((fp = fopen(filename, "rb")) == NULL) scratch(116);
+		if (quickload) {
+			for (t = 0; t < 250; t++) {
+				if (menupos[t]) {
+					count++;
+					fseek(fp, (long)(menupos[t] - 1) * sizeof(monpick), SEEK_SET);
+					fread(&monpick, sizeof(monpick), 1, fp);
+					if (monpick.hd) {
+						if (monpick.hd == -1) goto finish;
+						strcpy(gotword, monpick.monname);
+						CtoPstr(gotword);
+						if (numofitems < count) AppendMenu(gBeast, (StringPtr)gotword);
+						else SetItem(gBeast, count, (StringPtr)gotword);
+					}
+				}
+			}
+		} else {
+			flashmessage("\pLoading and sorting bestiary.", 50, 70, -1, 0);
+			while (fread(&monpick, sizeof(monpick), 1, fp)) {
+				filecount++;
+				strcpy(gotword, "");
+				if (count > 200) goto finish;
+				if (monpick.hd) {
+					if (monpick.hd == -1) goto finish;
+					count++;
+					menupos[count] = filecount;
+					strcpy(gotword, monpick.monname);
+					CtoPstr(gotword);
+					if (numofitems < count) AppendMenu(gBeast, (StringPtr)gotword);
+					else SetItem(gBeast, count, (StringPtr)gotword);
+				}
+			}
+		}
+finish:
+		fclose(fp);
+		lastload = currentload;
+		if (!quickload) {
+			for (t = 1; t < count; t++) {
+				for (tt = 1; tt < count; tt++) {
+					GetItem(gBeast, tt, (StringPtr)name1);
+					GetItem(gBeast, tt + 1, (StringPtr)name2);
+					PtoCstr((StringPtr)name1);
+					PtoCstr((StringPtr)name2);
+					if (((short)strlen(name1)) && ((short)strlen(name2))) {
+						if (strcmp(name1, name2) > 0) {
+							temp = menupos[tt];
+							menupos[tt] = menupos[tt + 1];
+							menupos[tt + 1] = temp;
+							CtoPstr(name1);
+							CtoPstr(name2);
+							SetItem(gBeast, tt + 1, (StringPtr)name1);
+							SetItem(gBeast, tt, (StringPtr)name2);
+						}
+					}
+				}
+			}
+			getfilename("Data MENU");
+			if ((fp = fopen(filename, "w+b")) == NULL) scratch(117);
+			fwrite(&menupos, sizeof(menupos), 1, fp);
+			fclose(fp);
+			setfileinfo("scen", filename);
+			flashmessage("\p", 50, 70, -1, 0);
+			lastload = -1;
+			goto updatenewfile;
+			lastload = -1;
 		}
 	}
-
-	SetItemMark(gSpeed, oldspeed, 19);
-	SetItemMark(gSound, soundvol + 1, 19);
-	if (!pref_a2) CheckItem(prefer, 9, 0);
-	if (!pref_a3) CheckItem(prefer, 10, 0);
-	if (!pref_a4) CheckItem(prefer, 11, 0);
-	if (!pref_a5) CheckItem(prefer, 12, 0);
-	if (!pref_9a) CheckItem(prefer, 3, 0);
-	if (!pref_9b) CheckItem(prefer, 4, 0);
-	if (!pref_9c) CheckItem(prefer, 5, 0);
-	if (!pref_9f) CheckItem(prefer, 6, 0);
-	if (!pref_a0) CheckItem(prefer, 7, 0);
-	if (!pref_a1) CheckItem(prefer, 8, 0);
 }

@@ -1,7 +1,7 @@
-/* Realmz 1.2.2 -- getnumspells.c */
+/* Realmz 2.0.4 -- getnumspells.c */
 
-/********************************** getnumspells (CODE 05 + 0x207A, 744B) ****/
-/* Populate nspells[0..6] from 1.2.2 class spell tables minus already-known spells. */
+/********************************** getnumspells (CODE 05 + 0x13D6, 744B) ****/
+/* Populate nspells[0..6] from class spell tables minus already-known spells. */
 void getnumspells(short caste, short level)
 {
 	char sorc[30][7] = {
@@ -34,36 +34,37 @@ void getnumspells(short caste, short level)
 	switch (caste) {
 	case 3:
 		if (characterl.wi > 16) level += (characterl.wi - 16);
-		if (level < 7 || level > 16) return;
-		for (t = 0; t < 7; t++) nspells[t] = paladin[level - 7][t];
+		if (level < 7) return;
+		if (level > 16) level = 16;
+		for (t = 0; t < 7; t++) characterl.pad3b[t] = paladin[level - 7][t];
 		for (t = 0; t < 7; t++)
-			if (nspells[t])
+			if (characterl.pad3b[t])
 				for (tt = 0; tt < 12; tt++) characterl.spellbook[t][tt] = 1;
 		break;
 	case 6:
 		if (characterl.in > 16) level += (characterl.in - 16);
-		if (level > 29) return;
-		for (t = 0; t < 7; t++) nspells[t] = sorc[level][t];
+		if (level > 29) level = 29;
+		for (t = 0; t < 7; t++) characterl.pad3b[t] = sorc[level][t];
 		break;
 	case 7:
 		if (characterl.wi > 16) level += (characterl.wi - 16);
-		if (level > 18) return;
-		for (t = 0; t < 7; t++) nspells[t] = priest[level][t];
+		if (level > 18) level = 18;
+		for (t = 0; t < 7; t++) characterl.pad3b[t] = priest[level][t];
 		for (t = 0; t < 7; t++)
-			if (nspells[t])
+			if (characterl.pad3b[t])
 				for (tt = 0; tt < 12; tt++) characterl.spellbook[t][tt] = 1;
 		break;
 	case 8:
 		if (characterl.in > 16) level += (characterl.in - 16);
-		if (level > 29) return;
-		for (t = 0; t < 7; t++) nspells[t] = sorc[level][t];
+		if (level > 29) level = 29;
+		for (t = 0; t < 7; t++) characterl.pad3b[t] = sorc[level][t];
 		break;
 	}
 
 	for (t = 0; t < 7; t++) {
 		for (tt = 0; tt < 12; tt++) {
-			if (characterl.spellbook[t][tt]) nspells[t]--;
+			if (characterl.spellbook[t][tt]) characterl.pad3b[t]--;
 		}
-		if (nspells[t] < 0) nspells[t] = 0;
+		if (characterl.pad3b[t] < 0) characterl.pad3b[t] = 0;
 	}
 }

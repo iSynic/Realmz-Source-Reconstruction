@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- downbutton.c */
+/* Realmz 2.0.4 -- downbutton.c */
 
-/****************************** downbutton (CODE 10 + 0x4A2C, 120B) ****************************/
+/****************************** downbutton (CODE 10 + 0x66C6, 120B) ****************************/
 /* Draws a depressed 3D bevel around buttonrect */
 void downbutton(newport)
 char newport;

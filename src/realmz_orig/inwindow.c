@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- inwindow.c */
+/* Realmz 2.0.4 -- inwindow.c */
 
-/************************* inwindow (CODE 05 + 0x41D2, 130B) *****************/
+/************************* inwindow (CODE 05 + 0x53C6, 130B) *****************/
 /* Return 1 if combatant (party 0..8 or monster 10+) is inside the 1..8 viewport. */
 short inwindow(who)
 char who;

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- showtargets.c */
+/* Realmz 2.0.4 -- showtargets.c */
 
-/****************************** showtargets (CODE 9 + 0x2978, 594B) **************************/
+/****************************** showtargets (CODE 9 + 0x3608, 590B) **************************/
 /* Draws red (hostile) / cyan (friendly) targeting lines from active combatant until keypress */
 void showtargets(void)
 {
@@ -8,7 +8,7 @@ void showtargets(void)
 	char sz;
 
 	for (t = 0; t < nummon; t++) {
-		if (monster[t].stamina > 0) drawbody(t + 10, 1, 0);
+		if (monster204[t].stamina > 0) drawbody(t + 10, 1, 0);
 	}
 	for (t = 0; t <= charnum; t++) {
 		if (c[t].inbattle) drawbody(t, 1, 0);
@@ -18,14 +18,14 @@ void showtargets(void)
 	SetPort(look);
 	PenMode(0);
 	for (t = 0; t < nummon; t++) {
-		if (monster[t].stamina > 0) {
-			sz = monster[t].size;
+		if (monster204[t].stamina > 0) {
+			sz = monster204[t].size;
 			mx = monpos[t][0] * 32;
 			my = monpos[t][1] * 32;
 			if (sz < 2) mx += 16;
 			if (sz == 2 || sz == 0) my += 16;
 			ForeColor(redColor);
-			if (!monster[t].traiter) RGBForeColor(&cyancolor);
+			if (!monster204[t].traiter) RGBForeColor(&cyancolor);
 			MoveTo(sx, sy);
 			LineTo(mx, my);
 		}
@@ -47,9 +47,9 @@ void showtargets(void)
 	} while (gTheEvent.what == updateEvt || gTheEvent.what == nullEvent);
 }
 
-/* Realmz 1.2.2 -- showtargets_seg10.c */
+/* Realmz 2.0.4 -- showtargets_seg10.c */
 
-/****************************** showtargets_10 (CODE 10 + 0x06A8, 442B) ****************************/
+/****************************** showtargets_10 (CODE 10 + 0x146C, 442B) ****************************/
 void showtargets_10(where)
 char where;
 {

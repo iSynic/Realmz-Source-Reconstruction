@@ -1,4 +1,4 @@
-/* Realmz 1.2.2 -- compactitems.c */
+/* Realmz 2.0.4 -- compactitems.c */
 
 /**************** compactitems *****************/
 void compactitems(who)
@@ -17,5 +17,9 @@ char who;
 				c[who].items[t] = tempitem;
 			}
 		}
+	}
+	for (t = c[who].numitems; t < 30; t++)
+	{
+		c[who].items[t].id = c[who].items[t].ident = c[who].items[t].equip = c[who].items[t].charge = 0;
 	}
 }

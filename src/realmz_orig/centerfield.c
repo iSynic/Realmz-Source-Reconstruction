@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- centerfield.c */
+/* Realmz 2.0.4 -- centerfield.c */
 
-/*************************** centerfield (CODE 2 + 0x71D0, 634B) ****************************/
+/*************************** centerfield (CODE 3 + 0x1E88, 658B) ****************************/
 /* Centers the 11x11 combat viewport on (x, y) and redraws terrain, bodies, and targets */
 void centerfield(x, y)
 char x, y;
@@ -10,6 +10,8 @@ char x, y;
 	short tempicon, ten, single;
 	char bq[60];
 
+	SelectWindow(look);
+	SetPort(look);
 	backrect.left = 0;
 	for (t = 0; t < 60; t++) bq[t] = 0;
 
@@ -50,6 +52,8 @@ char x, y;
 			icon.left += 32;
 			icon.right += 32;
 			tempicon = field[t][tt];
+			point.v = tt;
+			point.h = t;
 			if (tempicon > 59) {
 				ten = (tempicon - 1) / 20;
 				single = tempicon - (ten * 20) - 1;
@@ -71,7 +75,7 @@ char x, y;
 	for (t = 0; t < 60; t++)
 		if (bq[t]) drawbody(t, 0, 1);
 
-	if (inspell) showtargets(1);
+	if (inspell_s) showtargets(1);
 
 	CopyBits(*gbuff1, &look->portBits, &backrect, &backrect, 0, 0L);
 	SetPort(mainwin);

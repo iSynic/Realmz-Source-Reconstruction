@@ -1,8 +1,8 @@
-# Realmz Source Reconstruction (`1.2.2`)
+# Realmz Source Reconstruction (`1.5.4`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `1.2.2` (1 / 22)
+- **Snapshot**: `1.5.4` (2 / 22)
 - **Original Compiler**: THINK C 5.0.1 (68k, 10-slot segmented)
 - **Audio Dependency**: None (Sound Manager SFX only)
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
@@ -13,6 +13,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | Tag | Year | Summary |
 |---|---:|---|
 | `v1.2.2` | 1994 | Initial Classic Mac 68k C89 baseline (THINK C 5.0.1, Sound Manager SFX). |
+| `v1.5.4` | 1994 | Compressed resource support and early gameplay/UI fixes. |
 
 ## License
 

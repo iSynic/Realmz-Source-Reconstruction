@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- collide.c */
+/* Realmz 2.0.4 -- collide.c */
 
-/****************************** collide (CODE 3 + 0x1B74, 470B) ******************************/
+/****************************** collide (CODE 3 + 0x4F50, 476B) ******************************/
 /* Test combatant `who` against all 20 active spell fields and trigger spell effects on hit. */
 void collide(who, checkcontrol)
 char who, checkcontrol;
@@ -8,6 +8,7 @@ char who, checkcontrol;
 	Point tall, wide, hugePoint;
 	Rect boxrect;
 	char sz;
+	short ttt;
 
 	if (who < 9) {
 		point.v = pos[who][1] + fieldy;
@@ -40,7 +41,7 @@ char who, checkcontrol;
 				target[0][0] = que[ttt].x + 3;
 				target[0][1] = que[ttt].y + 3;
 				rotate = que[ttt].rotate;
-				spelltargets(0, who);
+				spelltargets(0, who, 0);
 				checkcontrol = 1;
 			}
 		}

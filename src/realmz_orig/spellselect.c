@@ -1,18 +1,20 @@
-/* Realmz 1.2.2 -- spellselect.c */
-/****************************** Spellselect (CODE 10 + 0x1406, 2818B) ****************************/
-/* Special spell effect handler (1.2.2 spelllist.c) */
+/* Realmz 2.0.4 -- spellselect.c */
+/****************************** Spellselect (CODE 10 + 0x1F6E, 4832B) ****************************/
 short Spellselect(short who, short special)
 {
-	FILE *fp;
-	short t, loop1, loop2;
+	FILE *fp = NULL;
+	short t, loop1, loop2, temploop;
 	char too;
 	Boolean sumnum, done;
+	float tempfloat, multiply = 0;
 
 	done = sumnum = 0;
 	if (!special)
 		return;
-	if ((who < 9) && (c[who].condition[30]))
-		who = q[lightthresh];
+	if ((who < 9) && (c[who].condition[30])) {
+		if (Rand(100) < 34)
+			who = q[lightthresh];
+	}
 
 	if ((special == 59) || (special == 60)) {
 		if (special == 60)
@@ -20,8 +22,15 @@ short Spellselect(short who, short special)
 		if (who < 9) {
 			c[who].spellpoints += damage;
 			damage = 0;
+			if (c[who].spellpoints < 0)
+				c[who].spellpoints = 0;
+			if (c[who].spellpoints > c[who].spellpointsmax)
+				c[who].spellpoints = c[who].spellpointsmax;
+			updatecharshort(who, FALSE);
 		} else {
 			monster[who - 10].pad64[0] += damage;
+			if (monster[who - 10].pad64[0] < 0)
+				monster[who - 10].pad64[0] = 0;
 			damage = 0;
 		}
 		return (0);
@@ -29,7 +38,7 @@ short Spellselect(short who, short special)
 
 	if ((special == 63) && (who > 9)) {
 		for (t = 0; t < 6; t++) {
-			temp = abs(monster[who - 10].items[t]);
+			temp = monster[who - 10].items[t];
 			if (temp)
 				loaditem(temp);
 			if (item.race[0])
@@ -39,40 +48,9 @@ short Spellselect(short who, short special)
 
 	if ((special == 49) || (special == 27)) {
 		if (who < 9)
-			damage = 10 + c[who].stamina;
+			damage = adjdam = 10 + c[who].stamina;
 		else
-			damage = 10 + monster[who - 10].stamina;
-	}
-
-	if ((special == 46) && (who > 9)) {
-		who -= 10;
-		bodyground(who, 0);
-		monpick = monster[who];
-		getfilename("Data MD");
-		if ((fp = fopen(filename, "rb")) == NULL)
-			scratch();
-		do {
-			fseek(fp, Rand(111) * sizeof(monpick), 0);
-			fread(&monster[who], sizeof(monpick), 1, fp);
-		} while (monpick.size != monster[who].size);
-		fclose(fp);
-
-		for (t = 0; t < 40; t++) {
-			if (monpick.condition[t] > -1)
-				monster[who].condition[t] = monpick.condition[t];
-		}
-		monster[who].pad0_2 += (Rand(3) - 2);
-		monster[who].stamina = (unsigned char)monster[who].pad0_1;
-		for (t = 0; t < (unsigned char)monster[who].pad0_0; t++)
-			monster[who].stamina += Rand(8);
-		monster[who].staminamax = monster[who].stamina;
-		monster[who].weapon = 0;
-		monster[who].lr = 0;
-		monster[who].pad6_odd = 0;
-		monster[who].f6c = monpick.f6c;
-		monster[who].f70 = monpick.f70;
-		monster[who].f6e = monpick.f6e;
-		monster[who].f72 = monpick.f72;
+			damage = adjdam = 10 + monster[who - 10].stamina;
 	}
 
 	if ((special == 64) && ((c[who].stamina < -9) || (c[who].condition[25]))) {
@@ -81,11 +59,11 @@ short Spellselect(short who, short special)
 			c[who].stamina = -9;
 			c[who].spec[1] -= 2;
 			needupdate = TRUE;
-			updatechar(who, 1);
+			updatecharshort(who, 1);
 		} else {
 			c[who].spec[1] = -100;
 			characterl = c[who];
-			killchar(who);
+			killchar(who, 0);
 			warn(24);
 			return;
 		}
@@ -108,6 +86,11 @@ short Spellselect(short who, short special)
 			for (t = 0; t < 40; t++) {
 				if (c[who].condition[t] > 0)
 					c[who].condition[t] = 0;
+				if (c[who].traiter) {
+					c[who].traiter = 0;
+					killparty--;
+					numenemy--;
+				}
 			}
 		} else {
 			for (t = 0; t < 40; t++) {
@@ -124,6 +107,59 @@ short Spellselect(short who, short special)
 			if (item.pad1a[3])
 				removeitem(who, t, FALSE, TRUE);
 		}
+	}
+
+	if ((special == 46) && (who > 9)) {
+		bodyground(who, 0);
+		monpick = monster[who - 10];
+		getfilename("Data MD");
+		if ((fp = fopen(filename, "rb")) == NULL)
+			scratch(198);
+		do {
+			fseek(fp, Rand(200) * sizeof(monpick), 0);
+			fread(&monster[who - 10], sizeof(monpick), 1, fp);
+		} while ((monpick.size != monster[who - 10].size) || (!monster[who - 10].pad0_0) || (!monster[who - 10].cansum));
+		fclose(fp);
+
+		for (t = 0; t < 40; t++) {
+			if (monpick.condition[t] > -1)
+				monster[who - 10].condition[t] = monpick.condition[t];
+		}
+		monster[who - 10].pad0_2 += (Rand(3) - 2);
+		monster[who - 10].stamina = (unsigned char)monster[who - 10].pad0_1;
+		for (temploop = 0; temploop < (unsigned char)monster[who - 10].pad0_0; temploop++)
+			monster[who - 10].stamina += Rand(8);
+		monster[who - 10].staminamax = monster[who - 10].stamina;
+		monster[who - 10].weapon = monster[monsterup].attacknum = 0;
+		monster[who - 10].traiter = monpick.traiter;
+		monster[who - 10].lr = monster[who - 10].pad6_odd = 0;
+		monster[who - 10].f6c = monpick.f6c;
+		monster[who - 10].f70 = monpick.f70;
+		monster[who - 10].f6e = monpick.f6e;
+		monster[who - 10].f72 = monpick.f72;
+		monster[who - 10].money[0] = monster[who - 10].money[1] = monster[who - 10].money[2] = 0;
+		monster[who - 10].pad0_4[1] += (Rand(3) - 2);
+		monster[who - 10].pad0_2 += (Rand(3) - 2);
+		monster[who - 10].pad0_4[2] += 3 * howhard;
+		for (t = 0; t < 6; t++)
+			monster[who - 10].save[t] += 7 * howhard;
+		monster[who - 10].pad0_4[1] -= 2 * howhard;
+		monster[who - 10].pad0_2 += howhard;
+
+		multiply = 1 + (howhard * .33);
+		tempfloat = monster[who - 10].pad64[0];
+		tempfloat *= multiply;
+		monster[who - 10].pad64[0] = tempfloat;
+
+		tempfloat = monster[who - 10].stamina;
+		tempfloat *= multiply;
+		monster[who - 10].stamina = tempfloat;
+		if (monster[who - 10].stamina < 1)
+			monster[who - 10].stamina = 1;
+		monster[who - 10].stamina += ((short *)tyme)[7] / (180 - 30 * howhard);
+		monster[who - 10].staminamax = monster[who - 10].stamina;
+		if (monster[who - 10].weapon < 0)
+			monster[who - 10].weapon = monster[who - 10].items[0] = combatsetup(monster[who - 10].weapon, 0);
 	}
 
 	if (special == 58) {
@@ -170,16 +206,23 @@ short Spellselect(short who, short special)
 						monster[loop1].pad0_2 += (Rand(3) - 2);
 						temp = monster[loop1].pad64[0] / 10;
 						monster[loop1].pad64[0] += randrange(-temp, temp);
-						monster[loop1].pad0_4[2] += 2 * howhard;
+						monster[loop1].pad0_4[2] += 3 * howhard;
 						for (loop2 = 0; loop2 < 6; loop2++)
-							monster[loop1].save[loop2] += 5 * howhard;
-						monster[loop1].pad0_4[1] -= howhard;
+							monster[loop1].save[loop2] += 7 * howhard;
+						monster[loop1].pad0_4[1] -= 2 * howhard;
 						monster[loop1].pad0_2 += howhard;
-						monster[loop1].pad0_4[0] += howhard;
-						monster[loop1].pad64[0] *= diffmult;
-						monster[loop1].stamina *= diffmult;
+
+						multiply = 1 + (howhard * .33);
+						tempfloat = monster[loop1].pad64[0];
+						tempfloat *= multiply;
+						monster[loop1].pad64[0] = tempfloat;
+
+						tempfloat = monster[loop1].stamina;
+						tempfloat *= multiply;
+						monster[loop1].stamina = tempfloat;
 						if (monster[loop1].stamina < 1)
 							monster[loop1].stamina = 1;
+						monster[loop1].stamina += ((short *)tyme)[7] / (180 - 30 * howhard);
 						monster[loop1].staminamax = monster[loop1].stamina;
 						if (monster[loop1].weapon < 0)
 							monster[loop1].weapon = monster[loop1].items[0] = combatsetup(monster[loop1].weapon, 0);
@@ -231,10 +274,17 @@ short Spellselect(short who, short special)
 					c[who].traiter = too;
 				}
 			} else {
-				monster[who - 10].traiter = too;
-				monster[who - 10].target = -1;
+				if ((monster[who - 10].pad2a_0[5]) && (special == 51)) {
+					sound(133);
+					bodyground(who, 0);
+					drawbody(who, 0, 0);
+					showresults(who, -4);
+					return (0);
+				}
 				if (!monster[who - 10].traiter)
 					numenemy++;
+				monster[who - 10].traiter = too;
+				monster[who - 10].target = -1;
 			}
 		}
 	}
@@ -256,7 +306,7 @@ short Spellselect(short who, short special)
 	if ((special == 26) && (c[who].stamina < -9)) {
 		c[who].condition[25] = -1;
 		c[who].stamina = c[who].staminamax / 4;
-		updatechar(who, 1);
+		updatecharshort(who, 1);
 	}
 
 	if (special == 10) {

@@ -1,18 +1,18 @@
-/* Realmz 1.2.2 -- moveparty.c */
+/* Realmz 2.0.4 -- moveparty.c */
 
-/****************************** moveparty (0xA00728B0, 286B) ***************************/
+/****************************** moveparty (0xA0073D36, 286B) ***************************/
 /* Moves the party forward/backward on the overland map and handles moneypool/shops. */
 void moveparty(forward)
 char forward;
 {
-	long unused;
+	short unused;
 
 	if ((moneypool[0] || moneypool[1] || moneypool[2]) && forward) {
 		if (question(6)) {
 			in();
 			swap();
 			moneypool[0] = moneypool[1] = moneypool[2] = 0;
-			updatemain(-1, 0);
+			updatemain(0, -1);
 			return;
 		} else {
 			moneypool[0] = moneypool[1] = moneypool[2] = 0;

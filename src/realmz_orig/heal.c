@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- heal.c */
+/* Realmz 2.0.4 -- heal.c */
 
-/********************************** heal (CODE 05 + 0x3E52, 368B) ************/
+/********************************** heal (CODE 05 + 0x4BEE, 372B) ************/
 /* Adjust party member stamina, handling revival, unconsciousness, and death. */
 void heal(who, howmuch, show)
 char who;
@@ -35,13 +35,13 @@ char show;
 	if (c[who].stamina < 1 && ok) {
 		show = FALSE;
 		killbody(who);
-		if (!incombat) centerpict();
+		if (!incombat204) centerpict();
 	} else if (c[who].stamina > 0 && !ok) {
 		updatecharshort(who, TRUE);
 	} else {
 		updatecharshort(who, FALSE);
 	}
 
-	if (killparty > charnum) partyloss();
+	if (killparty > charnum) partyloss(0);
 	if (initems) select[who] = -1;
 }

@@ -1,11 +1,12 @@
-/* Realmz 1.2.2 -- combatupdate-2.c */
+/* Realmz 2.0.4 -- combatupdate-2.c */
 
 /************************* combatupdate ***********************/
-short combatupdate(short body)
+void combatupdate(short body)
 {
 	char temp, tempmax;
 
 	SetPort(mainwin);
+	TextFont(font);
 	TextSize(15);
 	TextMode(1);
 
@@ -29,6 +30,7 @@ short combatupdate(short body)
 	if (temp < tempmax) ForeColor(redColor);
 	else ForeColor(yellowColor);
 	MoveTo(170, 365);
+	if (temp < 0) temp = 0;
 	string(temp);
 }
 
@@ -52,6 +54,16 @@ char body;
 	else if (!inspell)
 	{
 		flashrange(body, charup);
+		if (body < 9)
+		{
+			if (!cansee(pos[charup][0], pos[charup][1], pos[body][0], pos[body][1]))
+				DrawString("\p Blocked");
+		}
+		else
+		{
+			if (!cansee(pos[charup][0], pos[charup][1], monpos[body - 10][0], monpos[body - 10][1]))
+				DrawString("\p Blocked");
+		}
 	}
 
 	pict(166, info);
@@ -74,13 +86,20 @@ char body;
 				buttonrect = (*melee)->contrlRect;
 				upbutton(TRUE);
 			}
-			if (!c[body].pad6a2) loaditem(c[body].armor[2]);
+			if (!c[body].toggle) loaditem(c[body].armor[2]);
 			else loaditem(c[body].armor[15]);
 
-			if ((item.sp2 > 1100) && (!inspell))
+			if (item.sp2 > 1100)
 			{
-				buttonrect = (*combatitem)->contrlRect;
-				upbutton(TRUE);
+				for (t = 0; t < c[body].numitems; t++)
+				{
+					if (c[body].items[t].id == item.itemid) break;
+				}
+				if ((c[body].items[t].charge) && (!inspell))
+				{
+					buttonrect = (*combatitem)->contrlRect;
+					upbutton(TRUE);
+				}
 			}
 		}
 	}
@@ -109,13 +128,13 @@ char body;
 		DisposeCIcon(iconhand);
 	}
 
+	combatupdate(body);
+
 	ForeColor(yellowColor);
-	MoveTo(170, 365);
+	MoveTo(265, 341);
 
 	if (body < 10)
 	{
-		string(c[body].pad3d);
-		MoveTo(265, 341);
 		string(c[body].ac);
 		MoveTo(169, 341);
 		string(c[body].stamina);
@@ -124,8 +143,6 @@ char body;
 	}
 	else
 	{
-		string(monster[body - 10].movement);
-		MoveTo(265, 341);
 		string(monster[body - 10].pad0_4[1]);
 		MoveTo(169, 341);
 		string(monster[body - 10].stamina);
@@ -144,7 +161,7 @@ char body;
 
 	if (body < 10)
 	{
-		if (c[body].pad6a2)
+		if (c[body].toggle)
 		{
 			if (c[body].armor[15])
 			{
@@ -158,7 +175,7 @@ char body;
 			{
 				iconhand = GetCIcon(7002);
 				GetIndString(tempstr, 3, 4);
-				c[body].pad6a2 = 0;
+				c[body].toggle = 0;
 			}
 		}
 		else
@@ -207,9 +224,10 @@ char body;
 			PlotCIcon(&iconrect, iconhand);
 			DisposeCIcon(iconhand);
 		}
-		GetIndString(tempstr, 5000, monster[body - 10].pict + 1);
+		strcpy(gotword, monster[body - 10].monname);
+		CtoPstr(gotword);
 		MoveTo(120, 428);
-		DrawString(tempstr);
+		DrawString((StringPtr)gotword);
 	}
 
 	MoveTo(73, 449);
@@ -217,7 +235,8 @@ char body;
 	{
 		if (c[body].weaponsound != 38)
 		{
-			if (c[body].pad6a2) temp = c[body].armor[15];
+			if (c[body].toggle) temp = c[body].armor[15];
+			else temp = c[body].armor[2];
 
 			for (t = 0; t < c[body].numitems; t++)
 			{

@@ -1,42 +1,5 @@
-/* Realmz 1.2.2 -- temple.c */
-
-extern pascal void stub_GetIndString(Str255 theString, short strListID, short index);
-#define GetIndString stub_GetIndString
-extern unsigned char *stub_CtoPstr(char *s);
-extern char *stub_PtoCstr(unsigned char *s);
-#define CtoPstr stub_CtoPstr
-#define PtoCstr stub_PtoCstr
-extern DialogPtr gCurrent, templewindow;
-extern Str255 tempstr;
-extern CharRecord characterl;
-extern short templecost;
-extern short font, itemType, itemHit;
-extern Rect itemRect;
-extern Handle itemHandle;
-extern long moneypool[3];
-extern char charnum, charselectnew, intemple;
-extern void in(void);
-extern void sound(short id);
-extern void DialogNum(short item, short val);
-extern void DialogNumLong(short item, long val);
-extern void DialogStr(short item, Str255 str);
-extern void pict(short id, Rect r);
-extern short Rand(short max);
-extern short randrange(short lo, short hi);
-extern void heal(short who, short amt, short mode);
-extern void warn(short id);
-extern void updatemain(short a, short b);
-extern void viewcharacter(short who, short mode);
-extern short question(short id);
-extern void pool(void);
-extern void share(void);
-extern short showcondition(short a, short b, short c);
-extern void ShowStats(void);
-extern void spelllist(short who, short special);
-extern void swap(void);
-void temple(void);
-
-/****************************** temple (CODE 10 + 0x2D8E, 2294B) ****************************/
+/* Realmz 2.0.4 -- temple.c */
+/****************************** temple (CODE 10 + 0x4296, 2450B) ****************************/
 /* Modal temple dialog for healing, curing conditions, and resurrection */
 void temple(void)
 {
@@ -54,10 +17,14 @@ void temple(void)
 	}
 
 	templewindow = GetNewDialog(159, 0L, (WindowPtr)-1L);
-	sound(10105);
+	if (!reducesound) sound(10105);
+	MoveWindow(templewindow, GlobalLeft + 20, GlobalTop + 19, FALSE);
+	ShowWindow(templewindow);
 
 bigupdate:
+	SelectWindow(templewindow);
 	SetPort(templewindow);
+	TextFont(textfont204);
 	gCurrent = templewindow;
 	TextFont(font);
 	TextSize(14);
@@ -92,7 +59,7 @@ update:
 	DialogStr(5, "\p");
 	pict(0, itemRect);
 	DialogStr(14, "\p");
-	ploticon3(c[charselectnew].portrait, itemRect);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
 
 	if (c[charselectnew].stamina < 1) {
 		InsetRect(&itemRect, -9, -9);
@@ -161,6 +128,7 @@ update:
 					break;
 				case 23:
 					spelllist(charselectnew, 64);
+					c[charselectnew].condition[25] = c[charselectnew].condition[26] = 0;
 					break;
 				}
 				upbutton(0);
@@ -185,6 +153,7 @@ update:
 			ploticon3(129, buttonrect);
 			viewcharacter(charselectnew, 0);
 			updatemain(FALSE, -1);
+			in();
 			DrawDialog(templewindow);
 			goto bigupdate;
 		}
@@ -230,9 +199,9 @@ update:
 			downbutton(FALSE);
 			if (showcondition(charselectnew, charselectnew, 1) > -1) {
 				characterl = c[charselectnew];
-				ShowStats();
 			}
 			upbutton(FALSE);
+			goto bigupdate;
 		}
 
 		if (itemHit == 2) {

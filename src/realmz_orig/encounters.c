@@ -1,60 +1,52 @@
-/* Realmz 1.2.2 -- encounters.c */
-/******************* thiefenc (CODE 05 + 0x0004, 2224B) **********************/
-/* Interactive thief skill / trap encounter dialog (DLOG 162). */
+/* Realmz 2.0.4 -- encounters.c */
+/******************* thiefenc (CODE 04 + 0x638A, 2458B) **********************/
 short thiefenc(void)
 {
-	FILE *fp;
-	char type;
-	Boolean first;
-	Boolean beenthere;
-	DialogPtr win;
+	FILE *fp = NULL;
+	char type, try = 0;
+	Boolean first = 0;
 
-	first = 0;
-	beenthere = 0;
 	SetCCursor(sword);
+	needdungeonupdate = TRUE;
 	SetRect(&buttonrect, 0, 0, 0, 0);
 
-	if ((fp = fopen(":Data Files:CT", "rb")) == NULL) scratch();
+	if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(51);
 	fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
 	fread(&thief, sizeof(ThiefRecord), 1, fp);
 	fclose(fp);
 
-	win = GetNewDialog(162, 0L, (WindowPtr)-1L);
-	SetPort(win);
-	gCurrent = win;
+	templewindow = GetNewDialog(162, 0L, (WindowPtr)-1L);
+	MoveWindow(templewindow, GlobalLeft + 7, GlobalTop + 7, FALSE);
+	ShowWindow(templewindow);
+	gCurrent = templewindow;
 	sound(6001);
 	in_func();
 
+bigupdate:
 	if (thief.sound[0]) sound(thief.sound[0]);
 	textbox(-1, -(abs(thief.prompt[0])), 0, 0, 0);
 	charselectnew--;
 	goto tryover;
 
 update:
-	beenthere = TRUE;
-	SelectWindow(win);
-	SetPort(win);
-	gCurrent = win;
+	SetPort(templewindow);
+	gCurrent = templewindow;
+	TextFont(defaultfont);
+	ForeColor(yellowColor);
 	TextFont(font);
 	TextSize(14);
 	TextFace(bold);
-	ForeColor(yellowColor);
 	DialogStr(2, "\p");
-	DrawDialog(win);
-
-update2:
-	GetDItem(win, 2, &itemType, &itemHandle, &itemRect);
 	pict(0, itemRect);
-	GetDItem(win, 7, &itemType, &itemHandle, &itemRect);
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
-	ForeColor(yellowColor);
+	GetDItem(templewindow, 7, &itemType, &itemHandle, &itemRect);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(41, (unsigned char *)c[charselectnew].name);
 	PtoCstr((unsigned char *)c[charselectnew].name);
 
 	for (t = 24; t < 32; t++) {
-		GetDItem(win, t, &itemType, &itemHandle, &itemRect);
-		GetDItem(win, t - 16, &itemType, &itemHandle, &buttonrect);
+		GetDItem(templewindow, t, &itemType, &itemHandle, &itemRect);
+		GetDItem(templewindow, t - 16, &itemType, &itemHandle, &buttonrect);
 		GetIndString(tempstr, 1201, t - 18);
 		if ((c[charselectnew].spec[t - 19] + thief.modifer[t - 24] > 0) &&
 		    thief.type[t - 24] && c[charselectnew].spec[t - 19]) {
@@ -68,7 +60,7 @@ update2:
 			DialogNum(t + 8, c[charselectnew].spec[t - 19] + thief.modifer[t - 24]);
 		else
 			DialogNum(t + 8, 0);
-		GetDItem(win, t - 8, &itemType, &itemHandle, &buttonrect);
+		GetDItem(templewindow, t - 8, &itemType, &itemHandle, &buttonrect);
 		downbutton(FALSE);
 	}
 
@@ -77,7 +69,7 @@ update2:
 	for (;;) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
-		GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
+		GetDItem(templewindow, itemHit, &itemType, &itemHandle, &buttonrect);
 
 		if (itemHit > 7 && itemHit < 16 &&
 		    c[charselectnew].spec[itemHit - 3] > 0 && thief.type[itemHit - 8]) {
@@ -99,8 +91,6 @@ update2:
 						reply = thief.codes[type];
 						goto out;
 					} else goto update;
-				} else if (type == 1) {
-					textbox(-1, thief.textf[type], 0, 0, 0);
 				} else {
 					goto dotrap;
 				}
@@ -116,6 +106,8 @@ update2:
 					if (type == 2) thief.type[9] = 0;
 					if (thief.codes[type]) {
 						reply = thief.codes[type];
+						if (reply != 4)
+							*(long *)c[charselectnew].pad5_44 += (300 * thief.tumblers);
 						goto out;
 					}
 				} else {
@@ -131,15 +123,11 @@ update2:
 								sound(thief.prompt[1]);
 								temp = randrange(thief.lowdamage, thief.highdamage);
 								heal(charselectnew, -temp, TRUE);
-								SetPort(win);
-								gCurrent = win;
 							} else {
 								for (t = 0; t <= charnum; t++) {
 									sound(thief.prompt[1]);
 									temp = randrange(thief.lowdamage, thief.highdamage);
 									heal(t, -temp, TRUE);
-									SetPort(win);
-									gCurrent = win;
 								}
 							}
 						}
@@ -166,18 +154,18 @@ update2:
 		}
 
 		if (itemHit == 5 || itemHit == 1) {
-			GetDItem(win, 5, &itemType, &itemHandle, &buttonrect);
+			GetDItem(templewindow, 5, &itemType, &itemHandle, &buttonrect);
 			sound(141);
 			ploticon3(129, buttonrect);
 			reply = 0;
 		out:
 			if (enc2.thiefsuccess) {
-				if ((fp = fopen(":Data Files:CT", "r+b")) == NULL) scratch();
+				if ((fp = fopen(":Current:CT", "r+b")) == NULL) scratch(52);
 				fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
 				fwrite(&thief, sizeof(ThiefRecord), 1, fp);
 				fclose(fp);
 			}
-			DisposDialog(win);
+			DisposDialog(templewindow);
 			centerpict();
 			return (reply);
 		}
@@ -186,14 +174,12 @@ update2:
 			ploticon3(135, buttonrect);
 			sound(141);
 		tryover:
-			GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
 			charselectnew++;
 			if (itemHit == 3) charselectnew -= 2;
 			if (charselectnew > charnum) charselectnew = 0;
 			if (charselectnew < 0) charselectnew = charnum;
 			if (c[charselectnew].stamina < 1 || c[charselectnew].condition[25]) goto tryover;
 			ploticon3(136, buttonrect);
-			if (beenthere) goto update2;
 			goto update;
 		}
 
@@ -201,25 +187,27 @@ update2:
 			ploticon3(129, buttonrect);
 			viewcharacter(charselectnew, 0);
 			updatemain(FALSE, -1);
-			DrawDialog(win);
+			DrawDialog(templewindow);
 			in_func();
 			goto update;
 		}
 	}
 }
 
-/**************** encounter (CODE 05 + 0x08B4, 568B) ************************/
-/* Simple 4-choice encounter dialog (DLOG 147). */
+/**************** encounter (CODE 04 + 0x6D24, 614B) ************************/
 short encounter(short id, short mode)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	DialogPtr win;
 	char unused[2];
+	long grow;
 
+	freemem = MaxMem(&grow);
+	needdungeonupdate = TRUE;
 	SetCCursor(sword);
 	if (mode) {
 		sound(20005);
-		if ((fp = fopen(":Current:Data CE", "rb")) == NULL) scratch();
+		if ((fp = fopen(":Current:Data CE", "rb")) == NULL) scratch(53);
 		fseek(fp, id * (sizeof(EncRecord) + 320), SEEK_SET);
 		fread(&enc, sizeof(EncRecord), 1, fp);
 		for (t = 0; t < 4; t++) {
@@ -240,10 +228,12 @@ short encounter(short id, short mode)
 	SetCCursor(sword);
 	win = GetNewDialog(147, 0L, (WindowPtr)-1L);
 	SetPort(win);
+	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	if (!enc.canbackout) SizeWindow(win, 259, 267, 0);
 	else SizeWindow(win, 259, 320, 0);
-	MoveWindow(win, 20, 20, TRUE);
+	MoveWindow(win, GlobalLeft + 30, GlobalTop, FALSE);
+	ShowWindow(win);
 
 	FlushEvents(everyEvent, 0);
 	delay(15);
@@ -266,29 +256,30 @@ over:
 	else return (0);
 }
 
-/**************** encounter2 (CODE 05 + 0x0AEC, 1620B) **********************/
-/* Complex multi-action encounter toolbar dialog (DLOG 153). */
-short encounter2(void)
+/**************** encounter2 (CODE 04 + 0x6F8A, 2596B) **********************/
+short encounter2(short mode)
 {
+	FILE *fp = NULL;
 	DialogPtr win;
-	short spell;
-	char loc_reply, encsuccess, goodword;
+	short spell, t, knockchance;
+	char loc_reply, encsuccess, tag, goodword = TRUE;
 	char word[256];
 
-	goodword = TRUE;
-	encsuccess = FALSE;
+	encsuccess = tag = FALSE;
 	SetCCursor(sword);
 	in_func();
 
 	win = GetNewDialog(153, 0L, (WindowPtr)-1L);
 	if (!enc2.canbackout) SizeWindow(win, 300, 50, 0);
 	else SizeWindow(win, 350, 50, 0);
-	MoveWindow(win, 0, 290, TRUE);
+	MoveWindow(win, GlobalLeft - 1, GlobalTop + 270, FALSE);
+	ShowWindow(win);
 	FlushEvents(everyEvent, 0);
 
 backup:
 	SelectWindow(win);
 	SetPort(win);
+	TextFont(defaultfont);
 	DrawDialog(win);
 	SetCCursor(sword);
 
@@ -322,7 +313,7 @@ backup:
 
 	GetDItem(win, 2, &itemType, &itemHandle, &itemRect);
 	pict(162, itemRect);
-	if (!enc2.spellid[0]) {
+	if (enc2.spellid[0] < 1101) {
 		InsetRect(&itemRect, 9, 9);
 		ploticon3(0, itemRect);
 	}
@@ -342,8 +333,6 @@ backup:
 	encountflag = 2;
 
 tryagain:
-	SelectWindow(win);
-	SetPort(win);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);
 	GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
@@ -353,7 +342,7 @@ tryagain:
 		if (!enc2.wordresult) goto nochoice;
 		getword();
 		sound(1101);
-		if (!gotword[0]) {
+		if (!(short)strlen(gotword)) {
 			centerpict();
 			goto backup;
 		}
@@ -361,89 +350,202 @@ tryagain:
 		PtoCstr((unsigned char *)str_buf[8]);
 		strcpy(word, str_buf[8]);
 		CtoPstr(str_buf[8]);
-		goodword = TRUE;
 		for (t = 0; t < 40; t++) {
-			if (word[t] != 32 && word[t]) {
-				if (gotword[t] >= 'A' && gotword[t] <= 'Z') gotword[t] += 32;
+			if (word[t] != 32) {
+				gotword[t] = tolower(gotword[t]);
 				if (word[t] != gotword[t]) {
 					goodword = FALSE;
-					break;
+					goto done;
 				}
-			} else break;
+			} else goto done;
 		}
-		if (goodword) {
-			encsuccess = enc2.wordresult;
-			goto done;
+	done:
+		if (!strcmp(gotword, "home")) {
+			if (indung) saveland(dunglevel);
+			else saveland(landlevel);
+			indung = partyx = partyy = 0;
+			landlevel = 0;
+			loadland(landlevel, 1);
+			lookx = x = 5;
+			looky = y = 5;
+			centerpict();
+			in_func();
+			goto out;
 		}
-		goto nochoice;
+		if (goodword) encsuccess = enc2.wordresult;
+		else encsuccess = 4;
+		goto out;
+	}
+
+	if (itemHit == 2) {
+		if (!enc2.spellid[0]) goto nochoice;
+		scribing = 1;
+		spell = castspell();
+	tryspell:
+		updatemain(TRUE, -1);
+	tryspell2:
+		inspell = FALSE;
+		if (spell < 1101) goto backup;
+
+		updatecontrols();
+		updatecharshort(charselectnew);
+		cleartarget();
+		sound(spellinfo2.sound2 + 600);
+
+		if ((spellinfo2.special == 65 || spellinfo2.special == 70) && enc2.hasthief) {
+			if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(54);
+			fseek(fp, enc2.thiefsuccess * sizeof(ThiefRecord), SEEK_SET);
+			fread(&thief, sizeof(ThiefRecord), 1, fp);
+			fclose(fp);
+
+			if (thief.sound[2] && spellinfo2.special == 65) {
+				if (Rand(100) < thief.sound[2] * powerlevel) {
+					thief.type[9] = FALSE;
+					sound(thief.sounds[2]);
+					textbox(-1, thief.texts[2], 0, 0, 0);
+					loc_reply = thief.codes[2];
+					encsuccess = loc_reply;
+					goto out;
+				} else {
+					loc_reply = thief.codef[2];
+					sound(thief.soundf[2]);
+					textbox(-1, thief.textf[2], 0, 0, 0);
+					spellinfo2.special = 70;
+				}
+			}
+
+			if (thief.sound[1] && spellinfo2.special == 70) {
+				knockchance = thief.sound[1] * powerlevel;
+				if (thief.type[9]) {
+					textbox(3, 55, TRUE, 0, 0);
+					thief.type[9] = thief.type[1] = 0;
+					if (thief.lowdamage) {
+						if (thief.type[8]) {
+							sound(thief.prompt[1]);
+							temp = randrange(thief.lowdamage, thief.highdamage);
+							heal(charselectnew, -temp, TRUE);
+						} else {
+							for (t = 0; t <= charnum; t++) {
+								sound(thief.prompt[1]);
+								temp = randrange(thief.lowdamage, thief.highdamage);
+								heal(t, -temp, TRUE);
+							}
+						}
+					}
+					if (thief.spell) {
+						if (thief.type[8]) track[charselectnew] = 1;
+						else for (t = 0; t <= charnum; t++) track[t] = 1;
+						loadspell2(thief.spell);
+						powerlevel = thief.prompt[2];
+						resolvespell();
+					}
+					thief.type[6] = TRUE;
+				}
+				if (Rand(100) < thief.sound[2] * powerlevel) {
+					thief.type[9] = FALSE;
+					sound(thief.sounds[6]);
+					textbox(-1, thief.texts[6], 0, 0, 0);
+					loc_reply = thief.codes[6];
+					encsuccess = loc_reply;
+				} else {
+					loc_reply = thief.codef[6];
+					sound(thief.soundf[6]);
+					textbox(-1, thief.textf[6], 0, 0, 0);
+				}
+				goto out;
+			}
+		}
+
+		if (spellinfo2.targettype == 7) {
+			resolvespell();
+			tickcheck();
+		}
+
+		for (t = 0; t < 10; t++) {
+			if (spell == enc2.spellid[t]) {
+				encsuccess = enc2.spellresult[t];
+				goto out;
+			}
+		}
+		encsuccess = 4;
+		goto out;
+	}
+
+	if (itemHit == 3) {
+		if (checkfortype(-1, 13, FALSE) && enc2.spellid[0]) {
+			if (getscroll()) {
+				spell = 1000 * castcaste + 100 * castlevel + castnum + 1101;
+				loadspell2(spell);
+				inspell = FALSE;
+				goto tryspell;
+			} else goto backup;
+		} else {
+		nochoice:
+			sound(6000);
+			goto backup;
+		}
+	}
+
+	if (itemHit == 4) {
+		if (!enc2.itemid[0]) goto nochoice;
+		in_func();
+		itemused = items_func();
+		updatemain(FALSE, -1);
+		if (!itemused) goto backup;
+
+		if (item.type == 20) {
+			spell = item.sp2;
+			loadspell2(item.sp2);
+			goto tryspell2;
+		}
+		if (item.type == 23) {
+			itemused = -(item.sp5 + 100);
+			encsuccess = -1;
+			goto out;
+		}
+		for (t = 0; t < 5; t++) {
+			if (itemused == enc2.itemid[t]) {
+				encsuccess = enc2.itemresult[t];
+				goto out;
+			}
+		}
+		encsuccess = 4;
+		goto out;
 	}
 
 	if (itemHit == 6) {
 		if (!enc2.hasthief) goto nochoice;
 		loc_reply = thiefenc();
-		if (loc_reply) {
-			encsuccess = loc_reply;
-			goto done;
-		}
-		goto backup;
+		if (!loc_reply) goto backup;
+		else encsuccess = loc_reply;
+		goto out;
 	}
 
 	if (itemHit == 5) {
 		if (!enc2.choiceresult) goto nochoice;
-		encsuccess = enc2.choiceresult;
-		goto done;
-	}
-
-	if (itemHit == 3) {
-		if (!checkfortype(-1, 13, FALSE) || !enc2.spellid[0]) goto nochoice;
-		spell = getscroll();
-		for (t = 0; t < 10; t++) {
-			if (enc2.spellid[t] == spell && spell) {
-				encsuccess = enc2.spellresult[t];
-				goto done;
-			}
+		loc_reply = actionpicker();
+		updatemain(TRUE, -1);
+		if (!loc_reply) goto backup;
+		temp = 0;
+		encsuccess = TRUE;
+		for (t = 0; t < 8; t++) if (enc2.group[t]) temp++;
+		if (!temp) {
+			encsuccess = 4;
+			goto out;
 		}
-		goto backup;
-	}
-
-	if (itemHit == 2) {
-		if (!enc2.spellid[0]) goto nochoice;
-		spell = spelllist(1);
-		for (t = 0; t < 10; t++) {
-			if (enc2.spellid[t] == spell && spell) {
-				encsuccess = enc2.spellresult[t];
-				goto done;
-			}
+		for (t = 0; t < 8; t++) {
+			if (actiontaken[t] && !enc2.group[t]) encsuccess = 0;
+			if (!actiontaken[t] && enc2.group[t]) encsuccess = 0;
 		}
-		goto backup;
+		if (encsuccess) encsuccess = enc2.choiceresult;
+		else encsuccess = 4;
+		goto out;
 	}
 
-	if (itemHit == 4) {
-		if (!enc2.itemid[0]) goto nochoice;
-		spell = items_func(1);
-		for (t = 0; t < 5; t++) {
-			if (enc2.itemid[t] == spell && spell) {
-				encsuccess = enc2.itemresult[t];
-				goto done;
-			}
-		}
-		goto backup;
-	}
-
-	if (itemHit == 8 || itemHit == 1) {
-		encsuccess = 0;
-		goto done;
-	}
-
-nochoice:
-	sound(6000);
-	goto tryagain;
-
-done:
-	encountflag = 0;
-	DisposDialog(win);
+out:
 	SetCCursor(sword);
+	DisposDialog(win);
+	updatefat(1, 0, 0);
 	centerpict();
-	EraseRect(&textrect);
 	return (encsuccess);
 }

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- change.c */
+/* Realmz 2.0.4 -- change.c */
 
-/****************************** change (CODE 3 + 0x0794, 934B) *******************************/
+/****************************** change (CODE 3 + 0x28EE, 1082B) ******************************/
 /* Switch left/right character portraits and item scroll lists in the shop/trade window. */
 void change(short play, short mode)
 {
@@ -9,6 +9,8 @@ void change(short play, short mode)
 	chr.left = 17;
 	chr.top = 402;
 	chr.bottom = chr.top + 32;
+	SetPort(gshop);
+	updateport(cl, cr);
 	characterl = c[cl];
 	characterr = c[cr];
 	RGBBackColor(&greycolor);
@@ -37,35 +39,36 @@ void change(short play, short mode)
 				CtoPstr(c[cr].name);
 				DrawString((StringPtr)c[cr].name);
 				PtoCstr((StringPtr)c[cr].name);
+				pict(0, (**shopctl_f17e).contrlRect);
 			}
 		}
 		if (cr > -1) {
 			shop = 0;
 			shade = (**rightcharacter).contrlRect;
 			pict(0, shade);
-			ploticon3(characterr.portrait, chr);
+			plotportrait(characterr.portrait, chr, characterr.caste);
 			if (characterr.stamina < 1) ploticon3(2019, shade);
 			if (characterr.stamina < -9) ploticon3(2015, chr);
 			if (characterr.numitems > 9) SetCtlMax(shopitemsvert, characterr.numitems - 9);
 		}
-		Display();
+		Display(mode);
 	} else {
 		chr.right = chr.left + 32;
 		shade = (**leftcharacter).contrlRect;
 		pict(0, shade);
-		ploticon3(characterl.portrait, chr);
+		plotportrait(characterl.portrait, chr, characterl.caste);
 		if (characterl.stamina < 1) ploticon3(2019, shade);
 		if (characterl.stamina < -9) ploticon3(2015, chr);
+		if (!mode) {
+			SetCtlValue(charitemsvert, 0);
+			SetCtlMax(charitemsvert, 0);
+		}
 	}
 
-	if (!mode) {
-		SetCtlValue(charitemsvert, 0);
-		SetCtlMax(charitemsvert, 0);
-	}
-	if (!first || theControl == leftarrow) {
+	if (!first_s || theControl == leftarrow) {
 		if (characterl.numitems > 9) SetCtlMax(charitemsvert, characterl.numitems - 9);
 		theControl = charitemsvert;
-		first = 1;
+		first_s = 1;
 		skip = 1;
 		TextSize(16);
 		ForeColor(yellowColor);
@@ -75,7 +78,7 @@ void change(short play, short mode)
 		CtoPstr(characterl.name);
 		DrawString((StringPtr)characterl.name);
 		PtoCstr((StringPtr)characterl.name);
-		Display();
+		Display(0);
 		skip = 0;
 		theControl = 0L;
 	}

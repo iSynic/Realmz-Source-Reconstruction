@@ -1,10 +1,11 @@
-/* Realmz 1.2.2 -- pool.c */
+/* Realmz 2.0.4 -- pool.c */
 
-/****************************** poolmoney (CODE 8 + 0x16FE, 206B) ****************************/
+/****************************** poolmoney (CODE 8 + 0x1E80, 222B) ****************************/
 /* Pool all party gold/gems/jewelry into moneypool[0..2], adjusting character encumbrance. */
 void poolmoney(void)
 {
 	short t;
+	long tempjew;
 
 	for (t = 0; t <= charnum; t++) {
 		moneypool[0] += c[t].money[0];
@@ -12,7 +13,8 @@ void poolmoney(void)
 		moneypool[2] += c[t].money[2];
 		c[t].load -= c[t].money[0];
 		c[t].load -= c[t].money[1];
-		c[t].load -= 15 * c[t].money[2];
+		tempjew = c[t].money[2] * 15;
+		c[t].load -= tempjew;
 		c[t].money[0] = c[t].money[1] = c[t].money[2] = 0;
 		movecalc(t);
 		characterl = c[cl];

@@ -1,26 +1,30 @@
-/* Realmz 1.2.2 -- name.c */
+/* Realmz 2.0.4 -- name.c */
 
-/****************************** Name (0xA00729CE, 846B) ********************************/
+/****************************** Name (0xA0073E54, 974B) ********************************/
 /* Prompts for a new character name (mode 0) or generic string input (mode != 0). */
 short Name(short mode)
 {
-	FILE *fp;
-	short ok = TRUE;
+	FILE *fp = NULL;
+	char ok = TRUE;
 	char cname[30];
 	DialogPtr namewindow;
 
 	namewindow = GetNewDialog(132, 0L, (WindowPtr)-1L);
+	gCurrent = namewindow;
 tryagain:
 	SetPort(namewindow);
+	TextFont(defaultfont);
 	ForeColor(yellowColor);
-	gStop = 0;
+	gStop_w = 0;
+	MoveWindow(namewindow, GlobalLeft + 162, GlobalTop + 125, FALSE);
+	ShowWindow(namewindow);
 	sound(30005);
 	GetDItem(namewindow, 2, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, "\p");
 
 over:
 	DrawDialog(namewindow);
-	while (!gStop) {
+	while (!gStop_w) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		if ((itemHit == 1) || (itemHit == 4)) {
@@ -47,6 +51,15 @@ over:
 			if (StringWidth((StringPtr)cname)) {
 				PtoCstr((StringPtr)cname);
 				strcpy(characterl.name, cname);
+				TextFont(font);
+				TextSize(15);
+				CtoPstr(characterl.name);
+				temp = StringWidth((StringPtr)characterl.name);
+				if (temp > 133) {
+					warn(44);
+					goto over;
+				}
+				PtoCstr((StringPtr)characterl.name);
 				if ((short)strlen(cname) > 28) {
 					warn(44);
 					goto over;
@@ -55,7 +68,7 @@ over:
 				strncat(filename, cname, 30);
 				if ((fp = fopen(filename, "rb")) != NULL) {
 					fclose(fp);
-					flashmessage((char *)"\pIf you play a saved game which has a character by this name, this one may change to match that one.", 200, 100, 0, 6000);
+					flashmessage((char *)"\pIf you play a saved game which has a character by this name, this one may change to match that one.", 100, 200, 0, 6000);
 					if (question(4)) {
 						sound(6001);
 						DrawDialog(namewindow);
@@ -65,14 +78,14 @@ over:
 					}
 				} else {
 					if ((fp = fopen(":Data Files:Data CD", "r+b")) == NULL) {
-						if ((fp = fopen(":Data Files:Data CD", "w+b")) == NULL) scratch();
+						if ((fp = fopen(":Data Files:Data CD", "w+b")) == NULL) scratch(121);
 					}
 					for (t = 0; t < 5000; t++) {
 						strcpy(cname, "");
 						fread(cname, 30, 1, fp);
 						fread(&temp, 2, 1, fp);
 						if (!strcmp(cname, "")) {
-							gStop = 1;
+							gStop_w = 1;
 							sound(6001);
 							fseek(fp, (long)(t * 32), 0);
 							fwrite(characterl.name, 30, 1, fp);

@@ -1,5 +1,5 @@
 /*
- * Realmz 1.2.2 -- Unified global types & extern declarations (variables.h)
+ * Realmz 2.0.4 -- Unified global types & extern declarations (variables.h)
  * Auto-generated for unified multi-segment Classic Mac builds.
  */
 
@@ -12,6 +12,10 @@
 #include <time.h>
 #include "realmz_globals.h"
 
+#ifndef NIL
+#define NIL 0L
+#endif
+
 
 typedef struct {
 	short battle[13][13]; /* +0x000 */
@@ -21,6 +25,102 @@ typedef struct {
 	short messageafter;   /* +0x156 */
 	short pad158;         /* +0x158 */
 } BattleRecord;
+
+typedef struct {
+long age;
+short tohit;
+char dodge, missile, pad0c, traiter, normattacks, pad1a, pad1b, target;
+char numitems, weaponsound, pad2_10, staminadice, attackbonus, magco;
+char position, maglu, pad3_16, magst, pad3[2];
+char st, in, wi, de, co, lu, ch, movebonus, ac, magres, damage, race;
+char pad3c_b,gender,level,pad3d,movementmax,pad3b_odd,pad3b[7];
+char inbattle;
+unsigned short load,loadmax;
+short stamina,staminamax,portrait,iconid,spellpoints,spellpointsmax;
+long exp;
+char name[30];
+unsigned short money[3];
+char caste,pad5c,condition[40],spellbook[7][12],special[12];
+char toggle,pad_f7;
+short nohands,armor[20],weaponnum,missilenum;
+ItemSlot items[30];
+ScrollSlot scrollcase[5];
+char hasturned,f1ef,bleeding,f1f1,spec[14],save[8];
+} CharRec204;
+
+typedef struct {
+	long age;
+	short tohit;
+	char dodge;
+	char missile;
+	char pad0c;
+	char traiter;
+	char normattacks;
+	char pad1a;
+	char pad1b;
+	char target;
+	char numitems;
+	char weaponsound;
+	char pad2_10;
+	char staminadice;
+	char attackbonus;
+	char magco;
+	char position;
+	char maglu;
+	char pad3_16;
+	char magst;
+	char pad3[2];
+	char st;
+	char in;
+	char wi;
+	char de;
+	char co;
+	char lu;
+	char ch;
+	char movebonus;
+	char ac;
+	char magres;
+	char damage;
+	char race;
+	char pad3c_b;
+	char gender;
+	char level;
+	char pad3d;
+	char movementmax;
+	char pad3b_odd;
+	char pad3b[7];
+	char inbattle;
+	unsigned short load;
+	unsigned short loadmax;
+	short stamina;
+	short staminamax;
+	short portrait;
+	short iconid;
+	short spellpoints;
+	short spellpointsmax;
+	char pad5_44[4];
+	char name[30];
+	unsigned short money[3];
+	char caste;
+	char pad5c;
+	char condition[40];
+	char spellbook[7][12];
+	char special[12];
+	char toggle;
+	char pad6a3;
+	short nohands;
+	short armor[20];
+	short weaponnum;
+	short missilenum;
+	ItemSlot items[30];
+	ScrollSlot scrollcase[5];
+	char hasturned;
+	char f1ef;
+	char bleeding;
+	char f1f1;
+	char spec[14];
+	char save[8];
+} CharRecord204;
 
 typedef struct {
 	long loc;            /* +0x00 */
@@ -84,6 +184,12 @@ typedef struct {
 } EncRecord;
 
 typedef struct {
+	char hd;               /* +0x00 */
+	char pad01[0xA9];      /* +0x01 .. +0xA9 */
+	char monname[40];      /* +0xAA .. +0xD1 (total 0xD2 = 210B) */
+} MonPickRecord;
+
+typedef struct {
 	unsigned char f00;      /* +0x00 */
 	char pad0_1;            /* +0x01 */
 	char pad0_2;            /* +0x02 */
@@ -122,15 +228,248 @@ typedef struct {
 	char lr;                /* +0xA2 */
 	char pad_a3;            /* +0xA3 */
 	char pad_a4[6];         /* +0xA4 .. +0xA9 */
+	char monname[40];       /* +0xAA .. +0xD1 (total 0xD2 = 210) */
 } MonRec2;
 
 typedef struct {
-	Str255 string;
-	long id;
-	Boolean isdung;
-	Boolean wasdark;
-	short x, y, level;
-} NoteRecord;
+	char pad0[0x15];
+	char undead_flag;       /* +0x15 */
+	char attacks[6][4];     /* +0x16 .. +0x2D */
+	char save[6];           /* +0x2E .. +0x33 */
+	char immune[6];         /* +0x34 .. +0x39 */
+	char pad2[0xD2 - 0x3A]; /* total 0xD2 = 210 */
+} Monster204;
+
+typedef struct {
+	char pad0_0;
+	char pad0_1;
+	char pad0_2;
+	unsigned char pict;
+	char pad0_4[4];
+	char traiter;
+	char size;
+	char pad1;
+	char type1;
+	char pad2a_0[10];
+	char attacks[6][4];
+	char save[6];
+	char immune[6];
+	char pad2b[26];
+	short items[6];
+	short weapon;
+	short f62;
+	short pad64[2];
+	short stamina;
+	short staminamax;
+	short f6c;
+	short f6e;
+	short f70;
+	short f72;
+	char target;
+	char pad4_a;
+	char pad4_b;
+	char pad4_c;
+	char movement;
+	char pad5;
+	char condition[40];
+	char lr;
+	char pad6_odd;
+	char pad6[6];
+	char monname[40];
+} MonsterRec204;
+
+typedef MonsterRec204 MonsterRecord;
+
+typedef struct {
+	char pad0_0;
+	char pad0_1;
+	char pad0_2;
+	unsigned char pict;
+	char pad0_4[4];
+	char traiter;
+	char size;
+	char pad1;
+	char type1;
+	char pad2a_0[10];
+	char attacks[6][4];
+	char save[6];
+	char immune[6];
+	char pad2b[26];
+	short items[6];
+	short weapon;
+	short f62;
+	short pad64[2];
+	short stamina;
+	short staminamax;
+	short f6c;
+	short f6e;
+	short f70;
+	short f72;
+	char target;
+	char pad4_a;
+	char pad4_b;
+	char pad4_c;
+	char movement;
+	char pad5;
+	char condition[40];
+	char lr;
+	char pad6_odd;
+	char pad6[6];
+} MonsterRecordOld;
+
+typedef struct {
+	MonsterRecordOld m;
+	char pad_204[40];
+} MonRec204;
+
+typedef struct {
+	char pad0_0;
+	char pad0_1;
+	char pad0_2;           /* +0x02 agility */
+	unsigned char pict;    /* +0x03 */
+	char pad0_4[4];        /* +0x04 .. +0x07 */
+	char traiter;          /* +0x08 */
+	char size;             /* +0x09 */
+	char type0;            /* +0x0A */
+	char type1;            /* +0x0B */
+	char pad2a_0[8];       /* +0x0C .. +0x13 */
+	char attacks[6][4];    /* +0x14 .. +0x2B */
+	char pad2a_post;       /* +0x2C */
+	char cansum;           /* +0x2D */
+	char save[6];          /* +0x2E .. +0x33 */
+	char immune[6];        /* +0x34 .. +0x39 */
+	short money[3];        /* +0x3A .. +0x3F */
+	char pad2b[20];        /* +0x40 .. +0x53 */
+	short items[6];        /* +0x54 .. +0x5F */
+	short weapon;          /* +0x60 .. +0x61 */
+	short f62;             /* +0x62 .. +0x63 */
+	short pad64[2];        /* +0x64 .. +0x67 */
+	short stamina;         /* +0x68 */
+	short staminamax;      /* +0x6A */
+	short f6c;             /* +0x6C */
+	short f6e;             /* +0x6E */
+	short f70;             /* +0x70 */
+	short f72;             /* +0x72 */
+	char target;           /* +0x74 */
+	char pad4_a;           /* +0x75 */
+	char pad4_b;           /* +0x76 */
+	char pad4_c;           /* +0x77 */
+	char movement;         /* +0x78 */
+	char pad5;             /* +0x79 */
+	char condition[40];    /* +0x7A .. +0xA1 */
+	char lr;               /* +0xA2 */
+	char pad6_odd;         /* +0xA3 */
+	char attacknum;        /* +0xA4 */
+	char pad6[5];          /* +0xA5 .. +0xA9 */
+	char monname[40];      /* +0xAA .. +0xD1 (total 0xD2 = 210) */
+} MonsterRecord204;
+
+typedef struct {
+	char pad0_0;
+	char pad0_1;
+	char pad0_2;
+	unsigned char pict;
+	char movementmax;
+	char pad0_5[3];
+	char traiter;
+	char size;
+	char type0;
+	char type1;
+	char pad2a_0[10];
+	char attacks[6][4];
+	char save[6];
+	char immune[6];
+	char pad2b[26];
+	short items[6];
+	short weapon;
+	short f62;
+	short spellpoints;
+	short pad66;
+	short stamina;
+	short staminamax;
+	short f6c;
+	short f6e;
+	short f70;
+	short f72;
+	char target;
+	char guarding;
+	char pad4_b;
+	char beenattacked;
+	char movement;
+	char pad5;
+	char condition[40];
+	char lr;
+	char pad6_odd;
+	char attacknum;
+	char pad6[45];
+} MonsterRecord204_getup;
+
+typedef struct {
+	char pad0_0;
+	char pad0_1;
+	char pad0_2;
+	unsigned char pict;
+	char pad0_4[4];
+	char traiter;
+	char size;
+	char type0;
+	char type1;
+	char pad2a_0[8];
+	char attacks[6][4];
+	char pad2a_post;
+	char cansum;
+	char save[6];
+	char immune[6];
+	short money[3];
+	char pad2b[20];
+	short items[6];
+	short weapon;
+	short f62;
+	short pad64[2];
+	short stamina;
+	short staminamax;
+	short f6c;
+	short f6e;
+	short f70;
+	short f72;
+	char target;
+	char pad4_a;
+	char pad4_b;
+	char pad4_c;
+	char movement;
+	char pad5;
+	char condition[40];
+	char lr;
+	char pad6_odd;
+	char attacknum;
+	char pad6[5];
+	char name[40];
+} MonsterRecord204_name;
+
+typedef struct {
+	Str255 string;         /* +0x00 .. +0xFF */
+	long id;               /* +0x100 .. +0x103 */
+	Boolean isdung;        /* +0x104 */
+	unsigned char wasdark; /* +0x105 */
+	short x;               /* +0x106 */
+	short y;               /* +0x108 */
+	short level;           /* +0x10A */
+} NoteRecord204;
+
+typedef struct {
+	Point loc;
+	char pillar[8];
+	char hWall[15];
+	char vWall[10];
+} Player3D;
+
+typedef struct {
+	char pad[9];           /* +0x00 .. +0x08 */
+	char duration;         /* +0x09 */
+	char pad2[2];          /* +0x0A .. +0x0B */
+	char phase;            /* +0x0C */
+	char pad3[7];          /* +0x0D .. +0x13 (total 0x14 = 20) */
+} QueRecord;
 
 typedef struct {
 	Rect bounds;           /* +0x00 .. +0x07 */
@@ -142,7 +481,15 @@ typedef struct {
 	char active;           /* +0x0F */
 	char powerlevel;       /* +0x10 */
 	char rotate;           /* +0x11 */
-} QueRecord;
+	short pad12;           /* +0x12 .. +0x13 (20 bytes in 2.0.4) */
+} QueRecord204;
+
+typedef struct {
+	Rect randrect[20];
+	short percent[20];
+	short randdoor[20][3];
+	short randdoorpercent[20][3];
+} RandLevel204;
 
 typedef struct {
 	Rect randrect[20];            /* +0x000 .. +0x09F */
@@ -159,6 +506,39 @@ typedef struct {
 } RandLevelFull;
 
 typedef struct {
+	char pad[10];
+	short icon;
+	char x;
+	char y;
+	char shape;
+	char active;
+	char powerlevel;
+	char rotate;
+	char phase;
+	char pad13;
+} SpellField204;
+
+typedef struct {
+	char pad[10];
+	short icon;
+	char x;
+	char y;
+	char shape;
+	char active;
+	short pad10;
+	char active2;
+	char pad13;
+} SpellField204_8;
+
+typedef struct {
+	char sound2;       /* +0x00 */
+	char targettype;   /* +0x01 */
+	char pad02;        /* +0x02 */
+	char special;      /* +0x03 */
+	char pad04[26];
+} SpellInfo204;
+
+typedef struct {
 	Boolean type[10];
 	char modifer[8], codes[8], codef[8];
 	short texts[8], textf[8], sounds[8], soundf[8];
@@ -168,31 +548,106 @@ typedef struct {
 
 typedef struct {
 	short day;
+	short increment;
+	short percent;
 	short door;
-	short pad[4];
-} TimeEncRecord;
+	short reclevel;
+	short recrect;
+	short recx;
+	short recy;
+	short recitem;
+	short recquest;
+	short stuff[10];
+} TimeEnc204;
 
-extern char actiontaken[8];
+typedef struct {
+	short sec, min, hour, mday, mon, year, wday, yday, isdst;
+} Tyme204;
+
+/* Shared Realmz 2.0.4 field accessor macros */
+#define ITEM_VSSMALL  (*(short *)((char *)&item + 0x46))
+#define ITEM_VSLARGE  (*(short *)((char *)&item + 0x48))
+#define ITEM_HEAT     (*(short *)((char *)&item + 0x4A))
+#define ITEM_COLD     (*(short *)((char *)&item + 0x4C))
+#define ITEM_ELEC     (*(short *)((char *)&item + 0x4E))
+#define ITEM_VSUNDEAD (*(short *)((char *)&item + 0x50))
+#define ITEM_VSDD     (*(short *)((char *)&item + 0x52))
+#define ITEM_VSEVIL   (*(short *)((char *)&item + 0x54))
+#define CHAR_EXP(idx) (*(long *)((char *)&c[idx] + 0x44))
+#define MON2 monster2
+#define MON monster204
+#define M mon204
+#define MP monpick204
+#define C c204
+#define enc (*(EncRecord *)enc_buf)
+#define enc2 (*(Enc2Record *)enc2_buf)
+#define thief (*(ThiefRecord *)treasure_buf)
+#define spellinfo2 (*(SpellInfo204 *)spellinfo)
+#define c204 ((CharRec204 *)c)
+#define monster2 ((MonRec2 *)monster204)
+#define mon204 ((Monster204 *)monster204)
+#define doorlist ((DoorRec *)door)
+
+extern short GlobalLeft;
+extern short GlobalTop;
+extern Rect LEFT_PILLAR_RECT[4];
+extern Rect PILLAR_RECT_SOURCE[4];
+extern Rect RIGHT_PILLAR_RECT[4];
+extern Rect VERTDEST[10];
+extern Rect VERTSOURCE[3][10];
+extern Rect WALL1[4];
+extern Rect WALL2[4];
+extern Rect WALL3[4];
+extern Rect WALL4[4];
+extern Rect WALLDEST[14];
+extern DialogPtr about_dlg;
+extern short actiontaken[8];
+extern short actiontaken_204[8];
+extern short adjdam;
 extern char aimindex;
+extern ItemRecord allarmor[2];
+extern ItemRecord allhelms[2];
+extern ItemRecord allmagic[2];
+extern ItemRecord allsupply[2];
+extern ItemRecord allweapons[2];
 extern ControlHandle armor;
 extern CCrsrHandle ask;
 extern char attackloop;
 extern ControlHandle attacks;
+extern char auto256;
+extern char autocash;
+extern char autojoin;
+extern char autoswitchmelee;
 extern Rect backrect;
 extern ControlHandle barbut;
-#define basepath scenarioname
+extern char basepath[64];
 extern BattleRecord battle;
 extern short battlenum;
 extern char behind;
 extern Rect bigspellrect;
 extern char blank;
 extern char blankround;
+extern short blankround_204;
 extern BitMap bm288;
 extern Rect bodyrect;
+#define btn_a3ac shopbut
+#define btn_a3bc tradebut
+#define btn_a3c0 overviewbut
+#define btn_a3c4 swapbut
+#define btn_a3cc campbut
+#define btn_a3d0 itemsbut
+#define btn_a3e4 castspellsbut
+#define btn_a3e8 viewspellsbut
+#define btn_a3ec rest
+#define btn_a3f0 barbut
 extern char *buf_ed1c;
 extern Rect buttons;
 extern ControlHandle campbut;
-extern char canundo;
+#define campwindow mainwin
+extern short canundo;
+extern short canundo204;
+extern char canundo_204;
+extern char cast_count_a49b;
 #define castbut castspellsbut
 extern char caster_d58;
 extern ControlHandle castspellsbut;
@@ -203,19 +658,23 @@ extern Rect charselectrect;
 extern Rect chr;
 extern char cl;
 extern char cleanage;
-extern char cleanup;
-extern char collidecheck[60];
+extern char colormenus;
+extern char combat_abort_98c9;
 extern char combat_flag_2242;
 extern Rect combatbtnrect;
 extern ControlHandle combatitem;
 extern char combatround;
 extern char commandkey;
+extern long compact_grow;
 extern ControlHandle condition;
+extern MenuHandle copy_menu;
 extern Handle copywright;
-extern char coward;
+extern short count;
 extern char cr;
-#define ctrl_213a leftarrowr
-#define ctrl_213e rightarrowr
+extern char ctd3_buf[0x28];
+extern short ctd3_rec[20];
+extern ControlHandle ctrl_213a;
+extern ControlHandle ctrl_213e;
 #define ctrl_2142 shopitemsvert
 #define ctrl_2146 charitemsvert
 #define ctrl_214e weapons
@@ -232,33 +691,49 @@ extern char cr;
 #define ctrl_21ba departshop
 #define ctrl_21be poolshop
 #define ctrl_21c2 shareshop
+#define ctrl_f17e shopctl_f17e
 extern short curControlValue;
 extern char curchan;
 extern DoorRec curdoor;
 extern short curdoor_idx;
-extern char cycle;
+extern WindowPtr curitemswindow;
+extern char currentDepth;
 extern short dam_type;
 extern short damage;
 extern RGBColor darkgrey;
-extern short day_a;
-extern short day_b;
-extern short day_enc1;
-extern short day_enc2;
+extern short defaultfont;
 extern char defaultspell;
 extern char delaywho;
 extern char deltay;
+extern char demo;
 extern ControlHandle departshop;
-extern char didattack;
+extern short depth;
+extern short didattack;
+extern short didattack204;
+extern short didattack_204;
 extern float diffmult;
 extern char displaytag;
 extern long door_loc;
-extern DoorRec doorlist[4];
-extern TimeEncRecord dotime;
+extern short dotime[6];
+extern TimeEnc204 dotime204;
+extern char dotime_buf[0x28];
+extern short downshift;
 extern char drawright_flag;
+extern char dropitemprotection;
 extern DialogPtr dummy;
+extern DialogPtr dummyDialog;
+extern DialogPtr dummy_dlg;
+extern short dung3d_mode;
+extern char dung_dark;
+extern char dung_dir;
+extern char dung_flag_95d4;
+extern char dung_flag_98c8;
+extern char dung_light;
+extern char dung_torch;
+extern long dungx;
+extern long dungy;
 extern short duration;
 extern Enc1Rec enc1;
-extern Enc2Rec enc2;
 extern char enc2_group[8];
 extern char enc_left;
 extern char enc_mode;
@@ -266,6 +741,9 @@ extern char encountflag;
 extern char enemy[12];
 #define equipbut swapbut
 #define errrect infosmall
+extern long exp_dummy;
+extern char extra_save[10];
+extern char extra_save_a9d2[10];
 extern short extracode[5];
 extern unsigned char f70d_solid2;
 extern unsigned char f70e_a;
@@ -280,10 +758,9 @@ extern unsigned char f716_a;
 extern unsigned char f716_b;
 extern unsigned char f718_a;
 extern unsigned char f718_b;
-extern unsigned char f71a_a;
-extern unsigned char f71a_b;
 extern char f721_off;
-extern char first;
+extern FInfo fileinfo;
+extern short first_s;
 extern char flag_2239;
 extern char flag_2240;
 extern char flag_3343;
@@ -291,72 +768,128 @@ extern char flag_e700;
 extern char flag_e74c;
 extern char flag_e74d;
 extern char flamestage;
-extern char flashflag;
+extern short flashflag;
 extern DialogPtr flashwindow;
 extern long floorx;
+extern long floorx204;
 extern long floory;
+extern long floory204;
+extern short font2;
 extern char forgettreasure;
 extern FILE *fp;
+extern long freemem;
 extern MenuHandle gApple;
+extern PixMapHandle gBackPix;
+extern GWorldPtr gBackWorld;
 extern MenuHandle gBeast;
 extern CTabHandle gColorTable;
 extern ControlHandle gCurCtrl;
+extern short gCurTime;
 extern FInfo gFInfo;
 extern MenuHandle gFile;
+extern PixMapHandle gFloorPix;
+extern GWorldPtr gFloorWorld;
+extern PixMapHandle gHWallsPix;
+extern GWorldPtr gHWallsWorld;
+extern PixPatHandle gHilite;
+extern PixPatHandle gNeutral;
+extern PixPatHandle gShadow;
+extern char gHasWaitNextEvent;
 extern GDHandle gMainDevice;
 #define gMainPic gMainPic2
 extern PicHandle gMainPic1;
 extern PicHandle gMainPic2;
-/* Menu bar / submenu aliases unified with MenuInit() */
 #define gMenu1 gSound
 #define gMenu2 gSpeed
 extern MenuHandle gMenu2216;
 #define gMenuBar myMenuBar
-extern MenuHandle gMonMenu;
 extern MenuHandle gOptions;
 extern MenuHandle gParty;
 extern MenuHandle gPartyMenu;
+extern PixMapHandle gPillarsPix;
+extern GWorldPtr gPillarsWorld;
+extern Player3D gPlayer;
+extern short gQuit204;
 #define gRightCtrl shopitemsvert
 extern short gScenRes;
 extern MenuHandle gScenario;
+extern Rect gScreenRect;
 #define gShopMenuBar copywright
 extern MenuHandle gSound;
 extern MenuHandle gSpeed;
+extern short gStop204;
+extern short gStop_s;
+extern short gStop_w;
+extern PixMapHandle gVWallsPix;
+extern GWorldPtr gVWallsWorld;
+extern WindowPtr gWindow;
 extern BitMap **gbuff;
 extern BitMap **gbuff1;
 extern PixMapHandle gbuff2pm;
+extern BitMap **gbuff3d;
 extern PixMapHandle gbuff3pm;
 #define gen picGen
+#define gitems itemswindow
 extern BitMap gmaps;
 extern BitMap gmaps_bm;
 extern ControlHandle goitems;
-extern short gold_bonus;
+extern long gold_bonus;
 extern RGBColor goldcolor;
+#define demodata gotword
 extern char gotword[256];
 extern RGBColor greencolor;
 extern Rect greybox;
 extern short gshopitem;
 extern BitMap **gthePixels_bm;
 extern float hardpercent;
-extern float hardscale;
+extern short has_action_99b8;
 extern char head;
 extern ControlHandle helms;
 extern char hide;
+#define hidedesktop (gPrefs204.f_pref_hidedesktop)
+extern short hm1;
+extern short hm2;
+extern short hm3;
+extern short hm4;
+extern short holdval;
 extern short howhard;
+extern short hp1;
+extern short hp2;
+extern short hp3;
+extern short hp4;
 #define identified lg
+extern char in_enc2;
+extern char in_scratch;
 extern char inboat;
+extern char inbooty_204;
+extern short incombat204;
+extern short incombat_204;
+extern short incombat_s;
+extern short incombat_w;
+extern char incr204;
+extern short incr_204;
+#define incr_w incr
 extern Rect info;
 extern DialogPtr info2;
-extern char infocombat;
+extern short infocombat;
 extern DoorRecord infodoor;
 extern Rect infosmall;
 extern char innotes;
-extern char ischar;
+extern Boolean inscroll_b;
+extern short inspell_204;
+#define inspell204 inspell
+#define inspell_s inspell
+#define inspell_w inspell
+extern short ischar;
 extern short itemidx;
 extern ControlHandle itemsbut;
 extern short itemused;
+extern short itemused204;
+extern char journalindex2;
 extern short key;
 extern short key_g;
+extern char keypad_flag_a89f;
+extern char keypad_flag_a947;
 extern unsigned char land_base_hi;
 extern unsigned char land_base_lo;
 extern char land_chance[8];
@@ -376,13 +909,17 @@ extern unsigned char land_tree_lo;
 extern char lastcaste;
 extern char lastgame;
 extern short lastkey;
-extern short lastmonmenu;
-extern char lastshown;
+extern short lastshown;
 extern char lastspell[6][2];
 extern ControlHandle leftarrow;
 extern ControlHandle leftarrowr;
 extern ControlHandle leftcharacter;
 extern short leftscroll;
+#define leftshift GlobalLeft
+extern char levitate_flag;
+extern char levitate_redraw;
+extern short lg204;
+extern short lg_204;
 extern RGBColor lightgrey;
 extern BitMap linebm;
 extern Rect liner1;
@@ -393,47 +930,72 @@ extern Rect lookrect;
 extern short loop;
 extern short loop_g;
 extern ControlHandle magic;
+extern char manualbandage;
 extern char map_e808[10];
 extern char map_e812[10];
 extern char map_known[20];
-extern Rect maprect;
+#define maprect textrect
 extern short mapshiftx;
 extern short mapshifty;
 extern unsigned char mapstats2[22][2];
 extern BitMap maskbits;
+extern WindowPtr mat;
 extern short maxControlValue;
 extern char maxchan;
 extern long maxlevel;
-extern short maxmon;
 extern short maxmonsters;
+extern char maxsnd;
 extern ControlHandle melee;
 extern char memoryspell;
+extern short memoryspell204;
 extern long menuChoice;
+extern short menupos[256];
 extern short messageafter;
-extern unsigned char middle;
+extern short middle;
 extern short minControlValue;
 extern short mon_group;
-extern short moncount;
 extern ControlHandle moneybut;
-extern MonsterRecord monpick;
+extern MonRec2 monpick;
+extern MonsterRecord204 monpick204;
 extern char monpos_flag;
-extern unsigned char monrec[0xAA];
-extern MonRec2 monster2[2];
+extern MonsterRecord monster[20];
+extern MonsterRecord204 monster204[20];
 extern ControlHandle monsterbut;
 extern char monstercastblock;
 extern char monstercasting;
-extern char monsterset;
-extern char monsterturn;
+extern short monsterturn204;
+extern short monsterturn_204;
+extern short monsterturn_s;
 extern char monsterup;
+extern char monsterup_204;
 extern ControlHandle movelook;
+extern char multiview;
+extern char mute_a4a7;
 extern Handle myMenuBar;
+extern char needdungeonupdate;
+extern char needdungeonupdate_204;
+extern MCTableHandle newmcinfo;
+extern MCTableHandle oldmcinfo;
+extern char no_moveback;
+extern char noattackfriend;
+#define nokeys stop
 #define non picLightYellow
-extern char nospell;
+extern char nosound;
+extern short nospell204;
+extern NoteRecord204 note204;
+extern char note_buf204[0x10C];
+extern CCrsrHandle notecursor;
 extern char nspells[7];
 extern char numchannel;
+extern char numchannel_204;
 extern char numenemy;
-extern char numfoes;
-extern char numitems_g;
+extern short numfoes;
+extern char numhandles_a49b;
+extern short numitems_g;
+extern short nummon204;
+extern char nummon_204;
+extern short nummon_w;
+extern char numsound;
 extern Ptr oldCopyBits;
 extern unsigned long oldflametick;
 extern short oldspeed;
@@ -444,125 +1006,192 @@ extern long oldtime;
 #define orderbut itemsbut
 extern char orderlist[10];
 extern short origvol;
+#define otherwin_a43c mainwin
 extern DialogPtr party;
+extern char party_fled;
+extern char party_icon_9927;
 extern char partyflag;
-extern char physical;
+#define pic203 gMainPic
 #define picButton picGen
 extern PicHandle picGen;
 extern PicHandle pic_handle;
 extern char pick;
-extern char poisoned;
+extern short poisoned;
+extern short poisoned204;
 extern ControlHandle poolshop;
-extern char poss;
-extern char pref_9a;
-extern char pref_9b;
-extern char pref_9c;
-extern char pref_9f;
-extern char pref_a0;
-extern char pref_a1;
-extern char pref_a2;
-extern char pref_a3;
-extern char pref_a4;
-extern char pref_a5;
+extern short poss;
+extern short poss204;
+extern char pref[40];
+extern char pref_a49d;
+extern char pref_active;
+extern char pref_auto256;
+extern char pref_autocash;
+extern char pref_autoid;
+extern char pref_autojoin;
+extern char pref_autoweapswitch;
+extern char pref_buf[40];
+extern char pref_colormenus;
+extern char pref_defaultspell;
+extern char pref_dropitemprotection;
+extern char pref_fasttrade;
+extern char pref_forgettreasure;
+extern char pref_hidedesktop;
+extern char pref_manualbandage;
+extern char pref_quickshow;
+extern char pref_reducesound;
+extern char pref_showbleedmessage;
+extern char pref_showcast;
+extern char pref_showcaste;
+extern char pref_showdescript;
+extern char pref_shownextroundmessage;
+extern char pref_usedefaultfont;
+extern char pref_usehashmarks;
+extern char prefdata[40];
 extern MenuHandle prefer;
 extern char putup;
 extern QueRecord que[20];
+extern QueRecord204 que204[20];
 extern char quest[128];
 extern char quest_flag[128];
+extern char quest_val;
 extern char quitbuf[16];
 extern long randSeed;
+extern short rand_rect[20][4];
 extern short rand_tiles[20];
 extern short rand_xy[20][2];
+extern RandLevel204 randlevel204;
 extern char range[62];
+extern char reRender;
 extern char rec1_0b38[0x6A];
 extern char rec2_0b38[0xA0];
 extern long reclevel[5];
-extern char regenerate;
+extern char reducesound;
+extern char reducesound_204;
+extern long reg_a;
+extern long reg_b;
+extern char reg_flag;
+extern long reg_num;
+extern char reg_ok;
+extern Str255 reg_str;
+extern short regenerate;
+extern short regenerate204;
 extern Str255 regname;
+extern short reply204;
+extern short reply_204;
+extern char reply_pad;
+extern short reply_s;
+extern short reply_w;
 extern short resetvolume;
 extern Rect resultrect;
+extern char revertgame;
 extern ControlHandle rightarrow;
 extern ControlHandle rightarrowr;
 extern ControlHandle rightcharacter;
 extern char rotate;
+extern short scen_item;
+extern MenuHandle scen_menu;
+extern Str255 scen_name;
+extern long scratch_flag;
+#define screen mainwin
 extern BitMap screenBits;
+extern short scribing204;
+extern short scribing_s;
+extern short scribing_w;
 extern ControlHandle search;
 #define searchbut search
+extern char secret_abort_98c9;
+extern char seemless;
+extern char seenit;
 extern ControlHandle shareshop;
-extern char shop;
-#define shop_counts ((char *)&logdata[2000])
+extern short shop;
+extern char shop_counts[1000];
+extern short shop_items[1000];
+extern char shop_flag_a9f0;
 #define shop_inflation (*(short *)&logdata[3000])
-#define shop_items ((short *)&logdata[0])
 extern short shop_mode;
 extern short shop_step;
-#define shopbtn1 leftarrowr
-#define shopbtn2 rightarrowr
 extern RGBColor shopcolor;
+extern ControlHandle shopctl_f17e;
 extern char shopdir;
-extern char shopflag;
 extern short shopindex;
 extern short shopitems[10];
 extern ControlHandle shopitemsvert;
 extern short shopselection;
+#define shopwindow gshop
+extern char showbleedmessage;
 extern char showcast;
+extern char showcaste;
 extern ControlHandle showconditionbut;
 extern ControlHandle showitembut;
 extern ControlHandle showitems;
 extern CIconHandle showmagic;
+extern char shownextroundmessage;
 extern char showreg;
 extern Rect showspell;
+extern char showspellhelp_a4a8;
 extern Rect sizestore;
-extern char skip;
+extern short skip;
 extern char skip_flag;
-extern char skiptest;
+extern short skiptest;
 extern SndChannelPtr sndchan[8];
-extern short soundvol;
+extern Handle sndhandle;
+extern char soundchan[4];
+extern char soundchan_cur;
+extern char soundoff;
+extern short soundon;
+#define soundvol volume
 extern short specdamage;
 extern Rect spell;
+extern char spell_bonus;
 extern char spell_e18;
 extern char spell_e1b;
 extern char spell_e1c;
+extern char spell_flag;
+extern SpellField204 spellfield204[20];
 #define spellinfo_queicon (spellinfo[2])
 extern char spelllook1;
-extern char spelllook2;
 extern Rect spellrect2;
 extern char stepdx;
 extern char stepdy;
 extern CCrsrHandle stop;
-#define stopcursor stop
+extern CCrsrHandle stopcursor;
 extern short stringindex;
+extern char summonid;
 extern ControlHandle supplies;
 extern char suspended;
 extern ControlHandle swapbut;
 extern char swapchar;
 extern char target[40][2];
 extern char target_g[20][2];
-extern char targettype;
 extern char tarindex;
-extern short tempfield[1][90];
+extern short tempfield[90][90];
 extern short temple_id;
 extern short templecost;
 extern long tempvalue;
+extern short textfont204;
 extern ControlHandle theControl;
 extern short theItem;
 extern short theMenu;
 extern short thePart;
 extern GrafPtr thePort;
-#define theshop_id ((short *)&logdata[0])
-#define theshop_num ((char *)&logdata[2000])
-extern char thief_mod[8];
+extern short theshop_id[1000];
+extern char theshop_num[1000];
+extern char thief_mod[6];
 extern short thief_tumblers;
-extern short tile_base[1][3][3];
-extern short tile_road[1][3][3];
-extern short tile_spec1[1][3][3];
-extern short tile_spec2[1][3][3];
+extern short tile_base[60][3][3];
+extern short tile_road[40][3][3];
+extern short tile_spec1[20][3][3];
+extern short tile_spec2[20][3][3];
+extern short tile_spec3[5][3][3];
 extern Rect tiny[24];
+#define topshift GlobalTop
 extern ControlHandle torch;
 #define torchbut torch
 extern long totalexp;
 extern char trace[3][60];
 extern char track[60];
 extern ControlHandle tradebut;
+extern char traitorcount;
 extern short treasure_data[24];
 extern short treasure_exp;
 extern short treasure_gems;
@@ -571,32 +1200,39 @@ extern short treasure_items[20];
 extern short treasure_jew;
 extern short ttt;
 extern ControlHandle turn;
-extern short undox;
-extern short undoy;
+extern Tyme204 tyme204;
+extern short tyme_yday;
+extern short undead204;
+extern short undead_204;
+extern char undox204;
+extern char undoy204;
 extern char up;
+extern Boolean updatedir;
 extern char updateshop_flag;
+extern char use3d;
 extern char usescroll;
 extern short var_20ee;
 extern Str255 versionstr;
+extern short viewdung[14];
+extern char viewtype;
+extern short vm1;
+extern short vm2;
+extern short vm3;
+extern short vm4;
 extern short volume;
+extern short vp1;
+extern short vp2;
+extern short vp3;
+extern short vp4;
+extern short vviewdung[10];
 extern ControlHandle weapons;
 extern short whichchar;
-
-#define MON2 monster2
-#define ITEM_VSSMALL (*(short *)((char *)&item + 0x46))
-#define ITEM_VSLARGE (*(short *)((char *)&item + 0x48))
-#define ITEM_HEAT    (*(short *)((char *)&item + 0x4A))
-#define ITEM_COLD    (*(short *)((char *)&item + 0x4C))
-#define ITEM_ELEC    (*(short *)((char *)&item + 0x4E))
-#define ITEM_VSUNDEAD (*(short *)((char *)&item + 0x50))
-#define ITEM_VSDD    (*(short *)((char *)&item + 0x52))
-#define ITEM_VSEVIL  (*(short *)((char *)&item + 0x54))
-#define CHAR_EXP(idx) (*(long *)((char *)&c[idx] + 0x44))
-#ifndef NIL
-#define NIL 0L
-#endif
-#define thief (*(ThiefRecord *)treasure_buf)
-#define enc   (*(EncRecord *)enc_buf)
+extern short width;
+extern short winx;
+extern short winx_a4c8;
+extern short winy;
+extern short winy_a4c6;
+extern long y;
 
 
 /* Binary-truth shop availability aliases (single flag in original 68k binaries) */

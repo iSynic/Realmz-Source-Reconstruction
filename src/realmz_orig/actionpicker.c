@@ -1,9 +1,9 @@
-/* Realmz 1.2.2 -- actionpicker.c */
-/******************************** actionpicker (CODE 2 + 0x0004, 870B) ****************/
+/* Realmz 2.0.4 -- actionpicker.c */
+/******************************** actionpicker (CODE 2 + 0x0004, 922B) ****************/
 /* Complex encounter multi-action selection dialog (DLOG 148) */
 short actionpicker(void)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	char unused = 1;
 	char count = 0;
 	char countmax = 0;
@@ -24,8 +24,11 @@ short actionpicker(void)
 	gGeneration = GetNewDialog(148, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	TextFont(font);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
+	MoveWindow(gGeneration, GlobalLeft + 407, GlobalTop + 4, 0);
+	ShowWindow(gGeneration);
 
 	GetDItem(gGeneration, 9, &itemType, &itemHandle, &temp);
 	pict(156, temp);
@@ -100,5 +103,6 @@ short actionpicker(void)
 out:
 	DisposDialog(gGeneration);
 	SetCCursor(sword);
+	out();
 	return reply;
 }

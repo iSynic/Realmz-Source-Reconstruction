@@ -1,6 +1,5 @@
-/* Realmz 1.2.2 -- fade.c */
-
-/****************************** SetupFade (CODE 11 + 0x061E, 80B) ****************************/
+/* Realmz 2.0.4 -- fade.c */
+/****************************** SetupFade (CODE 11 + 0x0004, 80B) ****************************/
 /* Snapshots main GDevice CLUT into gOrigClut and locks both handles for palette fade */
 void SetupFade(GDHandle dev)
 {
@@ -15,7 +14,7 @@ void SetupFade(GDHandle dev)
 	HLock((Handle)gOrigClut);
 }
 
-/****************************** CalcFadeStep (CODE 11 + 0x066E, 114B) ************************/
+/****************************** CalcFadeStep (CODE 11 + 0x0054, 114B) ************************/
 /* Computes per-step RGB decrements across 255 palette entries */
 void CalcFadeStep(short steps, FadeSteps *fs)
 {
@@ -28,7 +27,7 @@ void CalcFadeStep(short steps, FadeSteps *fs)
 	}
 }
 
-/****************************** FadeOut (CODE 11 + 0x06E0, 184B) *****************************/
+/****************************** FadeOut (CODE 11 + 0x00C6, 184B) *****************************/
 /* Steps CLUT entries down to black over N steps (entries 0..126, then FadeBlack) */
 void FadeOut(short steps, FadeSteps fs)
 {
@@ -48,7 +47,7 @@ void FadeOut(short steps, FadeSteps fs)
 	FadeBlack();
 }
 
-/****************************** FadeIn (CODE 11 + 0x0798, 216B) ******************************/
+/****************************** FadeIn (CODE 11 + 0x017E, 216B) ******************************/
 /* Steps CLUT entries up from black toward gOrigClut over N steps */
 void FadeIn(short steps, FadeSteps fs)
 {
@@ -68,7 +67,7 @@ void FadeIn(short steps, FadeSteps fs)
 	}
 }
 
-/****************************** FadeBlack (CODE 11 + 0x0870, 82B) ****************************/
+/****************************** FadeBlack (CODE 11 + 0x0256, 82B) ****************************/
 /* Zeroes all 255 palette entries on the main display */
 void FadeBlack(void)
 {
@@ -82,7 +81,7 @@ void FadeBlack(void)
 	SetEntries(0, 254, (**gClut).ctTable);
 }
 
-/****************************** CleanupFade (CODE 11 + 0x08C2, 130B) *************************/
+/****************************** CleanupFade (CODE 11 + 0x02A8, 130B) *************************/
 /* Restores original CLUT, refreshes inverse color table, and unlocks handles */
 void CleanupFade(void)
 {
@@ -99,7 +98,7 @@ void CleanupFade(void)
 	HUnlock((Handle)gOrigClut);
 }
 
-/****************************** FadeScreen (CODE 11 + 0x0944, 128B) **************************/
+/****************************** FadeScreen (CODE 11 + 0x032A, 128B) **************************/
 /* Full screen fade out (mode 0) or fade in (mode != 0) on the main display */
 void FadeScreen(short steps, short mode)
 {

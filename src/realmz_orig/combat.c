@@ -1,5 +1,5 @@
-/* Realmz 1.2.2 -- combat.c */
-/****************************** combat (CODE 3 + 0x1D4A, 6110B) ******************************/
+/* Realmz 2.0.4 -- combat.c */
+/****************************** combat (CODE 3 + 0x512C, 8296B) ******************************/
 /* Main tactical combat loop: load battle data, run monster AI and player event dispatch. */
 void combat(short suprise, short mode)
 {
@@ -15,19 +15,21 @@ void combat(short suprise, short mode)
 	DisableItem(gSpellMenu, 0);
 	DisableItem(gPartyMenu, 0);
 	DrawMenuBar();
+	MaxMem(&templong);
 	blankround = 0;
 	encountflag = 0;
+	if (battlenum < 0) suprise = -1;
 
 	getfilename("Data BD");
 	fp = fopen(filename, "rb");
 	if (fp == NULL) scratch();
-	fseek(fp, battlenum * 0x15aL, 0);
+	fseek(fp, abs(battlenum) * 0x15aL, 0);
 	fread(&battle, 0x15a, 1, fp);
 	fclose(fp);
 
 	if (battle.messagebefore) textbox(-1, battle.messagebefore, 0, 0, 0);
 	textbox(3, 53, 0, 0, 0);
-	incombat = combatround = 1;
+	incombat_s = combatround = 1;
 
 	for (t = 0; t <= charnum; t++) {
 		if (c[t].stamina < 1) updatepictbox(t, 1);
@@ -56,10 +58,11 @@ void combat(short suprise, short mode)
 	combatsetup(0, suprise, mode);
 
 	/********** main combat turn loop **********/
-	while (incombat) {
-		if (killmon == numenemy) {
-			incombat = 0;
-			loadland(landlevel, 1);
+	while (incombat_s) {
+		if (killmon >= numenemy) {
+			incombat_s = 0;
+			if (!indung) loadland(landlevel, 1);
+			else loadland(dunglevel, 1);
 			return;
 		}
 
@@ -75,7 +78,18 @@ void combat(short suprise, short mode)
 		}
 
 		/********** monster AI turn **********/
-		if (monsterturn) {
+		if (monsterturn_s) {
+			SystemTask();
+			if (Button()) {
+				GetMouse(&gTheEvent.where);
+				LocalToGlobal(&gTheEvent.where);
+				thePart = FindWindow(gTheEvent.where, &whichWindow);
+				if (thePart == inMenuBar) {
+					menuChoice = MenuSelect(gTheEvent.where);
+					HandleMenuChoice(0);
+					if (combat_abort_98c9) return;
+				}
+			}
 			didcast = false;
 			monster[monsterup].pad4_a = 1;
 			if (monster[monsterup].condition[0]) goto startmove;
@@ -117,7 +131,7 @@ good:
 					for (t = 0; t < nummon; t++) {
 						if (monster[monsterup].traiter == monster[t].traiter && monster[t].stamina > 0) track[t + 10] = 1;
 					}
-					inspell = true;
+					inspell_s = true;
 					combatupdate2(monsterup + 10);
 					showspellinfo();
 					monster[monsterup].pad4_a = 0;
@@ -130,7 +144,7 @@ good:
 					for (t = 0; t < nummon; t++) {
 						if (monster[monsterup].traiter != monster[t].traiter && monster[t].stamina > 0) track[t + 10] = 1;
 					}
-					inspell = true;
+					inspell_s = true;
 					combatupdate2(monsterup + 10);
 					showspellinfo();
 					monster[monsterup].pad4_a = 0;
@@ -208,7 +222,7 @@ nexttar:
 					monster[monsterup].pad4_a = 0;
 					monster[monsterup].movement = 0;
 					monster[monsterup].pad64[0] -= spellinfo[10] * powerlevel;
-					inspell = true;
+					inspell_s = true;
 					combatupdate2(monsterup + 10);
 					if (spellinfo[27] == 9) {
 						tomissle(monsterup + 10, target[0][0]);
@@ -218,7 +232,7 @@ nexttar:
 					}
 					showtargets(0);
 					showspellinfo();
-					castspell(targetnum, monsterup + 10);
+					castspell_anim(targetnum, monsterup + 10);
 				}
 				didcast = true;
 			}
@@ -232,7 +246,7 @@ startmove:
 				while (monster[monsterup].movement > 0) {
 					if (monster[monsterup].target == -1 ||
 					    (monster[monsterup].target < 9 && (!c[monster[monsterup].target].inbattle || monster[monsterup].traiter == c[monster[monsterup].target].traiter)) ||
-					    (monster[monsterup].target > 9 && (monster[monster[monsterup].target - 10].stamina < 1 || monster[monsterup].traiter == monster[monster[monsterup].target - 10].traiter))) {
+					    (monster[monsterup].target > 9 && (monster[monsterup].traiter == monster[monster[monsterup].target - 10].traiter || monster[monster[monsterup].target - 10].stamina < 1))) {
 picktarget:
 						temp = Rand(10 + nummon) - 1;
 						if (temp > charnum && temp < 10) goto picktarget;
@@ -279,7 +293,7 @@ endmonturn:
 								suspended = 0;
 								updatemain(0, 1);
 								combatupdate2(charup);
-								centermap(pos[charup][0], pos[charup][1]);
+								centerfield(pos[charup][0], pos[charup][1]);
 								updatecontrols();
 								FlushEvents(everyEvent, 0);
 							}
@@ -287,21 +301,17 @@ endmonturn:
 						goto loopend;
 
 					case mouseDown:
-						if (gTheEvent.modifiers == 0x100) {
-							buttonrect.top = 366;
-							buttonrect.left = 364;
-							buttonrect.bottom = 384;
-							buttonrect.right = 466;
-							downbutton(1);
-					viewcharacter(charup);
-							upbutton1(1);
+						if (BitAnd(gTheEvent.modifiers, 0x100)) {
+							combatinfo(charup);
 							break;
 						}
 						thePart = FindWindow(gTheEvent.where, &whichWindow);
 						switch (thePart) {
 							case inMenuBar:
+								MaxMem(&templong);
 								menuChoice = MenuSelect(gTheEvent.where);
 								HandleMenuChoice(0);
+								if (combat_abort_98c9) return;
 								break;
 							case inContent:
 								if (q[lightthresh] < 9) {
@@ -356,6 +366,13 @@ endmonturn:
 										buttonrect.bottom = buttonrect.top + 18;
 										if (PtInRect(point, &buttonrect)) key = 0x0863;
 
+										buttonrect.left = 364;
+										buttonrect.right = buttonrect.left + 55;
+										if (PtInRect(point, &buttonrect)) key = 0x0e65;
+
+										SetRect(&buttonrect, 422, 366, 466, 384);
+										if (PtInRect(point, &buttonrect)) key = 0x2075;
+
 										if (key) goto gotkey;
 									}
 									goto doaction;
@@ -376,6 +393,15 @@ endmonturn:
 						SetPort(look);
 gotkey:
 						switch (key) {
+							case 0x0061:
+								theControl = btn_a3cc;
+								break;
+							case 0x0173:
+								theControl = btn_a3e4;
+								goto doaction;
+							case 0x256c:
+								theControl = btn_a3e8;
+								goto doaction;
 							case 0x0567:
 								buttonrect.top = 326;
 								buttonrect.left = 364;
@@ -392,19 +418,24 @@ gotkey:
 								buttonrect.bottom = 404;
 								buttonrect.right = 424;
 								downbutton(1);
-								flashmessage5("Select character to bandage.", 30, 100, -1, 10105);
-								SetPort(mainwin);
-								getchoice(0, 0, 1);
-								SetPort(look);
-								flashmessage5("", 30, 100, -1, 0);
-								SetPort(mainwin);
-								for (t = 0; t <= charnum; t++) {
-									if (track[t]) {
-										c[t].bleeding = 0;
-										updatepictbox(t, 1);
+								if (!has_action_99b8) {
+									warn(84);
+									upbutton1(1);
+								} else {
+									flashmessage5("Select character to bandage.", 30, 100, -1, 10105);
+									SetPort(mainwin);
+									getchoice(0, 0, 1);
+									SetPort(look);
+									flashmessage5("", 30, 100, -1, 0);
+									SetPort(mainwin);
+									for (t = 0; t <= charnum; t++) {
+										if (track[t]) {
+											c[t].bleeding = 0;
+											updatepictbox(t, 1);
+										}
 									}
+									getup(0);
 								}
-								getup(0);
 								break;
 							case 0x0f72:
 								buttonrect.top = 346;
@@ -413,12 +444,13 @@ gotkey:
 								buttonrect.right = 466;
 								downbutton(1);
 								showrange();
-								centermap(5, 5);
+								centerfield(5, 5);
 								FlushEvents(everyEvent, 0);
 								upbutton1(1);
 								goto backfromrange;
 							case 0x0264:
 								if (c[charup].pad3d == c[charup].movementmax) {
+									c[charup].pad3b_odd -= c[charup].attackbonus + c[charup].normattacks;
 									buttonrect.top = 326;
 									buttonrect.left = 417;
 									buttonrect.bottom = 344;
@@ -438,13 +470,13 @@ gotkey:
 									RGBBackColor(&greycolor);
 								}
 								break;
-							case 0x0173:
+							case 0x2e6d:
 								buttonrect.top = 346;
 								buttonrect.left = 470;
 								buttonrect.bottom = 364;
 								buttonrect.right = 520;
 								downbutton(1);
-								centermap(point.h / 32, point.v / 32);
+								centerfield(point.h / 32, point.v / 32);
 								upbutton1(1);
 								break;
 							case 0x2d6e:
@@ -486,6 +518,27 @@ gotkey:
 								buttonrect.right = 520;
 								upbutton1(1);
 								break;
+							case 0x0e65:
+								buttonrect.top = 366;
+								buttonrect.left = 364;
+								buttonrect.bottom = 384;
+								buttonrect.right = 419;
+								downbutton(1);
+					viewcharacter(charup);
+								upbutton1(1);
+								break;
+							case 0x2075:
+								SetRect(&buttonrect, 422, 366, 466, 384);
+								downbutton(1);
+								if (!has_action_99b8) {
+									warn(82);
+									upbutton1(1);
+								} else if (!c[charup].condition[1] && !c[charup].traiter && !c[charup].condition[29]) {
+									sound(664);
+									usecombatitem(charup);
+									upbutton1(1);
+								}
+								break;
 							case 0x0366:
 								buttonrect.top = 326;
 								buttonrect.left = 470;
@@ -513,7 +566,7 @@ backfromrange:
 
 doaction:
 		combataction();
-		if (!incombat) return;
+		if (!incombat_s) return;
 		if (c[charup].pad3b_odd < 2) {
 			getup(0);
 		} else {

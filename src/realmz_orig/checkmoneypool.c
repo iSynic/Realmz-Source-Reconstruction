@@ -1,12 +1,12 @@
-/* Realmz 1.2.2 -- checkmoneypool.c */
+/* Realmz 2.0.4 -- checkmoneypool.c */
 
-/****************************** checkmoney (CODE 3 + 0x161C, 78B) ****************************/
+/****************************** checkmoney (CODE 3 + 0x3A5C, 78B) ****************************/
 /* Prompt to distribute any unallocated gold/gems/jewelry remaining in moneypool[0..2]. */
 void checkmoney(void)
 {
 	if (moneypool[0] || moneypool[1] || moneypool[2]) {
 		saveback();
-		if (confirm(6)) swapmoney(); /* STR# 135 #6: divide pooled treasure? */
+		if (confirm(6)) swapmoney();
 		moneypool[0] = moneypool[1] = moneypool[2] = 0;
 		updatemain(0xFFFFL);
 	}

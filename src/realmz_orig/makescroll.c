@@ -1,36 +1,45 @@
-/* Realmz 1.2.2 -- makescroll.c */
+/* Realmz 2.0.4 -- makescroll.c */
 
-/****************************** makescroll (CODE 06 + 0x1AB6, 2028B) *************************/
+/****************************** makescroll (CODE 06 + 0x4DB6, 2106B) *************************/
 /* Interactive scroll-scribing dialog (DLOG 155): displays 5 scrollcase slots & parchment (ID 806). */
 void makescroll(void)
 {
 	GrafPtr oldport;
+	Size grow;
 	char numparch;
+	short t;
 	Boolean free;
 
-	scribing = inscroll = 1;
-	sound(647);
+	scribing_w = inscroll_b = 1;
+	for (t = 0; t <= numchannel; t++) quiet(t);
+	templong = MaxMem(&grow);
+	if (!reducesound) sound(647);
 	in_func();
 	GetPort(&oldport);
 	scroll = GetNewDialog(155, 0L, (WindowPtr)-1L);
 
 bustout:
-	gCurrent = scroll;
-	gStop = numparch = 0;
+	gStop_w = numparch = 0;
 	SetCCursor(sword);
 	SetPort(scroll);
 	TextFont(font);
 	TextSize(16);
+	TextFace(bold);
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
+	MoveWindow(scroll, GlobalLeft + 356, GlobalTop + 9, 0);
+	ShowWindow(scroll);
+	gCurrent = scroll;
+	DialogStr(19, "");
+	pict(0, itemRect);
 	DialogStr(26, "");
-	ploticon3(c[charselectnew].portrait, itemRect);
+	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(27, c[charselectnew].name);
 	PtoCstr((StringPtr)c[charselectnew].name);
 
-	iconhand = 0L;
 	for (t = 0; t < 5; t++) {
+		iconhand = 0L;
 		GetDItem(scroll, t + 2, &itemType, &itemHandle, &itemRect);
 		if (c[charselectnew].scrollcase[t].powerlevel)
 			iconhand = GetCIcon(167 + c[charselectnew].scrollcase[t].powerlevel);
@@ -61,8 +70,8 @@ bustout:
 			numparch += c[charselectnew].items[t].charge;
 	}
 	iconhand = 0L;
-	if (numparch > 7) numparch = 7;
-	if (numparch) iconhand = GetCIcon(167 + numparch);
+	if (numparch > 7) iconhand = GetCIcon(179);
+	else if (numparch) iconhand = GetCIcon(167 + numparch);
 	else iconhand = GetCIcon(176);
 	GetDItem(scroll, 14, &itemType, &itemHandle, &itemRect);
 	if (iconhand) {
@@ -70,13 +79,14 @@ bustout:
 		DisposCIcon(iconhand);
 	}
 
-	while (!gQuit) {
+	for (;;) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(scroll, itemHit, &itemType, &itemHandle, &buttonrect);
 
 		if (itemHit == 12 || itemHit == 1) {
 			ploticon3(129, buttonrect);
+			sound(141);
 			goto out;
 		}
 		if (itemHit == 16 || itemHit == 17) {
@@ -93,9 +103,11 @@ bustout:
 		}
 		if (itemHit == 19) {
 			ploticon3(129, buttonrect);
+			sound(141);
 			viewcharacter(charselectnew);
 			needupdate = 1;
 			updatemain(0, -1);
+			SelectWindow(scroll);
 			needupdate = 1;
 			goto bustout;
 		}
@@ -121,7 +133,7 @@ bustout:
 				goto bustout;
 			}
 			ploticon3(129, buttonrect);
-			scribing = 2;
+			scribing_w = 2;
 			castspell();
 			updatemain(1, 0);
 			needupdate = 1;
@@ -151,11 +163,8 @@ bustout:
 	}
 
 out:
-	sound(647);
 	DisposDialog(scroll);
-	inscroll = 0;
-	inspell = 0;
-	scribing = 0;
+	scribing_w = inspell_w = inscroll_b = 0;
 	updatemain(1, -1);
 	scroll = 0L;
 	SetPort(oldport);

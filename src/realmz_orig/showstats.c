@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- showstats.c */
+/* Realmz 2.0.4 -- showstats.c */
 
-/****************************** ShowStats (CODE 10 + 0x01A2, 1286B) ****************************/
+/****************************** ShowStats (CODE 10 + 0x0F42, 1322B) ****************************/
 void ShowStats(void)
 {
 	short t;
@@ -66,7 +66,7 @@ void ShowStats(void)
 	DialogNum(52, characterl.damage);
 	DialogNum(53, characterl.tohit);
 
-	if (characterl.spellpointsmax) {
+	if (((characterl.caste == 3) || (characterl.caste > 5)) && (characterl.spellpointsmax)) {
 		DialogNum(54, characterl.spellpoints);
 		DialogNum(55, characterl.spellpointsmax);
 	} else {
@@ -85,6 +85,7 @@ void ShowStats(void)
 		DialogStr(60 + t, "\p");
 	for (t = 0; t < 12; t++) {
 		if (characterl.special[t]) {
+			strcpy(special, "");
 			if (characterl.special[t] > 0)
 				strcpy(special, "+ ");
 			else
@@ -96,7 +97,8 @@ void ShowStats(void)
 			PtoCstr(tempstr);
 			strncat(special, (char *)tempstr, 45);
 			CtoPstr(special);
-			DialogStr(60 + specialindex++, (unsigned char *)special);
+			if (specialindex < 4)
+				DialogStr(60 + specialindex++, (unsigned char *)special);
 		}
 	}
 	TextSize(14);

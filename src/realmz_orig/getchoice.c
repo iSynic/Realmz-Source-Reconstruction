@@ -1,22 +1,21 @@
-/* Realmz 1.2.2 -- getchoice.c */
+/* Realmz 2.0.4 -- getchoice.c */
 
-/************************** getchoice (CODE 05 + 0x1C9A, 992B) ***************/
+/************************** getchoice (CODE 05 + 0x0FF6, 992B) ***************/
 /* Interactive party-member picker using numbered target cursors. */
 short getchoice(short number, short in_items, short candead)
 {
 	char loop, count, testvalue;
-	short key, tempkillparty;
+	short key, tempkillparty = 0;
 	CCrsrHandle compassnew;
 	Rect choicerect;
 
 	choicerect.top = 0;
 	choicerect.bottom = 50 * (charnum + 1);
 	choicerect.left = 332;
-	choicerect.right = 392;
+	choicerect.right = choicerect.left + 60;
 
-	tempkillparty = 0;
 	if (!candead) tempkillparty = killparty;
-	if (number > charnum - tempkillparty) number = charnum - tempkillparty;
+	if (number > charnum - tempkillparty) number -= (number - (charnum - tempkillparty));
 
 	count = number + 1;
 	for (loop = 0; loop < 8; loop++) track[loop] = 0;
@@ -32,14 +31,14 @@ short getchoice(short number, short in_items, short candead)
 
 		switch (gTheEvent.what) {
 		case keyDown:
-			key = gTheEvent.message & charCodeMask;
+			key = gTheEvent.message;
 			if (key == 'a') {
 				itemHit = -1;
 				for (t = 0; t < 8; t++) track[t] = 0;
-				inspell = 0;
+				inspell204 = 0;
 				goto abort;
 			}
-			if (key == ' ' && inspell) goto abort;
+			if (key == 0x3120 && inspell204) goto abort;
 			break;
 
 		case mouseDown:
@@ -49,7 +48,7 @@ short getchoice(short number, short in_items, short candead)
 				itemHit = point.v / 50;
 				itemRect.top = itemHit * 50;
 				itemRect.left = 330;
-				itemRect.right = 380;
+				itemRect.right = itemRect.left + 50;
 				itemRect.bottom = itemRect.top + 50;
 				buttonrect = itemRect;
 				goto bustout;
@@ -88,7 +87,7 @@ bustout:
 		SetCCursor(compassnew);
 		DisposCCursor(compassnew);
 		for (t = 0; t <= charnum; t++) {
-			updatepictbox(t, FALSE, 1);
+			updatepictbox(t, FALSE);
 			if (track[t]) ploticon2(2200 + track[t]);
 		}
 		updatecontrols();
@@ -100,8 +99,8 @@ bustout:
 abort:
 	SetCCursor(sword);
 	if (!in_items) {
-		if (!incombat) EraseRect(&textrect);
-		for (t = 0; t <= charnum; t++) updatepictbox(t, TRUE, 1);
+		if (!incombat204) EraseRect(&textrect);
+		for (t = 0; t <= charnum; t++) updatepictbox(t, TRUE);
 	}
 	updatecontrols();
 	return (itemHit + 1);

@@ -1,7 +1,6 @@
-/* Realmz 1.2.2 -- spelllist.c */
+/* Realmz 2.0.4 -- spelllist.c */
 
-/****************************** spelllist (CODE 10 + 0x0862, 1690B) ****************************/
-/* Spell selection dialog (1.2.2 spellselect.c) */
+/****************************** spelllist (CODE 10 + 0x1626, 1772B) ****************************/
 void spelllist(lockflag)
 Boolean lockflag;
 {
@@ -16,19 +15,23 @@ Boolean lockflag;
 	oldlevel = 0;
 	lock = characterl;
 	spellwin = GetNewDialog(135, 0L, (WindowPtr)-1L);
-	DrawDialog(spellwin);
+	MoveWindow(spellwin, winx + 1, winy + 1, FALSE);
+	ShowWindow(spellwin);
 	SetPort(spellwin);
 	gCurrent = spellwin;
 	ForeColor(yellowColor);
-	DialogStr(34, "\p");
-	ploticon3(characterl.portrait, itemRect);
+	DrawDialog(spellwin);
+	BeginUpdate(spellwin);
+	EndUpdate(spellwin);
+	GetDItem(spellwin, 34, &itemType, &itemHandle, &itemRect);
+	plotportrait(characterl.portrait, itemRect, characterl.caste);
 	TextSize(20);
 	TextFont(font);
 	CtoPstr(characterl.name);
 	DialogStr(33, (unsigned char *)characterl.name);
 	PtoCstr((unsigned char *)characterl.name);
 	TextSize(12);
-	TextFont(0);
+	TextFont(defaultfont);
 
 	for (t = 0; t < 7; t++)
 		DialogNum(24 + t, characterl.pad3b[t]);
@@ -36,15 +39,12 @@ Boolean lockflag;
 	spelllevel = 0;
 	oldhit = 10;
 	GetDItem(spellwin, 23, &itemType, &itemHandle, &light);
-	SetIText(itemHandle, "\p");
 	pict(131, light);
-	DialogStr(37, "\p");
 	GetDItem(spellwin, 9, &itemType, &itemHandle, &itemRect);
 	pict(130, itemRect);
 	GetDItem(spellwin, 2, &itemType, &itemHandle, &buttonrect);
 	downbutton(FALSE);
 
-	gQuit = FALSE;
 	light.top += 3;
 	light.left = 152;
 	light.right = 161;
@@ -70,7 +70,7 @@ Boolean lockflag;
 		light.bottom += 17;
 	}
 
-	while (!gQuit) {
+	for (;;) {
 over:
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
@@ -119,6 +119,9 @@ over:
 			}
 		}
 		if ((itemHit > 9) && (itemHit < 22)) {
+			ForeColor(yellowColor);
+			GetIndString(tempstr, -(1000 * (characterl.caste - 5) + spelllevel), itemHit - 9);
+			DialogStr(39, tempstr);
 			GetIText(itemHandle, tempstr);
 			skiptest = FALSE;
 			if (((!lock.spellbook[spelllevel][itemHit - 10]) &&
@@ -131,7 +134,7 @@ over:
 				GetIndString(tempstr, 1000 * (characterl.caste - 5) + spelllevel, itemHit - 9);
 				DialogStr(itemHit, tempstr);
 				sound(144);
-				light.top = 85 + (itemHit - 10) * 17;
+				light.top = 204 + (itemHit - 10) * 17;
 				light.left = 152;
 				light.right = 161;
 				light.bottom = light.top + 9;
@@ -150,7 +153,7 @@ over:
 				DialogStr(itemHit, tempstr);
 				ForeColor(yellowColor);
 				sound(145);
-				light.top = 85 + (itemHit - 10) * 17;
+				light.top = 204 + (itemHit - 10) * 17;
 				light.bottom = light.top + 9;
 				light.left = 152;
 				light.right = 161;

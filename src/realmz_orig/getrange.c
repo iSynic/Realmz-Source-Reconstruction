@@ -1,17 +1,16 @@
-/* Realmz 1.2.2 -- getrange.c */
+/* Realmz 2.0.4 -- getrange.c */
 
-/****************** getrange (CODE 05 + 0x2362, 808B) ************************/
+/****************** getrange (CODE 05 + 0x16BE, 804B) ************************/
 /* Scan all combatants for targets in spell range and line of sight. */
 short getrange(body, side, flip)
-register char body;
+char body;
 char side;
 char flip;
 {
-	char loc_t, total;
+	char loc_t, total = 0;
 	short fromx, fromy;
 	Boolean bad;
 
-	total = 0;
 	if (body < 10) {
 		fromx = pos[body][0];
 		fromy = pos[body][1];

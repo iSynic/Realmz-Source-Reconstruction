@@ -1,14 +1,16 @@
-/* Realmz 1.2.2 -- reduce.c */
+/* Realmz 2.0.4 -- reduce.c */
 
-/****************************** reduce (CODE 8 + 0x1F3E, 790B) *******************************/
+/****************************** reduce (CODE 8 + 0x2FEA, 906B) *******************************/
 /* Decrement party/character timed conditions and apply regeneration, disease, poison, drain. */
 void reduce(void)
 {
 	short i, j;
 	Boolean tag = 0;
+	Boolean had_lev = 0;
 	Rect flamerect;
 
 	if (partycondition[0] == 1) tag = 1;
+	if (partycondition[4]) had_lev = 1;
 	SetRect(&flamerect, 367, 330, 399, 362);
 	for (i = 1; i < 10; i++) {
 		if (partycondition[i] == 1 && i != 5) {
@@ -23,6 +25,10 @@ void reduce(void)
 	}
 	if (partycondition[0]) partycondition[0]--;
 	if (!incombat) {
+		if (!partycondition[4] && had_lev && !levitate_flag && indung) {
+			warn(95);
+			levitate_redraw = 1;
+		}
 		if (partycondition[0] / 30 != (partycondition[0] + 1) / 30) {
 			loaddark(partycondition[0] / 30 + 1);
 			centerpict(0);
@@ -33,7 +39,8 @@ void reduce(void)
 		}
 	}
 	for (i = 0; i <= charnum; i++) {
-		if (c[i].condition[10] && c[i].stamina > -10 && c[i].stamina < c[i].staminamax && !c[i].condition[25]) {
+		if (c[i].condition[10] && c[i].stamina > -10 && c[i].stamina < c[i].staminamax && !c[i].condition[25]
+			&& ((incombat && c[i].stamina > 0) || !incombat)) {
 			damage = abs(c[i].condition[10]);
 			heal(i, damage, 0);
 			regenerate = 1;
@@ -70,18 +77,19 @@ void reduce(void)
 			poisoned = 0;
 		}
 		if (c[i].condition[34]) {
-			c[i].spellpoints -= c[i].condition[34];
+			c[i].spellpoints -= abs(c[i].condition[34]);
 			if (c[i].spellpoints < 0) c[i].spellpoints = 0;
 			updatecharshort(i, 0);
 		}
 		if (c[i].condition[33] && c[i].spellpointsmax) {
-			c[i].spellpoints += c[i].condition[33];
+			c[i].spellpoints += abs(c[i].condition[33]);
 			if (c[i].spellpoints > c[i].spellpointsmax) c[i].spellpoints = c[i].spellpointsmax;
 			updatecharshort(i, 0);
 		}
-		if (c[i].condition[29] == 1) {
-			killparty--;
+		if (c[i].condition[29] && c[i].traiter) {
 			c[i].traiter = 0;
+			killparty--;
+			traitorcount--;
 		}
 		for (j = 0; j < 40; j++) {
 			if (c[i].condition[j] > 0) c[i].condition[j]--;

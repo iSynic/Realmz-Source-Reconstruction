@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updatespell.c */
+/* Realmz 2.0.4 -- updatespell.c */
 
-/****************************** updatespell (CODE 11 + 0x2196, 304B) *************************/
+/****************************** updatespell (CODE 11 + 0x21EC, 304B) *************************/
 /* Updates spell targeting range readout and remaining-targets cursor (crsr 147+) */
 void updatespell(force)
 char force;

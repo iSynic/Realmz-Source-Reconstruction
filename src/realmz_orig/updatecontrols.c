@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- updatecontrols.c */
+/* Realmz 2.0.4 -- updatecontrols.c */
 
-/****************************** updatecontrols (CODE 11 + 0x1700, 866B) **********************/
+/****************************** updatecontrols (CODE 11 + 0x16FA, 872B) **********************/
 /* Redraws active character marker and context-sensitive action buttons (cast/shop/camp/turn) */
 void updatecontrols(void)
 {
@@ -37,7 +37,7 @@ void updatecontrols(void)
 	controlrect.left += 50;
 	controlrect.right += 50;
 	tag = false;
-	if (!inspell && c[charselectnew].armor[13]) {
+	if (!inspell && checkfortype(charselectnew, 13, 1)) {
 		ShowControl(viewspellsbut);
 		pict(151, controlrect);
 	} else {
@@ -50,22 +50,25 @@ void updatecontrols(void)
 		if (!charnum) pict(154, controlrect);
 		controlrect.left = 508;
 		controlrect.right = 558;
-		if (canshop || shopavail) {
-			campavail = false;
-			ShowControl(shopbut);
-			pict(225, controlrect);
-		} else if (templeavail) {
-			ShowControl(shopbut);
-			pict(200, controlrect);
-		} else {
-			HideControl(shopbut);
-		}
 		if (incamp) {
+			HideControl(shopbut);
 			ShowControl(rest);
 			pict(157, controlrect);
-		} else if (!canshop && !shopavail && !templeavail) {
-			HideControl(rest);
-			pict(154, controlrect);
+		} else {
+			if (canshop || shopavail) {
+				HideControl(rest);
+				campavail = false;
+				ShowControl(shopbut);
+				pict(225, controlrect);
+			} else if (templeavail) {
+				HideControl(rest);
+				ShowControl(shopbut);
+				pict(200, controlrect);
+			} else {
+				HideControl(rest);
+				ShowControl(shopbut);
+				pict(180, controlrect);
+			}
 		}
 		controlrect.left = 558;
 		controlrect.right = 608;

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- flashmessage.c */
+/* Realmz 2.0.4 -- flashmessage.c */
 
-/************ flashmessage (CODE 05 + 0x17EA, 432B) **************************/
+/************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
 /* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */
 void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 {
@@ -19,6 +19,8 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 	locRect.right = x + 260;
 	locRect.bottom = y + 61;
 
+	OffsetRect(&locRect, GlobalLeft, GlobalTop);
+
 	SetPort(look);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
@@ -30,8 +32,10 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 		ParamText("\p", strc, "\p", "\p");
 		flashwindow = GetNewDialog(156, 0L, (WindowPtr)-1L);
 		SetPort(flashwindow);
+		TextFont(defaultfont);
 		ForeColor(yellowColor);
-		MoveWindow(flashwindow, x, y, FALSE);
+		MoveWindow(flashwindow, x + GlobalLeft, y + GlobalTop, FALSE);
+		ShowWindow(flashwindow);
 		DrawDialog(flashwindow);
 	}
 

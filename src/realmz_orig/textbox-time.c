@@ -1,9 +1,10 @@
-/* Realmz 1.2.2 -- textbox-time.c */
-/****************************** textbox (CODE 10 + 0x369A, 510B) ****************************/
+/* Realmz 2.0.4 -- textbox-time.c */
+
+/****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */
 void textbox(short cls, short index, short click, short different, Rect newrect)
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	GrafPtr oldport;
 	TEHandle messagetext;
 	Rect userect;
@@ -32,7 +33,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	if (cls == -1) {
 		GetIndString(tempstr, 3, 1);
 		getfilename("Data SD2");
-		if ((fp = fopen(filename, "r")) == NULL) scratch();
+		if ((fp = fopen(filename, "r")) == NULL) scratch(200);
 		fseek(fp, abs(index) * sizeof(tempstr), SEEK_SET);
 		fread(tempstr, sizeof(tempstr), 1, fp);
 		fclose(fp);
@@ -42,7 +43,7 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 		GetIndString(tempstr, cls, index);
 	}
 
-	TextFont(0);
+	TextFont(textfont204);
 	TextSize(12);
 	TextFace(0);
 	messagetext = TENew(&userect, &userect);
@@ -59,12 +60,20 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 
 	if (click) {
 		SetCCursor(mouse);
-		delay(15);
+		delay(10);
+		gTheEvent.what = gTheEvent.modifiers = 0;
 		FlushEvents(everyEvent, 0);
 		for (;;) {
 			WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
 			if ((gTheEvent.what == mouseDown) || (gTheEvent.what == keyDown))
 				break;
+		}
+		if (BitAnd(gTheEvent.modifiers, cmdKey) && (gTheEvent.message == 0x21174L)) {
+			if ((fp = fopen(":Current:Journal", "a+b")) != NULL) {
+				fwrite(tempstr, sizeof(tempstr), 1, fp);
+				fclose(fp);
+				flashmessage("\pNote Taken.", 30, 355, 20, 145);
+			}
 		}
 		EraseRect(&userect);
 		SetCCursor(sword);
@@ -77,16 +86,16 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	SetPort(oldport);
 }
 
-/****************************** timeclick (CODE 10 + 0x3898, 1448B) ****************************/
+/****************************** timeclick (CODE 10 + 0x4EAE, 1914B) ****************************/
 /* Advances game clock, regenerates SP/HP, checks timed events and random encounters */
 void timeclick(number, checkforrandom)
 unsigned char number;
 char checkforrandom;
 {
-	FILE *fp;
+	FILE *fp = NULL;
 	Boolean doday = FALSE;
 	GrafPtr oldport;
-	short t, timeloop;
+	short t, timeloop, timeindex;
 	char chunk;
 	short suprise;
 	char scale = 5;
@@ -117,7 +126,7 @@ char checkforrandom;
 			if (timeclick) updatefat(FALSE, 2, FALSE);
 
 			for (t = 0; t <= charnum; t++) {
-				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0)) {
+				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) && (!c[t].condition[25])) {
 					chunk = c[t].level / 2;
 					if (chunk < 1) chunk = 1;
 					c[t].spellpoints += chunk;
@@ -134,16 +143,48 @@ char checkforrandom;
 					for (t = 0; t <= charnum; t++)
 						c[t].age++;
 					tmptr->tm_hour -= 24;
+					timeindex = -1;
 
-					getfilename("Data TD3");
-					if ((fp = fopen(filename, "r")) == NULL) scratch();
+					if ((fp = fopen(":Current:CTD3", "r+b")) == NULL) scratch(201);
+					fseek(fp, (timeindex + 1) * sizeof(dotime204), SEEK_SET);
+					doday = FALSE;
 					do {
-						fread(&dotime, sizeof(dotime), 1, fp);
-						if (dotime.day == tmptr->tm_yday) {
-							doday = TRUE;
-							break;
+						fread(&dotime204, sizeof(dotime204), 1, fp);
+						timeindex++;
+						if (dotime204.day == tmptr->tm_yday) {
+							dotime204.day += dotime204.increment;
+							if (Rand(100) > dotime204.percent) break;
+							if ((dotime204.recquest > -1) && (!quest[dotime204.recquest])) break;
+							if (dotime204.stuff[0] > 0) {
+								if (((dotime204.stuff[0] == 1) && (landlevel == dotime204.reclevel) && (!indung)) ||
+								    ((dotime204.stuff[0] == 2) && (dunglevel == dotime204.reclevel) && (indung))) {
+									doday = TRUE;
+									if (dotime204.stuff[0] == 1) {
+										test.h = lookx + partyx + deltax;
+										test.v = looky + partyy + deltay;
+									} else {
+										test.h = floorx;
+										test.v = floory;
+									}
+									if (dotime204.recrect > -1) {
+										if (!PtInRect(test, &rl->randrect[dotime204.recrect])) doday = FALSE;
+									}
+									if (dotime204.recx > -1) {
+										if (test.h != dotime204.recx) doday = FALSE;
+									}
+									if (dotime204.recx > -1) {
+										if (test.v != dotime204.recy) doday = FALSE;
+									}
+									if (doday) break;
+								}
+							} else {
+								doday = TRUE;
+								break;
+							}
 						}
-					} while (dotime.day);
+					} while (dotime204.day);
+					fseek(fp, timeindex * sizeof(dotime204), SEEK_SET);
+					fwrite(&dotime204, sizeof(dotime204), 1, fp);
 					fclose(fp);
 				}
 
@@ -165,8 +206,9 @@ char checkforrandom;
 
 	SetPort(mainwin);
 	TextMode(0);
-	TextFont(0);
+	TextFont(textfont204);
 	TextSize(12);
+	TextFace(0);
 	RGBBackColor(&greycolor);
 	ForeColor(yellowColor);
 	MoveTo(561, 386);
@@ -189,7 +231,7 @@ char checkforrandom;
 	}
 
 	if (doday) {
-		newland(0L, 0L, 1, dotime.door);
+		newland(0L, 0L, 1, dotime204.door);
 		return;
 	}
 
@@ -201,13 +243,16 @@ char checkforrandom;
 						if (Rand(100) <= abs(rl->randdoorpercent[t][tt])) {
 							if (rl->randdoorpercent[t][tt] > 0) {
 								rl->randdoorpercent[t][tt] = 0;
-								saveland(landlevel);
+								if (indung)
+									saveland(dunglevel);
+								else
+									saveland(landlevel);
 							}
 							incamp = intemple = inshop = logloaded = currentlog = templeavail = 0;
 							deltax = deltay = 0;
 							moveparty(0);
 							updatecontrols();
-							newland(0L, 0L, 1, rl->randdoor[t][tt]);
+							reply = newland(0L, 0L, 1, rl->randdoor[t][tt]);
 							return;
 						}
 					}
@@ -225,6 +270,7 @@ char checkforrandom;
 						}
 						battlenum = randrange(rl->battlerange[t][0], rl->battlerange[t][1]);
 						combat(suprise, 0);
+						if (revertgame) return;
 						booty(0);
 						lastpix = -1;
 						if (indung)

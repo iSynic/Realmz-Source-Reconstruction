@@ -1,15 +1,17 @@
-/* Realmz 1.2.2 -- booty.c */
-/****************************** booty (CODE 2 + 0x304C, 7462B) ******************************/
+/* Realmz 2.0.4 -- booty.c */
+/****************************** booty (CODE 2 + 0x3316, 8488B) ******************************/
 /* Post-combat / treasure distribution window: XP, money, item list, detect magic, level-up */
 void booty(mode)
 char mode;
 {
+	FILE *fp = NULL;
 	WindowPtr whichWindow;
 	RGBColor tempcolor;
 	char flag[6];
 	float tempshare;
 	short list[332];
-	short element, itemid, shareamount, listindex, numtreasure;
+	short element, itemid, listindex, numtreasure, a;
+	long shareamount;
 	char make = 1;
 	Rect selrect, scroll_r, ic, temprect, moneyicon;
 	ControlHandle charb, downarrow, uparrow, done, detect, swapb, shareb, poolb;
@@ -18,27 +20,31 @@ char mode;
 	Rect magicrect;
 	unsigned char detectavial;
 	short t, tt, baseexp, inc, bonus;
+	long grow;
 
+	incombat = 0;
+	templong = MaxMem(&grow);
 	if (blankround > 5) mode = 2;
 	killparty = 0;
 	blankround = 0;
 
 	for (t = 0; t <= charnum; t++) {
+		c[t].traiter = 0;
+		c[t].bleeding = 0;
 		if ((c[t].stamina < 1) || (c[t].condition[25] < 0)) killparty++;
 	}
 
 	EnableItem(gFile, 5);
-	for (t = 0; t < 20; t++) spellfield[t].active = 0;
-	for (t = 0; t < 332; t++) list[t] = 0;
-	for (t = 0; t < 6; t++) {
-		c[t].bleeding = 0;
-		c[t].traiter = 0;
+	EnableItem(gFile, 6);
+	for (t = 0; t < 20; t++) {
+		spellfield204[t].active = 0;
+		spellfield204[t].phase = 0;
 	}
+	for (t = 0; t < 332; t++) list[t] = 0;
 
 	EnableItem(gSpellMenu, 0);
 	EnableItem(gMenu2216, 0);
 	inbooty = 1;
-	incombat = 0;
 	SetCCursor(sword);
 
 	if (partycondition[0]) loaddark((partycondition[0] / 30) + 1);
@@ -73,12 +79,12 @@ char mode;
 
 	if (nummon) {
 		for (t = 0; t < nummon; t++) {
-			if ((monster[t].traiter) || (monster[t].stamina < 1)) {
-				moneypool[0] += randrange(0, *(short *)&monster[t].pad2b[0]);
-				moneypool[1] += randrange(0, *(short *)&monster[t].pad2b[2]);
-				moneypool[2] += randrange(0, *(short *)&monster[t].pad2b[4]);
+			if ((MON[t].traiter) || (MON[t].stamina < 1)) {
+				moneypool[0] += randrange(0, *(short *)&MON[t].pad2b[0]);
+				moneypool[1] += randrange(0, *(short *)&MON[t].pad2b[2]);
+				moneypool[2] += randrange(0, *(short *)&MON[t].pad2b[4]);
 
-				switch (monster[t].pad0_0) {
+				switch (MON[t].pad0_0) {
 				case 0:  baseexp = 15;   inc = 3;  bonus = 55;   break;
 				case 1:  baseexp = 30;   inc = 5;  bonus = 65;   break;
 				case 2:  baseexp = 45;   inc = 7;  bonus = 75;   break;
@@ -104,29 +110,38 @@ char mode;
 				}
 
 				for (tt = 0; tt < 6; tt++)
-					if (monster[t].items[tt]) list[listindex++] = monster[t].items[tt];
+					if (MON[t].items[tt]) list[listindex++] = MON[t].items[tt];
 
 				for (tt = 0; tt < 5; tt++)
-					if (monster[t].attacks[tt][1]) totalexp += bonus;
+					if (MON[t].attacks[tt][1]) totalexp += bonus;
 
 				for (tt = 7; tt < 25; tt++)
-					if (monster[t].condition[tt] < 0) totalexp += bonus / 2;
+					if (MON[t].condition[tt] < 0) totalexp += bonus / 2;
 
-				if (monster[t].attacks[5][2]) totalexp += bonus;
-				if (monster[t].pad0_4[2] > 15) totalexp += bonus;
-				if (monster[t].pad0_4[2] > 34) totalexp += bonus;
-				if (monster[t].pad0_4[1] < 20) totalexp += bonus;
-				if (monster[t].pad5) totalexp += bonus;
-				if (monster[t].pad1) totalexp += bonus;
-				if (monster[t].pad2a_0[6] > 3) totalexp += bonus;
+				if (MON[t].attacks[5][2]) totalexp += bonus;
+				if (MON[t].pad0_4[2] > 15) totalexp += bonus;
+				if (MON[t].pad0_4[2] > 34) totalexp += bonus;
+				if (MON[t].pad0_4[1] < 20) totalexp += bonus;
+				if (MON[t].pad5) totalexp += bonus;
+				if (MON[t].pad1) totalexp += bonus;
+				if (MON[t].pad2a_0[6] > 3) totalexp += bonus;
 
-				if (monster[t].traiter)
-					totalexp += monster[t].staminamax * inc + baseexp + monster[t].pad64[1];
+				if (MON[t].traiter)
+					totalexp += MON[t].staminamax * inc + baseexp + MON[t].pad64[1];
 			}
 		}
-		for (tt = 0; tt < 40; tt++) monster[t].condition[tt] = 0;
-		monster[t].traiter = 0;
-		monster[t].stamina = 0;
+		for (tt = 0; tt < 40; tt++) MON[t].condition[tt] = 0;
+		MON[t].traiter = 0;
+		MON[t].stamina = 0;
+	}
+
+	if (nummon) {
+		for (t = 0; t < nummon; t++) {
+			if ((!MON[t].pad2a_0[6]) && (!MON[t].type1) && (Rand(100) < 5) && (listindex < 330))
+				list[listindex++] = 877;
+			if ((MON[t].pad1) && (!MON[t].pad2a_0[6]) && (Rand(100) < 5) && (listindex < 330))
+				list[listindex++] = 806;
+		}
 	}
 
 	moneypool[0] *= hardpercent;
@@ -152,6 +167,10 @@ char mode;
 		if (c[t].inbattle) *(long *)c[t].pad5_44 += shareamount;
 
 	bootywindow = GetNewCWindow(130, 0L, (WindowPtr)-1L);
+	SetPort(bootywindow);
+	TextFont(font);
+	MoveWindow(bootywindow, GlobalLeft, GlobalTop, 0);
+	ShowWindow(bootywindow);
 
 update2:
 	SetPort(bootywindow);
@@ -249,13 +268,16 @@ update2:
 	ic.right += 10;
 
 	if (shareamount) {
+		TextSize(12);
+		TextFont(font);
 		ic.top = ic.bottom;
 		ic.bottom = ic.top + 26;
 		ic.left -= 10;
 		pict(169, ic);
 		totalexp = 0;
 		MoveTo(584, ic.top + 17);
-		string(shareamount);
+		NumToString(shareamount, tempstr);
+		DrawString(tempstr);
 	}
 
 	scroll_r.left = 8;
@@ -319,14 +341,69 @@ update2:
 	DrawPicture(marker, &selrect);
 
 	for (;;) {
-		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-		if (gTheEvent.what != mouseDown) continue;
+		if (BitAnd((long)gTheEvent.modifiers, (long)alphaLock)) warn(21);
+		SystemTask();
+		a = GetNextEvent(everyEvent, &gTheEvent);
 
-		point = gTheEvent.where;
-		GlobalToLocal(&point);
-		if (FindWindow(gTheEvent.where, &whichWindow) != inContent) continue;
+		switch (gTheEvent.what) {
+		case updateEvt:
+			BeginUpdate(bootywindow);
+			EndUpdate(bootywindow);
+			if (mat) {
+				BeginUpdate(mat);
+				EndUpdate(mat);
+			}
+			break;
 
-		thePart = FindControl(gTheEvent.where, bootywindow, &gCurCtrl);
+		case osEvt:
+			if ((gTheEvent.message >> 24) == 1) {
+				if (hide) {
+					hide = 0;
+					updatechar(0, 4);
+					ic.top = 0;
+					ic.bottom = 50;
+					ic.left = 380;
+					ic.right = 640;
+					temprect = ic;
+					TextSize(15);
+					for (t = 0; t <= charnum; t++) {
+						updatepictbox(t, 0);
+						temprect.top += 50;
+						temprect.bottom += 50;
+						ForeColor(blackColor);
+						BackColor(whiteColor);
+						SetPort(bootywindow);
+						if (t < charnum)
+							CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
+						ic.top += 50;
+						ic.bottom += 50;
+						ForeColor(yellowColor);
+						MoveTo(420, temprect.top - 31);
+						CtoPstr(c[t].name);
+						DrawString((StringPtr)c[t].name);
+						PtoCstr((unsigned char *)c[t].name);
+					}
+					goto iteminfoupdate;
+				} else {
+					hide = 1;
+				}
+			}
+			break;
+
+		case mouseDown:
+			point = gTheEvent.where;
+			gCurCtrl = 0L;
+			GlobalToLocal(&point);
+			thePart = FindWindow(gTheEvent.where, &whichWindow);
+			switch (thePart) {
+			case inMenuBar:
+				templong = MaxMem(&grow);
+				menuChoice = MenuSelect(gTheEvent.where);
+				HiliteMenu(0);
+				break;
+
+			case inContent:
+				thePart = FindControl(gTheEvent.where, bootywindow, &gCurCtrl);
 
 		if (gCurCtrl == done) {
 			if (((moneypool[0]) || (moneypool[1]) || (moneypool[2])) && (forgettreasure)) {
@@ -565,7 +642,7 @@ iteminfoupdate:
 							BackColor(whiteColor);
 							CopyBits(&bootywindow->portBits, *gbuff2, &magicrect, &backrect, 0, 0L);
 							sound(30005);
-							showiteminfo(itemid, reply, item.pad1a[2]);
+							showiteminfo(itemid, 0, item.pad1a[2], 0);
 							goto iteminfoupdate;
 						}
 						if (check_43a(itemid, 800, 802)) {
@@ -580,16 +657,20 @@ iteminfoupdate:
 						if ((c[charselectnew].numitems < 30) &&
 							((unsigned short)(c[charselectnew].load + item.pad1a[0]) < c[charselectnew].loadmax)) {
 							list[element] = 0;
-							c[charselectnew].load += item.pad1a[0] + item.pad60[0] * item.pad1a[2];
-							c[charselectnew].items[c[charselectnew].numitems].id = itemid;
-							c[charselectnew].items[c[charselectnew].numitems].charge = item.pad1a[2];
-							c[charselectnew].items[c[charselectnew].numitems].equip = 0;
-							c[charselectnew].items[c[charselectnew].numitems].ident = 0;
-							if (item.type == 24)
-								c[charselectnew].items[c[charselectnew].numitems].ident = 1;
-							c[charselectnew].numitems++;
-							movecalc(charselectnew);
-							updatebooty(charselectnew);
+							if ((item.pad1a[1] < 0) && (checkforitem(item.itemid, 0, -1))) {
+								warn(79);
+							} else {
+								c[charselectnew].load += item.pad1a[0] + item.pad60[0] * item.pad1a[2];
+								c[charselectnew].items[c[charselectnew].numitems].id = itemid;
+								c[charselectnew].items[c[charselectnew].numitems].charge = item.pad1a[2];
+								c[charselectnew].items[c[charselectnew].numitems].equip = 0;
+								c[charselectnew].items[c[charselectnew].numitems].ident = 0;
+								if (abs(item.type) == 24)
+									c[charselectnew].items[c[charselectnew].numitems].ident = 1;
+								c[charselectnew].numitems++;
+								movecalc(charselectnew);
+								updatebooty(charselectnew);
+							}
 							PenSize(4, 4);
 							ic.top = (downindex - bootyitemindex) * 60 + 17;
 							ic.left = leftindex * 50 + 8;
@@ -623,10 +704,14 @@ iteminfoupdate:
 				}
 			}
 		}
+				break;
+			}
+			break;
+		}
 	}
 }
 
-/************************* updatebootymoney (CODE 2 + 0x4D9C, 242B) *************************/
+/************************* updatebootymoney (CODE 2 + 0x543E, 254B) *************************/
 /* Redraws gold/gems/jewelry totals and swap button in the booty window */
 void updatebootymoney(r1, r2)
 Rect r1, r2;
@@ -634,14 +719,16 @@ Rect r1, r2;
 	register short moneytop, goldleft, gemleft, jewleft;
 
 	SetPort(bootywindow);
+	TextFont(1601);
+	TextSize(10);
+	TextFace(bold);
 	pict(163, r1);
 	RGBForeColor(&cyancolor);
-	moneytop = r1.top + 12;
+	moneytop = r1.top + 14;
 	goldleft = r1.left + 29;
 	gemleft = r1.left + 34;
 	jewleft = r1.left + 42;
 
-	TextSize(12);
 	MoveTo(goldleft, moneytop);
 	NumToString(moneypool[0], tempstr);
 	DrawString(tempstr);

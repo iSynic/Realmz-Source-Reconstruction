@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- combaterrors.c */
+/* Realmz 2.0.4 -- combaterrors.c */
 
-/****************************** combaterror (CODE 3 + 0x3548, 216B) **************************/
+/****************************** combaterror (CODE 3 + 0x7194, 212B) **************************/
 /* Flash a combat error message in the bottom-right panel and restore the control panel. */
 void combaterror(err)
 char err;
@@ -10,17 +10,17 @@ char err;
 	TextMode(1);
 	MoveTo(420, 440);
 	ForeColor(yellowColor);
-	pict(156, errrect); /* error banner backdrop */
+	pict(156, errrect);
 	switch (err) {
-		case 1: DrawString("\pError 1"); break;
-		case 2: DrawString("\pError 2"); break;
-		case 3: DrawString("\pError 3"); break;
-		case 4: DrawString("\pError 4"); break;
-		case 5: DrawString("\pError 5"); break;
+		case 1: DrawString("\pNeed To Select Target"); break;
+		case 2: DrawString("\pOut Of Range"); break;
+		case 3: DrawString("\pTarget Is Blocked"); break;
+		case 4: DrawString("\pNot A Valid Target"); break;
+		case 5: DrawString("\pToo Many Targets"); break;
 	}
 	sound(-143);
-	pict(156 + inspell * 18, errrect); /* restore combat or spell panel */
-	if (inspell) updatespell(1);
+	pict(156 + inspell_s * 18, errrect);
+	if (inspell_s) updatespell(1);
 	else number();
 	upbutton();
 }

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- checkrange-checkforitem.c */
+/* Realmz 2.0.4 -- checkrange-checkforitem.c */
 
-/****************************** checkrange (CODE 3 + 0x166A, 356B) ***************************/
+/****************************** checkrange (CODE 3 + 0x3AAA, 356B) ***************************/
 /* Compute Euclidean distance from combatant `body` to (targetx, targety) vs `spellrange`. */
 Boolean checkrange(body, targetx, targety)
 char body, targetx, targety;
@@ -24,24 +24,23 @@ char body, targetx, targety;
 	else return true;
 }
 
-/****************************** checkforitem (CODE 3 + 0x17CE, 278B) *************************/
+/****************************** checkforitem (CODE 3 + 0x3C0E, 280B) *************************/
 /* Search party (or single character `who`) for item `id`, optionally consuming 1 charge. */
-Boolean checkforitem(id, use, who)
+short checkforitem(id, use, who)
 short id;
 char use, who;
 {
 	char start = 0;
 	char end = charnum;
-	Boolean found = false;
+	char found = 0;
 	short i, j;
 
 	if (who != -1) start = end = who;
 	for (i = start; i <= end; i++) {
 		for (j = 0; j < c[i].numitems; j++) {
 			if (c[i].items[j].id == id) {
-				found = true;
+				found = i + 1;
 				if (!use) return found;
-				/********** consume one charge and drop if depleted **********/
 				if (c[i].items[j].charge > 0) {
 					loaditem(id);
 					c[i].items[j].charge--;

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- attack.c */
+/* Realmz 2.0.4 -- attack.c */
 
-/******************************** attack (CODE 2 + 0x036A, 2344B) *********************/
+/******************************** attack (CODE 2 + 0x039E, 2520B) *********************/
 /* Party character melee/weapon attack resolution against monster or character */
 short attack(short chare, short mon)
 {
@@ -18,7 +18,17 @@ short attack(short chare, short mon)
 
 	damage = success = att = specialdam = 0;
 	didattack = 1;
-	blankround = 0;
+	canundo_204 = blankround = 0;
+
+	reply = 0;
+	for (t = 0; t <= charnum; t++) {
+		if ((c[t].inbattle) && (!c[t].traiter))
+			reply = 1;
+	}
+	if (!reply) {
+		killmon = nummon_204;
+		return 0;
+	}
 
 	if (character.armor[2]) {
 		loaditem(character.armor[2]);
@@ -31,7 +41,7 @@ short attack(short chare, short mon)
 						loaditem(character.armor[2]);
 						goto moveon;
 					} else
-						return;
+						return 0;
 				} else {
 					if (q[lightthresh] == charup) {
 						SetPort(look);
@@ -76,41 +86,46 @@ moveon:
 		if (monst.condition[3]) att += 5;
 		if (monst.condition[24]) att -= 10;
 		if (monst.condition[2]) att += monst.condition[2];
-		if (monst.condition[38]) att += monst.condition[38];
-		if (monst.condition[39]) att -= monst.condition[39];
+		if (monst.condition[37]) att += monst.condition[37];
+		if (monst.condition[38]) att -= monst.condition[38];
+		att -= tyme_yday / 120;
 	} else {
 		att += (3 * c[mon].ac - 2 * c[mon].condition[7]);
 		if (c[mon].condition[6]) att += 15;
 		if (c[mon].condition[4]) att -= 5;
 		if (c[mon].condition[3]) att += 5;
 		if (c[mon].condition[2]) att += c[mon].condition[2];
-		if (monst.condition[38]) att += monst.condition[38];
-		if (monst.condition[39]) att -= monst.condition[39];
+		if (monst.condition[37]) att += monst.condition[37];
+		if (monst.condition[38]) att -= monst.condition[38];
 	}
+
+	if (att < 5) att = 5;
 
 	if ((Rand(100) <= att) || ((monst.condition[1]) && (mon > 9)) || ((c[mon].condition[1]) && (mon < 9)))
 		success = 1;
 
-	if ((chare > 9) && (((success && (monst.pad79 > item.damage) && c[mon].armor[2]) || !c[mon].armor[2]))) {
-		success = 0;
-		showresults(mon, -15, chare);
-		return kill;
+	if ((mon > 9) && (monst.pad79 > 0)) {
+		if ((success && (monst.pad79 > item.damage) && c[chare].armor[2]) || ((!c[chare].armor[2]) && (monst.pad79 > 0))) {
+			success = damage = 0;
+			showresults(mon, -15, chare);
+			return 0;
+		}
 	}
 
 	if (item.sp1 == 120) success = 1;
 
 	if (success) {
-		if ((mon > 9) && (monst.condition[31])) mon = chare;
+		if ((mon > 9) && (monst.condition[31]) && (Rand(100) < 34)) mon = chare;
 		else if (mon < 9) {
-			if (c[mon].condition[31]) mon = chare;
+			if ((c[mon].condition[31]) && (Rand(100) < 34)) mon = chare;
 		}
 
 		if (character.condition[21]) damage += 3;
 		if (!character.armor[2]) {
 			damage += Rand(character.f1ef);
-			if (character.caste == 2) damage += 2;
 		} else {
 			if (mon > 9) {
+				MON2[mon - 10].pad77 = 1;
 				if ((ITEM_HEAT) && (!monst.immune[1])) {
 					specdamage = Rand(ITEM_HEAT);
 					if (monst.condition[11]) specdamage /= 2;
@@ -203,7 +218,7 @@ moveon:
 	return kill;
 }
 
-/******************************** attack2 (CODE 2 + 0x0C92, 6680B) ********************/
+/******************************** attack2 (CODE 2 + 0x0D76, 6996B) ********************/
 /* Monster melee/weapon/special attack resolution against character or monster */
 short attack2(mon, chare, attacknum)
 char mon;
@@ -222,15 +237,29 @@ char attacknum;
 
 	SetPort(look);
 
-	blankround = 0;
+	canundo_204 = blankround = 0;
 	specialdam = specdamage = damage = success = att = kill = 0;
 	didattack = 1;
 
+	reply = 0;
+	for (t = 0; t <= charnum; t++) {
+		if ((c[t].inbattle) && (!c[t].traiter))
+			reply = 1;
+	}
+	if (!reply) {
+		killmon = nummon_204;
+		return 0;
+	}
+
+trynewweapon:
 	if (monst.weapon) {
 		loaditem(monst.weapon);
 		if (item.sp2) {
 			loadspell2(item.sp2);
-			if (spellinfo[14] == 9) return 0;
+			if (spellinfo[14] == 9) {
+				MON2[monsterup_204].weapon = monst.weapon = MON2[monsterup_204].items[0];
+				goto trynewweapon;
+			}
 		}
 		att += 5 * item.damage;
 		if (item.sp1 == 121) att += 5 * item.damage;
@@ -242,6 +271,7 @@ char attacknum;
 	if (monst.condition[3]) att -= 5;
 	if (monst.condition[6]) att -= 15;
 	if (monst.condition[36]) att -= monst.condition[36];
+	att += tyme_yday / 70;
 
 	if (chare < 9) {
 		if ((pos[chare][0] > monpos[mon - 10][0]) && (monst.lr == 0)) {
@@ -257,8 +287,8 @@ char attacknum;
 		if (character.condition[6]) att += 15;
 		if (character.condition[4]) att -= 5;
 		if (character.condition[3]) att += 5;
-		if (character.condition[38]) att += character.condition[38];
-		if (character.condition[39]) att -= character.condition[39];
+		if (character.condition[33]) att += character.condition[37];
+		if (character.condition[38]) att -= character.condition[38];
 		att += Rand(character.ch + character.maglu);
 		att += (3 * character.ac - 2 * character.condition[7]);
 		if (((monst.type[4]) || (monst.type[5])) && (character.condition[22])) att -= 10;
@@ -275,16 +305,17 @@ char attacknum;
 		if (MON2[chare - 10].condition[6]) att += 15;
 		if (MON2[chare - 10].condition[4]) att -= 5;
 		if (MON2[chare - 10].condition[3]) att += 5;
-		if (MON2[chare - 10].condition[38]) att += MON2[chare - 10].condition[38];
-		if (MON2[chare - 10].condition[39]) att -= MON2[chare - 10].condition[39];
+		if (MON2[chare - 10].condition[37]) att += MON2[chare - 10].condition[37];
+		if (MON2[chare - 10].condition[38]) att -= MON2[chare - 10].condition[38];
 		att += (3 * MON2[chare - 10].ac - 2 * MON2[chare - 10].condition[7]);
 		if (((monst.type[4]) || (monst.type[5])) && (MON2[chare - 10].condition[22])) att -= 10;
 	}
 
+	if (att < 5) att = 5;
 	if (Rand(100) <= att) success = 1;
 
-	if ((chare < 9) && (c[chare].condition[31])) chare = mon;
-	else if ((chare > 9) && (MON2[chare - 10].condition[31])) chare = mon;
+	if ((chare < 9) && (c[chare].condition[31]) && (Rand(100) < 34)) chare = mon;
+	else if ((chare > 9) && (MON2[chare - 10].condition[31]) && (Rand(100) < 34)) chare = mon;
 	else if ((chare < 9) && (character.condition[1])) {
 		damage = character.stamina + Rand(10);
 		goto doit;
@@ -298,10 +329,14 @@ char attacknum;
 		if (monst.condition[21]) damage += 3;
 		damage += monst.condition[32];
 		if (!monst.weapon) {
-			damage += randrange(monst.attacks[attacknum][0], monst.attacks[attacknum][1]);
+			if (monst.attacks[attacknum][0])
+				damage += randrange(monst.attacks[attacknum][0], monst.attacks[attacknum][1]);
+			else
+				damage += randrange(monst.attacks[0][0], monst.attacks[0][1]);
 		} else {
 			damage += item.damage;
 			if (chare > 9) {
+				MON2[chare - 10].pad77 = 1;
 				if (MON2[chare - 10].size != 3) damage += Rand(ITEM_VSSMALL);
 				else damage += Rand(ITEM_VSLARGE);
 
@@ -385,49 +420,49 @@ doit:
 					if ((!savevs(5, chare)) && (character.condition[0] > -1)) {
 						c[chare].condition[0] += specdamage;
 						sound(630);
-						showresults(chare, 1, mon);
+						showresults(chare, -33, mon);
 					}
 					break;
 				case 2:
 					if ((!savevs(4, chare)) && (character.condition[1] > -1)) {
 						c[chare].condition[1] += specdamage;
 						sound(630);
-						showresults(chare, 2, mon);
+						showresults(chare, -32, mon);
 					}
 					break;
 				case 3:
 					if ((!savevs(6, chare)) && (character.condition[3] > -1)) {
 						c[chare].condition[3] += specdamage;
 						sound(630);
-						showresults(chare, 4, mon);
+						showresults(chare, -31, mon);
 					}
 					break;
 				case 4:
 					if ((!savevs(5, chare)) && (character.condition[5] > -1)) {
 						c[chare].condition[5] += specdamage;
 						sound(630);
-						showresults(chare, 5, mon);
+						showresults(chare, -30, mon);
 					}
 					break;
 				case 5:
 					if ((!savevs(7, chare)) && (character.condition[6] > -1)) {
 						c[chare].condition[6] += specdamage;
 						sound(630);
-						showresults(chare, 7, mon);
+						showresults(chare, -29, mon);
 					}
 					break;
 				case 6:
 					if ((!savevs(4, chare)) && (character.condition[9] > -1)) {
 						c[chare].condition[9] += specdamage;
 						sound(630);
-						showresults(chare, 10, mon);
+						showresults(chare, -28, mon);
 					}
 					break;
 				case 7:
 					if ((!savevs(5, chare)) && (character.condition[29] > -1)) {
 						c[chare].condition[29] += specdamage;
 						sound(630);
-						showresults(chare, 30, mon);
+						showresults(chare, -27, mon);
 					}
 					break;
 				case 8:
@@ -451,7 +486,7 @@ doit:
 						if (!c[chare].traiter) {
 							killparty++;
 							numenemy++;
-							showresults(chare, 51, mon);
+							showresults(chare, -26, mon);
 						}
 						c[chare].traiter = monst.traiter;
 					}
@@ -493,55 +528,54 @@ doit:
 					break;
 				}
 			} else {
-				sound(630);
 				switch (t) {
 				case 1:
 					if ((!savevs(5, chare)) && (MON2[chare - 10].condition[0] > -1)) {
 						MON2[chare - 10].condition[0] += specdamage;
 						sound(630);
-						showresults(chare, 1, mon);
+						showresults(chare, -33, mon);
 					}
 					break;
 				case 2:
 					if ((!savevs(4, chare)) && (MON2[chare - 10].condition[1] > -1)) {
 						MON2[chare - 10].condition[1] += specdamage;
 						sound(630);
-						showresults(chare, 2, mon);
+						showresults(chare, -32, mon);
 					}
 					break;
 				case 3:
 					if ((!savevs(6, chare)) && (MON2[chare - 10].condition[3] > -1)) {
 						MON2[chare - 10].condition[3] += specdamage;
 						sound(630);
-						showresults(chare, 4, mon);
+						showresults(chare, -31, mon);
 					}
 					break;
 				case 4:
 					if ((!savevs(5, chare)) && (MON2[chare - 10].condition[5] > -1)) {
 						MON2[chare - 10].condition[5] += specdamage;
 						sound(630);
-						showresults(chare, 6, mon);
+						showresults(chare, -30, mon);
 					}
 					break;
 				case 5:
 					if ((!savevs(7, chare)) && (MON2[chare - 10].condition[6] > -1)) {
 						MON2[chare - 10].condition[6] += specdamage;
 						sound(630);
-						showresults(chare, 7, mon);
+						showresults(chare, -29, mon);
 					}
 					break;
 				case 6:
 					if ((!savevs(4, chare)) && (MON2[chare - 10].condition[9] > -1)) {
 						MON2[chare - 10].condition[9] += specdamage;
 						sound(630);
-						showresults(chare, 10, mon);
+						showresults(chare, -28, mon);
 					}
 					break;
 				case 7:
 					if ((!savevs(5, chare)) && (MON2[chare - 10].condition[29] > -1)) {
 						MON2[chare - 10].condition[29] += specdamage;
 						sound(630);
-						showresults(chare, 30, mon);
+						showresults(chare, -27, mon);
 					}
 					break;
 				case 8:
@@ -559,7 +593,7 @@ doit:
 						if ((monst.traiter) && (!MON2[chare - 10].traiter)) killmon++;
 						MON2[chare - 10].traiter = monst.traiter;
 						MON2[mon - 10].target = -1;
-						showresults(chare, 51, mon);
+						showresults(chare, -26, mon);
 					}
 					break;
 				case 11:

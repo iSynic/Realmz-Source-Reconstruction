@@ -1,86 +1,156 @@
-/* Realmz 1.2.2 -- fileprep.c */
+/* Realmz 2.0.4 -- fileprep.c */
 
-/************************************* fileprep (CODE 05 + 0x1218, 886B) *****/
-/* Save/Load slot selector dialog (DLOG 139, slots A..E in 1.2.2). */
+/************************************* fileprep (CODE 05 + 0x00DC, 1996B) ****/
+/* Save/Load slot selector dialog (DLOG 139, slots A..K with descriptions). */
 short fileprep(short mode)
 {
+	FILE *fp = NULL;
 	DialogPtr savewindow;
 	char oldchoice;
-	FILE *fp;
+	Str255 descript;
 	char hold[80];
-	char fname[80];
 	short savedscenario;
+
+	if (lastgame < 4) lastgame = 4;
+	oldchoice = lastgame;
+	needdungeonupdate = TRUE;
+
+	if (mode == -1) return (lastgame);
 
 	SetCCursor(sword);
 	savewindow = GetNewDialog(139, 0L, (WindowPtr)-1L);
-	sound(10004);
-	gStop = FALSE;
-	gCurrent = savewindow;
 	SetPort(savewindow);
+	TextFont(defaultfont);
 	ForeColor(yellowColor);
-	TextFont(font);
+	gCurrent = savewindow;
+	MoveWindow(savewindow, GlobalLeft + 43, GlobalTop + 25, FALSE);
+	ShowWindow(savewindow);
+	DrawDialog(savewindow);
+	BeginUpdate(savewindow);
+	EndUpdate(savewindow);
 
-	if (!lastgame) lastgame = 1;
-	oldchoice = lastgame;
+	if (!reducesound) sound(10004);
+	gStop204 = FALSE;
 
-	DialogStr(8, "\p");
+	GetDItem(savewindow, 3, &itemType, &itemHandle, &itemRect);
 	pict(185 + mode, itemRect);
-	DialogStr(lastgame, "\p");
-	pict(135, itemRect);
+	GetDItem(savewindow, lastgame, &itemType, &itemHandle, &itemRect);
 	InsetRect(&itemRect, 2, 2);
 	DrawPicture(on, &itemRect);
 
 update:
+	if ((fp = fopen(":Data Files:Realmz Preferences", "rb")) != NULL) {
+		fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
+		if (fread(&descript, sizeof(descript), 1, fp))
+			DialogStr(41, descript);
+		else
+			DialogStr(41, "\pNo Game Description");
+		fclose(fp);
+	} else {
+		DialogStr(41, "\pNo Game Description");
+	}
+
 	strcpy(hold, ":Save:Game ");
 	switch (oldchoice) {
-	case 1: strcat(hold, "A:"); break;
-	case 2: strcat(hold, "B:"); break;
-	case 3: strcat(hold, "C:"); break;
-	case 4: strcat(hold, "D:"); break;
-	case 5: strcat(hold, "E:"); break;
+	case 4:  strcat(hold, "A:"); break;
+	case 5:  strcat(hold, "B:"); break;
+	case 6:  strcat(hold, "C:"); break;
+	case 7:  strcat(hold, "D:"); break;
+	case 8:  strcat(hold, "E:"); break;
+	case 9:  strcat(hold, "F:"); break;
+	case 10: strcat(hold, "G:"); break;
+	case 11: strcat(hold, "H:"); break;
+	case 12: strcat(hold, "I:"); break;
+	case 13: strcat(hold, "J:"); break;
+	case 14: strcat(hold, "K:"); break;
 	}
-	strcpy(fname, hold);
-	strcat(fname, "Data I1");
+	strcpy(filename, hold);
+	strcat(filename, "Data I1");
 
-	if ((fp = fopen(fname, "rb")) == NULL) {
+	fp = NULL;
+	if ((fp = fopen(filename, "rb")) == NULL) {
 		strcpy((char *)tempstr, "No saved game here.");
 		CtoPstr((char *)tempstr);
 	} else {
-		fseek(fp, 0L, SEEK_SET);
 		fread(&savedscenario, sizeof(savedscenario), 1, fp);
 		fclose(fp);
 		GetItem(gGame, savedscenario, tempstr);
 	}
-	DialogStr(9, tempstr);
+	DialogStr(43, tempstr);
 
-	while (gStop == FALSE) {
+	while (gStop204 == FALSE) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(savewindow, itemHit, &itemType, &itemHandle, &buttonrect);
 
-		if (itemHit == 7) {
+		if (itemHit == 2) {
 			ploticon3(129, buttonrect);
 			sound(141);
 			oldchoice = 0;
-			gStop = TRUE;
-		} else if (itemHit == 6) {
+			goto cancel;
+		}
+
+		if (((itemHit > 2) && (itemHit < 14)) || (itemHit == 1)) {
+			GetDItem(savewindow, 41, &itemType, &itemHandle, &itemRect);
+			GetIText(itemHandle, descript);
+			if ((fp = fopen(":Data Files:Realmz Preferences", "r+b")) != NULL) {
+				fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
+				fwrite(&descript, sizeof(descript), 1, fp);
+				fclose(fp);
+			}
+		}
+
+		if (itemHit == 14) {
 			ploticon3(129, buttonrect);
-			sound(141);
-			lastgame = oldchoice;
-			gStop = TRUE;
-		} else if (itemHit >= 1 && itemHit <= 5) {
-			sound(141);
+			if (question(12)) {
+				strcpy(filename, hold); strcat(filename, "Data A1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data B1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data C1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data D1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data E1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data F1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data G1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data H1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data I1"); remove(filename);
+				strcpy(filename, hold); strcat(filename, "Data TD3"); remove(filename);
+			}
+			SetPort(savewindow);
+			gCurrent = savewindow;
+			GetDItem(savewindow, 14, &itemType, &itemHandle, &buttonrect);
+			ploticon3(130, buttonrect);
+			goto update;
+		} else if ((itemHit > 3) && (itemHit < 14)) {
 			GetDItem(savewindow, oldchoice, &itemType, &itemHandle, &itemRect);
-			InsetRect(&itemRect, 2, 2);
-			DrawPicture(non, &itemRect);
-			oldchoice = itemHit;
-			GetDItem(savewindow, oldchoice, &itemType, &itemHandle, &itemRect);
+			pict(179, itemRect);
+			sound(-144);
+			GetDItem(savewindow, itemHit, &itemType, &itemHandle, &itemRect);
 			InsetRect(&itemRect, 2, 2);
 			DrawPicture(on, &itemRect);
+			oldchoice = itemHit;
+			sound(145);
 			goto update;
+		} else if ((itemHit == 3) || (itemHit == 1)) {
+			GetDItem(savewindow, 3, &itemType, &itemHandle, &itemRect);
+			ploticon3(129, itemRect);
+			sound(141);
+			goto out;
 		}
 	}
 
+out:
+	lastgame = oldchoice;
+	if ((fp = fopen(":Data Files:Realmz Preferences", "r+b")) == NULL) scratch(55);
+	fwrite(pref, 40, 1, fp);
+	fclose(fp);
+
+cancel:
+	if (!reducesound) sound(3000);
 	DisposDialog(savewindow);
+	if (FrontWindow() == background) {
+		SetPort(background);
+		gCurrent = background;
+		BackColor(blackColor);
+	}
+	itemHit = 0;
 	return (oldchoice);
 }

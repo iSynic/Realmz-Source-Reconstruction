@@ -1,5 +1,5 @@
-/* Realmz 1.2.2 -- items.c */
-/****************** items (CODE 05 + 0x50F4, 9222B) **************************/
+/* Realmz 2.0.4 -- items.c */
+/****************** items (CODE 06 + 0x0004, 10412B) *************************/
 /* Full-screen character inventory, equipment, and item-use window (WIND 129). */
 short items(void)
 {
@@ -7,6 +7,7 @@ short items(void)
 	Boolean doit;
 	Boolean usecharge;
 	long mouseuptime;
+	Size grow;
 	Point dclick;
 	short loc_temp, ts, ti, a, count, charge;
 	char itemselectold, loop;
@@ -25,8 +26,10 @@ short items(void)
 
 	SetMenuBar(copywright);
 	DrawMenuBar();
+	SetCCursor(sword);
+	for (t = 0; t <= numchannel; t++) quiet(t);
+	templong = MaxMem(&grow);
 	initems = TRUE;
-	cleanage = 0;
 
 	for (loop = 1; loop < 8; loop++) track[loop] = 0;
 
@@ -51,8 +54,6 @@ short items(void)
 	done = GetNewControl(161, itemswindow);
 	trade = GetNewControl(163, itemswindow);
 	castident = GetNewControl(176, itemswindow);
-	join = GetNewControl(170, itemswindow);
-	split = GetNewControl(171, itemswindow);
 
 	box2.right = 640;
 	box2.bottom = 460;
@@ -72,17 +73,22 @@ short items(void)
 	shadebox = charbox;
 	InsetRect(&shadebox, -9, -9);
 
-	incr = itemused = 0;
+	incr_w = itemused = 0;
+	MoveWindow(itemswindow, GlobalLeft, GlobalTop, FALSE);
+	ShowWindow(itemswindow);
 	charstat = GetNewDialog(143, 0L, (WindowPtr)-1L);
-	sound(20001);
+	if (!reducesound) sound(20001);
+	MoveWindow(charstat, GlobalLeft + 285, GlobalTop, FALSE);
+	ShowWindow(charstat);
 	SetPort(charstat);
 	DrawDialog(charstat);
-	MoveWindow(itemswindow, 0, 20, FALSE);
 
 	SetPort(itemswindow);
 	DrawPicture(marker, &box3);
 	compactitems(charselectnew);
 	updateitems(0, 10);
+	join = GetNewControl(170, itemswindow);
+	split = GetNewControl(171, itemswindow);
 
 backup:
 	SetPort(itemswindow);
@@ -90,13 +96,13 @@ backup:
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	pict(6, box2);
-	plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
+	plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste);
 	ForeColor(yellowColor);
 	if (c[charselectnew].stamina < 1) {
 		ploticon3(2019, shadebox);
 		if (c[charselectnew].stamina < -9) ploticon3(2015, charbox);
 	}
-	if (incombat) {
+	if (incombat_w) {
 		itemRect = (**trade).contrlRect;
 		InsetRect(&itemRect, 9, 9);
 		ploticon3(0, itemRect);
@@ -136,8 +142,11 @@ backup:
 	DialogStr(23, tempstr);
 	GetIndString(tempstr, 129, c[charselectnew].race);
 	DialogStr(24, tempstr);
+	DialogNumLong(21, *(long *)c[charselectnew].pad5_44);
 	if (c[charselectnew].gender == 1) DialogStr(27, "\pMale");
 	else DialogStr(27, "\pFemale");
+	GetIndString(tempstr, 130, c[charselectnew].pad3c_b);
+	DialogStr(26, tempstr);
 	calcw(charselectnew);
 	updatecharinfo();
 
@@ -180,6 +189,7 @@ backup:
 		case osEvt:
 			if ((gTheEvent.message >> 24) == 1) {
 				if (hide) {
+					templong = MaxMem(&grow);
 					hide = FALSE;
 					updateitems(0, 10);
 					FlushEvents(everyEvent, 0);
@@ -244,6 +254,7 @@ backup:
 			case inMenuBar:
 				menuChoice = MenuSelect(gTheEvent.where);
 				HiliteMenu(0);
+				templong = MaxMem(&grow);
 				goto tryagain;
 			case inContent:
 				point = gTheEvent.where;
@@ -284,16 +295,16 @@ backup:
 			icon.right = 42;
 			box.left = 10;
 			box.right = 284;
-			ti = c[charselectnew].items[itemselectnew + incr].id;
+			ti = c[charselectnew].items[itemselectnew + incr_w].id;
 			ts = getselection(ti);
 			ti -= ts;
 
 			/* Split stacked/charged item */
 			if (theControl == split) {
-				ident = c[charselectnew].items[itemselectnew + incr].ident;
-				charge = c[charselectnew].items[itemselectnew + incr].charge;
+				ident = c[charselectnew].items[itemselectnew + incr_w].ident;
+				charge = c[charselectnew].items[itemselectnew + incr_w].charge;
 				loc_temp = c[charselectnew].numitems;
-				loaditem(c[charselectnew].items[itemselectnew + incr].id);
+				loaditem(c[charselectnew].items[itemselectnew + incr_w].id);
 
 				if (loc_temp < 30) {
 					if (charge < 2 || !item.pad60[0]) {
@@ -304,14 +315,14 @@ backup:
 					}
 					ploticon3(133, (**split).contrlRect);
 					sound(678);
-					c[charselectnew].items[itemselectnew + incr].charge = charge / 2;
-					c[charselectnew].items[loc_temp].id = c[charselectnew].items[itemselectnew + incr].id;
+					c[charselectnew].items[itemselectnew + incr_w].charge = charge / 2;
+					c[charselectnew].items[loc_temp].id = c[charselectnew].items[itemselectnew + incr_w].id;
 					c[charselectnew].items[loc_temp].equip = 0;
 					c[charselectnew].items[loc_temp].ident = ident;
 					c[charselectnew].items[loc_temp].charge = charge / 2;
-					if (c[charselectnew].items[itemselectnew + incr].charge +
+					if (c[charselectnew].items[itemselectnew + incr_w].charge +
 					    c[charselectnew].items[loc_temp].charge < charge)
-						c[charselectnew].items[itemselectnew + incr].charge++;
+						c[charselectnew].items[itemselectnew + incr_w].charge++;
 					c[charselectnew].numitems++;
 					updateitems(itemselectnew, 10);
 				} else {
@@ -362,7 +373,7 @@ backup:
 			/* Use / Cast from item / Scrollcase */
 			if (theControl == use && c[charselectnew].numitems) {
 				memoryspell = FALSE;
-				if (incombat && charselectnew != charup) {
+				if (incombat_w && charselectnew != charup) {
 					SetPort(itemswindow);
 					warn(10);
 					SetPort(itemswindow);
@@ -372,21 +383,26 @@ backup:
 				itemused = ti + ts;
 				loaditem(itemused);
 
+				if (item.type == 25 && item.sp2 < 1100 && !encountflag) {
+					warn(88);
+					warn(89);
+				}
+
 				usecharge = FALSE;
-				if (c[charselectnew].items[itemselectnew + incr].charge > 0) usecharge = TRUE;
+				if (c[charselectnew].items[itemselectnew + incr_w].charge > 0) usecharge = TRUE;
 
 				if (abs(item.type) == 23 || item.sp1 == -23) {
-					if (incombat && item.sp1 != -23) {
+					if (incombat_w && item.sp1 != -23) {
 						SetPort(itemswindow);
 						warn(52);
 						SetPort(itemswindow);
 						goto backup;
 					}
-					if (c[charselectnew].items[itemselectnew + incr].charge > 0)
-						c[charselectnew].items[itemselectnew + incr].charge--;
+					if (c[charselectnew].items[itemselectnew + incr_w].charge > 0)
+						c[charselectnew].items[itemselectnew + incr_w].charge--;
 					itemused = -(item.sp5 + 100);
 					c[charselectnew].load -= item.pad60[0];
-					if (!c[charselectnew].items[itemselectnew + incr].charge && item.pad60[1]) {
+					if (!c[charselectnew].items[itemselectnew + incr_w].charge && item.pad60[1]) {
 						backvalue = 3;
 						play = 1;
 						goto dropitemsfast;
@@ -395,6 +411,13 @@ backup:
 				}
 
 				if (item.sp2 > 1100 && (usecharge || item.pad1a[2] < 0)) {
+					if (!item.race[c[charselectnew].race] && !encountflag) {
+						SetPort(itemswindow);
+						warn(30);
+						SetPort(itemswindow);
+						itemused = 0;
+						goto backup;
+					}
 					if (!canuse(-1, c[charselectnew].race, c[charselectnew].caste) && !encountflag) {
 						SetPort(itemswindow);
 						warn(29);
@@ -404,7 +427,7 @@ backup:
 					}
 					loadspell2(item.sp2);
 					if (spellinfo[27] == 9) {
-						if (!incombat) goto tryagain;
+						if (!incombat_w) goto tryagain;
 						if (checkforenemy(1)) {
 							SetPort(itemswindow);
 							warn(39);
@@ -415,30 +438,56 @@ backup:
 					}
 					powerlevel = abs(item.sp1);
 					if (powerlevel == 8) powerlevel = Rand(7);
-					if (incombat && !spellinfo[28]) {
+					if (incombat_w && !spellinfo[28]) {
 						SetPort(itemswindow);
 						warn(23);
 						SetPort(itemswindow);
 						itemused = 0;
 						goto backup;
-					} else if (!spellinfo[29] && !incombat && !encountflag) {
+					} else if (!spellinfo[29] && !incombat_w && !encountflag) {
 						SetPort(itemswindow);
 						warn(22);
 						SetPort(itemswindow);
 						itemused = 0;
 						goto backup;
 					}
+					if (abs(item.type) == 20) {
+						switch (c[charselectnew].caste) {
+						case 5:
+							if (Rand(100) > c[charselectnew].spec[12]) {
+								SetPort(itemswindow);
+								warn(73);
+								SetPort(itemswindow);
+								itemused = 0;
+								dropitem(charselectnew,
+								         c[charselectnew].items[itemselectnew + incr_w].id,
+								         itemselectnew + incr_w, 0);
+								updateitems(itemselectnew, 10);
+								goto backup;
+							}
+							break;
+						case 3:
+							if (c[charselectnew].level < 7) {
+								SetPort(itemswindow);
+								warn(74);
+								SetPort(itemswindow);
+								itemused = 0;
+								goto backup;
+							}
+							break;
+						}
+					}
 				}
 
 				ploticon3(134, (**use).contrlRect);
 
-				if ((c[charselectnew].items[itemselectnew + incr].charge > 0 ||
-				     c[charselectnew].items[itemselectnew + incr].charge == -1) && item.sp2 > 1100) {
-					if (c[charselectnew].items[itemselectnew + incr].charge > 0) {
-						c[charselectnew].items[itemselectnew + incr].charge--;
+				if ((c[charselectnew].items[itemselectnew + incr_w].charge > 0 ||
+				     c[charselectnew].items[itemselectnew + incr_w].charge == -1) && item.sp2 > 1100) {
+					if (c[charselectnew].items[itemselectnew + incr_w].charge > 0) {
+						c[charselectnew].items[itemselectnew + incr_w].charge--;
 						c[charselectnew].load -= item.pad60[0];
 					}
-					if (!c[charselectnew].items[itemselectnew + incr].charge && item.pad60[1]) {
+					if (!c[charselectnew].items[itemselectnew + incr_w].charge && item.pad60[1]) {
 						backvalue = play = 1;
 						goto dropitemsfast;
 					} else {
@@ -454,8 +503,8 @@ backup:
 
 				if (item.sp2 > 1100 && (usecharge || item.pad1a[2] < 0)) {
 					loadspell2(item.sp2);
-					if (incombat) {
-						inspell = TRUE;
+					if (incombat_w) {
+						inspell_w = TRUE;
 						goto getout;
 					} else {
 					campcast:
@@ -493,7 +542,7 @@ backup:
 						updatecharinfo();
 						SetPort(itemswindow);
 						BackColor(whiteColor);
-						inspell = itemused = 0;
+						inspell_w = itemused = 0;
 						if (cleanage) {
 							cleanage = 0;
 							updateitems(0, 10);
@@ -513,18 +562,18 @@ backup:
 						SetPort(itemswindow);
 						goto backup;
 					}
-					if (incombat) charselectnew = q[up];
+					if (incombat_w) charselectnew = q[up];
 					if (!getscroll()) {
 						itemused = 0;
 						goto backup;
 					}
-					if (incombat) goto getout;
+					if (incombat_w) goto getout;
 					SetPort(itemswindow);
 					TextMode(0);
 					ForeColor(yellowColor);
 					RGBBackColor(&greycolor);
 					pict(6, box2);
-					plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste, charselectnew);
+					plotportrait(c[charselectnew].portrait, charbox, c[charselectnew].caste);
 					MoveTo(475, 450);
 					ForeColor(yellowColor);
 					CtoPstr(c[charselectnew].name);
@@ -537,7 +586,7 @@ backup:
 			}
 
 			/* Scroll down */
-			if (theControl == down && incr < 30) {
+			if (theControl == down && incr_w < 30) {
 				sound(141);
 			onedown:
 				SetPort(itemswindow);
@@ -549,8 +598,8 @@ backup:
 				EraseRect(&box3);
 				TextSize(15);
 				do {
-					if (incr + 11 < c[charselectnew].numitems) {
-						incr++;
+					if (incr_w + 11 < c[charselectnew].numitems) {
+						incr_w++;
 						for (t = 0; t < 4; t++) ScrollRect(&box, 0, -10, 0L);
 						updateitems(10, 10);
 					} else {
@@ -580,8 +629,8 @@ backup:
 				EraseRect(&box3);
 				TextSize(15);
 				do {
-					if (incr) {
-						incr--;
+					if (incr_w) {
+						incr_w--;
 						for (t = 0; t < 4; t++) ScrollRect(&box, 0, 10, 0L);
 						updateitems(0, 0);
 					} else {
@@ -624,7 +673,7 @@ backup:
 					if (theControl == identify) {
 						if (shopavail || templeavail) {
 							if (takegold(20, 0)) {
-								c[charselectnew].items[itemselectnew + incr].ident = TRUE;
+								c[charselectnew].items[itemselectnew + incr_w].ident = TRUE;
 								sound(683);
 								goto moveon;
 							} else goto backup;
@@ -652,13 +701,14 @@ backup:
 						goto backup;
 					}
 				}
-				sound(30005);
+				if (!reducesound) sound(30005);
 			moveon:
 				updateitems(itemselectnew, itemselectnew);
 				if (theControl != describe) goto backup;
-				iteminfo(c[charselectnew].items[itemselectnew + incr].id,
-				         c[charselectnew].items[itemselectnew + incr].ident,
-				         c[charselectnew].items[itemselectnew + incr].charge);
+				iteminfo(c[charselectnew].items[itemselectnew + incr_w].id,
+				         c[charselectnew].items[itemselectnew + incr_w].ident,
+				         c[charselectnew].items[itemselectnew + incr_w].charge,
+				         c[charselectnew].items[itemselectnew + incr_w].equip);
 				SetPort(itemswindow);
 				DrawDialog(charstat);
 				goto backup;
@@ -673,7 +723,7 @@ backup:
 					goto backup;
 				}
 				initems = FALSE;
-				if (!incombat && !encountflag) {
+				if (!incombat_w && !encountflag) {
 					ploticon3(129, (**trade).contrlRect);
 					characterl = c[charselectnew];
 					cl = charselectnew;
@@ -695,13 +745,19 @@ backup:
 
 			/* Drop item */
 			if (theControl == drop) {
-				if (incombat && charselectnew != charup) {
+				if (dropitemprotection && !BitAnd(gTheEvent.modifiers, cmdKey)) {
+					SetPort(itemswindow);
+					warn(75);
+					SetPort(itemswindow);
+					goto backup;
+				}
+				if (incombat_w && charselectnew != charup) {
 					SetPort(itemswindow);
 					warn(10);
 					SetPort(itemswindow);
 					goto backup;
 				}
-				if (c[charselectnew].items[itemselectnew + incr].equip) {
+				if (c[charselectnew].items[itemselectnew + incr_w].equip) {
 					SetPort(itemswindow);
 					warn(5);
 					SetPort(itemswindow);
@@ -710,8 +766,8 @@ backup:
 			}
 
 			if (theControl == drop && c[charselectnew].numitems) {
-				if (!c[charselectnew].items[itemselectnew + incr].id) {
-					incr = itemselectnew = 0;
+				if (!c[charselectnew].items[itemselectnew + incr_w].id) {
+					incr_w = itemselectnew = 0;
 					updateitems(0, 10);
 					FlushEvents(everyEvent, 0);
 					goto backup;
@@ -719,8 +775,8 @@ backup:
 				ploticon3(129, (**drop).contrlRect);
 				play = TRUE;
 			dropitemsfast:
-				dropitem(charselectnew, c[charselectnew].items[itemselectnew + incr].id,
-				         itemselectnew + incr, play);
+				dropitem(charselectnew, c[charselectnew].items[itemselectnew + incr_w].id,
+				         itemselectnew + incr_w, play);
 				SetPort(charstat);
 				ForeColor(yellowColor);
 				TextSize(20);
@@ -745,7 +801,7 @@ backup:
 				updateitems(itemselectnew, 10);
 				ploticon3(130, (**drop).contrlRect);
 
-				if (itemselectnew + incr == c[charselectnew].numitems && itemselectnew) {
+				if (itemselectnew + incr_w == c[charselectnew].numitems && itemselectnew) {
 					itemselectnew--;
 					EraseRect(&box3);
 					box3.top = 11 + itemselectnew * 40;
@@ -763,7 +819,7 @@ backup:
 			/* Switch selected character via portrait grid */
 			if (theControl == checkcontrol) {
 				sound(141);
-				incr = 0;
+				incr_w = 0;
 				if ((short)c[charselectnew].load < 0) c[charselectnew].load = 0;
 				SetPort(itemswindow);
 				TextSize(15);
@@ -779,6 +835,7 @@ backup:
 					if (t == 3) OffsetRect(&checkrect, 24, -71);
 					if (PtInRect(point, &checkrect)) {
 						if (t != charselectnew) {
+							templong = MaxMem(&grow);
 							charselectnew = t;
 							compactitems(charselectnew);
 							updateitems(0, 10);
@@ -801,7 +858,7 @@ backup:
 				charstat = 0L;
 				if (encountflag) return (0);
 				charselectold = charselectnew;
-				if (!incombat && indung) {
+				if (!incombat_w && indung) {
 					updatemain(TRUE, -1);
 					threed(-1L, 0, 0, 0);
 				}
@@ -818,7 +875,7 @@ backup:
 					itemselectnew = c[charselectnew].numitems - 1;
 				if (itemselectnew < 0) {
 					itemselectnew = 0;
-					if (incr) {
+					if (incr_w) {
 						theControl = uparrow;
 						sound(83);
 						goto oneup;
@@ -835,13 +892,13 @@ backup:
 				DrawPicture(marker, &box3);
 
 				if (doit) {
-					if (c[charselectnew].items[itemselectnew + incr].equip) {
-						if (removeitem(charselectnew, itemselectnew + incr, TRUE, FALSE)) {
+					if (c[charselectnew].items[itemselectnew + incr_w].equip) {
+						if (removeitem(charselectnew, itemselectnew + incr_w, TRUE, FALSE)) {
 							updateitems(itemselectnew, itemselectnew);
 							goto backup;
 						}
-					} else if (wear(charselectnew, itemselectnew + incr, TRUE)) {
-						c[charselectnew].items[itemselectnew + incr].equip = 1;
+					} else if (wear(charselectnew, itemselectnew + incr_w, TRUE)) {
+						c[charselectnew].items[itemselectnew + incr_w].equip = 1;
 						updateitems(itemselectnew, itemselectnew);
 						goto backup;
 					}
@@ -864,34 +921,39 @@ getout:
 	return (itemused);
 }
 
-/***************************** iteminfo (CODE 05 + 0x74FA, 936B) *************/
+/* Realmz 2.0.4 -- items_seg06.c */
+/***************************** iteminfo (CODE 06 + 0x28B0, 1006B) ****************************/
 /* Show item properties, bonuses, and class/race restrictions in DLOG 149. */
-void iteminfo(short id, short ident, short charge)
+void iteminfo(short id, short ident, short charge, short flag)
 {
 	DialogPtr info;
 
 	loaditem(id);
-	GetIndString(tempstr, getselection(item.itemid) + (2 * ident), item.pad08);
 
 	info = GetNewDialog(149, 0L, (WindowPtr)-1L);
 	SetPort(info);
-	DrawDialog(info);
 	gCurrent = info;
 	ForeColor(yellowColor);
 
 	GetDItem(info, 2, &itemType, &itemHandle, &icon);
-	textbox(getselection(item.itemid) + (2 * ident), item.pad08, 0, 1, icon);
+	MoveWindow(info, GlobalLeft + 285, GlobalTop, 0);
+	ShowWindow(info);
+	DrawDialog(info);
 
-	TextSize(12);
+	if (item.pad1a[3] && !flag)
+		textbox(getselection(item.itemid) + (2 * ident), item.pad1a[3], 0, 1, icon);
+	else
+		textbox(getselection(item.itemid) + (2 * ident), item.pad08, 0, 1, icon);
+
 	RGBForeColor(&greencolor);
 	DialogNum(16, item.pad1a[0] + item.pad60[0] * charge);
 	if (item.nohands) DialogNum(19, item.nohands);
 
 	RGBForeColor(&cyancolor);
-	if (item.caste[12]) DialogNum(5, item.caste[12]);
-	if (item.caste[13]) DialogNum(6, item.caste[13]);
+	if (item.caste[9]) DialogNum(5, item.caste[9]);
+	if (item.caste[10]) DialogNum(6, item.caste[10]);
 
-	if (ident) {
+	if (ident && !item.pad1a[3]) {
 		if (item.sp1 > 19) {
 			ForeColor(yellowColor);
 			GetDItem(info, 3, &itemType, &itemHandle, &icon);
@@ -904,23 +966,23 @@ void iteminfo(short id, short ident, short charge)
 		if (item.movement) DialogNum(18, item.movement);
 		if (item.magres) DialogNum(20, item.magres);
 		if (item.spellpoints) DialogNum(21, item.spellpoints);
+		if (item.damage) DialogNum(13, item.damage);
 
 		RGBForeColor(&cyancolor);
-		if (item.damage) DialogNum(13, item.damage);
-		if (item.sp2) DialogNum(11, item.sp2);
-		if (item.sp3) DialogNum(12, item.sp3);
-		if (item.sp4) DialogNum(10, item.sp4);
-		if (item.caste[14]) DialogNum(7, item.caste[14]);
-		if (item.caste[15]) DialogNum(8, item.caste[15]);
-		if (item.caste[16]) DialogNum(9, item.caste[16]);
+		if (item.caste[14]) DialogNum(11, item.caste[14]);
+		if (item.caste[15]) DialogNum(12, item.caste[15]);
+		if (item.caste[16]) DialogNum(10, item.caste[16]);
+		if (item.caste[11]) DialogNum(7, item.caste[11]);
+		if (item.caste[12]) DialogNum(8, item.caste[12]);
+		if (item.caste[13]) DialogNum(9, item.caste[13]);
 
 		GetDItem(info, 26, &itemType, &itemHandle, &icon);
-		if (item.pad1a[3]) DrawPicture(picLightRed, &icon);
+		if (item.pad1a[1] > -1) DrawPicture(picLightYellow, &icon);
 	}
 
 	for (t = 27; t < 44; t++) {
 		GetDItem(info, t, &itemType, &itemHandle, &icon);
-		if (item.caste[t - 27] == 0) DrawPicture(picLightYellow, &icon);
+		if (item.race[t - 26] == 0) DrawPicture(picLightYellow, &icon);
 	}
 
 	GetDItem(info, 4, &itemType, &itemHandle, &icon);
@@ -935,16 +997,20 @@ void iteminfo(short id, short ident, short charge)
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 1.2.2 -- items_seg07.c */
+/* Realmz 2.0.4 -- items_seg07.c */
 
-/****************************** itemcost (0xA00710A8, 216B) ****************************/
-/* Scales item.cost by shop_inflation / 100, clamped at 32000. */
-void itemcost(void)
+/****************************** itemcost (0xA0071E72, 338B) ****************************/
+/* Scales item.cost by shop inflation (mode 0 = buy, 1 = sell capped at 100%). */
+void itemcost(short mode)
 {
 	float newcost;
 
-	newcost = item.pad1a[1];
-	newcost *= shop_inflation;
+	newcost = abs(item.pad1a[1]);
+	if (!mode) newcost *= shop_inflation;
+	else {
+		if (shop_inflation > 100) newcost *= 100;
+		else newcost *= shop_inflation;
+	}
 	newcost /= 100;
 	if (newcost > 32000) newcost = 32000;
 	item.pad1a[1] = newcost;

@@ -1,6 +1,5 @@
-/* Realmz 1.2.2 -- updatechar.c */
-
-/****************************** updatechar (CODE 11 + 0x0D34, 1078B) *************************/
+/* Realmz 2.0.4 -- updatechar.c */
+/****************************** updatechar (CODE 11 + 0x0CD8, 1120B) *************************/
 /* Draws a character's 50px status strip (name, AC, stamina, attacks/SP) in mainwin */
 void updatechar(who, mode)
 char who, mode;
@@ -14,6 +13,7 @@ char who, mode;
 	if ((!mode) || (mode == 3)) SetPort(mainwin);
 	TextMode(1);
 	TextFont(font);
+	TextFace(bold);
 	rect.left = 380;
 	rect.right = 640;
 	rect.top = who * 50;
@@ -51,7 +51,8 @@ char who, mode;
 	DrawString((StringPtr)c[who].name);
 	PtoCstr((StringPtr)c[who].name);
 	TextSize(17);
-	MoveTo(614, ydist - 22);
+	if (c[who].ac > -1) MoveTo(614, ydist - 22);
+	else MoveTo(600, ydist - 22);
 	string(c[who].ac);
 	MoveTo(450, ydist);
 	string(c[who].staminamax);

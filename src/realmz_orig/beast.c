@@ -1,24 +1,39 @@
-/* Realmz 1.2.2 -- beast.c */
-
-/******************************** beast (CODE 2 + 0x26EA, 1802B) **********************/
+/* Realmz 2.0.4 -- beast.c */
+/******************************** beast (CODE 2 + 0x28CA, 2036B) **********************/
 /* Monster / Bestiary inspection dialog (DLOG 163 / 158) */
-void beast(who, mode)
-short who;
-char mode;
+void beast(short who, short mode)
 {
 	FILE *fp;
-	short index;
+	short index, t;
+	char pad_local;
+	Str255 des;
 	Boolean winjump = 0;
+	long grow;
 
+	fp = NULL;
 	SetCCursor(sword);
 	if (mode) winjump++;
-	sound(133);
+	for (t = 0; t <= numchannel_204; t++) quiet(t);
+	if (!reducesound_204) sound(133);
+	templong = MaxMem(&grow);
+	maxmonsters = CountMItems(gBeast);
+	needdungeonupdate_204 = 1;
 	in();
 
 	gGeneration = GetNewDialog(163 - 5 * winjump, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	TextFont(font);
 	ForeColor(yellowColor);
+
+	if (winjump) {
+		MoveWindow(gGeneration, GlobalLeft + 142, GlobalTop + 40, 0);
+		ShowWindow(gGeneration);
+	} else {
+		MoveWindow(gGeneration, GlobalLeft + 80, GlobalTop + 333, 0);
+		ShowWindow(gGeneration);
+	}
+
 	DialogStr(42, (StringPtr)"\p");
 
 	if (mode == 2) pict(154, itemRect);
@@ -26,26 +41,34 @@ char mode;
 
 	if (mode == 1) {
 		getfilename("Data MD");
-		if ((fp = fopen(filename, "rb")) == NULL) scratch();
-		fseek(fp, (long)(who - 1) * sizeof(monpick), 0);
+		if ((fp = fopen(filename, "rb")) == NULL) scratch2(4);
+		fseek(fp, (long)(menupos[who] - 1) * sizeof(monpick), 0);
 		fread(&monpick, sizeof(monpick), 1, fp);
 		fclose(fp);
+		index = who;
 	} else {
 		monpick = MON2[who - 10];
 	}
 
-	index = who;
-	gStop = 0;
 	if (mode) {
 		for (t = 29; t < 42; t++)
 			DialogStr(t, (StringPtr)"\p");
 	}
 
 backup:
-	GetIndString(tempstr, 5000, monpick.pict + 1);
-	DialogStr(7, tempstr);
-	GetIndString(tempstr, 5001, monpick.pict + 1);
-	DialogStr(28, tempstr);
+	strcpy(gotword, monpick.monname);
+	CtoPstr(gotword);
+	DialogStr(7, (StringPtr)gotword);
+
+	if (mode == 1) {
+		getfilename("Data DES");
+		if ((fp = fopen(filename, "rb")) == NULL) scratch2(5);
+		fseek(fp, (long)(menupos[index] - 1) * 256, 0);
+		fread(&des, 256, 1, fp);
+		fclose(fp);
+		DialogStr(28, (StringPtr)des);
+	}
+
 	DialogStr(6, (StringPtr)"\p");
 
 	if (monpick.size < 2) InsetRect(&itemRect, 16, 0);
@@ -61,6 +84,8 @@ backup:
 
 	if (monpick.weapon > 0) {
 		loaditem(monpick.weapon);
+		for (t = 11; t < 23; t++)
+			DialogStr(t, (StringPtr)"\p");
 		DialogStr(8, (StringPtr)"\pVs. Sm/Md");
 		DialogStr(9, (StringPtr)"\pVs. Large");
 		DialogStr(10, (StringPtr)"\p");
@@ -89,8 +114,16 @@ backup:
 		}
 	}
 
-	DialogNum(27, monpick.magres);
+	DialogStr(27, (StringPtr)"\pNo Special Atacks");
+	for (t = 0; t < 5; t++) {
+		if (monpick.attacks[t][3]) {
+			GetIndString(tempstr, 137, monpick.attacks[t][3] + 1);
+			DialogStr(27, tempstr);
+		}
+	}
+
 	DialogNum(26, monpick.movementmax);
+	DialogNum(43, monpick.f00);
 	DialogNum(25, monpick.ac);
 	DialogNum(24, monpick.hd);
 	DialogNum(23, abs(monpick.condition[10]));
@@ -110,22 +143,22 @@ backup:
 		}
 	}
 
-	while (!gStop) {
+	for (;;) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
 		if (mode != 1) goto out;
-		if ((itemHit == 1) || (itemHit == 4)) gStop = 1;
+		if ((itemHit == 1) || (itemHit == 4)) goto out;
 		if ((itemHit == 2) || (itemHit == 3)) {
 			sound(141);
 			ploticon3(135, buttonrect);
-			index--;
 			if (itemHit == 3) index += 2;
+			index--;
 			if (index < 1) index = 1;
 			if (index > maxmonsters) index = maxmonsters;
 			getfilename("Data MD");
-			if ((fp = fopen(filename, "rb")) == NULL) scratch();
-			fseek(fp, (long)(index - 1) * sizeof(monpick), 0);
+			if ((fp = fopen(filename, "rb")) == NULL) scratch2(6);
+			fseek(fp, (long)(menupos[index] - 1) * sizeof(monpick), 0);
 			fread(&monpick, sizeof(monpick), 1, fp);
 			fclose(fp);
 			ploticon3(136, buttonrect);
@@ -135,63 +168,9 @@ backup:
 out:
 	GetDItem(gGeneration, 4, &itemType, &itemHandle, &buttonrect);
 	ploticon3(129, buttonrect);
-	sound(133);
+	if (!reducesound_204) sound(133);
 	SetPort(background);
 	BackColor(blackColor);
 	DisposDialog(gGeneration);
 	out();
-}
-
-/* Realmz 1.2.2 -- loadmonstermenu.c */
-
-/****************************** loadmonstermenu (CODE 15 + 0x1D3C, 232B) *********************/
-/* Populates gMonMenu with monster names (STR# 5000) from scenario Data M */
-void loadmonstermenu(short id)
-{
-	short nitems;
-	FILE *fp;
-
-	moncount = 0;
-	nitems = CountMItems(gMonMenu);
-	if (id == lastmonmenu) return;
-	makepath("Data M");
-	fp = fopen(filename, "rb");
-	if (!fp) err_2e();
-	while (fread(monrec, 0xAA, 1, fp)) {
-		if (monrec[3] > 250) {
-			fclose(fp);
-			lastmonmenu = id;
-			return;
-		}
-		moncount++;
-		GetIndString(tempstr, 5000, monrec[3] + 1);
-		if (moncount > nitems) AppendMenu(gMonMenu, tempstr);
-		else SetItem(gMonMenu, moncount, tempstr);
-	}
-	fclose(fp);
-	lastmonmenu = id;
-}
-
-/****************************** quitgame (CODE 15 + 0x1E24, 222B) ****************************/
-/* Saves party characters (if registered), deletes Temp 1..9, restores sound vol, and exits */
-void quitgame(void)
-{
-	drawtext("Exiting...", 190, 200, quitbuf);
-	delay(120);
-	if (checkdemo() && charnum > -1) {
-		for (t = 0; t <= charnum; t++) savechar(t);
-	}
-	remove("Temp 1");
-	remove("Temp 2");
-	remove("Temp 3");
-	remove("Temp 4");
-	remove("Temp 5");
-	remove("Temp 6");
-	remove("Temp 7");
-	remove("Temp 8");
-	remove("Temp 9");
-	temp = origvol;
-	SetSoundVol(temp);
-	delay(60);
-	exit(0);
 }

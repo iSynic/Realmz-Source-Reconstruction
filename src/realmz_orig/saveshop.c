@@ -1,13 +1,15 @@
-/* Realmz 1.2.2 -- saveshop.c */
+/* Realmz 2.0.4 -- saveshop.c */
 
-/****************************** openshop (CODE 9 + 0x23F8, 796B) *****************************/
+/****************************** openshop (CODE 9 + 0x2FDC, 924B) *****************************/
 /* Opens and lays out the shop/camp exchange window (WIND 129) and its scrollbar controls */
-void openshop(mode)
-char mode;
+void openshop(short mode)
 {
 	inshop = 1;
 	SetMenuBar(gShopMenuBar);
 	DrawMenuBar();
+	SetCCursor(sword);
+	for (t = 0; t <= numhandles_a49b; t++) dispose_handle_idx(t);
+	templong = MaxMem(&templong);
 	if (!mode) {
 		compactitems(cl);
 		if (cr != -1) compactitems(cr);
@@ -20,8 +22,6 @@ char mode;
 		ctrl_21c2 = GetNewControl(139, gshop);
 		ctrl_217a = GetNewControl(200, gshop);
 		ctrl_217e = GetNewControl(201, gshop);
-		ctrl_213a = GetNewControl(173, gshop);
-		ctrl_213e = GetNewControl(174, gshop);
 		ctrl_2146 = GetNewControl(128, gshop);
 		ctrl_2142 = GetNewControl(129, gshop);
 		ctrl_21ba = GetNewControl(141, gshop);
@@ -38,15 +38,16 @@ char mode;
 	flag_2240 = 1;
 	SetPort(gshop);
 	TextSize(14);
-	TextFont(font);
+	TextFont(font2);
 	TextMode(0);
 	itemRect.top = 387;
 	itemRect.bottom = itemRect.top + 73;
 	itemRect.left = 0;
 	itemRect.right = 640;
-	MoveWindow(gshop, 0, 20, 0);
-	pict(148, itemRect);
-	sound(30005);
+	MoveWindow(gshop, leftshift, topshift, 0);
+	ShowWindow(gshop);
+	if (mode != 2) pict(148, itemRect);
+	if (!soundoff) sound(30005);
 	itemRect.top = 0;
 	itemRect.bottom = 387;
 	itemRect.left = 263;
@@ -64,10 +65,16 @@ char mode;
 		EraseRect(&itemRect);
 		BackColor(whiteColor);
 	}
-	if (characterl.numitems - 6) SetCtlMax(ctrl_2146, characterl.numitems - 6);
+	if (characterl.numitems - 9 > 0) SetCtlMax(ctrl_2146, characterl.numitems - 9);
+	else SetCtlMax(ctrl_2146, 0);
 	if (!mode) var_20ee = 0;
-	gCurCtrl = ctrl_217a;
-	change(0L);
-	gCurCtrl = ctrl_217e;
-	change(0L);
+	if (mode == 2) {
+		gCurCtrl = ctrl_217e;
+		change(2L);
+	} else {
+		gCurCtrl = ctrl_217a;
+		change(0L);
+		gCurCtrl = ctrl_217e;
+		change(0L);
+	}
 }

@@ -1,6 +1,6 @@
-/* Realmz 1.2.2 -- removeitem.c */
+/* Realmz 2.0.4 -- removeitem.c */
 
-/****************************** removeitem (CODE 8 + 0x24FE, 782B) ***************************/
+/****************************** removeitem (CODE 8 + 0x3646, 886B) ***************************/
 /* Unequip item slot `itemnum` from `character`, reversing stat/condition/armor bonuses. */
 short removeitem(character, itemnum, play, force)
 short character;
@@ -21,21 +21,26 @@ char force;
 	box2.left = box2.right - 356;
 	box2.top = box2.bottom - 119;
 	loaditem(c[character].items[itemnum].id);
+	item.type = abs(item.type);
 	if (item.pad1a[3] && !force) {
 		warn(7);
 		return 0;
 	}
-	switch (abs(item.type)) {
+	switch (item.type) {
 		case 2:
 			c[character].armor[2] = 0;
 			c[character].weaponsound = 38;
 			c[character].nohands -= item.nohands;
+			if (c[character].nohands < 0) c[character].nohands = 0;
+			if (c[character].armor[15]) ((char *)&c[character].pad6a2)[0] = 1;
 			break;
 		case 15:
 			c[character].armor[15] = 0;
+			((char *)&c[character].pad6a2)[0] = 0;
 			break;
 		case 3:
 			c[character].nohands--;
+			if (c[character].nohands < 0) c[character].nohands = 0;
 			c[character].armor[3] = 0;
 			break;
 		case 0:
@@ -68,7 +73,8 @@ char force;
 	movecalc(character);
 	if (item.sp1 > 59 && item.sp1 < 99) c[character].condition[item.sp2] = 0;
 	if (item.sp1 > 19 && item.sp1 < 60) {
-		if (c[character].condition[item.sp1 - 20] < 0) c[character].condition[item.sp1 - 20] = 0;
+		if (c[character].condition[item.sp1 - 20] < 0) c[character].condition[item.sp1 - 20] -= item.sp2;
+		if (c[character].condition[item.sp1 - 20] > 0) c[character].condition[item.sp1 - 20] = 0;
 	}
 	if (item.sound && play) sound(item.sound + 600);
 	select[character] = 1;
