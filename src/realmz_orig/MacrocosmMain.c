@@ -1,5 +1,5 @@
-/* Realmz 2.4 -- MacrocosmMain.c */
-/**************************** updatecompass (CODE 17 + 0x0004, 202B) ************************/
+/* Realmz 3.3 -- MacrocosmMain.c */
+/**************************** updatecompass (CODE 14 + 0x1340, 202B) *********************/
 void updatecompass(void)
 {
 	Rect testRect;
@@ -37,13 +37,13 @@ void updatecompass(void)
 	ForeColor(blackColor);
 }
 
-/************************* UpdateWindow (CODE 17 + 0x00CE, 522B) *******************/
+/************************* UpdateWindow (CODE 14 + 0x140A, 522B) *************************/
 void UpdateWindow(short titleonly)
 {
 	Rect source, dest;
 	RGBColor color;
 
-	if ((incombat) || (viewtype != 1)) return;
+	if ((incombat33) || (viewtype != 1)) return;
 
 	if (FrontWindow() != gWindow) SelectWindow(gWindow);
 
@@ -76,7 +76,7 @@ void UpdateWindow(short titleonly)
 
 	TextFont(0);
 	TextSize(12);
-	color.red = 39384; /* title highlight */
+	color.red = 39384;
 	color.green = 36384;
 	color.blue = 39384;
 	RGBForeColor(&color);
@@ -92,7 +92,7 @@ void UpdateWindow(short titleonly)
 		DrawString("\p       3D View Only.");
 	}
 
-	color.red = 12384; /* title shadow */
+	color.red = 12384;
 	color.green = 10384;
 	color.blue = 12384;
 	RGBForeColor(&color);
@@ -127,9 +127,9 @@ void UpdateWindow(short titleonly)
 	needdungeonupdate = FALSE;
 }
 
-/* Realmz 2.4 -- MacrocosmMain_seg17.c */
+/* Realmz 3.3 -- MacrocosmMain_seg14.c */
 
-/********************************** SetViewVariables (CODE 17 + 0x0856, 3398B) ********************/
+/**************************** SetViewVariables (CODE 14 + 0x1B92, 3398B) *****************/
 void SetViewVariables(void)
 {
 	short v, h;
@@ -142,7 +142,7 @@ void SetViewVariables(void)
 
 	switch (temphead)
 	{
-		case 1: /* north/east */
+		case 1:
 			hm1 = h - 1;
 			hm2 = h - 2;
 			hm3 = h - 3;
@@ -164,7 +164,7 @@ void SetViewVariables(void)
 			vp4 = v + 4;
 			break;
 
-		case 2: /* south/west */
+		case 2:
 			hp1 = h - 1;
 			hp2 = h - 2;
 			hp3 = h - 3;
@@ -193,7 +193,7 @@ void SetViewVariables(void)
 
 	switch (temphead)
 	{
-		case 1: /* north/south */
+		case 1:
 			viewdung[0] = field[hm4][vm2];
 			viewdung[1] = field[hm4][vm1];
 			viewdung[2] = field[hm4][v];
@@ -214,10 +214,10 @@ void SetViewVariables(void)
 
 			for (t = 0; t < 14; t++)
 			{
-				gPlayer.hWall[t] = BitTst(&viewdung[t], 15); /* Wall */
-				if (BitTst(&viewdung[t], 14)) gPlayer.hWall[t] = 4; /* Door */
-				if (BitTst(&viewdung[t], 2)) gPlayer.hWall[t] = 3; /* Arch */
-				if (BitTst(&viewdung[t], 12)) gPlayer.hWall[t] = 2; /* Stair */
+				gPlayer.hWall[t] = BitTst(&viewdung[t], 15);
+				if (BitTst(&viewdung[t], 14)) gPlayer.hWall[t] = 4;
+				if (BitTst(&viewdung[t], 2)) gPlayer.hWall[t] = 3;
+				if (BitTst(&viewdung[t], 12)) gPlayer.hWall[t] = 2;
 			}
 
 			vviewdung[0] = viewdung[1];
@@ -233,9 +233,9 @@ void SetViewVariables(void)
 
 			for (t = 0; t < 10; t++)
 			{
-				gPlayer.vWall[t] = BitTst(&vviewdung[t], 15); /* Wall */
-				if (BitTst(&vviewdung[t], 13)) gPlayer.vWall[t] = 3; /* vertical door */
-				if (BitAnd(vviewdung[t], 8200)) gPlayer.vWall[t] = 2; /* arch stair door */
+				gPlayer.vWall[t] = BitTst(&vviewdung[t], 15);
+				if (BitTst(&vviewdung[t], 13)) gPlayer.vWall[t] = 3;
+				if (BitAnd(vviewdung[t], 8200)) gPlayer.vWall[t] = 2;
 			}
 
 			gPlayer.pillar[0] = BitTst(&viewdung[1], 11) + BitTst(&viewdung[2], 11) + BitTst(&viewdung[5], 11) + BitTst(&viewdung[6], 11);
@@ -248,7 +248,7 @@ void SetViewVariables(void)
 			gPlayer.pillar[7] = BitTst(&viewdung[13], 11) + BitTst(&viewdung[12], 11) + BitTst(&vviewdung[9], 11) + BitTst(&field[h][v], 11);
 			break;
 
-		case 2: /* east/west */
+		case 2:
 			viewdung[0] = field[hm2][vp4];
 			viewdung[1] = field[hm1][vp4];
 			viewdung[2] = field[h][vp4];
@@ -269,10 +269,10 @@ void SetViewVariables(void)
 
 			for (t = 0; t < 14; t++)
 			{
-				gPlayer.hWall[t] = BitTst(&viewdung[t], 15); /* wall */
-				if (BitTst(&viewdung[t], 13)) gPlayer.hWall[t] = 4; /* horizontal door */
-				if (BitTst(&viewdung[t], 2)) gPlayer.hWall[t] = 3; /* horizontal arch */
-				if (BitTst(&viewdung[t], 12)) gPlayer.hWall[t] = 2; /* horizontal stair */
+				gPlayer.hWall[t] = BitTst(&viewdung[t], 15);
+				if (BitTst(&viewdung[t], 13)) gPlayer.hWall[t] = 4;
+				if (BitTst(&viewdung[t], 2)) gPlayer.hWall[t] = 3;
+				if (BitTst(&viewdung[t], 12)) gPlayer.hWall[t] = 2;
 			}
 
 			vviewdung[0] = viewdung[1];
@@ -288,9 +288,9 @@ void SetViewVariables(void)
 
 			for (t = 0; t < 10; t++)
 			{
-				gPlayer.vWall[t] = BitTst(&vviewdung[t], 15); /* wall */
-				if (BitTst(&vviewdung[t], 14)) gPlayer.vWall[t] = 3; /* vertical door */
-				if (BitAnd(vviewdung[t], 8200)) gPlayer.vWall[t] = 2; /* vertical arch/stair */
+				gPlayer.vWall[t] = BitTst(&vviewdung[t], 15);
+				if (BitTst(&vviewdung[t], 14)) gPlayer.vWall[t] = 3;
+				if (BitAnd(vviewdung[t], 8200)) gPlayer.vWall[t] = 2;
 			}
 
 			gPlayer.pillar[0] = BitTst(&viewdung[1], 11) + BitTst(&viewdung[2], 11) + BitTst(&viewdung[5], 11) + BitTst(&viewdung[6], 11);

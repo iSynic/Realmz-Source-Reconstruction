@@ -1,6 +1,5 @@
-/* Realmz 2.4 -- updatespec.c */
-
-/****************************** updatespec (CODE 11 + 0x1F7A, 626B) **************************/
+/* Realmz 3.3 -- updatespec.c */
+/****************************** updatespec (CODE 11 + 0x4620, 734B) **************************/
 /* Initializes (mode 1) or levels up (default) a character's 14 special ability percentages */
 void updatespec(short caste, short mode)
 {
@@ -122,4 +121,11 @@ void updatespec(short caste, short mode)
 	for (t = 0; t < 14; t++) {
 		if (characterl.spec[t] > 100) characterl.spec[t] = 100;
 	}
+	/* Added in 3.3: clamp combat/resist stats to 100 */
+	if (characterl.dodge > 100) characterl.dodge = 100;
+	if (characterl.missile > 100) characterl.missile = 100;
+	if (characterl.pad0c > 100) characterl.pad0c = 100;
+	if (characterl.magres > 100) characterl.magres = 100;
+	if (characterl.damage > 100) characterl.damage = 100;
+	if (characterl.f1ef > 100) characterl.f1ef = 100;
 }

@@ -1,6 +1,63 @@
-/* Realmz 2.4 -- GWorldInit.c */
-/****************************** allocbuffers (CODE 12 + 0x1A14, 308B) ************************/
-/* Allocates pixel storage for the 3 offscreen Color QuickDraw PixMaps (gthePixels, gbuff2/3) */
+/* Realmz 3.3 -- GWorldInit.c */
+
+/****************************** drawline (CODE 11 + 0x2AAC, 158B) ****************************/
+/* Changed in 3.3: also skips drawing if drawline_flag == 0 */
+short drawline(void)
+{
+	if (monpos_flag == 5 || !drawline_flag) return 0;
+	SetPort(look);
+	MoveTo(pos[charup][0] * 32 + 16, pos[charup][1] * 32 + 16);
+	LineTo(linex * 32 + 16, liney * 32 + 16);
+	CopyBits(&linebm, &look->portBits, &liner1, &liner2, 2, 0L);
+}
+
+/* Realmz 3.3 -- GWorldInit_seg11.c */
+
+/****************************** saveback (CODE 11 + 0x2D2A, 118B) ****************************/
+/* Changed in 3.3: marks back_saved = 1 */
+short saveback(void)
+{
+	Rect r;
+
+	if (!look) return 0;
+	r = backrect;
+	r.right += 320;
+	r.left += 320;
+	back_saved = 1;
+	SetPort(mainwin);
+	ForeColor(blackColor);
+	BackColor(whiteColor);
+	CopyBits(&look->portBits, *gbuff1, &r, &backrect, 0, 0L);
+	RGBBackColor(&greycolor);
+}
+
+/****************************** restoreback (CODE 11 + 0x2DA0, 144B) *************************/
+/* Changed in 3.3: lazily initializes saved backdrop via drawparty(0) + saveback() if !back_saved */
+short restoreback(void)
+{
+	Rect r;
+
+	if (!look) return 0;
+	if (!back_saved)
+	{
+		partyflag_2 = back_saved = 1;
+		drawparty(0);
+		saveback();
+	}
+	r = backrect;
+	r.right += 320;
+	r.left += 320;
+	SetPort(mainwin);
+	ForeColor(blackColor);
+	BackColor(whiteColor);
+	CopyBits(*gbuff1, &look->portBits, &backrect, &r, 0, 0L);
+	RGBBackColor(&greycolor);
+}
+
+/* Realmz 3.3 -- GWorldInit_seg12.c */
+
+/****************************** allocbuffers (CODE 12 + 0x2090, 428B) ************************/
+/* Changed in 3.3: allocates pixel storage for 4 offscreen PixMaps (added gbuff1pm 640x96) */
 short allocbuffers(void)
 {
 	Rect r;
@@ -18,6 +75,22 @@ short allocbuffers(void)
 	{
 		(*gthePixels)->rowBytes = rb | 0x8000;
 		(*gthePixels)->baseAddr = p;
+	}
+	else
+	{
+		memout();
+	}
+
+	r = (*gbuff1pm)->bounds;
+	w = r.right - r.left;
+	h = r.bottom - r.top;
+	rb = (((*gbuff1pm)->pixelSize * ((w + 15) / 16)) * 2);
+	p = NewPtrClear((long)rb * h);
+	err = MemError();
+	if (!err)
+	{
+		(*gbuff1pm)->rowBytes = rb | 0x8000;
+		(*gbuff1pm)->baseAddr = p;
 	}
 	else
 	{
@@ -55,101 +128,9 @@ short allocbuffers(void)
 	return err;
 }
 
-/* Realmz 2.4 -- GWorldInit_seg12.c */
+/* Realmz 3.3 -- GWorldInit_seg14.c */
 
-/**************************** initbuffers (CODE 12 + 0x1EFA, 700B) ***************************/
-/* Allocates and configures the 3 offscreen 8-bit Color QuickDraw PixMaps and color table */
-void initbuffers(void)
-{
-	long unused;
-	Rect r;
-	register short err;
-
-	r.top = 0;
-	r.left = 0;
-	r.right = 640;
-	r.bottom = 320;
-	gMainDevice = GetMainDevice();
-	gthePixels = NewPixMap();
-	gbuff2pm = NewPixMap();
-	gbuff3pm = NewPixMap();
-	(**gthePixels).bounds = r;
-	(**gthePixels).pixelSize = 8;
-
-	r.top = 0;
-	r.left = 0;
-	r.right = 320;
-	r.bottom = 320;
-	(**gbuff2pm).bounds = r;
-	(**gbuff2pm).pixelSize = 8;
-	(**gbuff3pm).bounds = r;
-	(**gbuff3pm).pixelSize = 8;
-
-	allocbuffers();
-
-	gColorTable = (**(**gMainDevice).gdPMap).pmTable;
-	err = HandToHand((Handle *)&gColorTable);
-	if (err == noErr)
-	{
-		(**gColorTable).ctFlags = 0;
-		for (err = 0; err <= (**gColorTable).ctSize; err++)
-			(**gColorTable).ctTable[err].value = err;
-		DisposHandle((Handle)(**gthePixels).pmTable);
-		(**gthePixels).pmTable = gColorTable;
-		DisposHandle((Handle)(**gbuff2pm).pmTable);
-		(**gbuff2pm).pmTable = gColorTable;
-		DisposHandle((Handle)(**gbuff3pm).pmTable);
-		(**gbuff3pm).pmTable = gColorTable;
-	}
-	else
-		memout();
-
-	(**gthePixels).pixelType = 0;
-	(**gthePixels).cmpCount = 1;
-	(**gthePixels).cmpSize = 8;
-	(**gthePixels).packType = 0;
-	(**gthePixels).packSize = 0;
-	(**gthePixels).planeBytes = 0;
-	(**gthePixels).pmVersion = 0;
-
-	(**gbuff2pm).pixelType = 0;
-	(**gbuff2pm).cmpCount = 1;
-	(**gbuff2pm).cmpSize = 8;
-	(**gbuff2pm).packType = 0;
-	(**gbuff2pm).packSize = 0;
-	(**gbuff2pm).planeBytes = 0;
-	(**gbuff2pm).pmVersion = 0;
-
-	(**gbuff3pm).pixelType = 0;
-	(**gbuff3pm).cmpCount = 1;
-	(**gbuff3pm).cmpSize = 8;
-	(**gbuff3pm).packType = 0;
-	(**gbuff3pm).packSize = 0;
-	(**gbuff3pm).planeBytes = 0;
-	(**gbuff3pm).pmVersion = 0;
-
-	HNoPurge((Handle)gthePixels);
-	HNoPurge((Handle)gbuff2pm);
-	HNoPurge((Handle)gbuff3pm);
-	HLock((Handle)gthePixels);
-	HLock((Handle)gbuff2pm);
-	HLock((Handle)gbuff3pm);
-}
-
-/****************************** drawline (CODE 12 + 0x21B6, 146B) ****************************/
-/* Draws a targeting line from active character to (linex, liney) and XOR-blits reticle */
-void drawline(void)
-{
-	if (monpos_flag == 5) return;
-	SetPort(look);
-	MoveTo(pos[charup][0] * 32 + 16, pos[charup][1] * 32 + 16);
-	LineTo(linex * 32 + 16, liney * 32 + 16);
-	CopyBits(&linebm, &look->portBits, &liner1, &liner2, 2, 0L);
-}
-
-/* Realmz 2.4 -- GWorldInit_seg17.c */
-
-/************************************** Render (CODE 17 + 0x02D8, 1406B) *******************************/
+/********************************* Render (CODE 14 + 0x1614, 1406B) **********************/
 void Render(void)
 {
 	Rect source, dest;
@@ -157,7 +138,6 @@ void Render(void)
 	SetRect(&source, 0, 0, 256, 192);
 	CopyBits((BitMap *)*gFloorPix, (BitMap *)*gBackPix, &source, &source, srcCopy, 0L);
 
-	/* vwalls 5th row */
 	if (gPlayer.vWall[0])
 	{
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[0] - 1][0], &VERTDEST[0], transparent, 0L);
@@ -167,7 +147,6 @@ void Render(void)
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[1] - 1][1], &VERTDEST[1], transparent, 0L);
 	}
 
-	/* 4th row */
 	for (t = 0; t < 5; t++)
 	{
 		if (gPlayer.hWall[t])
@@ -185,7 +164,6 @@ void Render(void)
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[3], &RIGHT_PILLAR_RECT[3], transparent, 0L);
 	}
 
-	/* vwalls 4th row */
 	if (gPlayer.vWall[2])
 	{
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[2] - 1][2], &VERTDEST[2], transparent, 0L);
@@ -203,7 +181,6 @@ void Render(void)
 		}
 	}
 
-	/* 3rd row */
 	if (gPlayer.pillar[2])
 	{
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[2], &LEFT_PILLAR_RECT[2], transparent, 0L);
@@ -213,7 +190,6 @@ void Render(void)
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[2], &RIGHT_PILLAR_RECT[2], transparent, 0L);
 	}
 
-	/* vwalls 3rd row */
 	if (gPlayer.vWall[4])
 	{
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[4] - 1][4], &VERTDEST[4], transparent, 0L);
@@ -231,7 +207,6 @@ void Render(void)
 		}
 	}
 
-	/* 2nd row */
 	if (gPlayer.pillar[4])
 	{
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[1], &LEFT_PILLAR_RECT[1], transparent, 0L);
@@ -241,7 +216,6 @@ void Render(void)
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[1], &RIGHT_PILLAR_RECT[1], transparent, 0L);
 	}
 
-	/* vwalls 2nd row */
 	if (gPlayer.vWall[6])
 	{
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[6] - 1][6], &VERTDEST[6], transparent, 0L);
@@ -259,7 +233,6 @@ void Render(void)
 		}
 	}
 
-	/* 1st row */
 	if (gPlayer.pillar[6])
 	{
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[0], &LEFT_PILLAR_RECT[0], transparent, 0L);
@@ -269,7 +242,6 @@ void Render(void)
 		CopyBits((BitMap *)*gPillarsPix, (BitMap *)*gBackPix, &PILLAR_RECT_SOURCE[0], &RIGHT_PILLAR_RECT[0], transparent, 0L);
 	}
 
-	/* vwalls 1st row */
 	if (gPlayer.vWall[8])
 	{
 		CopyBits((BitMap *)*gVWallsPix, (BitMap *)*gBackPix, &VERTSOURCE[gPlayer.vWall[8] - 1][8], &VERTDEST[8], transparent, 0L);
@@ -280,20 +252,17 @@ void Render(void)
 	}
 }
 
-/* Realmz 2.4 -- GWorldInit_seg17_2.c */
+/* Realmz 3.3 -- GWorldInit_seg14_2.c */
 
-/************************* GWorldInit (CODE 17 + 0x159C, 1754B) ******************************/
+/************************* GWorldInit (CODE 14 + 0x0BF0, 1736B) **************************/
 void GWorldInit(void)
 {
-	CGrafPtr savedPort;
-	GDHandle savedDevice;
 	PicHandle picture;
 
 	gHilite = GetPixPat(128);
 	gNeutral = GetPixPat(129);
 	gShadow = GetPixPat(130);
 
-	/* horizontal Rectangles */
 	SetRect(&WALLDEST[0], -62, 45, 14, 102);
 	SetRect(&WALLDEST[1], 14, 45, 90, 102);
 	SetRect(&WALLDEST[2], 90, 45, 166, 102);
@@ -312,31 +281,26 @@ void GWorldInit(void)
 	SetRect(&WALLDEST[12], 32, 16, 224, 160);
 	SetRect(&WALLDEST[13], 224, 16, 416, 160);
 
-	/* Wall1 source rectangles */
 	SetRect(&WALL1[0], 0, 0, 192, 144);
 	SetRect(&WALL1[1], 128, 225, 320, 369);
 	SetRect(&WALL1[2], 320, 0, 512, 144);
 	SetRect(&WALL1[3], 448, 225, 640, 369);
 
-	/* Wall2 source rectangles */
 	SetRect(&WALL2[0], 0, 144, 128, 240);
 	SetRect(&WALL2[1], 192, 129, 320, 225);
 	SetRect(&WALL2[2], 320, 144, 448, 240);
 	SetRect(&WALL2[3], 512, 129, 640, 225);
 
-	/* Wall3 source rectangles */
 	SetRect(&WALL3[0], 0, 240, 96, 312);
 	SetRect(&WALL3[1], 224, 57, 320, 129);
 	SetRect(&WALL3[2], 320, 240, 416, 312);
 	SetRect(&WALL3[3], 544, 57, 640, 129);
 
-	/* Wall4 source rectangles */
-	SetRect(&WALL4[0], 0, 312, 76, 369);
+	SetRect(&WALL4[0], 0, 312, 57, 369);
 	SetRect(&WALL4[1], 244, 0, 320, 57);
 	SetRect(&WALL4[2], 320, 312, 396, 369);
 	SetRect(&WALL4[3], 564, 0, 640, 57);
 
-	/* perspective walls dest rectangles */
 	SetRect(&VERTDEST[0], 90, 45, 98, 102);
 	SetRect(&VERTDEST[1], 158, 45, 166, 102);
 	SetRect(&VERTDEST[2], 80, 40, 90, 112);
@@ -348,11 +312,8 @@ void GWorldInit(void)
 	SetRect(&VERTDEST[8], 0, 0, 32, 192);
 	SetRect(&VERTDEST[9], 224, 0, 256, 192);
 
-	/* perspective walls source rectangles */
-	for (tt = 0; tt < 3; tt++)
-	{
-		for (t = 0; t < 10; t++)
-		{
+	for (tt = 0; tt < 3; tt++) {
+		for (t = 0; t < 10; t++) {
 			VERTSOURCE[tt][t] = VERTDEST[t];
 			OffsetRect(&VERTSOURCE[tt][t], 0, 192 * tt);
 		}
@@ -363,7 +324,6 @@ void GWorldInit(void)
 		OffsetRect(&VERTSOURCE[tt][9], -60, 0);
 	}
 
-	/* pillar rects */
 	SetRect(&PILLAR_RECT_SOURCE[0], 0, 0, 32, 150);
 	SetRect(&PILLAR_RECT_SOURCE[1], 32, 0, 48, 96);
 	SetRect(&PILLAR_RECT_SOURCE[2], 48, 0, 60, 72);
@@ -379,9 +339,8 @@ void GWorldInit(void)
 	SetRect(&RIGHT_PILLAR_RECT[2], 170, 40, 182, 112);
 	SetRect(&RIGHT_PILLAR_RECT[3], 162, 45, 172, 102);
 
-	GetGWorld(&savedPort, &savedDevice);
+	GetGWorld(&savedPort33, &savedDevice33);
 
-	/* Back PICT */
 	picture = GetPicture(50);
 	NewGWorld(&gBackWorld, 8, &(**picture).picFrame, 0L, 0L, 0L);
 	SetGWorld(gBackWorld, 0L);
@@ -390,7 +349,6 @@ void GWorldInit(void)
 	gBackPix = gBackWorld->portPixMap;
 	DrawPicture(picture, &(**picture).picFrame);
 
-	/* floor PICT */
 	NewGWorld(&gFloorWorld, 8, &(**picture).picFrame, 0L, 0L, 0L);
 	SetGWorld(gFloorWorld, 0L);
 	ForeColor(blackColor);
@@ -398,7 +356,6 @@ void GWorldInit(void)
 	gFloorPix = gFloorWorld->portPixMap;
 	DrawPicture(picture, &(**picture).picFrame);
 
-	/* h wall PICT */
 	picture = GetPicture(51);
 	NewGWorld(&gHWallsWorld, 8, &(**picture).picFrame, 0L, 0L, 0L);
 	SetGWorld(gHWallsWorld, 0L);
@@ -407,7 +364,6 @@ void GWorldInit(void)
 	gHWallsPix = gHWallsWorld->portPixMap;
 	DrawPicture(picture, &(**picture).picFrame);
 
-	/* v wall PICT */
 	picture = GetPicture(52);
 	NewGWorld(&gVWallsWorld, 8, &(**picture).picFrame, 0L, 0L, 0L);
 	SetGWorld(gVWallsWorld, 0L);
@@ -416,7 +372,6 @@ void GWorldInit(void)
 	gVWallsPix = gVWallsWorld->portPixMap;
 	DrawPicture(picture, &(**picture).picFrame);
 
-	/* pillars PICT */
 	picture = GetPicture(55);
 	NewGWorld(&gPillarsWorld, 8, &(**picture).picFrame, 0L, 0L, 0L);
 	SetGWorld(gPillarsWorld, 0L);
@@ -425,8 +380,5 @@ void GWorldInit(void)
 	gPillarsPix = gPillarsWorld->portPixMap;
 	DrawPicture(picture, &(**picture).picFrame);
 
-	SetGWorld(savedPort, savedDevice);
-	SetPort(gWindow);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
+	SetGWorld(savedPort33, savedDevice33);
 }

@@ -1,7 +1,7 @@
-/* Realmz 2.4 -- swap.c */
+/* Realmz 3.3 -- swap.c */
 
-/****************************** swap (CODE 10 + 0x37C8, 2540B) ****************************/
-void swap(void)
+/****************************** swap (CODE 10 + 0x3CC2, 2624B) ****************************/
+short swap(void)
 {
 	Rect rect2, rect1;
 	long grow;
@@ -9,6 +9,13 @@ void swap(void)
 	char direction, wieght, times;
 
 	whichchar = charselectnew;
+	/* Added in 3.3: merge pending money pool */
+	if (swap_pending_flag) {
+		moneypool[0] += swap_pending[0];
+		moneypool[1] += swap_pending[1];
+		moneypool[2] += swap_pending[2];
+		swap_pending[2] = swap_pending[1] = swap_pending[0] = 0;
+	}
 	SetCCursor(mouse);
 	for (t = 0; t <= numsound; t++)
 		stopsound(t);
@@ -16,10 +23,13 @@ void swap(void)
 	gswap = GetNewDialog(141, 0L, (WindowPtr)-1L);
 	gCurrent = gswap;
 	SetPort(gswap);
+	/* Added in 3.3: set background pixpat */
+	BackPixPat(greyppat);
 	TextFont(font);
 	TextSize(22);
 	MoveWindow(gswap, winx + 80, winy + 5, FALSE);
 	ShowWindow(gswap);
+	EraseRect(&gswap->portRect);
 
 	if ((logloaded) || (templeavail))
 		looktype = 0;
@@ -212,7 +222,7 @@ tryover:
 			ploticon3(133, buttonrect);
 			DisposDialog(gswap);
 			inswap = FALSE;
-			return;
+			return (0);
 		}
 	}
 }

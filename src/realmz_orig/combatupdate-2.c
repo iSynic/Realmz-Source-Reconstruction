@@ -1,40 +1,56 @@
-/* Realmz 2.4 -- combatupdate-2.c */
+/* Realmz 3.3 -- combatupdate-2.c */
 
-/************************* combatupdate ***********************/
+/************************* combatupdate (CODE 05 + 0x0DBE, 290B) *************/
+/* Changed in 3.3: added RGBBackColor(&greycolor) and stamina redraw. */
 void combatupdate(short body)
 {
-	char temp, tempmax;
+	short temp, tempmax;
+	short stam, stammax;
 
 	SetPort(mainwin);
 	TextFont(font);
 	TextSize(15);
 	TextMode(1);
+	RGBBackColor(&greycolor);
 
 	if (body < 10)
 	{
 		temp = c[body].pad3d;
 		tempmax = c[body].movementmax;
+		stam = c[body].stamina;
+		stammax = c[body].staminamax;
 	}
 	else
 	{
 		temp = monster[body - 10].movement;
-		tempmax = monster[body - 10].pad0_4[0];
+		tempmax = monster[body - 10].movementmax;
+		stam = monster[body - 10].stamina;
+		stammax = monster[body - 10].staminamax;
 	}
 
 	box.top = 354;
 	box.left = 167;
-	box.right = box.left + 25;
+	box.right = box.left + 35;
 	box.bottom = box.top + 15;
 	EraseRect(&box);
 
-	if (temp < tempmax) ForeColor(redColor);
+	if (temp < tempmax) ForeColor(whiteColor);
 	else ForeColor(yellowColor);
-	MoveTo(170, 365);
+	MoveTo(169, 366);
 	if (temp < 0) temp = 0;
 	string(temp);
+
+	box.top = 329;
+	box.bottom = box.top + 15;
+	EraseRect(&box);
+	if (stam < stammax) ForeColor(whiteColor);
+	else ForeColor(yellowColor);
+	MoveTo(169, 341);
+	string(stam);
 }
 
-/************************ combatupdate2 ***********************/
+/************************ combatupdate2 (CODE 05 + 0x0EE0, 2276B) ************/
+/* Changed in 3.3: whiteColor highlights for damaged stamina/SP, item STR# calc. */
 void combatupdate2(body)
 char body;
 {
@@ -74,7 +90,7 @@ char body;
 	iconrect.right = iconrect.left + 32;
 	iconrect.bottom = iconrect.top + 32;
 
-	iconhand = NIL;
+	iconhand = 0L;
 
 	if (body < 10)
 	{
@@ -86,7 +102,7 @@ char body;
 				buttonrect = (*melee)->contrlRect;
 				upbutton(TRUE);
 			}
-			if (!c[body].toggle) loaditem(c[body].armor[2]);
+			if (!CHAR_TOGGLE(body)) loaditem(c[body].armor[2]);
 			else loaditem(c[body].armor[15]);
 
 			if (item.sp2 > 1100)
@@ -137,19 +153,26 @@ char body;
 	{
 		string(c[body].ac);
 		MoveTo(169, 341);
+		if (c[body].stamina < c[body].staminamax) ForeColor(whiteColor);
 		string(c[body].stamina);
 		MoveTo(173, 390);
+		if (c[body].spellpoints < c[body].spellpointsmax) ForeColor(whiteColor);
+		else ForeColor(yellowColor);
 		string(c[body].spellpoints);
 	}
 	else
 	{
-		string(monster[body - 10].pad0_4[1]);
+		string(monster[body - 10].pad0_5[0]);
 		MoveTo(169, 341);
+		if (monster[body - 10].stamina < monster[body - 10].staminamax) ForeColor(whiteColor);
 		string(monster[body - 10].stamina);
 		MoveTo(173, 390);
-		string(monster[body - 10].pad64[0]);
+		if (monster[body - 10].spellpoints < monster[body - 10].spellpointsmax) ForeColor(whiteColor);
+		else ForeColor(yellowColor);
+		string(monster[body - 10].spellpoints);
 	}
 
+	ForeColor(yellowColor);
 	iconrect.top = 397;
 	iconrect.left = 7;
 	iconrect.right = iconrect.left + 32;
@@ -157,25 +180,25 @@ char body;
 
 	MoveTo(115, 408);
 	TextSize(13);
-	iconhand = NIL;
+	iconhand = 0L;
 
 	if (body < 10)
 	{
-		if (c[body].toggle)
+		if (CHAR_TOGGLE(body))
 		{
 			if (c[body].armor[15])
 			{
 				loaditem(c[body].armor[15]);
 				reply = 0;
 				if (c[body].missilenum) reply = 1;
-				GetIndString(tempstr, getselection(item.itemid) + reply, item.pad08);
+				GetIndString(tempstr, getselection(item.itemid) + reply, (item.itemid - tempselection) + 1);
 				iconhand = GetCIcon(item.icon);
 			}
 			else
 			{
 				iconhand = GetCIcon(7002);
 				GetIndString(tempstr, 3, 4);
-				c[body].toggle = 0;
+				CHAR_TOGGLE(body) = 0;
 			}
 		}
 		else
@@ -185,7 +208,7 @@ char body;
 				loaditem(c[body].armor[2]);
 				reply = 0;
 				if (c[body].weaponnum) reply = 1;
-				GetIndString(tempstr, getselection(item.itemid) + reply, item.pad08);
+				GetIndString(tempstr, getselection(item.itemid) + reply, (item.itemid - tempselection) + 1);
 				iconhand = GetCIcon(item.icon);
 			}
 			else
@@ -210,7 +233,7 @@ char body;
 		if (monster[body - 10].weapon)
 		{
 			loaditem(monster[body - 10].weapon);
-			GetIndString(tempstr, getselection(item.itemid), item.pad08);
+			GetIndString(tempstr, getselection(item.itemid), (item.itemid - tempselection) + 1);
 			iconhand = GetCIcon(item.icon);
 		}
 		else
@@ -235,7 +258,7 @@ char body;
 	{
 		if (c[body].weaponsound != 38)
 		{
-			if (c[body].toggle) temp = c[body].armor[15];
+			if (CHAR_TOGGLE(body)) temp = c[body].armor[15];
 			else temp = c[body].armor[2];
 
 			for (t = 0; t < c[body].numitems; t++)

@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- showitems-showspecial.c */
+/* Realmz 3.3 -- showitems-showspecial.c */
 
 /****************************** showspecial (CODE 9 + 0x3378, 268B) **************************/
 /* Displays a character's non-zero special abilities (STR# 1201) in DLOG 160 */
@@ -11,6 +11,7 @@ void showspecial(void)
 	SetPort(dlg);
 	TextFont(font);
 	gCurrent = dlg;
+	BackPixPat(backpat);
 	ForeColor(yellowColor);
 	if (!soundoff) sound(647);
 	for (t = 17; t < 31; t++) {
@@ -23,27 +24,24 @@ void showspecial(void)
 	SizeWindow(dlg, 300, count * 32, false);
 	MoveWindow(dlg, leftshift + 150, topshift + 10, false);
 	ShowWindow(dlg);
+	EraseRect(&thePort->portRect);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &temp);
 	sound(141);
 	DisposDialog(dlg);
 }
 
-/****************************** drawspellfields (CODE 9 + 0x3484, 388B) **********************/
-/* Renders all active area-of-effect spell fields using 7x7 shape masks from Data AD */
+/****************************** drawspellfields (CODE 9 + 0x3ACC, 326B) **********************/
+/* Renders up to 60 active area-of-effect spell fields using in-memory 7x7 shape masks */
+/* Changed in 3.3: 60 spellfields (up from 20) and uses preloaded spellmask[][7][7] array. */
 void drawspellfields(void)
 {
-	FILE *fp = NULL;
 	short t, sx, sy;
 	char x, y;
 	Rect r;
-	char mask[7][7];
 
-	if ((fp = fopen(":Data Files:Data AD", "rb")) == NULL) scratch(197);
-	for (t = 0; t < 20; t++) {
+	for (t = 0; t < 60; t++) {
 		if (spellfield[t].active) {
-			fseek(fp, (spellfield[t].shape - 1) * 49L, SEEK_SET);
-			fread(mask, 49, 1, fp);
 			sx = spellfield[t].x;
 			sy = spellfield[t].y;
 			r.top = ((sy - fieldy) * 32) - 32;
@@ -56,7 +54,7 @@ void drawspellfields(void)
 				for (x = 0; x < 7; x++) {
 					r.left += 32;
 					r.right += 32;
-					if (mask[y][x]) {
+					if (spellmask[spellfield[t].shape - 1][y][x]) {
 						if (!check_43a(field[sx + x][sy + y], f70e_a, f70f_b)) {
 							fastplot(spellfield[t].icon, r, 36, 1);
 						}
@@ -65,5 +63,66 @@ void drawspellfields(void)
 			}
 		}
 	}
-	fclose(fp);
+}
+
+/* Realmz 3.3 -- showitems-showspecial_seg12.c */
+
+/****************************** showitemstats (CODE 12 + 0x2BBA, 354B) ***********************/
+/* Added in 3.3: draws compact inline item damage/hit/AC summary below item icon */
+void showitemstats(void)
+{
+	if (!iteminfo33) return;
+
+	MoveTo(iconrect33.left + 34, iconrect33.top + 30);
+	ForeColor(blackColor);
+	TextSize(10);
+	TextMode(1);
+	TextFont(3);
+
+	if (item33.vssmall > 0)
+	{
+		ForeColor(redColor);
+		DrawString("\pDamage ");
+		string(item33.damage + 1);
+		DrawString("\p to ");
+		string(item33.vssmall + item33.damage);
+		if (item33.heat + item33.cold + item33.electric +
+			item33.vsundead + item33.vsdd + item33.vsevil)
+			DrawString("\p + Special  ");
+		else
+			DrawString("\p  ");
+	}
+
+	if (item33.damage > 0)
+	{
+		if (!item33.vssmall)
+		{
+			ForeColor(redColor);
+			DrawString("\pDamage +");
+			string(item33.damage);
+			DrawString("\p  ");
+		}
+		ForeColor(blackColor);
+		DrawString("\pHit +");
+		string(item33.damage * 5);
+		DrawString("\p%");
+		DrawString("\p   ");
+	}
+	else if (item33.vssmall)
+	{
+		DrawString("\p  ");
+	}
+
+	if (item33.ac < 0)
+	{
+		ForeColor(blueColor);
+		DrawString("\pAC ");
+		string(item33.ac);
+	}
+
+	ForeColor(blackColor);
+	TextFont(font);
+	TextFace(0);
+	TextSize(15);
+	TextMode(0);
 }

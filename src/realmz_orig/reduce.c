@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- reduce.c */
+/* Realmz 3.3 -- reduce.c */
 
-/****************************** reduce (CODE 8 + 0x2FEA, 906B) *******************************/
+/****************************** reduce (CODE 8 + 0x4A24, 978B) *******************************/
 /* Decrement party/character timed conditions and apply regeneration, disease, poison, drain. */
 void reduce(void)
 {
@@ -45,7 +45,7 @@ void reduce(void)
 			damage = abs(c[i].condition[10]);
 			heal(i, damage, 0);
 			regenerate = 1;
-			if (damage && incombat) showresults2(i, 0);
+			if (damage && incombat && c[i].inbattle) showresults2(i, 0);
 			else updatecharshort(i, 0);
 			regenerate = 0;
 		}
@@ -54,9 +54,9 @@ void reduce(void)
 			c[i].stamina -= damage;
 			spellinfo[20] = 7;
 			if (c[i].stamina < 1) {
-				killbody(i);
-				flashmessage("\pDisease takes it's toll!", 30, 100, 100, 10122);
-			} else if (incombat) {
+				killbody(i, 0);
+				flashmessage((StringPtr)"\pDisease takes it's toll!", 30, 100, 100, 10122);
+			} else if (incombat && c[i].inbattle) {
 				showresults2(i, 29);
 			} else {
 				updatecharshort(i, 0);
@@ -68,9 +68,9 @@ void reduce(void)
 			c[i].stamina -= damage;
 			poisoned = 1;
 			if (c[i].stamina < 1) {
-				killbody(i);
-				flashmessage("\pPoison takes it's toll!", 30, 100, 100, 684);
-			} else if (incombat) {
+				killbody(i, 0);
+				flashmessage((StringPtr)"\pPoison takes it's toll!", 30, 100, 100, 684);
+			} else if (incombat && c[i].inbattle) {
 				showresults2(i, 0);
 			} else {
 				updatecharshort(i, 0);
@@ -94,6 +94,10 @@ void reduce(void)
 		}
 		for (j = 0; j < 40; j++) {
 			if (c[i].condition[j] > 0) c[i].condition[j]--;
+		}
+		/* Added in 3.3: decrement 6 timed conditions on char_extra[i] */
+		for (j = 0; j < 6; j++) {
+			if (char_extra[i].condition[j] > 0) char_extra[i].condition[j]--;
 		}
 	}
 }

@@ -1,9 +1,9 @@
-/* Realmz 2.4 -- getrange.c */
+/* Realmz 3.3 -- getrange.c */
 
 /****************** getrange (CODE 05 + 0x16BE, 804B) ************************/
 /* Scan all combatants for targets in spell range and line of sight. */
 short getrange(body, side, flip)
-char body;
+register char body;
 char side;
 char flip;
 {
@@ -19,7 +19,7 @@ char flip;
 		fromy = monpos[body - 10][1];
 	}
 
-	for (loc_t = 0; loc_t < 62; loc_t++) range[loc_t] = 127;
+	for (loc_t = 0; loc_t < 112; loc_t++) range[loc_t] = 127;
 
 	for (loc_t = 0; loc_t <= charnum; loc_t++) {
 		bad = FALSE;
@@ -36,7 +36,7 @@ char flip;
 						total++;
 					}
 				}
-				if (currange < range[61]) range[61] = currange;
+				if (currange < range[111]) range[111] = currange;
 			}
 		}
 	}
@@ -54,7 +54,7 @@ char flip;
 				range[loc_t + 10] = currange;
 				total++;
 			}
-			if (currange < range[61]) range[61] = currange;
+			if (currange < range[111]) range[111] = currange;
 		}
 	}
 	return (total);

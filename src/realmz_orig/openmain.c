@@ -1,7 +1,7 @@
-/* Realmz 2.4 -- openmain.c */
+/* Realmz 3.3 -- openmain.c */
 
-/**************************** openmain (CODE 12 + 0x1206, 762B) ******************************/
-/* Opens main gameplay windows (screen, 3D gWindow, 2D look) and controls, starts mainloop2 */
+/**************************** openmain (CODE 12 + 0x17CC, 888B) ******************************/
+/* Changed in 3.3: BackPixPat(base), autoone[0..5] controls (190..195), EraseRect on windows */
 void openmain(short mode)
 {
 	EnableItem(gBeast, 0);
@@ -10,6 +10,8 @@ void openmain(short mode)
 		mainwin = GetNewCWindow(128, 0L, 0L);
 		MoveWindow(mainwin, GlobalLeft, GlobalTop, FALSE);
 		SetPort(mainwin);
+		BackPixPat(base);
+		EraseRect(&thePort->portRect);
 		TextMode(1);
 		TextFace(bold);
 		TextSize(18);
@@ -38,20 +40,26 @@ void openmain(short mode)
 		turn = GetNewControl(147, mainwin);
 		showconditionbut = GetNewControl(169, mainwin);
 		melee = GetNewControl(177, mainwin);
+		for (t = 0; t < 6; t++)
+			autoone[t] = GetNewControl(190 + t, mainwin);
 
 		gWindow = GetNewCWindow(131, 0L, 0L);
 		MoveWindow(gWindow, GlobalLeft, GlobalTop, FALSE);
 		look = GetNewCWindow(131, 0L, 0L);
 		MoveWindow(look, GlobalLeft, GlobalTop, FALSE);
 		ShowWindow(mainwin);
+		EraseRect(&mainwin->portRect);
 		ShowWindow(gWindow);
+		EraseRect(&gWindow->portRect);
 		ShowWindow(look);
+		EraseRect(&look->portRect);
 		BringToFront(mainwin);
 		BringToFront(gWindow);
 		BringToFront(look);
 	}
 
 	SetPort(look);
+	BackPixPat(base);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	PenMode(2);
@@ -67,13 +75,14 @@ void openmain(short mode)
 	mainloop2(FALSE);
 }
 
-/**************************** mainloop2 (CODE 12 + 0x1500, 1098B) ****************************/
-/* Active gameplay event loop: dungeon handoff, cursor tracking, menus, controls, and keys */
+/**************************** mainloop2 (CODE 12 + 0x1B44, 1146B) ****************************/
+/* Changed in 3.3: BackPixPat(base) before threed, checkkeypad(0/1) with cmdKey guard */
 void mainloop2(mode)
 char mode;
 {
 	WindowPtr whichWindow;
-	char reply;
+	long unused;
+	register char reply = 0;
 
 	SetMenuBar(gMenuBar);
 	InsertMenu(gMenu1, -1);
@@ -87,9 +96,10 @@ char mode;
 		{
 			updatemain(1, 0);
 			SetPort(look);
+			BackPixPat(base);
 			ForeColor(blackColor);
 			BackColor(whiteColor);
-			threed(-1L, 0L, 0L);
+			threed(-1L, 0, 0L);
 			saveback();
 			mode = -1;
 			if (revertgame)
@@ -160,7 +170,7 @@ char mode;
 					{
 						if (suspended)
 						{
-							CompactMem(0);
+							compactResult = CompactMem(0);
 							suspended = 0;
 							updatemain(0, 0);
 							FlushEvents(everyEvent, 0);
@@ -176,7 +186,7 @@ char mode;
 					switch (thePart)
 					{
 						case inMenuBar:
-							CompactMem(0);
+							compactResult = CompactMem(0);
 							menuChoice = MenuSelect(gTheEvent.where);
 							DoMenu();
 							gCurCtrl = 0L;
@@ -187,10 +197,12 @@ char mode;
 							}
 							break;
 						case inContent:
+							SetPort(mainwin);
 							point = gTheEvent.where;
 							GlobalToLocal(&point);
-							thePart = FindControl(gTheEvent.where, mainwin, &gCurCtrl);
+							thePart = FindControl(point, mainwin, &gCurCtrl);
 							FlushEvents(everyEvent, 0);
+							if (!gCurCtrl) break;
 							reply = 0;
 							for (;;)
 							{
@@ -224,22 +236,29 @@ char mode;
 				dokey2:
 					if (BitAnd(gTheEvent.modifiers, cmdKey))
 					{
-						commandkey = BitAnd(gTheEvent.message, charCodeMask);
-						menuChoice = MenuKey(commandkey);
-						DoMenu();
-						gCurCtrl = 0L;
-						if (revertgame)
+						lastkey = (short)gTheEvent.message;
+						checkkeypad(1);
+						if (!macro)
 						{
-							revertgame = FALSE;
-							goto restart;
+							commandkey = BitAnd(gTheEvent.message, charCodeMask);
+							menuChoice = MenuKey(commandkey);
+							DoMenu();
+							gCurCtrl = 0L;
+							if (revertgame)
+							{
+								revertgame = FALSE;
+								goto restart;
+							}
 						}
 					}
 					else
 					{
 						lastkey = (short)gTheEvent.message;
 						gCurCtrl = 0L;
-						checkkeypad();
+						checkkeypad(0);
+						checkkeypad(1);
 					}
+					if (!gCurCtrl) break;
 					reply = 0;
 					for (;;)
 					{
@@ -269,42 +288,4 @@ char mode;
 			}
 		}
 	}
-}
-
-/****************************** updatemain (CODE 12 + 0x194A, 202B) **************************/
-/* Restores main menu bar, redraws party panel or cached backdrop, and bottom HUD */
-void updatemain(a, b)
-char a;
-char b;
-{
-	Rect r;
-
-	SetMenuBar(gMenuBar);
-	InsertMenu(gMenu1, -1);
-	InsertMenu(gMenu2, -1);
-	DrawMenuBar();
-	SetPort(mainwin);
-	TextFont(font);
-	if (!b || needupdate) drawparty(0);
-	else
-	{
-		restoreback();
-		updatepartyselect();
-	}
-	if (!incombat204)
-	{
-		if (!a) centerpict_2(0);
-		updatefat(1, 0, 0);
-		r.top = 321;
-		r.left = 0;
-		r.bottom = 460;
-		r.right = 640;
-		DrawPicture(gMainPic, &r);
-		updatetorch();
-		tickcheck();
-		updatecontrols(charselectnew);
-		timeclick(0L);
-		if (revertgame) return;
-	}
-	SetPort(mainwin);
 }

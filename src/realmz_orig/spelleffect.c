@@ -1,7 +1,7 @@
-/* Realmz 2.4 -- spelleffect.c */
+/* Realmz 3.3 -- spelleffect.c */
 
-/****************************** spelleffect (CODE 10 + 0x1D12, 604B) ****************************/
-void spelleffect(short t)
+/****************************** spelleffect (CODE 10 + 0x1F02, 606B) ****************************/
+short spelleffect(short t)
 {
 	short start, tt, end;
 	Rect store, temprect;
@@ -43,7 +43,7 @@ void spelleffect(short t)
 			drawbody(t, TRUE, 0);
 			delay(10);
 			drawbody(t, 0, 0);
-			return;
+			return (0);
 		}
 		CopyBits(&look->portBits, *gbuff2, &bodyrect, &store, 0, 0L);
 		for (tt = start; tt < start + 8; tt++) {

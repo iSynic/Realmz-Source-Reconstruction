@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- loaditem.c */
+/* Realmz 3.3 -- loaditem.c */
 
-/****************************** loaditem (CODE 06 + 0x4948, 252B) ****************************/
+/****************************** loaditem (CODE 06 + 0x4A84, 252B) ****************************/
 /* Copy 100-byte ItemRecord `id` from in-memory item tables (allweapons..allsupply) into `item`. */
 void loaditem(short id)
 {

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatepictbox.c */
+/* Realmz 3.3 -- updatepictbox.c */
 
-/****************************** updatepictbox (CODE 11 + 0x1E28, 338B) ***********************/
+/****************************** updatepictbox (CODE 11 + 0x44CE, 338B) ***********************/
 /* Draws character portrait icon plus unconscious/dead/bleeding overlays (2019/2015/177) */
 void updatepictbox(mon, mode)
 char mon, mode;

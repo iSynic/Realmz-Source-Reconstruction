@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- showresults.c */
+/* Realmz 3.3 -- showresults.c */
 
 /****************************** showpartyinfo (CODE 9 + 0x2832, 956B) ************************/
 /* Popup menu (MENU 131) showing conditions (0), inventory (1), or special abilities (2) */
@@ -45,11 +45,11 @@ char mode;
 					if (c[tt].items[t].id) {
 						count++;
 						loaditem(c[tt].items[t].id);
-						tempselection = getitemstr(item.itemid) + c[tt].items[t].ident;
-						if ((!item.pad1a[2]) || (c[tt].items[t].equip)) {
-							GetIndString(tempstr, tempselection, item.type);
+						getselection(item.itemid);
+						if ((!item.pad1a[3]) || (c[tt].items[t].equip)) {
+							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.itemid - tempselection + 1);
 						} else {
-							GetIndString(tempstr, tempselection, item.pad1a[2]);
+							GetIndString(tempstr, tempselection + c[tt].items[t].ident, item.pad1a[3]);
 						}
 						AppendMenu(menu, tempstr);
 						if (c[tt].items[t].equip) SetItemMark(menu, count, 19);
@@ -109,7 +109,7 @@ char mode;
 	return count - 2;
 }
 
-/* Realmz 2.4 -- showresults_seg09.c */
+/* Realmz 3.3 -- showresults_seg09.c */
 
 /****************************** showmoninfo (CODE 9 + 0x2BEE, 466B) **************************/
 /* Popup menu (MENU 131) inspecting a monster's active conditions (0) or carried items (1) */
@@ -144,8 +144,8 @@ char mode;
 			for (t = 0; t < 6; t++) {
 				if (monster204[mon].items[t]) {
 					count++;
-					loaditem(abs(monster204[mon].items[t]));
-					GetIndString(tempstr, getitemstr(item.itemid), item.type);
+					loaditem(monster204[mon].items[t]);
+					GetIndString(tempstr, getselection(item.itemid), item.itemid - tempselection + 1);
 					AppendMenu(menu, tempstr);
 					if (monster204[mon].items[t] < 0) CheckItem(menu, count, 1);
 				}
@@ -180,6 +180,9 @@ void showresult(register short target, short iconid, short val)
 	ploticon3(iconid, resultrect);
 	ForeColor(whiteColor);
 	switch (iconid) {
+		case 159:
+			ForeColor(redColor);
+			break;
 		case 162:
 			ForeColor(blackColor);
 			sound(645);
@@ -227,12 +230,13 @@ void seg09_2396(short id)
 	SetRect(&maskbits.bounds, 0, 0, 288, 288);
 }
 
-/* Realmz 2.4 -- showresults_seg10.c */
+/* Realmz 3.3 -- showresults_seg10.c */
 /****************************** showresults (CODE 10 + 0x0004, 2548B) **************************/
 void showresults(short tar, short special, short from)
 {
 	short t = 0;
 	short type = 0;
+	short snd;
 	Rect monrect;
 
 	iconhand = 0L;
@@ -261,7 +265,8 @@ void showresults(short tar, short special, short from)
 			monrect.left += 16;
 			monrect.right -= 16;
 		}
-		EraseRect(&spellrect);
+		/* Changed in 3.3: pict(207, spellrect) instead of EraseRect */
+		pict(207, spellrect);
 		if (iconhand) {
 			PlotCIcon(&monrect, iconhand);
 			DisposCIcon(iconhand);
@@ -299,17 +304,28 @@ void showresults(short tar, short special, short from)
 				SetPort(mainwin);
 				if (from > 9) {
 					if (monster[from - 10].weapon) {
-						sound(item.sound + 600);
+						/* Changed in 3.3: weapon sound selection */
+						if (item.pad08 == -2)
+							sound(randrange(635, 637));
+						else {
+							if (Rand(100) < 50)
+								sound(632);
+							else
+								sound(639);
+						}
 						type = 160;
 					} else {
 						type = 161;
-						if (behind) sound(monster[from - 10].attacks[0][2] + 600);
-						else {
+						snd = monster[from - 10].attacks[0][2] + 600;
+						if (!behind) {
 							if (monster[from - 10].attacks[attackloop][0])
-								sound(monster[from - 10].attacks[attackloop][2] + 600);
+								snd = monster[from - 10].attacks[attackloop][2] + 600;
 							else
-								sound(monster[from - 10].attacks[0][2] + 600);
+								snd = monster[from - 10].attacks[0][2] + 600;
 						}
+						if (snd == 631)
+							snd = 632;
+						sound(snd);
 					}
 				} else {
 					if (behind > 0) {
@@ -350,6 +366,18 @@ void showresults(short tar, short special, short from)
 					monster[tar - 10].pad4_c = TRUE;
 				}
 			}
+			break;
+		/* Added in 3.3: special item/disease/weapon/status cases */
+		case -40:
+			GetIndString(tempstr, 134, item.sp3 - 19);
+			DrawString(tempstr);
+			sound(item.sound + 600);
+			type = 159;
+			break;
+		case -34:
+			DrawString("\pDiseased");
+			sound(684);
+			type = 165;
 			break;
 		case -33:
 			DrawString("\pFrightened!");
@@ -453,9 +481,44 @@ void showresults(short tar, short special, short from)
 			string(damage);
 			ForeColor(redColor);
 			DrawString("\p Pts from Disease");
-			sound(10122);
+			sound(684);
 			if (tar < 9) updatecharshort(tar, 1);
 			delay(0);
+			break;
+		/* Added in 3.3: weapon requirement and combat status messages */
+		case -51:
+			DrawString("\pNeed Sharp Weapon");
+			sound(639);
+			delay(60);
+			break;
+		case -50:
+			DrawString("\pNeed Blunt Weapon");
+			sound(621);
+			delay(60);
+			break;
+		case -45:
+			DrawString("\pNeed Special Weapon");
+			sound(698);
+			delay(60);
+			break;
+		case -46:
+			if (!fumble_disabled) DrawString("\pFumbled Weapon");
+			else DrawString("\pFumble Disabled");
+			delay(60);
+			break;
+		case -47:
+			DrawString("\pGoes Blind");
+			sound(631);
+			break;
+		case -48:
+			sound(605);
+			DrawString("\pGrows Older");
+			delay(60);
+			break;
+		case -49:
+			sound(686);
+			DrawString("\pTurned to Stone");
+			delay(60);
 			break;
 		case -15:
 			DrawString("\pNeed Stronger Magic!");
@@ -539,7 +602,8 @@ void showresults(short tar, short special, short from)
 
 	if ((!inspell) && (incombat)) {
 		if (type) {
-			if (type > 161) showresult(tar, type, specdamage);
+			if (type == 159) showresult(tar, 159, item.sp4);
+			else if (type > 161) showresult(tar, type, specdamage);
 			else showresult(tar, type, damage);
 			delay(0);
 			delay(30 - oldspeed * 2);

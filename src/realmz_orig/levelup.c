@@ -1,23 +1,27 @@
-/* Realmz 2.4 -- levelup.c */
+/* Realmz 3.3 -- levelup.c */
 
-/****************************** levelup (CODE 06 + 0x30F4, 1984B) ***************************/
+/****************************** levelup (CODE 06 + 0x30B2, 1962B) ***************************/
 /* Advance `character` by one level. If `mode` == 0, play fanfare and show DLOG 150. */
+/* Changed in 3.3: demo cap at level 7, BackPixPat + EraseRect on DLOG 150, no age death check. */
 short levelup(character, mode)
 char character;
 char mode;
 {
 	DialogPtr levelup;
-	Boolean alive = 1;
-	short temp;
 	char tohit, spellpoints, stamina, magres;
 
 	if (!mode) sound(3002);
+	/* Added in 3.3: unregistered demo level cap */
+	if (c[character].level > 6) {
+		if (!checkdemo()) {
+			warn(40);
+			return 0;
+		}
+	}
 	c[character].level++;
 	characterl = c[character];
-	spellpoints = tohit = 0;
+	spellpoints = tohit = stamina = magres = 0;
 	needupdate = 1;
-	templong = characterl.age;
-	templong = templong / 365;
 
 	/********** award caste-specific bonuses, attacks, and spells **********/
 	switch (characterl.caste) {
@@ -114,11 +118,11 @@ char mode;
 	characterl.spellpointsmax += spellpoints;
 
 	/********** roll stamina gain + Constitution bonuses **********/
-	temp = 10;
-	if (characterl.caste == 8 || characterl.caste == 6) temp = 4;
-	if (characterl.caste == 4 || characterl.caste == 7) temp = 8;
-	if (characterl.caste == 5 || characterl.caste == 2) temp = 6;
-	stamina = Rand(temp);
+	stamina = 10;
+	if (characterl.caste == 8 || characterl.caste == 6) stamina = 4;
+	if (characterl.caste == 4 || characterl.caste == 7) stamina = 8;
+	if (characterl.caste == 5 || characterl.caste == 2) stamina = 6;
+	stamina = Rand(stamina);
 	if (characterl.co > 15) stamina++;
 	if (characterl.co > 16) stamina++;
 	if (characterl.co > 17 && characterl.caste != 8 && characterl.caste != 6) stamina++;
@@ -129,16 +133,17 @@ char mode;
 	characterl.staminamax += stamina;
 
 	/********** roll magic resistance increase **********/
-	temp = characterl.wi + characterl.in + characterl.co;
-	magres = (Rand(100) <= temp);
+	if (Rand(100) <= (characterl.wi + characterl.in + characterl.co)) magres++;
 	characterl.magres += magres;
 
 	/********** display level-up summary dialog (DLOG 150) **********/
 	if (!mode) {
 		levelup = GetNewDialog(150, 0L, (WindowPtr)-1L);
+		SetPort(levelup);
+		BackPixPat(gBackPat);
 		MoveWindow(levelup, GlobalLeft + 18, GlobalTop + 44, 0);
 		ShowWindow(levelup);
-		SetPort(levelup);
+		EraseRect(&thePort->portRect);
 		gCurrent = levelup;
 		TextFace(bold);
 		TextFont(font);
@@ -175,12 +180,10 @@ char mode;
 
 	if (!mode) {
 		FlushEvents(everyEvent, 0);
-		if (!alive) flashmessage("This character has died of old age!", 30, 100, 0, 612);
-		else ModalDialog(0L, &itemHit);
+		ModalDialog(0L, &itemHit);
 		DisposDialog(levelup);
 	}
 
 	c[character] = characterl;
-	if (!mode) savechar(character, 0);
-	return alive;
+	return 1;
 }

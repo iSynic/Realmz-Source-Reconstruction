@@ -1,9 +1,8 @@
-/* Realmz 2.4 -- checkrange-checkforitem.c */
+/* Realmz 3.3 -- checkrange-checkforitem.c */
 
-/****************************** checkrange (CODE 3 + 0x3AAA, 356B) ***************************/
+/****************************** checkrange (CODE 3 + 0x48D0, 342B) ***************************/
 /* Compute Euclidean distance from combatant `body` to (targetx, targety) vs `spellrange`. */
-Boolean checkrange(body, targetx, targety)
-char body, targetx, targety;
+Boolean checkrange(short body, short targetx, short targety)
 {
 	char origx, origy;
 	float changex, changey;
@@ -24,34 +23,30 @@ char body, targetx, targety;
 	else return true;
 }
 
-/****************************** checkforitem (CODE 3 + 0x3C0E, 280B) *************************/
+/****************************** checkforitem (CODE 3 + 0x4A26, 274B) *************************/
 /* Search party (or single character `who`) for item `id`, optionally consuming 1 charge. */
-short checkforitem(id, use, who)
-short id;
-char use, who;
+short checkforitem(short id, short use, short who)
 {
-	char start = 0;
-	char end = charnum;
-	char found = 0;
+	short start = 0;
+	short end = charnum;
 	short i, j;
 
 	if (who != -1) start = end = who;
 	for (i = start; i <= end; i++) {
 		for (j = 0; j < c[i].numitems; j++) {
 			if (c[i].items[j].id == id) {
-				found = i + 1;
-				if (!use) return found;
+				if (!use) return i + 1;
 				if (c[i].items[j].charge > 0) {
 					loaditem(id);
 					c[i].items[j].charge--;
-					if (item.pad60[0]) c[i].load -= item.pad60[0];
-					if (c[i].items[j].charge == 0 && item.pad60[1]) {
+					if (item_weight) c[i].load -= item_weight;
+					if (c[i].items[j].charge == 0 && item_drop) {
 						removeitem(i, id, j, 1);
 					}
 				}
-				return found;
+				return i + 1;
 			}
 		}
 	}
-	return found;
+	return 0;
 }

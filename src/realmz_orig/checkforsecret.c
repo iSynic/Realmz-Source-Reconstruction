@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- checkforsecret.c */
+/* Realmz 3.3 -- checkforsecret.c */
 
-/****************************** checkforsecret (CODE 3 + 0x33AE, 610B) ***********************/
+/****************************** checkforsecret (CODE 3 + 0x3D9A, 626B) ***********************/
 /* Search the 3x3 area around the party for hidden secrets (overland) or secret doors (dungeon). */
 short checkforsecret(force)
 char force;
@@ -17,9 +17,11 @@ char force;
 		fieldx = floory - 1;
 	}
 
+	/* Changed in 3.3: average party secret-detection skill instead of max */
 	for (t = 0; t <= charnum; t++) {
-		if (c[t].spec[3] > chancesecret) chancesecret = c[t].spec[3];
+		chancesecret += c[t].spec[3];
 	}
+	chancesecret /= (charnum + 1);
 	if (partycondition[2]) chancesecret = 100;
 	if (partycondition[5] || force) {
 		chancesecret = 100;
@@ -34,6 +36,7 @@ char force;
 				if (!indung) {
 					temp = abs(field[t][tt]);
 					BitClr(&temp, 1L);
+					BitClr(&temp, 2L);
 					if (temp > 2999) {
 						if (Rand(100) <= chancesecret) {
 							if (field[t][tt] > 0) field[t][tt] -= 1000;

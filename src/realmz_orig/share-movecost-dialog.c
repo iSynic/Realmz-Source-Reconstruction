@@ -1,52 +1,33 @@
-/* Realmz 2.4 -- share-movecost-dialog.c */
+/* Realmz 3.3 -- share-movecost-dialog.c */
 
-/****************************** shareware (CODE 9 + 0x201E, 1872B) ***************************/
-/* Displays registration/about dialog (DLOG 166), supports serial-number transfer (911) */
+/****************************** shareware (CODE 9 + 0x2250, 1546B) ***************************/
+/* Displays registration/about dialog (DLOG 166); Changed in 3.3 to use seg14 reg helpers. */
 void shareware(void)
 {
 	GrafPtr oldport;
 	long num = 0;
-	FILE *fp;
 
 	for (;;) {
 		sound(10107);
 		GetPort(&oldport);
 		if (look) saveback();
-		num = Rand(32000);
-		num *= Rand(1000);
-		num += Rand(30000);
-		templong = num;
-		if ((fp = fopen(":Data Files:Data P", "rb")) == NULL) scratch(250);
-		fp = fopen(":Data Files:Data D", "r+b");
-		if (!fp) {
-			fp = fopen(":Data Files:Data D", "w+b");
-			if (!fp) scratch(190);
-		}
-		if (!fread(&templong, 4, 1, fp)) {
-			BitSet(&templong, 8);
-			NumToString(templong, tempstr);
-			fwrite(&templong, 4, 1, fp);
-			ParamText(tempstr, "\pUnregistered Copy", versionstr, "\p");
+		savepref();
+		getpref();
+		NumToString(regserial, tempstr);
+		if (BitTst(&regnum, 8)) {
+			ParamText(tempstr, "\pUnregistered", versionstr, "\p");
 		} else {
-			if (BitTst(&templong, 8)) {
-				NumToString(templong, tempstr);
-				ParamText(tempstr, "\pUnregistered Copy", versionstr, "\p");
-			} else {
-				BitSet(&templong, 8);
-				NumToString(templong, tempstr);
-				fread(demodata, 40, 1, fp);
-				ParamText(tempstr, (StringPtr)demodata, versionstr, "\p");
-			}
+			ParamText(tempstr, (StringPtr)regname_buf, versionstr, "\p");
 		}
-		fclose(fp);
-		setfiletype(":Data Files:Data D", "data");
 
 		about_dlg = GetNewDialog(166, 0L, (WindowPtr)-1L);
 		SetPort(about_dlg);
+		BackPixPat(backpat);
 		TextFont(font);
 		ForeColor(yellowColor);
 		MoveWindow(about_dlg, leftshift, topshift + 20, 0);
 		ShowWindow(about_dlg);
+		EraseRect(&thePort->portRect);
 		DrawDialog(about_dlg);
 		GetDItem(about_dlg, 3, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");
@@ -71,6 +52,13 @@ void shareware(void)
 					gTheEvent.when = 0;
 				}
 				t = DialogSelect(&gTheEvent, &dummy_dlg, &itemHit);
+				if (itemHit == 13) {
+					orderform();
+					itemHit = 0;
+					DisposDialog(about_dlg);
+					about_dlg = 0L;
+					goto restart;
+				}
 				if (itemHit == 11) {
 					GetDItem(about_dlg, 16, &itemType, &itemHandle, &itemRect);
 					GetIText(itemHandle, tempstr);
@@ -82,52 +70,45 @@ void shareware(void)
 		}
 
 		if (num == 911) {
-			flashmessage((char *)"\pEnter the SERIAL NUMBER, (Not registration code) of your old copy.", 40, 23, -1, 0);
+			flashmessage((char *)"\pEnter the SERIAL NUMBER, (Not registration code) of your old copy.", 40, 30, -1, 0);
 			getword();
-			flashmessage("", 40, 23, -1, 0);
+			flashmessage("", 40, 30, -1, 0);
 			StringToNum((StringPtr)demodata, &templong);
-			setfree(templong);
 			if (!BitTst(&templong, 8)) {
 				warn(77);
 				DisposDialog(about_dlg);
 				about_dlg = 0L;
 				continue;
 			}
-			BitSet(&templong, 8);
-			if ((fp = fopen(":Data Files:Data D", "w+b")) == NULL) scratch(191);
-			fwrite(&templong, 4, 1, fp);
-			fclose(fp);
-			setfiletype(":Data Files:Data D", "data");
-			flashmessage((char *)"\pResetting this copy to the old serial number.  You may now register with your old registration code.", 40, 23, 0, 0);
-			DisposDialog(about_dlg);
-			about_dlg = 0L;
-			continue;
+			FlushEvents(everyEvent, 0);
+			GetNextEvent(everyEvent, &gTheEvent);
+			regnum = templong;
+			BitSet(&regnum, 8);
+			regserial = templong;
+			getappname();
+			if ((reg_fp = fopen((char *)tempstr, "w+b")) != NULL) {
+				fwrite(&regserial, 4, 1, reg_fp);
+				fclose(reg_fp);
+			}
+			savepref();
+			getpref();
+			flashmessage((char *)"\pResetting this copy to the old serial number.  You may now register with your old registration code.", 40, 30, 0, 0);
+			flashmessage((char *)"\pYou will now have to run Realmz again.", 40, 30, 0, 0);
+			exit(0);
 		}
 
 		Name(1);
-		if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) scratch(192);
-		fread(&templong, 4, 1, fp);
-		fclose(fp);
-		BitSet(&templong, 8);
-		templong /= 24;
-		templong += 24;
-		templong *= 15;
-		templong -= 256;
-		if ((num > templong - 15) && (num < templong + 15)) {
-			if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) scratch(193);
-			fread(&templong, 4, 1, fp);
-			fclose(fp);
-			GetIndString(tempstr, 3, 1);
-			GetIndString(tempstr, 6002, 1);
-			flashmessage((char *)tempstr, 150, 50, 180, 20004);
-			if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) scratch(194);
-			fread(&templong, 4, 1, fp);
-			fclose(fp);
-			BitClr(&templong, 8);
-			if ((fp = fopen(":Data Files:Data D", "r+b")) == NULL) scratch(195);
-			fwrite(&templong, 4, 1, fp);
-			fwrite(demodata, 40, 1, fp);
-			fclose(fp);
+		templong = (regserial / 24 + 24) * 15 - 256;
+		if (num == templong) {
+			FlushEvents(everyEvent, 0);
+			GetNextEvent(everyEvent, &gTheEvent);
+			if (openpref(1)) {
+				if (BitAnd(gTheEvent.modifiers, alphaLock)) openpref(2);
+				else scratch2(6);
+			}
+			BitClr(&regnum, 8);
+			checkscenarios();
+			savepref();
 			flashmessage((char *)"\pCopy down your Serial Number and Registration Code.  You will need them to re-register future versions.", 150, 50, 0, 1101);
 			flashmessage((char *)"\pWe are really serious. You will NEED those codes. Copy them down and put them under your pillow.", 150, 50, 0, 10141);
 			break;
@@ -138,6 +119,7 @@ void shareware(void)
 			DisposDialog(about_dlg);
 			about_dlg = 0L;
 		}
+restart:;
 	}
 
 done:
@@ -159,7 +141,7 @@ done:
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 2.4 -- share-movecost-dialog_seg09.c */
+/* Realmz 3.3 -- share-movecost-dialog_seg09.c */
 
 /****************************** Rand (CODE 9 + 0x1C42, 56B) **********************************/
 /* Returns a uniform random integer in [1, range] using QuickDraw Random() */
@@ -198,12 +180,14 @@ void DialogStr(short item, Str255 str)
 	SetIText(itemHandle, str);
 }
 
-/****************************** seg09_15ae (CODE 9 + 0x1D4A, 192B) ***************************/
+/****************************** seg09_15ae (CODE 9 + 0x1FA6, 202B) ***************************/
 /* Tallies ranged/line-of-sight obstruction weight for target tile */
+/* Changed in 3.3: normalizes tile IDs > 999 by subtracting 1000. */
 short seg09_15ae(short who)
 {
 	char cnt = 0;
 
+	if (who > 999) who -= 1000;
 	if (check_43a(who, f712_a, f712_b)) cnt++;
 	if (check_43a(who, f714_a, f714_b)) cnt++;
 	if (check_43a(who, f716_a, f716_b)) cnt += 2;

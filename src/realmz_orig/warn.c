@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- warn.c */
+/* Realmz 3.3 -- warn.c */
 
 /****************************** warn (CODE 9 + 0x3856, 626B) *********************************/
 /* Saves screen rect into gbuff2, shows modal warning DLOG 140 (STR# 3), and restores screen */
@@ -41,11 +41,13 @@ void warn(short str)
 	ParamText(tempstr, "\p", "\p", "\p");
 	warning = GetNewDialog(140, 0L, (WindowPtr)-1L);
 	SetPort(warning);
+	BackPixPat(backpat);
 	TextFont(font);
 	SetCCursor(mouse);
 	ForeColor(yellowColor);
 	MoveWindow(warning, leftshift + 31, topshift + 41, 0);
 	ShowWindow(warning);
+	EraseRect(&thePort->portRect);
 	DrawDialog(warning);
 	sound(6000);
 	delay(10);
@@ -56,7 +58,7 @@ void warn(short str)
 	}
 	DisposDialog(warning);
 	SetCCursor(sword);
-	itemHit = inspell204 = 0;
+	itemHit = inspell204 = flag_67d2 = 0;
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	SetPort(oldport);
@@ -66,25 +68,13 @@ void warn(short str)
 	FlushEvents(everyEvent, 0);
 }
 
-/* Realmz 2.4 -- warn_seg09.c */
+/* Realmz 3.3 -- warn_seg09.c */
 
-/****************************** checkdemo (CODE 9 + 0x1FA4, 122B) ****************************/
-/* Returns 1 if :Data Files:Data D contains the 40-byte registered user block, else 0 (demo) */
+/****************************** checkdemo (CODE 9 + 0x220A, 70B) *****************************/
+/* Changed in 3.3: checks in-memory regnum bit 8 directly instead of reading Data D. */
 short checkdemo(void)
 {
-	FILE *fp = NULL;
-	short dummy;
-
-	if ((fp = fopen(":Data Files:Data D", "rb")) == NULL) return 0;
-	dummy = 1;
-	fread(&templong, 4, 1, fp);
-	dummy++;
-	if (!fread(&demodata, 40, 1, fp)) {
-		fclose(fp);
-		dummy++;
-		return 0;
-	}
-	fclose(fp);
-	dummy = 45;
-	return 1;
+	if (BitTst(&regnum, 8) || !regnum) return 0;
+	if (!BitTst(&regnum, 8) && regnum) return 1;
+	exit(0);
 }

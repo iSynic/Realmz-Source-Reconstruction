@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatespell.c */
+/* Realmz 3.3 -- updatespell.c */
 
-/****************************** updatespell (CODE 11 + 0x21EC, 304B) *************************/
+/****************************** updatespell (CODE 11 + 0x48FE, 304B) *************************/
 /* Updates spell targeting range readout and remaining-targets cursor (crsr 147+) */
 void updatespell(force)
 char force;
@@ -16,7 +16,8 @@ char force;
 		SetPort(mainwin);
 		TextSize(18);
 		TextFace(bold);
-		ForeColor(redColor);
+		/* Changed in 3.3: whiteColor instead of redColor */
+		ForeColor(whiteColor);
 		box.top = 427;
 		box.bottom = 445;
 		box.left = 479;

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- viewcharacter.c */
+/* Realmz 3.3 -- viewcharacter.c */
 
-/****************************** viewcharacter (CODE 11 + 0x231C, 1688B) **********************/
+/****************************** viewcharacter (CODE 11 + 0x4A2E, 1760B) **********************/
 /* Modal character sheet viewer (DLOG 138) with portrait strip, stat validation, & popups */
 void viewcharacter(view, mode)
 char view, mode;
@@ -13,12 +13,16 @@ char view, mode;
 	if (!reducesound) sound(647);
 	gGeneration = GetNewDialog(138, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
+	/* Added in 3.3: BackPixPat, EraseRect, and SetCCursor(sword) */
+	BackPixPat(greypat);
 	MoveWindow(gGeneration, GlobalLeft + 24, GlobalTop + 15, false);
 	ShowWindow(gGeneration);
+	EraseRect(&gGeneration->portRect);
 	DrawDialog(gGeneration);
 	BeginUpdate(gGeneration);
 	EndUpdate(gGeneration);
 	gCurrent = gGeneration;
+	SetCCursor(sword);
 	calcw(view);
 	characterl = c[view];
 	templong = MaxMem(&grow);
@@ -79,7 +83,8 @@ recheck:
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
-		if (itemHit == 3) {
+		/* Changed in 3.3: gate condition/special buttons on look != NULL */
+		if (itemHit == 3 && look) {
 			downbutton(0);
 			if (showcondition(charselectnew, charselectnew, 1) > -1) {
 				characterl = c[charselectnew];
@@ -87,19 +92,19 @@ recheck:
 			}
 			upbutton(0);
 		}
-		if (itemHit == 2) {
+		if (itemHit == 2 && look) {
 			downbutton(0);
 			showcondition(charselectnew, charselectnew, 0);
 			upbutton(0);
 		}
-		if (itemHit == 4) {
+		if (itemHit == 4 && look) {
 			downbutton(0);
 			characterl = c[charselectnew];
 			showspecial();
 			gCurrent = gGeneration;
 			ShowStats();
 		}
-		if (itemHit == 5) {
+		if (itemHit == 5 && look) {
 			downbutton(0);
 			showcondition(charselectnew, charselectnew, 2);
 			upbutton(0);

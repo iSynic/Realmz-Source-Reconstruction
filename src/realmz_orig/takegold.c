@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- takegold.c */
+/* Realmz 3.3 -- takegold.c */
 
 /****************************** takegold (CODE 10 + 0x41B4, 226B) ****************************/
 short takegold(unsigned short gold, short type)

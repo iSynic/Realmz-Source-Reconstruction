@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- items.c */
+/* Realmz 3.3 -- items.c */
 /****************** items (CODE 06 + 0x0004, 10412B) *************************/
 /* Full-screen character inventory, equipment, and item-use window (WIND 129). */
 short items(void)
@@ -26,11 +26,15 @@ short items(void)
 
 	SetMenuBar(copywright);
 	DrawMenuBar();
+	/* Added in 3.3: initialize item list horizontal bounds */
+	box.left = 10;
+	box.right = 284;
 	SetCCursor(sword);
 	for (t = 0; t <= numchannel; t++) quiet(t);
 	templong = MaxMem(&grow);
 	initems = TRUE;
 
+	if (!incombat_w) music(-2, 6);
 	for (loop = 1; loop < 8; loop++) track[loop] = 0;
 
 	itemswindow = GetNewCWindow(129, 0L, (WindowPtr)-1L);
@@ -40,6 +44,7 @@ short items(void)
 	TextFace(0);
 	TextSize(15);
 	TextMode(0);
+	EraseRect(&thePort->portRect);
 
 	itemselectnew = itemselectold = 0;
 	use = GetNewControl(152, itemswindow);
@@ -57,8 +62,8 @@ short items(void)
 
 	box2.right = 640;
 	box2.bottom = 460;
-	box2.left = 284;
-	box2.top = 341;
+	box2.left = box2.right - 356;
+	box2.top = box2.bottom - 119;
 
 	box3.left = 0;
 	box3.top = 11;
@@ -81,7 +86,10 @@ short items(void)
 	MoveWindow(charstat, GlobalLeft + 285, GlobalTop, FALSE);
 	ShowWindow(charstat);
 	SetPort(charstat);
+	BackPixPat(gBackPat);
+	EraseRect(&thePort->portRect);
 	DrawDialog(charstat);
+	SetPort(itemswindow);
 
 	SetPort(itemswindow);
 	DrawPicture(marker, &box3);
@@ -110,8 +118,8 @@ backup:
 
 	buttonrect.top = 386;
 	buttonrect.left = 353;
-	buttonrect.right = 375;
-	buttonrect.bottom = 408;
+	buttonrect.right = buttonrect.left + 22;
+	buttonrect.bottom = buttonrect.top + 22;
 
 	for (t = 0; t <= charnum; t++) {
 		c[t].condition[1] = 0;
@@ -138,6 +146,7 @@ backup:
 	TextFont(font);
 	TextSize(17);
 	ForeColor(yellowColor);
+	TextMode(1);
 	GetIndString(tempstr, 131, c[charselectnew].caste);
 	DialogStr(23, tempstr);
 	GetIndString(tempstr, 129, c[charselectnew].race);
@@ -167,7 +176,7 @@ backup:
 				case 34:
 					downbutton(FALSE);
 					SetPort(itemswindow);
-					loc_temp = showcondition(charselectnew, charselectnew, 1, 0, charselectnew);
+					loc_temp = showcondition(charselectnew, charselectnew, 1, 0);
 					SetPort(charstat);
 					upbutton(FALSE);
 					updateitems(loc_temp, loc_temp);
@@ -176,7 +185,7 @@ backup:
 				case 22:
 					downbutton(FALSE);
 					SetPort(itemswindow);
-					showcondition(charselectnew, charselectnew, 0, 0, charselectnew);
+					showcondition(charselectnew, charselectnew, 0, 0);
 					SetPort(charstat);
 					upbutton(FALSE);
 					break;
@@ -214,7 +223,7 @@ backup:
 			break;
 
 		case diskEvt:
-			if (HiWord(gTheEvent.message) != noErr) {
+			if ((short)(gTheEvent.message >> 16) != noErr) {
 				SysBeep(0);
 				SetPt(&point, 30, 40);
 				DIBadMount(point, gTheEvent.message);
@@ -276,7 +285,7 @@ backup:
 				}
 				if (gTheEvent.when <= mouseuptime && gTheEvent.where.h < 240) {
 					templong = DeltaPoint(dclick, point);
-					if (abs(HiWord(templong)) + abs(LoWord(templong)) < 5) {
+					if (abs((short)(templong >> 16)) + abs((short)templong) < 5) {
 					dopick:
 						theControl = pick;
 						itemselectold = itemselectnew;
@@ -402,7 +411,7 @@ backup:
 						c[charselectnew].items[itemselectnew + incr_w].charge--;
 					itemused = -(item.sp5 + 100);
 					c[charselectnew].load -= item.pad60[0];
-					if (!c[charselectnew].items[itemselectnew + incr_w].charge && item.pad60[1]) {
+					if (c[charselectnew].items[itemselectnew + incr_w].charge <= 0 && item.pad60[1]) {
 						backvalue = 3;
 						play = 1;
 						goto dropitemsfast;
@@ -516,7 +525,7 @@ backup:
 						if (!spellinfo[23]) loc_temp = powerlevel - 1;
 						if (loc_temp < charnum) {
 							SelectWindow(itemswindow);
-							flashmessage("\pSelect targets.", 40, 100, -1, 6001);
+							flashmessage("\pSelect targets.", 30, 100, -1, 6001);
 							SetPort(itemswindow);
 							shortupdate(1);
 							getchoice(loc_temp, 1, 1);
@@ -709,7 +718,7 @@ backup:
 				         c[charselectnew].items[itemselectnew + incr_w].ident,
 				         c[charselectnew].items[itemselectnew + incr_w].charge,
 				         c[charselectnew].items[itemselectnew + incr_w].equip);
-				SetPort(itemswindow);
+				BackPixPat(gBackPat);
 				DrawDialog(charstat);
 				goto backup;
 			}
@@ -778,10 +787,9 @@ backup:
 				dropitem(charselectnew, c[charselectnew].items[itemselectnew + incr_w].id,
 				         itemselectnew + incr_w, play);
 				SetPort(charstat);
-				ForeColor(yellowColor);
+				RGBForeColor(&greencolor);
 				TextSize(20);
-				DialogNum(26, c[charselectnew].movementmax);
-				TextSize(16);
+				DialogNum(12, c[charselectnew].movementmax);
 				DialogNum(25, c[charselectnew].load);
 
 				SetPort(itemswindow);
@@ -828,8 +836,8 @@ backup:
 
 				checkrect.top = 386;
 				checkrect.left = 353;
-				checkrect.right = 375;
-				checkrect.bottom = 408;
+				checkrect.right = checkrect.left + 22;
+				checkrect.bottom = checkrect.top + 22;
 
 				for (t = 0; t <= charnum; t++) {
 					if (t == 3) OffsetRect(&checkrect, 24, -71);
@@ -860,7 +868,8 @@ backup:
 				charselectold = charselectnew;
 				if (!incombat_w && indung) {
 					updatemain(TRUE, -1);
-					threed(-1L, 0, 0, 0);
+					threed(-1L, 0, 0);
+					mainloop2(-1);
 				}
 				return (-3);
 			}
@@ -921,12 +930,34 @@ getout:
 	return (itemused);
 }
 
-/* Realmz 2.4 -- items_seg06.c */
-/***************************** iteminfo (CODE 06 + 0x28B0, 1006B) ****************************/
+/* Realmz 3.3 -- items_seg07.c */
+
+/****************************** itemcost (0xA00701FA, 338B) ****************************/
+/* Scales item.cost by shop inflation (mode 0 = buy, 1 = sell capped at 100%). */
+void itemcost(short mode)
+{
+	float newcost;
+
+	newcost = abs(item.pad1a[1]);
+	if (!mode) newcost *= shop_inflation;
+	else {
+		if (shop_inflation > 100) newcost *= 100;
+		else newcost *= shop_inflation;
+	}
+	newcost /= 100;
+	if (newcost > 32000) newcost = 32000;
+	item.pad1a[1] = newcost;
+}
+
+/* Realmz 3.3 -- items_seg09.c */
+
+/***************************** iteminfo (CODE 9 + 0x35C2, 1290B) ****************************/
 /* Show item properties, bonuses, and class/race restrictions in DLOG 149. */
+/* Changed in 3.3: moved from CODE 6; adds BackPixPat, spell/special-ability display, icon lookup. */
 void iteminfo(short id, short ident, short charge, short flag)
 {
 	DialogPtr info;
+	char buf[256];
 
 	loaditem(id);
 
@@ -936,14 +967,18 @@ void iteminfo(short id, short ident, short charge, short flag)
 	ForeColor(yellowColor);
 
 	GetDItem(info, 2, &itemType, &itemHandle, &icon);
-	MoveWindow(info, GlobalLeft + 285, GlobalTop, 0);
+	MoveWindow(info, leftshift + 285, topshift, 0);
 	ShowWindow(info);
+	BackPixPat(backpat);
+	EraseRect(&thePort->portRect);
 	DrawDialog(info);
 
-	if (item.pad1a[3] && !flag)
+	if (item.pad1a[3] && !flag) {
 		textbox(getselection(item.itemid) + (2 * ident), item.pad1a[3], 0, 1, icon);
-	else
-		textbox(getselection(item.itemid) + (2 * ident), item.pad08, 0, 1, icon);
+	} else {
+		getselection(item.itemid);
+		textbox(tempselection + (2 * ident), item.itemid - tempselection + 1, 0, 1, icon);
+	}
 
 	RGBForeColor(&greencolor);
 	DialogNum(16, item.pad1a[0] + item.pad60[0] * charge);
@@ -954,10 +989,28 @@ void iteminfo(short id, short ident, short charge, short flag)
 	if (item.caste[10]) DialogNum(6, item.caste[10]);
 
 	if (ident && !item.pad1a[3]) {
+		ForeColor(yellowColor);
 		if (item.sp1 > 19) {
-			ForeColor(yellowColor);
-			GetDItem(info, 3, &itemType, &itemHandle, &icon);
-			textbox(136, item.sp1 - 19, 0, 1, icon);
+			GetIndString(tempstr, 136, item.sp1 - 19);
+			DialogStr(23, tempstr);
+		}
+		if (item.sp1 < 9) {
+			loadspell(item.pad60[1]);
+			GetIndString(tempstr, (spell_caste_idx + 1) * 1000 + spell_lvl_idx, spell_num_idx + 1);
+			DialogStr(23, tempstr);
+		}
+		if (item.pad60[2] < 0) {
+			strcpy(buf, "");
+			if (item.pad60[4] > 0) strcpy(buf, "+ ");
+			else strcpy(buf, "- ");
+			NumToString(item.pad60[4], tempstr);
+			PtoCstr(tempstr);
+			strcat(buf, (char *)tempstr);
+			GetIndString(tempstr, 132, abs(item.pad60[2]));
+			PtoCstr(tempstr);
+			strcat(buf, (char *)tempstr);
+			CtoPstr(buf);
+			DialogStr(23, (StringPtr)buf);
 		}
 		RGBForeColor(&greencolor);
 		if (item.st) DialogNum(14, item.st);
@@ -977,7 +1030,7 @@ void iteminfo(short id, short ident, short charge, short flag)
 		if (item.caste[13]) DialogNum(9, item.caste[13]);
 
 		GetDItem(info, 26, &itemType, &itemHandle, &icon);
-		if (item.pad1a[1] > -1) DrawPicture(picLightYellow, &icon);
+		if (item.pad1a[1] < 0) DrawPicture(picLightYellow2, &icon);
 	}
 
 	for (t = 27; t < 44; t++) {
@@ -986,7 +1039,7 @@ void iteminfo(short id, short ident, short charge, short flag)
 	}
 
 	GetDItem(info, 4, &itemType, &itemHandle, &icon);
-	ploticon2(item.icon);
+	ploticon2(item_icon_lookup(item.icon, ident));
 
 	FlushEvents(everyEvent, 0);
 	for (;;) {
@@ -995,23 +1048,4 @@ void iteminfo(short id, short ident, short charge, short flag)
 	}
 	DisposDialog(info);
 	FlushEvents(everyEvent, 0);
-}
-
-/* Realmz 2.4 -- items_seg07.c */
-
-/****************************** itemcost (0xA0071E72, 338B) ****************************/
-/* Scales item.cost by shop inflation (mode 0 = buy, 1 = sell capped at 100%). */
-void itemcost(short mode)
-{
-	float newcost;
-
-	newcost = abs(item.pad1a[1]);
-	if (!mode) newcost *= shop_inflation;
-	else {
-		if (shop_inflation > 100) newcost *= 100;
-		else newcost *= shop_inflation;
-	}
-	newcost /= 100;
-	if (newcost > 32000) newcost = 32000;
-	item.pad1a[1] = newcost;
 }

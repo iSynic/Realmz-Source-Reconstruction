@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- files.c */
+/* Realmz 3.3 -- files.c */
 
-/****************************** savechar (0xA007118C, 414B) ****************************/
+/****************************** savechar (0xA00B1B26, 414B) ****************************/
 /* Strips scenario-only/cursed items and writes character to :Character Files:<name>. */
 void savechar(who)
 char who;
@@ -38,7 +38,7 @@ char who;
 	}
 }
 
-/****************************** setfiletype (0xA007132A, 82B) **************************/
+/****************************** setfiletype (0xA00B1CC4, 82B) **************************/
 /* Sets a file's Mac Finder type and 'RLMZ' creator code. */
 void setfiletype(char *name, char *type)
 {
@@ -49,7 +49,7 @@ void setfiletype(char *name, char *type)
 	SetFInfo((unsigned char *)name, 0, &gFInfo);
 }
 
-/****************************** setfilekind (0xA007137C, 184B) *************************/
+/****************************** setfilekind (0xA00B1D16, 184B) *************************/
 /* Maps character caste (1..8) to its 4-char Mac Finder file type. */
 void setfilekind(name, kind)
 char *name;
@@ -68,10 +68,10 @@ char kind;
 	}
 }
 
-/* Realmz 2.4 -- files_seg12.c */
+/* Realmz 3.3 -- files_seg11.c */
 
-/****************************** checksave (CODE 12 + 0x1D08, 258B) ***************************/
-/* Rolls a d100 saving throw (kind 0..5, or 7 = average of all 6; undead immunity in 2.0.4) */
+/****************************** checksave (CODE 11 + 0x28AA, 274B) ***************************/
+/* Changed in 3.3: gates on inspell, adds +50 save bonus for kind==0 when save_bonus_flag set */
 short checksave(short kind, short who)
 {
 	short avg = 0;
@@ -79,28 +79,29 @@ short checksave(short kind, short who)
 	short roll;
 
 	roll = Rand(100);
-	if (incombat204)
+	if (inspell_33)
 	{
 		if (spell_e1c > 1) return 0;
 		mod = caster_d58 * spell_e1b + spell_e18;
 	}
 	if (who < 9)
 	{
+		if (kind == 0 && save_bonus_flag) mod += 50;
 		if (c[who].save[kind] + mod >= roll) return 1;
 	}
 	else if (kind == 7)
 	{
 		char *p;
 		kind = 0;
-		p = mon204[who - 10].save;
+		p = mon33[who - 10].save;
 		for (; kind < 6; kind++) avg += p[kind];
 		avg /= 6;
 		if (avg + mod >= roll) return 1;
 	}
 	else
 	{
-		if ((mon204[who - 10].save[kind] + mod >= roll) || (mon204[who - 10].immune[kind])) return 1;
-		if (mon204[who - 10].undead_flag && (kind == 5 || kind == 4 || kind == 0)) return 1;
+		if ((mon33[who - 10].save[kind] + mod >= roll) || (mon33[who - 10].immune[kind])) return 1;
+		if (mon33[who - 10].undead_flag && (kind == 5 || kind == 4 || kind == 0)) return 1;
 	}
 	return 0;
 }

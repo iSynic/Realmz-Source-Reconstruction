@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- Display.c */
+/* Realmz 3.3 -- Display.c */
 
 /***************************** Display ****************************/
 void Display(short mode)
@@ -8,6 +8,8 @@ void Display(short mode)
 	long grow;
 
 	freemem = MaxMem(&grow);
+	/* Added in 3.3: update/play shop music track 8 */
+	playmusic(-2, 8);
 	SetPort(gshop);
 	updateshop();
 
@@ -63,7 +65,7 @@ void Display(short mode)
 		icon.top = 16 + t * 40;
 		if ((cr == -1) && (gCurCtrl == shopitemsvert)) ploticon(tempid, TRUE);
 		else ploticon(tempid, FALSE);
-		if (tempid) showcharge2(charge);
+		if (tempid) showcharge2(charge, lg);
 		shopequip = FALSE;
 	}
 	if ((skiptest) || (skip)) return;

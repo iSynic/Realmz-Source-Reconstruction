@@ -1,8 +1,8 @@
-/* Realmz 2.4 -- flashmessage.c */
+/* Realmz 3.3 -- flashmessage.c */
 
 /************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
 /* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */
-void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
+short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 {
 	long oldtick;
 	char pad[20];
@@ -21,7 +21,7 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 
 	OffsetRect(&locRect, GlobalLeft, GlobalTop);
 
-	SetPort(look);
+	if (look) SetPort(look);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 
@@ -32,10 +32,12 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 		ParamText("\p", strc, "\p", "\p");
 		flashwindow = GetNewDialog(156, 0L, (WindowPtr)-1L);
 		SetPort(flashwindow);
+		BackPixPat(greyPat);
 		TextFont(defaultfont);
 		ForeColor(yellowColor);
 		MoveWindow(flashwindow, x + GlobalLeft, y + GlobalTop, FALSE);
 		ShowWindow(flashwindow);
+		EraseRect(&thePort->portRect);
 		DrawDialog(flashwindow);
 	}
 
@@ -48,7 +50,7 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 			goto out;
 		} else {
 			putup = TRUE;
-			return;
+			return (0);
 		}
 	} else {
 		SetCCursor(mouse);
@@ -64,8 +66,10 @@ void flashmessage(Str255 strc, short x, short y, short duration, short toplay)
 
 out:
 	DisposDialog(flashwindow);
-	SetPort(look);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
+	if (look) {
+		SetPort(look);
+		ForeColor(blackColor);
+		BackColor(whiteColor);
+	}
 	CopyBits(*gbuff2, &screenBits, &blit, &locRect, 0, 0L);
 }

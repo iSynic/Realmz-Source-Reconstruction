@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- spelllist.c */
+/* Realmz 3.3 -- spelllist.c */
 
 /****************************** spelllist (CODE 10 + 0x1626, 1772B) ****************************/
 void spelllist(lockflag)
@@ -18,6 +18,9 @@ Boolean lockflag;
 	MoveWindow(spellwin, winx + 1, winy + 1, FALSE);
 	ShowWindow(spellwin);
 	SetPort(spellwin);
+	/* Added in 3.3: fill background pixpat */
+	BackPixPat(greyppat);
+	EraseRect(&thePort->portRect);
 	gCurrent = spellwin;
 	ForeColor(yellowColor);
 	DrawDialog(spellwin);

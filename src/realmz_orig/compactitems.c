@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- compactitems.c */
+/* Realmz 3.3 -- compactitems.c */
 
 /**************** compactitems *****************/
 void compactitems(who)

@@ -1,12 +1,19 @@
-/* Realmz 2.4 -- shoploop.c */
+/* Realmz 3.3 -- shoploop.c */
 
-/****************************** shoploop (CODE 9 + 0x0EC4, 674B) *****************************/
+/****************************** shoploop (CODE 9 + 0x1018, 736B) *****************************/
 /* Main event loop for the shop/camp exchange window (WIND 129) */
+/* Changed in 3.3: folds pending pool_add[] into moneypool[] when flag_5198 is set. */
 short shoploop(short mode)
 {
 	WindowPtr whichWindow;
 	short a;
 
+	if (flag_5198) {
+		moneypool[0] += pool_add[0];
+		moneypool[1] += pool_add[1];
+		moneypool[2] += pool_add[2];
+		pool_add[0] = pool_add[1] = pool_add[2] = 0;
+	}
 	if (!mode) openshop(0);
 	SetPort(gshop);
 	for (;;) {

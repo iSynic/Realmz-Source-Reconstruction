@@ -1,10 +1,9 @@
-/* Realmz 2.4 -- actionpicker.c */
-/******************************** actionpicker (CODE 2 + 0x0004, 922B) ****************/
+/* Realmz 3.3 -- actionpicker.c */
+/******************************** actionpicker (CODE 2 + 0x0004, 940B) ****************/
 /* Complex encounter multi-action selection dialog (DLOG 148) */
 short actionpicker(void)
 {
 	FILE *fp = NULL;
-	char unused = 1;
 	char count = 0;
 	char countmax = 0;
 	Rect temp;
@@ -24,11 +23,15 @@ short actionpicker(void)
 	gGeneration = GetNewDialog(148, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	/* Added in 3.3: custom PixPat background */
+	BackPixPat(myPixPat);
 	TextFont(font);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	MoveWindow(gGeneration, GlobalLeft + 407, GlobalTop + 4, 0);
 	ShowWindow(gGeneration);
+	/* Added in 3.3: erase dialog rect with background pattern */
+	EraseRect(&gGeneration->portRect);
 
 	GetDItem(gGeneration, 9, &itemType, &itemHandle, &temp);
 	pict(156, temp);

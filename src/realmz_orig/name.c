@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- name.c */
+/* Realmz 3.3 -- name.c */
 
-/****************************** Name (0xA0073E54, 974B) ********************************/
+/****************************** Name (CODE 8 + 0x0654, 1006B) ****************************/
 /* Prompts for a new character name (mode 0) or generic string input (mode != 0). */
 short Name(short mode)
 {
@@ -13,30 +13,35 @@ short Name(short mode)
 	gCurrent = namewindow;
 tryagain:
 	SetPort(namewindow);
+	BackPixPat(gBackPat);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
-	gStop_w = 0;
+	gStop = 0;
 	MoveWindow(namewindow, GlobalLeft + 162, GlobalTop + 125, FALSE);
 	ShowWindow(namewindow);
+	EraseRect(&thePort->portRect);
 	sound(30005);
 	GetDItem(namewindow, 2, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, "\p");
 
 over:
 	DrawDialog(namewindow);
-	while (!gStop_w) {
+	while (!gStop) {
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
 		if ((itemHit == 1) || (itemHit == 4)) {
 			GetDItem(namewindow, 4, &itemType, &itemHandle, &buttonrect);
 			GetDItem(namewindow, 2, &itemType, &itemHandle, &itemRect);
 			if (!mode) GetIText(itemHandle, (StringPtr)cname);
-			else GetIText(itemHandle, tempstr);
+			else {
+				GetIText(itemHandle, tempstr);
+				GetIText(itemHandle, (StringPtr)name_extra_str);
+			}
 			ploticon3(133, buttonrect);
 
 			if (mode) {
 				PtoCstr(tempstr);
-				if (((short)strlen((char *)tempstr) > 26) || (!(short)strlen((char *)tempstr))) {
+				if (!(short)strlen((char *)tempstr)) {
 					warn(70);
 					SetPort(namewindow);
 					ForeColor(yellowColor);
@@ -68,8 +73,8 @@ over:
 				strncat(filename, cname, 30);
 				if ((fp = fopen(filename, "rb")) != NULL) {
 					fclose(fp);
-					flashmessage((char *)"\pIf you play a saved game which has a character by this name, this one may change to match that one.", 100, 200, 0, 6000);
-					if (question(4)) {
+					flashmessage((StringPtr)"\pIf you play a saved game which has a character by this name, this one may change to match that one.", 100, 200, 0, 6000);
+					if (yesno(4)) {
 						sound(6001);
 						DrawDialog(namewindow);
 						goto out;
@@ -77,6 +82,7 @@ over:
 						goto tryagain;
 					}
 				} else {
+					/* Changed in 3.3: Data CD moved to :Character Files:Data CD */
 					if ((fp = fopen(":Character Files:Data CD", "r+b")) == NULL) {
 						if ((fp = fopen(":Character Files:Data CD", "w+b")) == NULL) scratch(121);
 					}
@@ -85,19 +91,20 @@ over:
 						fread(cname, 30, 1, fp);
 						fread(&temp, 2, 1, fp);
 						if (!strcmp(cname, "")) {
-							gStop_w = 1;
+							gStop = 1;
 							sound(6001);
 							fseek(fp, (long)(t * 32), 0);
 							fwrite(characterl.name, 30, 1, fp);
 							fwrite(&characterl.level, 2, 1, fp);
 							fclose(fp);
+							setfiletype(":Character Files:Data CD", "CDat");
 							goto out;
 						}
 					}
 				}
 			} else {
 				sound(6000);
-				if (!question(11)) goto over;
+				if (!yesno(11)) goto over;
 				ok = FALSE;
 				goto out;
 			}

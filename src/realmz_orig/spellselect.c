@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- spellselect.c */
+/* Realmz 3.3 -- spellselect.c */
 /****************************** Spellselect (CODE 10 + 0x1F6E, 4832B) ****************************/
 short Spellselect(short who, short special)
 {
@@ -36,6 +36,44 @@ short Spellselect(short who, short special)
 		return (0);
 	}
 
+	/* Added in 3.3: aging (68) and de-aging (69) spells */
+	if ((special == 68) && (who < 9)) {
+		c[who].age += damage * 30;
+		damage = 0;
+	}
+	if ((special == 69) && (who < 9)) {
+		c[who].age -= damage * 30;
+		damage = 0;
+	}
+
+	/* Added in 3.3: disarm / fumble weapon (67) */
+	if ((special == 67) && (!fumble_disabled)) {
+		if (checksave(who))
+			return (0);
+		if ((who < 9) && ((c[who].armor[2]) || (c[who].armor[15]))) {
+			temp = c[who].armor[2];
+			if (!temp)
+				temp = c[who].armor[15];
+			for (fumble_loop = 0; fumble_loop <= c[who].numitems; fumble_loop++) {
+				if ((c[who].items[fumble_loop].id == temp) &&
+					(removeitem(who, fumble_loop, 0, 0))) {
+					sound(651);
+					sound(651);
+					dropped_items[dropped_count++] = c[who].items[fumble_loop].id;
+					dropitem(c[who].items[fumble_loop].id, 1);
+					c[who].missilenum = 0;
+					c[who].armor[2] = 0;
+					break;
+				}
+			}
+		} else if ((who > 9) && (monster[who - 10].weapon)) {
+			monster[who - 10].weapon = 0;
+			sound(651);
+			sound(651);
+			sound(651);
+		}
+	}
+
 	if ((special == 63) && (who > 9)) {
 		for (t = 0; t < 6; t++) {
 			temp = monster[who - 10].items[t];
@@ -61,25 +99,27 @@ short Spellselect(short who, short special)
 			needupdate = TRUE;
 			updatecharshort(who, 1);
 		} else {
-			c[who].spec[1] = -100;
+			/* Changed in 3.3: spec[1] = 0 and savechar instead of killchar */
+			c[who].spec[1] = 0;
 			characterl = c[who];
-			killchar(who, 0);
+			savechar(who, 0);
 			warn(24);
-			return;
+			return (0);
 		}
 	}
 
 	if ((special == 53) || (special == 54)) {
 		if ((special == 53) && (who > 9) && (monster[who - 10].pad2a_0[5]))
-			return;
-		if (who < 9)
+			return (0);
+		if (who < 9) {
 			c[who].condition[1] += duration;
-		else
+			c[who].pad3b_odd = 0;
+			c[who].pad3d = 0;
+		} else {
 			monster[who - 10].condition[1] += duration;
+			monster[who - 10].movement = 0;
+		}
 	}
-
-	if (special == 24)
-		c[who].age += powerlevel * 30;
 
 	if (special == 61) {
 		if (who < 9) {
@@ -112,13 +152,23 @@ short Spellselect(short who, short special)
 	if ((special == 46) && (who > 9)) {
 		bodyground(who, 0);
 		monpick = monster[who - 10];
-		getfilename("Data MD");
-		if ((fp = fopen(filename, "rb")) == NULL)
-			scratch(198);
+		/* Changed in 3.3: alt_md_num suffix retry loop */
+		while (1) {
+			getfilename("Data MD");
+			if (alt_md_num) {
+				NumToString(alt_md_num, tempstr);
+				PtoCstr(tempstr);
+				strcat(filename, (char *)tempstr);
+			}
+			if ((fp = fopen(filename, "rb")) != NULL)
+				break;
+			alt_md_num = 0;
+			warn(102);
+		}
 		do {
 			fseek(fp, Rand(200) * sizeof(monpick), 0);
 			fread(&monster[who - 10], sizeof(monpick), 1, fp);
-		} while ((monpick.size != monster[who - 10].size) || (!monster[who - 10].pad0_0) || (!monster[who - 10].cansum));
+		} while ((monpick.size != monster[who - 10].size) || (!monster[who - 10].pad0_0) || (monster[who - 10].cansum != 1));
 		fclose(fp);
 
 		for (t = 0; t < 40; t++) {
@@ -140,6 +190,8 @@ short Spellselect(short who, short special)
 		monster[who - 10].money[0] = monster[who - 10].money[1] = monster[who - 10].money[2] = 0;
 		monster[who - 10].pad0_4[1] += (Rand(3) - 2);
 		monster[who - 10].pad0_2 += (Rand(3) - 2);
+		if (!monster[who - 10].pad0_2)
+			monster[who - 10].pad0_2 = 1;
 		monster[who - 10].pad0_4[2] += 3 * howhard;
 		for (t = 0; t < 6; t++)
 			monster[who - 10].save[t] += 7 * howhard;
@@ -164,32 +216,33 @@ short Spellselect(short who, short special)
 
 	if (special == 58) {
 		while (done == FALSE) {
-			for (loop1 = nummon; loop1 < 50; loop1++) {
+			/* Changed in 3.3: max 100 monsters, field < 111, q[109..1] */
+			for (loop1 = nummon; loop1 < 100; loop1++) {
 				if (monster[loop1].stamina <= 0)
 					sumnum = TRUE;
 			}
-			if (field[target[loop][0]][target[loop][1]] < 61)
+			if (field[target[loop][0]][target[loop][1]] < 111)
 				sumnum = FALSE;
-			if ((field[target[loop][0]][target[loop][1] - 1] < 61) &&
+			if ((field[target[loop][0]][target[loop][1] - 1] < 111) &&
 				((monpick.size == 1) || (monpick.size == 3)))
 				sumnum = FALSE;
-			if ((field[target[loop][0] - 1][target[loop][1]] < 61) &&
+			if ((field[target[loop][0] - 1][target[loop][1]] < 111) &&
 				(monpick.size > 1))
 				sumnum = FALSE;
-			if ((field[target[loop][0] - 1][target[loop][1] - 1] < 61) &&
+			if ((field[target[loop][0] - 1][target[loop][1] - 1] < 111) &&
 				(monpick.size == 3))
 				sumnum = FALSE;
 
 			if (sumnum) {
 				sound(spellinfo[21] + 600);
-				for (loop1 = nummon; loop1 < 50; loop1++) {
+				for (loop1 = nummon; loop1 < 100; loop1++) {
 					if (monster[loop1].stamina < 1) {
 						nummon++;
 						monster[loop1] = monpick;
 						monster[loop1].target = -1;
 						monpos[loop1][0] = target[loop][0] - fieldx;
 						monpos[loop1][1] = target[loop][1] - fieldy;
-						for (loop2 = 56; loop2 > 0; loop2--) {
+						for (loop2 = 109; loop2 > 0; loop2--) {
 							if (q[loop2] == -1) {
 								q[loop2] = loop1 + 10;
 								showresults(loop1 + 10, -12);
@@ -204,9 +257,12 @@ short Spellselect(short who, short special)
 						monster[loop1].lr = monster[loop1].pad6_odd = 0;
 						monster[loop1].pad0_4[1] += (Rand(3) - 2);
 						monster[loop1].pad0_2 += (Rand(3) - 2);
+						if (!monster[loop1].pad0_2)
+							monster[loop1].pad0_2 = 1;
 						temp = monster[loop1].pad64[0] / 10;
 						monster[loop1].pad64[0] += randrange(-temp, temp);
-						monster[loop1].pad0_4[2] += 3 * howhard;
+						if (monster[loop1].pad0_4[2] < 99)
+							monster[loop1].pad0_4[2] += 3 * howhard;
 						for (loop2 = 0; loop2 < 6; loop2++)
 							monster[loop1].save[loop2] += 7 * howhard;
 						monster[loop1].pad0_4[1] -= 2 * howhard;
@@ -216,6 +272,7 @@ short Spellselect(short who, short special)
 						tempfloat = monster[loop1].pad64[0];
 						tempfloat *= multiply;
 						monster[loop1].pad64[0] = tempfloat;
+						monster[loop1].maxsp_33 = monster[loop1].pad64[0];
 
 						tempfloat = monster[loop1].stamina;
 						tempfloat *= multiply;

@@ -1,20 +1,20 @@
-/* Realmz 2.4 -- bodyfield.c */
+/* Realmz 3.3 -- bodyfield.c */
 
-/******************************** bodyfield (CODE 2 + 0x30BE, 256B) *******************/
-/* Restores underlying combat map tiles when a body leaves its square */
-void bodyfield(short mon)
+/******************************** bodyfield (CODE 2 + 0x345E, 370B) *******************/
+/* Changed in 3.3: unrolled by monster size; character underneath moved to short array */
+short bodyfield(short mon)
 {
-	char t, tt;
-
 	if (mon > 9) {
 		mon -= 10;
-		for (t = 0; t < 2; t++) {
-			for (tt = 0; tt < 2; tt++) {
-				if (MON2[mon].underneath[t][tt])
-					field[monpos[mon][0] + fieldx - 1 + t][monpos[mon][1] + fieldy - 1 + tt] = MON2[mon].underneath[t][tt];
-			}
-		}
+		if (MON2[mon].size == 3)
+			field[monpos[mon][0] + fieldx - 1][monpos[mon][1] + fieldy - 1] = MON2[mon].underneath[0][0];
+		if (MON2[mon].size > 1)
+			field[monpos[mon][0] + fieldx - 1][monpos[mon][1] + fieldy] = MON2[mon].underneath[0][1];
+		if ((MON2[mon].size == 3) || (MON2[mon].size == 1))
+			field[monpos[mon][0] + fieldx][monpos[mon][1] + fieldy - 1] = MON2[mon].underneath[1][0];
+		field[monpos[mon][0] + fieldx][monpos[mon][1] + fieldy] = MON2[mon].underneath[1][1];
 	} else {
-		field[pos[mon][0] + fieldx][pos[mon][1] + fieldy] = (unsigned char)c[mon].pad2_10;
+		field[pos[mon][0] + fieldx][pos[mon][1] + fieldy] = charunder_33[mon];
 	}
+	return 0;
 }

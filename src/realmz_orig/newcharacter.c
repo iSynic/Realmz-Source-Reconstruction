@@ -1,29 +1,29 @@
-/* Realmz 2.4 -- newcharacter.c */
-/****************************** rollstats (0xA0074222, 3082B) ***********************/
+/* Realmz 3.3 -- newcharacter.c */
+
+/****************************** newcharacter (CODE 8 + 0x0A42, 3244B) ********************/
 /* Interactive character stat roller dialog (race/caste tables, saves, levelup). */
-void rollstats(register short level)
+void newcharacter(register short level)
 {
 	char racebonus[9][7] = {
-		{0,0,0,0,0,0,0},{0,0,0,1,0,-2,0},{-1,0,0,1,-1,1,0},
-		{2,-1,0,-1,1,-2,0},{-1,0,0,1,0,0,2},{0,1,0,-1,0,0,0},
-		{1,0,0,-1,1,-1,0},{0,0,0,1,0,0,-1},{1,0,0,-1,1,-1,-1}
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0}
 	};
 	char castesave[5][8] = {
-		{45,50,50,55,55,40,35,50},{50,45,45,55,55,60,45,50},
-		{60,40,35,40,55,60,65,50},{55,45,45,45,55,65,65,50},
-		{55,40,35,40,55,65,65,50}
+		{0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0}
 	};
 	char castemin[8][7] = {
-		{9,5,6,6,7,6,0},{15,6,15,15,11,6,0},{12,9,13,6,9,17,0},{13,13,14,6,14,6,0},
-		{6,6,5,9,5,5,7},{5,9,6,6,5,6,0},{6,6,9,5,5,6,0},{5,9,6,6,5,6,0}
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0}
 	};
 	char racemin[9][7] = {
-		{6,5,5,5,5,5,3},{5,8,5,7,5,8,3},{5,8,5,7,5,8,3},
-		{9,5,5,5,15,5,3},{6,6,5,8,15,5,8},{6,7,5,5,8,5,3},
-		{8,5,5,5,12,5,3},{5,4,5,5,5,5,3},{6,5,5,5,13,5,3}
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0},{0,0,0,0,0,0,0},{0,0,0,0,0,0,0}
 	};
-	short i, staminadice;
-	char *statptr;
+	register short i, staminadice;
+	register char statval;
 
 	for (i = 0; i < 7; i++) {
 		characterl.pad3b[i] = 0;
@@ -41,10 +41,11 @@ void rollstats(register short level)
 
 	characterl.weaponsound = characterl.gender * 8 + 30;
 	gGeneration = GetNewDialog(128, 0L, (WindowPtr)-1L);
-	MoveWindow(gGeneration, gScreenRect.left + 12, gScreenRect.top + 15, 0);
+	MoveWindow(gGeneration, GlobalLeft + 12, GlobalTop + 15, 0);
 	ShowWindow(gGeneration);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	EraseRect(&thePort->portRect);
 	DialogStr(15, "\p");
 	pict(154, itemRect);
 	GetDItem(gGeneration, 68, &itemType, &itemHandle, &itemRect);
@@ -77,12 +78,26 @@ void rollstats(register short level)
 		characterl.load = Rand(150);
 		characterl.money[0] = characterl.load;
 
-		statptr = &characterl.st;
 		for (i = 0; i < 7; i++) {
 			temp = racemin[characterl.race - 1][i];
 			if (temp < castemin[characterl.caste - 1][i])
 				temp = castemin[characterl.caste - 1][i];
-			*statptr++ = racebonus[characterl.race - 1][i] + randrange(temp, 18);
+			statval = racebonus[characterl.race - 1][i] + randrange(temp, 18);
+			/* Changed in 3.3: explicit switch instead of pointer increment */
+			switch (i) {
+				case 0: characterl.st = statval; break;
+				case 1: characterl.in = statval; break;
+				case 2: characterl.wi = statval; break;
+				case 3: characterl.de = statval; break;
+				case 4: characterl.co = statval; break;
+				case 5: characterl.lu = statval; break;
+				case 6: characterl.ch = statval; break;
+			}
+		}
+		/* Added in 3.3: sanity check on strength > 25 */
+		if (characterl.st > 25) {
+			warn(111);
+			exit(0);
 		}
 
 		if (characterl.gender == 2) {
@@ -109,7 +124,7 @@ void rollstats(register short level)
 		if ((characterl.co > 18) && (characterl.caste < 5))
 			characterl.staminamax += characterl.co - 18;
 
-		strength(characterl.caste, characterl.st);
+		strength(characterl.st);
 		characterl.damage += damage;
 		characterl.tohit += temp;
 		characterl.magres = (characterl.wi + characterl.in) / 10;
@@ -120,14 +135,15 @@ void rollstats(register short level)
 		else if (characterl.de > 14) characterl.ac = 34 - characterl.de;
 		characterl.dodge = characterl.de * 2;
 
+		/* Changed in 3.3: wider starting age ranges */
 		switch (characterl.race) {
 			case 1:
-				characterl.age = randrange(15, 20);
+				characterl.age = randrange(15, 45);
 				for (i = 0; i < level; i++) characterl.age += Rand(2);
 				break;
 			case 2:
 				characterl.magres += 3;
-				characterl.age = randrange(75, 100);
+				characterl.age = randrange(75, 200);
 				for (i = 0; i < level; i++) characterl.age += Rand(24);
 				characterl.save[0] += 25;
 				characterl.save[2] -= 10;
@@ -136,7 +152,7 @@ void rollstats(register short level)
 				characterl.missile += 5;
 				characterl.pad0c = -5;
 				characterl.magres += 3;
-				characterl.age = randrange(75, 100);
+				characterl.age = randrange(75, 200);
 				for (i = 0; i < level; i++) characterl.age += Rand(24);
 				characterl.save[0] += 25;
 				characterl.save[2] -= 5;
@@ -145,7 +161,7 @@ void rollstats(register short level)
 			case 4:
 				characterl.missile = -5;
 				characterl.pad0c = 10;
-				characterl.age = randrange(15, 20);
+				characterl.age = randrange(15, 40);
 				for (i = 0; i < level; i++) characterl.age += Rand(2);
 				characterl.save[0] -= 10;
 				characterl.save[1] += 5;
@@ -157,7 +173,7 @@ void rollstats(register short level)
 				characterl.missile += 10;
 				characterl.pad0c = -10;
 				characterl.magres += 6;
-				characterl.age = randrange(25, 40);
+				characterl.age = randrange(25, 90);
 				for (i = 0; i < level; i++) characterl.age += Rand(6);
 				characterl.save[2] += 10;
 				characterl.save[6] += 5;
@@ -166,7 +182,7 @@ void rollstats(register short level)
 				characterl.missile -= 5;
 				characterl.pad0c = 5;
 				characterl.magres += 4;
-				characterl.age = randrange(70, 90);
+				characterl.age = randrange(80, 155);
 				for (i = 0; i < level; i++) characterl.age += Rand(10);
 				characterl.save[2] += 10;
 				characterl.save[3] -= 10;
@@ -177,7 +193,7 @@ void rollstats(register short level)
 				characterl.missile -= 5;
 				characterl.pad0c = 5;
 				characterl.magres += 5;
-				characterl.age = randrange(100, 120);
+				characterl.age = randrange(100, 185);
 				for (i = 0; i < level; i++) characterl.age += Rand(16);
 				characterl.save[6] += 10;
 				characterl.save[4] += 15;
@@ -185,12 +201,12 @@ void rollstats(register short level)
 				break;
 			case 8:
 				characterl.magres += 2;
-				characterl.age = randrange(25, 40);
+				characterl.age = randrange(30, 100);
 				for (i = 0; i < level; i++) characterl.age += Rand(6);
 				characterl.save[0] = 45;
 				break;
 			case 9:
-				characterl.age = randrange(15, 20);
+				characterl.age = randrange(13, 30);
 				for (i = 0; i < level; i++) characterl.age += Rand(2);
 				characterl.save[0] -= 10;
 				characterl.save[1] += 5;
@@ -259,6 +275,9 @@ void rollstats(register short level)
 		movecalc(-1);
 		characterl.stamina = characterl.staminamax;
 		updatespec(characterl.caste, 1);
+		/* Added in 3.3: sync characterl through c[0] */
+		c[0] = characterl;
+		characterl = c[0];
 
 		if (level) {
 			c[0] = characterl;
@@ -294,13 +313,13 @@ void rollstats(register short level)
 	}
 }
 
-/* Realmz 2.4 -- newcharacter_seg12.c */
+/* Realmz 3.3 -- newcharacter_seg12.c */
 
-/****************************** newcharacter (CODE 12 + 0x1088, 382B) ************************/
-/* Drives the full character creation wizard (name, race, caste, stats, spells, save) */
-void newcharacter(void)
+/****************************** newcharacter (CODE 12 + 0x166E, 350B) ************************/
+/* Changed in 3.3: starts character-creation music(5) and always calls selectportrait() */
+short CharacterGen(void)
 {
-	short race;
+	register short race;
 
 	HiliteMenu(0);
 	if (!Name(0))
@@ -308,29 +327,22 @@ void newcharacter(void)
 		SetPort(background);
 		BackColor(blackColor);
 		DrawDialog(background);
-		return;
+		return 0;
 	}
-	if (checkdemo())
-	{
-		race = selectportrait();
-	}
-	else
-	{
-		race = 0;
-		deletechar(characterl.name, 1);
-		addcharlist(characterl.name, 1);
-	}
+	music(-2, 5);
+	race = selectportrait();
 	Gender();
 	chooseclass();
 	pickrace();
 	pickclass();
-	flag_2239 = 1;
+	flag_4010 = 1;
+	flag_50e9 = 0;
 	characterl.iconid = 9000;
 	if (characterl.caste > 5) characterl.iconid = 9050;
 	iconselect();
 	characterl.portrait = 257;
 	pickportrait();
-	rollstats();
+	newcharacter();
 	if (characterl.spellpoints && characterl.caste != 3 && characterl.caste != 7)
 	{
 		for (t = 0; t < 7; t++)

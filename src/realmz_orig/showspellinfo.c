@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- showspellinfo.c */
+/* Realmz 3.3 -- showspellinfo.c */
 
 /****************************** showspellinfo (CODE 10 + 0x09F8, 520B) ****************************/
 void showspellinfo(void)

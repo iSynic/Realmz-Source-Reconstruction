@@ -1,7 +1,7 @@
-/* Realmz 2.4 -- openscenario.c */
+/* Realmz 3.3 -- openscenario.c */
 
-/****************************** openscenario (CODE 12 + 0x2486, 496B) ************************/
-/* Checks demo/registration lock, sets scenarioname path, and opens :Scenarios:<name>:Scenario */
+/****************************** openscenario (CODE 11 + 0x2E30, 362B) ************************/
+/* Changed in 3.3: checks currentscenario > 5 in demo mode instead of Data D bit 8 */
 short openscenario(name, mode)
 char *name;
 char mode;
@@ -23,13 +23,9 @@ char mode;
 		shareware();
 		return 0;
 	}
-	if ((fp = fopen(":Data Files:Data D", "rb")) == 0L)
-		scratch(1);
-	fread(&templong, 4, 1, fp);
-	fclose(fp);
-	if (mode && BitTst(&templong, 8))
+	if (!checkdemo() && currentscenario > 5)
 	{
-		warn(65);
+		if (mode) warn(65);
 		return 0;
 	}
 	strcpy(path, ":Scenarios:");
@@ -43,17 +39,13 @@ char mode;
 	if ((fp = fopen(path, "rb")) != 0L)
 	{
 		fclose(fp);
-		CloseResFile(gScenRes);
+		if (gScenRes > 0)
+		{
+			CloseResFile(gScenRes);
+			gScenRes = -1;
+		}
 		CtoPstr(respath);
 		gScenRes = OpenResFile((StringPtr)respath);
-		strcpy(path, scenarioname);
-		strcat(path, "Data D");
-		if ((fp = fopen(path, "rb")) != 0L)
-		{
-			fclose(fp);
-			if (currentscenario == 5)
-				scratch(1);
-		}
 		return 1;
 	}
 	else

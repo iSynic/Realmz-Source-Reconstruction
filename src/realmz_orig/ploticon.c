@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- ploticon.c */
+/* Realmz 3.3 -- ploticon.c */
 
-/****************************** ploticon (CODE 8 + 0x1814, 86B) ******************************/
+/****************************** ploticon (CODE 8 + 0x315E, 86B) ******************************/
 /* Draw 32x32 cicn `id` at global `icon` rect (top, left). */
 void ploticon(short id)
 {
@@ -14,7 +14,7 @@ void ploticon(short id)
 	}
 }
 
-/****************************** ploticon3 (CODE 8 + 0x186A, 56B) *****************************/
+/****************************** ploticon3 (CODE 8 + 0x31B4, 56B) *****************************/
 /* Draw cicn `id` scaled to `r` and immediately dispose the handle. */
 void ploticon3(short id, Rect r)
 {
@@ -26,7 +26,7 @@ void ploticon3(short id, Rect r)
 	}
 }
 
-/****************************** plotitem (CODE 8 + 0x18A2, 396B) *****************************/
+/****************************** plotitem (CODE 8 + 0x31EC, 476B) *****************************/
 /* Draw item icon and name in the shop/swap list (unidentified items use outline TextFace). */
 void plotitem(short id, short showcurse)
 {
@@ -41,18 +41,26 @@ void plotitem(short id, short showcurse)
 	icon.bottom = icon.top + 32;
 	icon.right = icon.left + 250;
 	MoveTo(icon.left + 34, icon.bottom - 15);
+	/* Added in 3.3: restore patterned background before erasing */
+	BackPixPat(whitepat);
 	EraseRect(&icon);
 	icon.right = icon.left + 32;
 	if (item.icon) {
-		if (inshop) ploticon3(176, icon);
+		/* Changed in 3.3: special background icon 131 for quest/cursed items in shop */
+		if (inshop) {
+			if (item.type == 25 || item.type == 23 || item.type < 0) ploticon3(131, icon);
+			else ploticon3(176, icon);
+		}
 		iconhand = 0L;
-		iconhand = GetCIcon(item.icon);
+		/* Changed in 3.3: resolve icon via getitemicon(item.icon, identified) */
+		iconhand = GetCIcon(getitemicon(item.icon, identified));
 		if (iconhand) {
 			PlotCIcon(&icon, iconhand);
 			DisposCIcon(iconhand);
 		}
 		ForeColor(blackColor);
-		GetIndString(tempstr, getitemstr(item.itemid) + identified, item.pad08);
+		/* Changed in 3.3: string index relative to itemstr_offset */
+		GetIndString(tempstr, getitemstr(item.itemid) + identified, item.itemid - itemstr_offset + 1);
 		if (item.pad1a[3] && !inshop && !showcurse) {
 			GetIndString(tempstr, getitemstr(item.itemid) + identified, item.pad1a[3]);
 		}
@@ -61,10 +69,9 @@ void plotitem(short id, short showcurse)
 		DrawString(tempstr);
 	}
 	TextFace(0);
-	identified = 0;
 }
 
-/****************************** plotportrait (CODE 8 + 0x1A2E, 326B) *************************/
+/****************************** plotportrait (CODE 8 + 0x33C8, 326B) *************************/
 /* Draw character portrait cicn (insetting 44px portraits) and optional caste label overlay. */
 void plotportrait(id, where, caste)
 short id;
@@ -112,7 +119,7 @@ char caste;
 	}
 }
 
-/****************************** updateport (CODE 8 + 0x1B74, 280B) ***************************/
+/****************************** updateport (CODE 8 + 0x350E, 296B) ***************************/
 /* Redraw left/right party portrait thumbnails in the shop/swap window. */
 void updateport(void)
 {
@@ -121,6 +128,8 @@ void updateport(void)
 	Rect checkrect;
 
 	SetPort(gshop);
+	/* Added in 3.3: set patterned background */
+	BackPixPat(gBackPat);
 	checkrect.top = 388;
 	checkrect.left = 262;
 	checkrect.right = checkrect.left + 22;
@@ -144,4 +153,6 @@ void updateport(void)
 		if (portrait) DisposCIcon(portrait);
 		OffsetRect(&checkrect, -52, 24);
 	}
+	/* Added in 3.3: restore patterned background */
+	BackPixPat(whitepat);
 }

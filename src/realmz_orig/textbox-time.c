@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- textbox-time.c */
+/* Realmz 3.3 -- textbox-time.c */
 
 /****************************** textbox (CODE 10 + 0x4C28, 646B) ****************************/
 /* Displays a string resource or Data SD2 entry in a TextEdit box with optional click wait */
@@ -46,6 +46,9 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	TextFont(textfont204);
 	TextSize(12);
 	TextFace(0);
+	/* Added in 3.3: TextMode(1) and BackPixPat(grey_ppat) */
+	TextMode(1);
+	BackPixPat(grey_ppat);
 	messagetext = TENew(&userect, &userect);
 	TESetText(tempstr, 255, messagetext);
 	TESetSelect(0, 1, messagetext);
@@ -59,7 +62,10 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	if ((!inspell) && (!inbooty)) sound(5000);
 
 	if (click) {
-		SetCCursor(mouse);
+		if (!alt_cursor_flag)
+			SetCCursor(mouse);
+		else
+			SetCCursor(altcursor);
 		delay(10);
 		gTheEvent.what = gTheEvent.modifiers = 0;
 		FlushEvents(everyEvent, 0);
@@ -86,9 +92,9 @@ void textbox(short cls, short index, short click, short different, Rect newrect)
 	SetPort(oldport);
 }
 
-/****************************** timeclick (CODE 10 + 0x4EAE, 1914B) ****************************/
+/****************************** timeclick (CODE 10 + 0x54D0, 2358B) ****************************/
 /* Advances game clock, regenerates SP/HP, checks timed events and random encounters */
-void timeclick(number, checkforrandom)
+short timeclick(number, checkforrandom)
 unsigned char number;
 char checkforrandom;
 {
@@ -105,6 +111,9 @@ char checkforrandom;
 #define tmptr ((struct tm *)tyme)
 #define rl ((RandLevelFull *)&randlevel)
 
+	/* Added in 3.3: scale = 1 when lastpix == 4 */
+	if (lastpix == 4)
+		scale = 1;
 	GetPort(&oldport);
 
 	if (!number) {
@@ -123,7 +132,7 @@ char checkforrandom;
 			if (!tag) reduce();
 			tmptr->tm_min -= 60;
 			tmptr->tm_hour++;
-			if (timeclick) updatefat(FALSE, 2, FALSE);
+			if (timeclick) updatefat(FALSE, 1, FALSE);
 
 			for (t = 0; t <= charnum; t++) {
 				if ((c[t].spellpoints < c[t].spellpointsmax) && (c[t].stamina > 0) && (!c[t].condition[25])) {
@@ -135,13 +144,21 @@ char checkforrandom;
 					updatecharshort(t, FALSE);
 				}
 			}
+			/* Added in 3.3: regenerate NPC spell points */
+			for (t = 0; t < numnpcs; t++) {
+				if (npc33[t].sp < npc33[t].maxsp_33) {
+					chunk = npc33[t].hd / 2;
+					if (!chunk) chunk = 1;
+					npc33[t].sp += chunk;
+					if (npc33[t].sp > npc33[t].maxsp_33)
+						npc33[t].sp = npc33[t].maxsp_33;
+				}
+			}
 
 		jump1:
 			if ((tmptr->tm_hour == 12) || (tmptr->tm_hour == 24)) {
 				if (tmptr->tm_hour == 24) {
 					tmptr->tm_yday++;
-					for (t = 0; t <= charnum; t++)
-						c[t].age++;
 					tmptr->tm_hour -= 24;
 					timeindex = -1;
 
@@ -154,6 +171,7 @@ char checkforrandom;
 						if (dotime204.day == tmptr->tm_yday) {
 							dotime204.day += dotime204.increment;
 							if (Rand(100) > dotime204.percent) break;
+							if ((dotime204.recitem > 0) && (!checkforitem(dotime204.recitem, 0, -1))) break;
 							if ((dotime204.recquest > -1) && (!quest[dotime204.recquest])) break;
 							if (dotime204.stuff[0] > 0) {
 								if (((dotime204.stuff[0] == 1) && (landlevel == dotime204.reclevel) && (!indung)) ||
@@ -199,16 +217,31 @@ char checkforrandom;
 							}
 						}
 					}
+					/* Added in 3.3: heal NPCs every 12 hours */
+					for (t = 0; t < numnpcs; t++) {
+						if (npc33[t].stamina < npc33[t].staminamax) {
+							npc33[t].stamina += npc33[t].hd / 4 + 1;
+							if (npc33[t].stamina > npc33[t].staminamax)
+								npc33[t].stamina = npc33[t].staminamax;
+						}
+					}
 				}
 			}
 		}
 	}
 
 	SetPort(mainwin);
-	TextMode(0);
+	/* Changed in 3.3: BackPixPat and EraseRect before drawing clock/day */
+	BackPixPat(grey_ppat);
+	itemRect.top = 375;
+	itemRect.bottom = 389;
+	itemRect.left = 560;
+	itemRect.right = 630;
+	EraseRect(&itemRect);
+	TextMode(1);
 	TextFont(textfont204);
 	TextSize(12);
-	TextFace(0);
+	TextFace(bold);
 	RGBBackColor(&greycolor);
 	ForeColor(yellowColor);
 	MoveTo(561, 386);
@@ -216,6 +249,11 @@ char checkforrandom;
 	CtoPstr(s);
 	DrawString((StringPtr)s);
 
+	itemRect.top = 390;
+	itemRect.bottom = 404;
+	itemRect.left = 585;
+	itemRect.right = 623;
+	EraseRect(&itemRect);
 	MoveTo(585, 401);
 	string(tmptr->tm_yday);
 
@@ -231,8 +269,8 @@ char checkforrandom;
 	}
 
 	if (doday) {
-		newland(0L, 0L, 1, dotime204.door);
-		return;
+		newland(0L, 0L, 1, dotime204.door, 0);
+		return (0);
 	}
 
 	if ((!tag) && (checkforrandom)) {
@@ -252,11 +290,11 @@ char checkforrandom;
 							deltax = deltay = 0;
 							moveparty(0);
 							updatecontrols();
-							reply = newland(0L, 0L, 1, rl->randdoor[t][tt]);
-							return;
+							reply = newland(0L, 0L, 1, rl->randdoor[t][tt], 0);
+							return (reply);
 						}
 					}
-					if ((!partycondition[7]) && (rl->battlerange[t][0])) {
+					if ((!partycondition[7]) && (rand_enabled) && (rl->battlerange[t][0])) {
 						suprise = 0;
 						if (Rand(100) < rl->option[t]) {
 							sound(rl->sound[t]);
@@ -270,7 +308,7 @@ char checkforrandom;
 						}
 						battlenum = randrange(rl->battlerange[t][0], rl->battlerange[t][1]);
 						combat(suprise, 0);
-						if (revertgame) return;
+						if (revertgame) return (0);
 						booty(0);
 						lastpix = -1;
 						if (indung)
@@ -281,8 +319,9 @@ char checkforrandom;
 					}
 				}
 			optnot:
-				if (rl->only[t]) return;
+				if (rl->only[t]) return (0);
 			}
 		}
 	}
+	return (0);
 }

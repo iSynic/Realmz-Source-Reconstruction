@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- wear.c */
+/* Realmz 3.3 -- wear.c */
 
-/****************************** wear (CODE 11 + 0x29B4, 1954B) *******************************/
+/****************************** wear (CODE 11 + 0x510E, 1978B) *******************************/
 /* Equips an inventory item if unique/race/caste/slot/hands allow and applies bonuses */
 short wear(character, itemnum, play)
 short character, itemnum;
@@ -10,7 +10,6 @@ char play;
 	Boolean correct;
 	short holdtype;
 	Rect box2;
-	Rect unused_r;
 
 	if ((incombat) && (character != q[lightthresh])) {
 		warn(10);
@@ -23,16 +22,6 @@ char play;
 	reply = false;
 	loaditem(c[character].items[itemnum].id);
 	item.type = holdtype = abs(item.type);
-	if (item.pad1a[1] < 0) {
-		for (t = 0; t <= charnum; t++) {
-			if (t != character) {
-				if (checkforitem(item.itemid, false, t)) {
-					warn(79);
-					return 0;
-				}
-			}
-		}
-	}
 	if ((incombat) && (c[character].condition[25])) play = false;
 	if (!item.race[c[character].race]) {
 		if (play) warn(30);
@@ -41,6 +30,17 @@ char play;
 	if (!item.caste[c[character].caste]) {
 		if (play) warn(29);
 		goto out;
+	}
+	/* Changed in 3.3: unique-item check moved after race/caste and gated by !allowdup */
+	if ((item.pad1a[1] < 0) && (!allowdup)) {
+		for (t = 0; t <= charnum; t++) {
+			if (t != character) {
+				if (checkforitem(item.itemid, false, t)) {
+					if (play) warn(79);
+					goto out;
+				}
+			}
+		}
 	}
 	if (item.type > 19) {
 		if (play) warn(48);

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- partyloss.c */
+/* Realmz 3.3 -- partyloss.c */
 
-/****************************** partyloss (CODE 8 + 0x14B6, 560B) ****************************/
+/****************************** partyloss (CODE 8 + 0x2DD8, 600B) ****************************/
 /* Reset game state, close windows, disable adventure menus, and optionally return to MainLoop. */
 void partyloss(short mode)
 {
@@ -14,6 +14,8 @@ void partyloss(short mode)
 		ShowWindow(background);
 		DrawDialog(background);
 		for (t = 0; t < 20; t++) {
+			/* Added in 3.3: clear partycondition[] */
+			partycondition[t] = 0;
 			tempwindow = 0L;
 			tempwindow = FrontWindow();
 			if (tempwindow != background) DisposeWindow(tempwindow);
@@ -21,11 +23,15 @@ void partyloss(short mode)
 		look = 0L;
 		gshop = 0L;
 	}
-	for (t = 0; t < 20; t++) {
+	/* Changed in 3.3: spellfield expanded from 20 to 60 */
+	for (t = 0; t < 60; t++) {
 		spellfield[t].active2 = 0;
 		spellfield[t].active = 0;
 	}
 	DisableItem(gSpellMenu, 0);
+	/* Added in 3.3: disable map menu and enable party menu header */
+	DisableItem(gMapMenu, 0);
+	EnableItem(gParty, 0);
 	DisableItem(gParty, 1);
 	DisableItem(gParty, 2);
 	DisableItem(gParty, 3);
@@ -39,9 +45,9 @@ void partyloss(short mode)
 	DisableItem(gFile, 4);
 	DisableItem(gFile, 2);
 	DrawMenuBar();
-	SetCCursor(sword);
+	SetCCursor(mouse);
 	if (!demo && !mode) sound(26260);
-	charselectnew = incombat = initems = intemple = inbooty = inscroll = inswap = indung = editon = incamp = inspell = killparty = killmon = logloaded = campavail = canshop = 0;
+	charselectnew = incombat = initems = intemple = inbooty = inscroll = inswap = indung = editon = incamp = inspell = killparty = extra_loss_flag = killmon = logloaded = campavail = canshop = 0;
 	charnum = -1;
 	fat = 4;
 	cleartarget();

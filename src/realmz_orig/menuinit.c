@@ -1,15 +1,19 @@
-/* Realmz 2.4 -- menuinit.c */
+/* Realmz 3.3 -- menuinit.c */
 
-/****************************** MenuInit (CODE 11 + 0x03EE, 510B) ****************************/
-/* Builds the menu bar, populates map/scenario menus, checks registration & sound/speed marks */
+/****************************** MenuInit (0xA00B004A, 1488B) ***************************/
+/* Changed in 3.3: populates version info for app, scenarios, Data S, and PC Editor. */
 void MenuInit(void)
 {
-	short t = 0;
+	register short t = 0;
+	register short refnum;
 	FILE *fp = NULL;
+	char savedver[256];
+	char unused[4];
 
 	copywright = GetNewMBar(129);
 	SetMenuBar(copywright);
 	copy_menu = GetMHandle(133);
+	strcpy(savedver, (char *)versionstr);
 	myMenuBar = GetNewMBar(128);
 	SetMenuBar(myMenuBar);
 	gScenario = GetMHandle(200);
@@ -20,6 +24,8 @@ void MenuInit(void)
 	gParty = GetMHandle(136);
 	gBeast = GetMHandle(132);
 	prefer = GetMHandle(137);
+	gMenu146 = GetMHandle(146);
+	gMenu145 = GetMenu(145);
 	currentscenario = 0;
 	CheckItem(gGame, 5, true);
 	gSound = GetMenu(135);
@@ -38,28 +44,100 @@ void MenuInit(void)
 	CtoPstr((char *)tempstr);
 	CtoPstr((char *)versionstr);
 	SetItem(prefer, 7, tempstr);
+
 	if (doreg()) {
-		for (t = 5; t < 20; t++) {
-			GetIndString(tempstr, 3, 1);
-			GetItem(gGame, t, tempstr);
-			if (StringWidth(tempstr)) {
-				PtoCstr(tempstr);
-				if (testscenario((char *)tempstr, 0)) EnableItem(gGame, t);
-				else DisableItem(gGame, t);
-			}
-		}
+		regmenu();
 	} else {
 		if (!seenit) aboutrealmz();
 		seenit = 1;
 	}
+
+	for (t = 5; t < 20; t++) {
+		GetIndString(tempstr, 3, 1);
+		GetItem(gGame, t, tempstr);
+		if (StringWidth(tempstr)) {
+			PtoCstr(tempstr);
+			strcpy(filename, ":Scenarios:");
+			strcat(filename, (char *)tempstr);
+			strcat(filename, ":Scenario");
+			CtoPstr(filename);
+			refnum = OpenResFile((StringPtr)filename);
+			if (refnum != -1) {
+				CtoPstr((char *)tempstr);
+				getversion(2);
+				if (refnum > 0) CloseResFile(refnum);
+				refnum = -1;
+				PtoCstr(tempstr);
+				PtoCstr(versionstr);
+				strcat((char *)tempstr, " - ");
+				strcat((char *)tempstr, (char *)versionstr);
+				CtoPstr((char *)tempstr);
+				AppendMenu(prefer, tempstr);
+			} else {
+				strcat((char *)tempstr, " - ");
+				strcat((char *)tempstr, "Not Installed");
+				CtoPstr((char *)tempstr);
+				AppendMenu(prefer, tempstr);
+				DisableItem(prefer, t + 7);
+			}
+		}
+	}
+
+	for (t = 1; t < 100; t++) {
+		GetIndString(tempstr, 6003, t);
+		if (StringWidth(tempstr)) {
+			AppendMenu(gGame, tempstr);
+		}
+	}
+
+	GetItem(prefer, 8, tempstr);
+	PtoCstr(tempstr);
+	getversion(5);
+	PtoCstr(versionstr);
+	strcat((char *)tempstr, (char *)versionstr);
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 8, tempstr);
+
+	GetItem(prefer, 9, tempstr);
+	PtoCstr(tempstr);
+	temp = OpenResFile("\p:Data Files:Data S");
+	if (temp != -1) {
+		getversion(6);
+		if (temp > 0) CloseResFile(temp);
+		temp = -1;
+		PtoCstr(versionstr);
+		strcat((char *)tempstr, (char *)versionstr);
+	} else {
+		strcat((char *)tempstr, "Unknown ???");
+		DisableItem(prefer, 9);
+	}
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 9, tempstr);
+
+	GetItem(prefer, 10, tempstr);
+	PtoCstr(tempstr);
+	temp = OpenResFile("\p:Realmz PC Editor");
+	if (temp != -1) {
+		getversion(1);
+		if (temp > 0) CloseResFile(temp);
+		temp = -1;
+		PtoCstr(versionstr);
+		strcat((char *)tempstr, (char *)versionstr);
+	} else {
+		strcat((char *)tempstr, "Not Installed");
+	}
+	CtoPstr((char *)tempstr);
+	SetItem(prefer, 10, tempstr);
+
+	strcpy((char *)versionstr, savedver);
 	DisableItem(gScenario, 0);
 	SetItemMark(gSpeed, oldspeed, 19);
 	SetItemMark(gSound, volume + 1, 19);
 	currentscenario = 5;
 }
 
-/****************************** updatemonstermenu (CODE 11 + 0x05EC, 938B) *******************/
-/* Loads or rebuilds and alphabetically sorts the scenario bestiary menu (Data MENU / Data MD) */
+/****************************** updatemonstermenu (0xA00B061A, 954B) *******************/
+/* Changed in 3.3: filters out monsters with monpick.hidden != 0; max count raised to 250. */
 void updatemonstermenu(short currentload)
 {
 	static short lastload;
@@ -91,7 +169,7 @@ neednewfile:
 					count++;
 					fseek(fp, (long)(menupos[t] - 1) * sizeof(monpick), SEEK_SET);
 					fread(&monpick, sizeof(monpick), 1, fp);
-					if (monpick.hd) {
+					if (monpick.hd && !monpick.hidden) {
 						if (monpick.hd == -1) goto finish;
 						strcpy(gotword, monpick.monname);
 						CtoPstr(gotword);
@@ -105,8 +183,8 @@ neednewfile:
 			while (fread(&monpick, sizeof(monpick), 1, fp)) {
 				filecount++;
 				strcpy(gotword, "");
-				if (count > 200) goto finish;
-				if (monpick.hd) {
+				if (count > 250) goto finish;
+				if (monpick.hd && !monpick.hidden) {
 					if (monpick.hd == -1) goto finish;
 					count++;
 					menupos[count] = filecount;
@@ -144,7 +222,7 @@ finish:
 			if ((fp = fopen(filename, "w+b")) == NULL) scratch(117);
 			fwrite(&menupos, sizeof(menupos), 1, fp);
 			fclose(fp);
-			setfileinfo("scen", filename);
+			setfiletype(filename, "scen");
 			flashmessage("\p", 50, 70, -1, 0);
 			lastload = -1;
 			goto updatenewfile;

@@ -1,11 +1,10 @@
-/* Realmz 2.4 -- loadspell.c */
+/* Realmz 3.3 -- loadspell.c */
 
-/****************************** loadspell2 (CODE 06 + 0x4C62, 210B) **************************/
-/* Decode packed spell code (CCLLNN) and read 30-byte spellinfo from scenario Data S. */
+/****************************** loadspell2 (CODE 06 + 0x4E26, 140B) **************************/
+/* Decode packed spell code (CCLLNN) and copy 30-byte spellinfo from in-memory allspells table. */
+/* Changed in 3.3: reads from cached RAM array allspells[][][] instead of Data S on disk. */
 void loadspell2(short id)
 {
-	FILE *fp = NULL;
-
 	castcaste = id / 1000;
 	id -= 1000 * castcaste;
 	castcaste--;
@@ -13,22 +12,14 @@ void loadspell2(short id)
 	id -= 100 * castlevel;
 	castlevel--;
 	castnum = id - 1;
-
-	if ((fp = fopen(":Data Files:Data S", "rb")) == NULL) scratch(113);
-	fseek(fp, (castcaste * 105 + castlevel * 15 + castnum) * (long)sizeof(spellinfo), SEEK_SET);
-	fread(&spellinfo, sizeof(spellinfo), 1, fp);
-	fclose(fp);
+	spellinfo_s = allspells[castcaste][castlevel][castnum];
 }
 
-/****************************** loadspell (CODE 06 + 0x4D34, 130B) ***************************/
-/* Load 30-byte spellinfo by (caste, level, num) from :Data Files:Data S. */
+/****************************** loadspell (CODE 06 + 0x4EB2, 66B) ***************************/
+/* Copy 30-byte spellinfo by (caste, level, num) from in-memory allspells table. */
+/* Changed in 3.3: reads from cached RAM array allspells[][][] instead of Data S on disk. */
 void loadspell(ccaste, clevel, cnum)
 char ccaste, clevel, cnum;
 {
-	FILE *fp = NULL;
-
-	if ((fp = fopen(":Data Files:Data S", "rb")) == NULL) scratch(114);
-	fseek(fp, (ccaste * 105 + clevel * 15 + cnum) * (long)sizeof(spellinfo), SEEK_SET);
-	fread(&spellinfo, sizeof(spellinfo), 1, fp);
-	fclose(fp);
+	spellinfo_s = allspells[ccaste][clevel][cnum];
 }

@@ -1,9 +1,10 @@
-/* Realmz 2.4 -- getchoice.c */
+/* Realmz 3.3 -- getchoice.c */
 
 /************************** getchoice (CODE 05 + 0x0FF6, 992B) ***************/
 /* Interactive party-member picker using numbered target cursors. */
 short getchoice(short number, short in_items, short candead)
 {
+	long pad_unused;
 	char loop, count, testvalue;
 	short key, tempkillparty = 0;
 	CCrsrHandle compassnew;

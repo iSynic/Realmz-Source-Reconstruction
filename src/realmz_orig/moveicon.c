@@ -1,13 +1,12 @@
-/* Realmz 2.4 -- moveicon.c */
-/****************************** moveicon (0xA0071FC4, 6002B) ***************************/
+/* Realmz 3.3 -- moveicon.c */
+/****************************** moveicon (0xA007034C, 5720B) ***************************/
 /* Handles drag-and-drop and shift-click item transfers between shop and party inventories. */
-void moveicon(void)
+short moveicon(void)
 {
 	float charge1, charge2 = 0;
 	register short valu, max;
 	Rect iconpict, iconnp, iconop, iconstore, store;
 	Point oldpoint;
-	Boolean isneg = 0;
 	Boolean empty = 0;
 	register Boolean doupdateshop = 0;
 	register Boolean prob = 0;
@@ -43,7 +42,6 @@ void moveicon(void)
 	}
 
 	loaditem(tempid);
-	if (item.pad1a[1] < 0) isneg = 1;
 	item.pad1a[1] = abs(item.pad1a[1]);
 	charge2 = item.pad1a[2];
 
@@ -75,6 +73,7 @@ void moveicon(void)
 			MoveTo(159, 427);
 			RGBForeColor(&greencolor);
 			itemcost(1);
+			if (!identified) item.pad1a[1] /= 50;
 			string(item.pad1a[1]);
 		} else {
 			item.pad1a[1] = 0;
@@ -98,18 +97,15 @@ void moveicon(void)
 	iconnp.right = iconnp.left + 32;
 	iconop = iconpict;
 
-	RGBBackColor(&greycolor);
-	TextMode(0);
-	MoveTo(iconstore.left + 4, iconstore.bottom + 20);
-	DrawString("\p                                                ");
-	MoveTo(iconstore.left + 4, iconstore.bottom + 20);
+	/* Changed in 3.3: uses eraseshopname(0) and item.itemid - tempselection + 1 */
 	ForeColor(yellowColor);
+	eraseshopname(0);
 	TextSize(13);
-	GetIndString(tempstr, getselection(item.itemid) + identified, item.pad08);
+	GetIndString(tempstr, getselection(item.itemid) + identified, item.itemid - tempselection + 1);
 	if (item.pad1a[3]) {
 		GetIndString(tempstr, getselection(item.itemid) + identified, item.pad1a[3]);
 		if ((cr == -1) && (point.h > 320))
-			GetIndString(tempstr, getselection(item.itemid) + identified, item.pad08);
+			GetIndString(tempstr, getselection(item.itemid) + identified, item.itemid - tempselection + 1);
 	}
 	DrawString(tempstr);
 	TextSize(16);
@@ -134,24 +130,15 @@ void moveicon(void)
 			showiteminfo(item.itemid, identified, item.pad1a[2], 0);
 		SetPort(gshop);
 		Showitems(2);
-		RGBBackColor(&greycolor);
+		/* Changed in 3.3: uses eraseshopname(0) and eraseshopstats(1) */
+		TextSize(16);
 		ForeColor(yellowColor);
-		TextMode(0);
-		MoveTo(iconstore.left + 4, iconstore.bottom + 20);
-		DrawString("\p                                                ");
-		MoveTo(iconstore.left + 4, iconstore.bottom + 20);
+		eraseshopname(0);
 		CtoPstr(c[cl].name);
 		DrawString((StringPtr)c[cl].name);
 		PtoCstr((unsigned char *)c[cl].name);
-		MoveTo(107, 425);
-		DrawString("\p        ");
-		MoveTo(159, 425);
-		DrawString("\p        ");
-		MoveTo(211, 425);
-		DrawString("\p        ");
-		BackColor(whiteColor);
-		ForeColor(blackColor);
-		return;
+		eraseshopstats(1);
+		return 0;
 	}
 
 	if (prob) {
@@ -162,7 +149,8 @@ void moveicon(void)
 		sound(130);
 	}
 
-	ploticon3(item.icon, iconstore);
+	/* Changed in 3.3: resolves icon through lookupicon(item.icon, identified) */
+	ploticon3(lookupicon(item.icon, identified), iconstore);
 	OffsetRect(&iconpict, GlobalLeft, GlobalTop);
 
 	if ((shop_inflation == 0) && (item.pad1a[2] > -1) && (cr == -1) && (point.h <= 320)) {
@@ -171,11 +159,8 @@ void moveicon(void)
 		RGBBackColor(&greycolor);
 		ForeColor(yellowColor);
 		EraseRect(&iconstore);
-		MoveTo(159, 425);
-		DrawString("\p        ");
-		MoveTo(211, 425);
-		DrawString("\p        ");
-		return;
+		eraseshopstats(1);
+		return 0;
 	}
 
 	if (BitAnd(gTheEvent.modifiers, shiftKey) || shopdir) {
@@ -185,21 +170,6 @@ void moveicon(void)
 		else point.h = 35;
 	} else {
 		CopyBits(&screenBits, *gbuff2, &iconpict, &store, 0, 0L);
-		if (isneg && (cr != -1)) {
-			if (point.h <= 320) {
-				if (checkforitem(item.itemid, 0, cr)) {
-					ShowCursor();
-					warn(79);
-					return;
-				}
-			} else {
-				if (checkforitem(item.itemid, 0, cl)) {
-					ShowCursor();
-					warn(79);
-					return;
-				}
-			}
-		}
 
 		while (StillDown()) {
 			GetMouse(&point);
@@ -222,27 +192,18 @@ void moveicon(void)
 		CopyBits(*gbuff2, &screenBits, &store, &iconop, 0, 0L);
 	}
 
-	RGBBackColor(&greycolor);
-	ForeColor(yellowColor);
+	/* Changed in 3.3: uses BackPixPat(shopbgpat), eraseshopname, eraseshopstats */
+	BackPixPat(shopbgpat);
 	EraseRect(&iconstore);
-	TextMode(0);
 	sound(83);
-	MoveTo(iconstore.left + 4, iconstore.bottom + 20);
-	DrawString("\p                                                ");
-	MoveTo(iconstore.left + 4, iconstore.bottom + 20);
+	ForeColor(yellowColor);
+	TextSize(16);
+	eraseshopname(0);
 	CtoPstr(c[cl].name);
 	DrawString((StringPtr)c[cl].name);
 	PtoCstr((unsigned char *)c[cl].name);
-	if (cr == -1) {
-		MoveTo(107, 425);
-		DrawString("\p        ");
-		MoveTo(159, 425);
-		DrawString("\p        ");
-	}
-	MoveTo(211, 425);
-	DrawString("\p        ");
-	BackColor(whiteColor);
-	ForeColor(blackColor);
+	if (cr == -1) eraseshopstats(1);
+	else eraseshopstats(0);
 	SetCCursor(sword);
 	ShowCursor();
 
@@ -254,7 +215,7 @@ void moveicon(void)
 	      ((unsigned short)(characterr.load + item.pad1a[0] + (item.pad60[0] * item.pad1a[2])) > characterr.loadmax)))) {
 		ShowCursor();
 		warn(19);
-		return;
+		return 0;
 	}
 
 	if ((point.h > 320) && ischar && (cr > -1)) {
@@ -264,7 +225,7 @@ void moveicon(void)
 twoscrolls:
 					ShowCursor();
 					warn(32);
-					return;
+					return 0;
 				}
 			}
 			for (t = 0; t < 5; t++) {
@@ -293,10 +254,10 @@ twoscrolls:
 						identified = characterr.items[t].ident;
 						shopequip = characterr.items[t].equip;
 						tempitem = item;
-						ploticon(tempid, 0);
+				ploticon(tempid, 0);
 						item = tempitem;
 						shopequip = 0;
-						showcharge2(characterr.items[t].charge);
+						showcharge2(characterr.items[t].charge, identified);
 					}
 					break;
 				}
@@ -319,7 +280,7 @@ twoscrolls:
 				tempitem = item;
 				ploticon(tempid, 0);
 				item = tempitem;
-				showcharge2(characterr.items[temp].charge);
+				showcharge2(characterr.items[temp].charge, identified);
 			}
 			characterr.numitems++;
 			if (characterr.numitems > 9) SetCtlMax(shopitemsvert, characterr.numitems - 9);
@@ -369,12 +330,12 @@ trymore:
 				} else {
 					ShowCursor();
 					warn(37);
-					return;
+					return 0;
 				}
 			} else {
 				ShowCursor();
 				warn(37);
-				return;
+				return 0;
 			}
 			movecalc(-1);
 			updateshop();
@@ -390,10 +351,10 @@ trymore:
 						identified = characterl.items[t].ident;
 						shopequip = characterl.items[t].equip;
 						tempitem = item;
-						ploticon(tempid, 0);
+				ploticon(tempid, 0);
 						item = tempitem;
 						shopequip = 0;
-						showcharge2(characterl.items[t].charge);
+						showcharge2(characterl.items[t].charge, identified);
 					}
 					break;
 				}
@@ -450,7 +411,7 @@ trymore:
 				tempitem = item;
 				ploticon(tempid, 0);
 				item = tempitem;
-				showcharge2(characterl.items[temp].charge);
+				showcharge2(characterl.items[temp].charge, identified);
 			}
 		}
 		skip = 0;

@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- getnumspells.c */
+/* Realmz 3.3 -- getnumspells.c */
 
 /********************************** getnumspells (CODE 05 + 0x13D6, 744B) ****/
 /* Populate nspells[0..6] from class spell tables minus already-known spells. */
@@ -34,9 +34,9 @@ void getnumspells(short caste, short level)
 	switch (caste) {
 	case 3:
 		if (characterl.wi > 16) level += (characterl.wi - 16);
-		if (level < 7) return;
-		if (level > 16) level = 16;
-		for (t = 0; t < 7; t++) characterl.pad3b[t] = paladin[level - 7][t];
+		if (level < 6) return;
+		if (level > 15) level = 15;
+		for (t = 0; t < 7; t++) characterl.pad3b[t] = paladin[level - 6][t];
 		for (t = 0; t < 7; t++)
 			if (characterl.pad3b[t])
 				for (tt = 0; tt < 12; tt++) characterl.spellbook[t][tt] = 1;

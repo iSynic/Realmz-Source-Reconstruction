@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- tickcheck.c-updatetorch.c */
+/* Realmz 3.3 -- tickcheck.c-updatetorch.c */
 
 void upbutton(flag)
 Boolean flag;
@@ -6,20 +6,26 @@ Boolean flag;
 	(void)flag;
 }
 
-/* Realmz 2.4 -- tickcheck.c-updatetorch_seg10.c */
+/* Realmz 3.3 -- tickcheck.c-updatetorch_seg10.c */
 /****************************** tickcheck (CODE 10 + 0x647C, 298B) ****************************/
 /* Animates torch flame and active party condition icons every 10 ticks */
 void tickcheck(void)
 {
 	if (!look) return;
+	/* Added in 3.3: reset font if invalid */
+	if ((font != 1601) && (font != 3))
+		font = 3;
 	if (TickCount() > oldflametick + 10) {
 		SetPort(mainwin);
 		oldflametick = TickCount();
 		if (partycondition[0]) {
-			icon.top = 383 - partycondition[0] / 4;
+			/* Changed in 3.3: top = 367 - cond/4 clamped to 331, height = 30 */
+			icon.top = 367 - partycondition[0] / 4;
+			if (icon.top < 331)
+				icon.top = 331;
 			icon.left = 526;
 			icon.right = icon.left + 16;
-			icon.bottom = icon.top + 16;
+			icon.bottom = icon.top + 30;
 			ploticon3(146 + flamestage, icon);
 		}
 		icon.top = 330;

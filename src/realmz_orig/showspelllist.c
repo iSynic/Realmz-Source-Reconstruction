@@ -1,8 +1,8 @@
-/* Realmz 2.4 -- showspelllist.c */
+/* Realmz 3.3 -- showspelllist.c */
 
-/************************** showspelllist (CODE 3 + 0x13A2, 322B) ***************************/
+/************************** showspelllist (CODE 3 + 0x1B44, 324B) ***************************/
 /* Draws the 12 spell slots for the active caster and spell level */
-void showspelllist(void)
+short showspelllist(void)
 {
 	short caste, t, base;
 
@@ -32,4 +32,5 @@ void showspelllist(void)
 			DialogStr(t + 1, (StringPtr)"\p");
 		}
 	}
+	return 0;
 }

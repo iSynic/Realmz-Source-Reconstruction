@@ -1,6 +1,5 @@
-/* Realmz 2.4 -- portrait-picklock.c */
-
-/****************************** pickportrait (CODE 8 + 0x1F5E, 1636B) ************************/
+/* Realmz 3.3 -- portrait-picklock.c */
+/****************************** pickportrait (CODE 8 + 0x3912, 1656B) ************************/
 /* Full character portrait gallery dialog (DLOG 170) with party member switcher. */
 void pickportrait(short mode)
 {
@@ -16,6 +15,8 @@ void pickportrait(short mode)
 	portrait = GetNewDialog(170, 0L, (WindowPtr)-1L);
 	gCurrent = portrait;
 	SetPort(portrait);
+	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
@@ -23,6 +24,7 @@ void pickportrait(short mode)
 	needdungeonupdate = 1;
 	MoveWindow(portrait, GlobalLeft + 15, GlobalTop, FALSE);
 	ShowWindow(portrait);
+	EraseRect(&gCurrent->portRect);
 	DrawDialog(portrait);
 	for (t = 3; t < 68; t++) {
 		GetDItem(portrait, t, &itemType, &itemHandle, &buttonrect);
@@ -115,13 +117,13 @@ void pickportrait(short mode)
 	SetPort(oldport);
 }
 
-/****************************** picklock (CODE 8 + 0x25C2, 826B) *****************************/
+/****************************** picklock (CODE 8 + 0x3F8A, 846B) *****************************/
 /* Interactive tumbler lock-picking dialog with countdown timer and color progress bars. */
 short picklock(short who, short type)
 {
 	GrafPtr oldPort;
 	Rect r1, temprect;
-	short one[6], delta, jump, temp2;
+	short delta, jump, temp2, one[6];
 	long start, limit;
 	register short temp, tumblers, chance, yellow, green;
 
@@ -138,7 +140,10 @@ short picklock(short who, short type)
 
 	gGeneration = GetNewDialog(142, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
+	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	gCurrent = gGeneration;
+	EraseRect(&thePort->portRect);
 	ForeColor(yellowColor);
 	SizeWindow(gGeneration, 215, 35 + 35 * tumblers, FALSE);
 	MoveWindow(gGeneration, GlobalLeft + 35, GlobalTop + 5, FALSE);

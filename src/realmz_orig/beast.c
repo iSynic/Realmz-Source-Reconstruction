@@ -1,39 +1,43 @@
-/* Realmz 2.4 -- beast.c */
-/******************************** beast (CODE 2 + 0x28CA, 2036B) **********************/
-/* Monster / Bestiary inspection dialog (DLOG 163 / 158) */
-void beast(short who, short mode)
+/* Realmz 3.3 -- beast.c */
+/**************************** beast (CODE 14 + 0x0004, 2352B) ****************************/
+void beast(short who, short mode, short specific)
 {
 	FILE *fp;
 	short index, t;
-	char pad_local;
 	Str255 des;
 	Boolean winjump = 0;
+	GrafPtr oldport;
 	long grow;
 
+	GetPort(&oldport);
 	fp = NULL;
 	SetCCursor(sword);
 	if (mode) winjump++;
-	for (t = 0; t <= numchannel_204; t++) quiet(t);
-	if (!reducesound_204) sound(133);
+
+	for (t = 0; t <= numchannel33; t++) quiet(t);
+	if (!reducesound33) sound(133);
+
 	templong = MaxMem(&grow);
 	maxmonsters = CountMItems(gBeast);
-	needdungeonupdate_204 = 1;
+	needdungeonupdate = TRUE;
 	in();
 
 	gGeneration = GetNewDialog(163 - 5 * winjump, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
-	TextFont(font);
+	BackPixPat(base);
+	TextFont(defaultfont);
 	ForeColor(yellowColor);
 
 	if (winjump) {
-		MoveWindow(gGeneration, GlobalLeft + 142, GlobalTop + 40, 0);
+		MoveWindow(gGeneration, GlobalLeft + 142, GlobalTop + 40, FALSE);
 		ShowWindow(gGeneration);
 	} else {
-		MoveWindow(gGeneration, GlobalLeft + 80, GlobalTop + 333, 0);
+		MoveWindow(gGeneration, GlobalLeft + 80, GlobalTop + 333, FALSE);
 		ShowWindow(gGeneration);
 	}
 
+	EraseRect(&gGeneration->portRect);
 	DialogStr(42, (StringPtr)"\p");
 
 	if (mode == 2) pict(154, itemRect);
@@ -41,18 +45,32 @@ void beast(short who, short mode)
 
 	if (mode == 1) {
 		getfilename("Data MD");
-		if ((fp = fopen(filename, "rb")) == NULL) scratch2(4);
-		fseek(fp, (long)(menupos[who] - 1) * sizeof(monpick), 0);
+		if (monsterset) {
+			NumToString((long)monsterset, tempstr);
+			PtoCstr(tempstr);
+			strcat(filename, (char *)tempstr);
+		}
+		if ((fp = fopen(filename, "rb")) == NULL) {
+			if (monsterset) {
+				monsterset = 0;
+				warn(102);
+				goto out;
+			} else {
+				scratch2(4);
+			}
+		}
+		if (specific) fseek(fp, (long)specific * sizeof(monpick), 0);
+		else fseek(fp, (long)(menupos[who] - 1) * sizeof(monpick), 0);
 		fread(&monpick, sizeof(monpick), 1, fp);
 		fclose(fp);
 		index = who;
 	} else {
-		monpick = MON2[who - 10];
+		monpick = monster33[who - 10];
 	}
 
 	if (mode) {
-		for (t = 29; t < 42; t++)
-			DialogStr(t, (StringPtr)"\p");
+		for (t = 29; t < 42; t++) DialogStr(t, (StringPtr)"\p");
+		for (t = 44; t < 49; t++) DialogStr(t, (StringPtr)"\p");
 	}
 
 backup:
@@ -63,20 +81,18 @@ backup:
 	if (mode == 1) {
 		getfilename("Data DES");
 		if ((fp = fopen(filename, "rb")) == NULL) scratch2(5);
-		fseek(fp, (long)(menupos[index] - 1) * 256, 0);
+		if (specific) fseek(fp, (long)specific * 256, 0);
+		else fseek(fp, (long)(menupos[index] - 1) * 256, 0);
 		fread(&des, 256, 1, fp);
 		fclose(fp);
 		DialogStr(28, (StringPtr)des);
 	}
 
 	DialogStr(6, (StringPtr)"\p");
-
 	if (monpick.size < 2) InsetRect(&itemRect, 16, 0);
 	if ((monpick.size == 0) || (monpick.size == 2)) InsetRect(&itemRect, 0, 16);
 
-	iconhand = 0L;
 	iconhand = GetCIcon(monpick.iconid);
-	if (!iconhand) iconhand = GetCIcon(131);
 	if (iconhand) {
 		PlotCIcon(&itemRect, iconhand);
 		DisposCIcon(iconhand);
@@ -84,21 +100,19 @@ backup:
 
 	if (monpick.weapon > 0) {
 		loaditem(monpick.weapon);
-		for (t = 11; t < 23; t++)
-			DialogStr(t, (StringPtr)"\p");
+		for (t = 11; t < 23; t++) DialogStr(t, (StringPtr)"\p");
 		DialogStr(8, (StringPtr)"\pVs. Sm/Md");
 		DialogStr(9, (StringPtr)"\pVs. Large");
 		DialogStr(10, (StringPtr)"\p");
-		DialogNum(18, ITEM_VSSMALL + monpick.damplus);
-		DialogNum(19, ITEM_VSLARGE + monpick.damplus);
+		DialogNum(18, item_vssmall + monpick.damplus);
+		DialogNum(19, item_vslarge + monpick.damplus);
 		DialogNum(13, monpick.damplus + 1);
 		DialogNum(14, monpick.damplus + 1);
 	} else if (monpick.weapon) {
 		DialogStr(8, (StringPtr)"\p    By");
 		DialogStr(9, (StringPtr)"\pWeapon");
 		DialogStr(10, (StringPtr)"\p   Type");
-		for (t = 11; t < 23; t++)
-			DialogStr(t, (StringPtr)"\p");
+		for (t = 11; t < 23; t++) DialogStr(t, (StringPtr)"\p");
 	} else {
 		for (t = 0; t < 5; t++) {
 			if (monpick.attacks[t][0]) {
@@ -114,7 +128,7 @@ backup:
 		}
 	}
 
-	DialogStr(27, (StringPtr)"\pNo Special Atacks");
+	DialogStr(27, (StringPtr)"\pNo Special Attacks");
 	for (t = 0; t < 5; t++) {
 		if (monpick.attacks[t][3]) {
 			GetIndString(tempstr, 137, monpick.attacks[t][3] + 1);
@@ -122,10 +136,10 @@ backup:
 		}
 	}
 
-	DialogNum(26, monpick.movementmax);
-	DialogNum(43, monpick.f00);
+	DialogNum(26, monpick.magres);
+	DialogNum(43, monpick.hd);
 	DialogNum(25, monpick.ac);
-	DialogNum(24, monpick.hd);
+	DialogNum(24, monpick.movementmax);
 	DialogNum(23, abs(monpick.condition[10]));
 
 	if (mode) {
@@ -138,6 +152,12 @@ backup:
 		GetDItem(gGeneration, 36, &itemType, &itemHandle, &itemRect);
 		for (t = 0; t < 6; t++) {
 			if (monpick.immune[t]) DrawPicture(picLightGreen, &itemRect);
+			else DrawPicture(picLightYellow, &itemRect);
+			OffsetRect(&itemRect, 0, 17);
+		}
+		GetDItem(gGeneration, 44, &itemType, &itemHandle, &itemRect);
+		for (t = 0; t < 5; t++) {
+			if (monpick.save[t] < 0) DrawPicture(picLightGreen, &itemRect);
 			else DrawPicture(picLightYellow, &itemRect);
 			OffsetRect(&itemRect, 0, 17);
 		}
@@ -156,21 +176,27 @@ backup:
 			index--;
 			if (index < 1) index = 1;
 			if (index > maxmonsters) index = maxmonsters;
+
 			getfilename("Data MD");
-			if ((fp = fopen(filename, "rb")) == NULL) scratch2(6);
-			fseek(fp, (long)(menupos[index] - 1) * sizeof(monpick), 0);
+			if ((fp = fopen(filename, "rb")) == NULL) {
+				monsterset = 0;
+				warn(102);
+				goto out;
+			}
+			if (specific) fseek(fp, (long)specific * sizeof(monpick), 0);
+			else fseek(fp, (long)(menupos[index] - 1) * sizeof(monpick), 0);
 			fread(&monpick, sizeof(monpick), 1, fp);
 			fclose(fp);
 			ploticon3(136, buttonrect);
 			goto backup;
 		}
 	}
+
 out:
 	GetDItem(gGeneration, 4, &itemType, &itemHandle, &buttonrect);
 	ploticon3(129, buttonrect);
-	if (!reducesound_204) sound(133);
-	SetPort(background);
-	BackColor(blackColor);
+	if (!reducesound33) sound(133);
+	SetPort(oldport);
 	DisposDialog(gGeneration);
 	out();
 }

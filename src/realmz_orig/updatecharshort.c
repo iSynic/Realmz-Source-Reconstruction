@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatecharshort.c */
+/* Realmz 3.3 -- updatecharshort.c */
 
-/****************************** updatecharshort (CODE 11 + 0x14D4, 550B) *********************/
+/****************************** updatecharshort (CODE 11 + 0x3B32, 586B) *********************/
 /* Fast partial redraw of a character's AC, stamina, and spell points in mainwin */
 void updatecharshort(who, forcebox)
 char who, forcebox;
@@ -13,6 +13,8 @@ char who, forcebox;
 	GetPort(&oldport);
 	SetPort(mainwin);
 	RGBBackColor(&greycolor);
+	/* Added in 3.3: set background PixPat */
+	BackPixPat(greypat);
 	TextFont(font);
 	TextFace(bold);
 	TextMode(1);
@@ -39,15 +41,17 @@ char who, forcebox;
 	NumToString(c[who].stamina, tempstr);
 	MoveTo(444 - StringWidth(tempstr), box.top + 12);
 	EraseRect(&box);
-	if (c[who].stamina < c[who].staminamax) ForeColor(redColor);
+	/* Changed in 3.3: whiteColor instead of redColor, smaller font for >999 SP, x=593 */
+	if (c[who].stamina < c[who].staminamax) ForeColor(whiteColor);
 	DrawString(tempstr);
 	if (c[who].spellpointsmax) {
+		if (c[who].spellpointsmax > 999) TextSize(12);
 		RGBForeColor(&cyancolor);
 		box.left += 150;
 		box.right += 151;
-		if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(redColor);
+		if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
 		NumToString(c[who].spellpoints, tempstr);
-		MoveTo(594 - StringWidth(tempstr), box.top + 12);
+		MoveTo(593 - StringWidth(tempstr), box.top + 12);
 		EraseRect(&box);
 		DrawString(tempstr);
 	}

@@ -1,11 +1,10 @@
-/* Realmz 2.4 -- combatmap.c */
-
-/********************************* combatmap (CODE 3 + 0x7268, 3014B) ************************/
-/* Expand 30x30 overland/dungeon area around party into 90x90 tactical combat grid. */
+/* Realmz 3.3 -- combatmap.c */
+/********************************* combatmap (CODE 05 + 0x0004, 3514B) *******/
+/* Changed in 3.3: added land_tileset == 4 custom 3x3 tile expansion path. */
 void combatmap(void)
 {
 	char unused_b, rowtoggle, count;
-	FILE *fp;
+	FILE *fp = NULL;
 	short x, tttt, ttt, t, tt, loop, y, temp2;
 
 	unused_b = 0;
@@ -49,6 +48,50 @@ void combatmap(void)
 					for (tttt = 0; tttt < 3; tttt++)
 					{
 						tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_base[temp2][tttt][ttt];
+					}
+				}
+			}
+		}
+	}
+	else if (land_tileset == 4)
+	{
+		/* Added in 3.3: custom tileset 4 direct 3x3 lookup */
+		for (t = 0; t < 30; t++)
+		{
+			for (tt = 0; tt < 30; tt++)
+			{
+				temp = field[t + x][tt + y] - 1;
+				BitClr(&temp, 1L);
+				if (temp < 0) temp = 110;
+				if (temp > 999)
+				{
+					temp -= 1000;
+					if (temp > 999)
+					{
+						temp -= 1000;
+						if (temp > 999) temp -= 1000;
+					}
+				}
+				else if (temp < -999)
+				{
+					temp += 1000;
+					if (temp < -999)
+					{
+						temp += 1000;
+						if (temp < -999) temp += 1000;
+					}
+				}
+				if (temp > 200) temp = 110;
+				for (ttt = 0; ttt < 3; ttt++)
+				{
+					for (tttt = 0; tttt < 3; tttt++)
+					{
+						tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_custom4[temp][tttt][ttt];
+						if (tempfield[t * 3 + ttt][tt * 3 + tttt] == 111)
+						{
+							if (Rand(1000) < 35)
+								tempfield[t * 3 + ttt][tt * 3 + tttt] = Rand(2) + 96;
+						}
 					}
 				}
 			}

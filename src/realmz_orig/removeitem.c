@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- removeitem.c */
+/* Realmz 3.3 -- removeitem.c */
 
-/****************************** removeitem (CODE 8 + 0x3646, 886B) ***************************/
+/****************************** removeitem (CODE 8 + 0x50DC, 898B) ***************************/
 /* Unequip item slot `itemnum` from `character`, reversing stat/condition/armor bonuses. */
 short removeitem(character, itemnum, play, force)
 short character;
@@ -8,9 +8,7 @@ short itemnum;
 char play;
 char force;
 {
-	short unused_s;
 	Rect box2;
-	Rect unused_r;
 
 	if (incombat && character != q[lightthresh] && play) {
 		warn(10);
@@ -48,7 +46,8 @@ char force;
 			else c[character].armor[1] = 0;
 			break;
 		default:
-			c[character].armor[abs(item.type)] = 0;
+			/* Changed in 3.3: guard armor[] bounds < 20 */
+			if (item.type < 20) c[character].armor[abs(item.type)] = 0;
 			break;
 	}
 	if (item.sp3) {

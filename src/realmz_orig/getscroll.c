@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- getscroll.c */
+/* Realmz 3.3 -- getscroll.c */
 
 /************************ getscroll (CODE 05 + 0x19E2, 2198B) ****************/
 /* Scroll-case dialog (DLOG 154) allowing a character to cast from a scroll. */
@@ -22,6 +22,7 @@ short getscroll(void)
 
 	scroll = GetNewDialog(154, 0L, (WindowPtr)-1L);
 	SetPort(scroll);
+	BackPixPat(greyPat);
 	gStop204 = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);
@@ -31,6 +32,7 @@ short getscroll(void)
 	ForeColor(yellowColor);
 	MoveWindow(scroll, GlobalLeft + 358, GlobalTop + 9, FALSE);
 	ShowWindow(scroll);
+	EraseRect(&thePort->portRect);
 
 	if (incombat204) charselectnew = charup;
 	if (!checkfortype(charselectnew, 13, FALSE)) goto more;
@@ -45,6 +47,8 @@ over:
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
+	EraseRect(&thePort->portRect);
+	DrawDialog(scroll);
 	ForeColor(yellowColor);
 	CtoPstr(c[charselectnew].name);
 	DialogStr(19, (unsigned char *)c[charselectnew].name);

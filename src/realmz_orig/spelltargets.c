@@ -1,38 +1,31 @@
-/* Realmz 2.4 -- spelltargets.c */
+/* Realmz 3.3 -- spelltargets.c */
 
-/****************************** spelltargets (CODE 10 + 0x324E, 1402B) ****************************/
-short spelltargets(short tnum, short who, short mode)
+/****************************** spelltargets (CODE 10 + 0x372E, 1428B) ****************************/
+short spelltargets(short tnum, short who, short mode, short bypass)
 {
-	FILE *fp = NULL;
 	register short t, tt;
 	short targetcount = 0;
 	short startx, starty, temptraiter, miss, hit, spellsize = 1, tempval;
-	char area[7][7];
 
 	hit = miss = 0;
-	for (t = 0; t < 60; t++)
+	for (t = 0; t < 110; t++)
 		track[t] = 0;
 
 	if (spellinfo[23] == 4)
 		spellsize = powerlevel;
-	if ((spellinfo[23] == 3) || (spellinfo[23] == 5))
+	if (spellinfo[23] == 3)
 		spellsize = spellinfo[24];
 	if (spellinfo[25] == 58)
 		spellsize = spellinfo[24] + 8199;
 	if (spellinfo[6])
 		spellsize += rotate;
 
-	if ((fp = fopen(":Data Files:Data AD", "rb")) == NULL)
-		scratch(199);
-	fseek(fp, (spellsize - 1) * sizeof(area), 0);
-	fread(area, 49, 1, fp);
-	fclose(fp);
-
 	if ((spellinfo[2]) && (!mode)) {
-		for (t = 0; t < 20; t++) {
+		for (t = 0; t < 60; t++) {
 			if (!spellfield[t].active) {
 				spellfield[t].phase = lightthresh;
 				spellfield[t].powerlevel = powerlevel;
+				spellfield[t].castlevel = castlevel;
 				spellfield[t].rotate = 0;
 				if (spellinfo[6])
 					spellfield[t].rotate = rotate;
@@ -70,18 +63,23 @@ passout:
 
 	for (tt = 0; tt < 7; tt++) {
 		for (t = 0; t < 7; t++) {
-			if (area[tt][t]) {
+			if (area_data[spellsize - 1][tt][t]) {
 				tempval = abs(field[t + startx][tt + starty]);
-				if (((tempval < 60) && (who == -1)) || (tempval == who)) {
+				if (((tempval < 110) && (who == -1)) || (tempval == who)) {
 					if (spellinfo[27] != 9) {
-						if ((tempval < 9) && (c[tempval].condition[30]) && (Rand(100) < 34))
+						if ((tempval < 9) && (c[tempval].condition[30]) && (Rand(100) < 34) && (!bypass))
 							track[q[lightthresh]] = TRUE;
-						else if ((tempval > 9) && (monster[tempval - 10].condition[30]) && (Rand(100) < 34))
+						else if ((tempval > 9) && (monster[tempval - 10].condition[30]) && (Rand(100) < 34) && (!bypass))
 							track[q[lightthresh]] = TRUE;
+						else if ((tempval > 9) && (monster[tempval - 10].pad0_4[2] > 100))
+							track[tempval] = FALSE;
 						else
 							track[tempval] = TRUE;
 					} else {
-						track[tempval] = TRUE;
+						if ((tempval > 9) && (monster[tempval - 10].pad0_4[2] > 100))
+							track[tempval] = FALSE;
+						else
+							track[tempval] = TRUE;
 					}
 				}
 			}
@@ -122,4 +120,5 @@ passout:
 	inspell = TRUE;
 	resolvespell();
 	inspell = FALSE;
+	return (0);
 }

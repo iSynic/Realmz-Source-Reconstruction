@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- handlemenuchoice.c */
+/* Realmz 3.3 -- handlemenuchoice.c */
 
 /***************************** HandleMenuChoice (CODE 05 + 0x35F8, 5622B) ****/
 /* Dispatch Apple, File, Game, Beast, Speed, Volume, Prefs, Party, Map/Notes menus. */
@@ -9,12 +9,13 @@ short HandleMenuChoice(void)
 	long noteid;
 	short notenum, orignoteid, accNumber, tempdx, tempdy;
 	short temppartyx, temppartyy, templevel, tempdunglevel, tempdung, tempx, tempy;
+	short old_journal;
 	Rect mainrect;
-	char dir;
 
 	theMenu = HiWord(menuChoice);
 	theItem = LoWord(menuChoice);
 	HiliteMenu(0);
+	if (menuChoice < 0) return (0);
 
 	switch (theMenu) {
 	case 136: /* Character / Party menu */
@@ -43,8 +44,36 @@ short HandleMenuChoice(void)
 		}
 		break;
 
+	case 146: /* Added in 3.3: Custom Beastiary menu */
+		in_func();
+		beast(0, 1, custom_mon[theItem - 1].pict);
+		goto beast_done;
+
+	case 145: /* Music menu (2.5: 5 items: Play Music, Choose New Music, -, Currently Playing, No Music Selected) */
+		switch (theItem) {
+		case 1:
+			if (!music_off) {
+				music_off = TRUE;
+				music_on = FALSE;
+				stop_music(-2, 1);
+			} else {
+				music_off = FALSE;
+				music_on = TRUE;
+				music_init();
+				music_start();
+				music_play();
+			}
+			CheckItem(gMusic, 1, music_on);
+			return (0);
+		case 2:
+			return (0);
+		}
+		break;
+
 	case 132: /* Beastiary menu */
-		beast(theItem, 1);
+		in_func();
+		beast(theItem, 1, 0);
+	beast_done:
 		if (indung && viewtype == 1) UpdateWindow(FALSE);
 		if (charnum > -1) updatemain(FALSE, -1);
 		else DrawDialog(background);
@@ -55,23 +84,34 @@ short HandleMenuChoice(void)
 		}
 		break;
 
-	case 128: /* Apple menu */
+	case 128: /* Apple menu (2.5: About Realmz, Print Order Form, DAs) */
+		in_func();
 		switch (theItem) {
 		case 1:
 			aboutrealmz();
-			if (incombat204) {
-				updatemain(TRUE, 0);
-				combatupdate2(charup);
-				centerfield(pos[charup][0], pos[charup][1]);
-				updatecontrols();
-				if (inspell204) drawline();
-				FlushEvents(everyEvent, 0);
-			}
+			break;
+		case 2:
+			register_dlg();
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
 			accNumber = OpenDeskAcc(tempstr);
 			break;
+		}
+		if (incombat204) {
+			updatemain(TRUE, 0);
+			combatupdate2(charup);
+			centerfield(pos[charup][0], pos[charup][1]);
+			updatecontrols();
+			if (inspell204) drawline();
+			FlushEvents(everyEvent, 0);
+		} else if (FrontWindow() == look) {
+			updatemain(FALSE, 0);
+		} else if (indung && viewtype == 1) {
+			updatemain(FALSE, 0);
+			UpdateWindow(FALSE);
+		} else if (FrontWindow() == background) {
+			DrawDialog(background);
 		}
 		break;
 
@@ -80,27 +120,29 @@ short HandleMenuChoice(void)
 		SetItemMark(gSpeed, theItem, 19);
 		oldspeed = theItem;
 		delayspeed = theItem * 5 - 5;
-	saveprefs:
-		if ((fp = fopen(":Data Files:Realmz Preferences", "r+b")) == NULL) scratch(60);
-		fwrite(pref, 40, 1, fp);
-		fclose(fp);
+		saveprefs();
 		break;
 
-	case 135: /* Volume menu */
-		SetItemMark(gSound, volume + 1, 0);
-		SetItemMark(gSound, theItem, 19);
-		volume = theItem - 1;
-		if (volume) SetSoundVol(volume);
-		else SetSoundVol(resetvolume);
-		sound(642);
-		goto saveprefs;
+	case 135: /* Volume menu (2.5: Sound F/X only, items 1..8) */
+		if (inrange(theItem, 1, 8)) {
+			SetItemMark(gSound, volume + 1, 0);
+			SetItemMark(gSound, theItem, 19);
+			volume = theItem - 1;
+			set_sound_vol(volume);
+			sound(642);
+		}
+		saveprefs();
+		break;
 
 	case 137: /* Preferences menu */
 		switch (theItem) {
 		case 3:
 			in_func();
 			preference();
-			if (indung && viewtype == 1) UpdateWindow(FALSE);
+			if (indung && viewtype == 1) {
+				updatemain(FALSE, 0);
+				UpdateWindow(FALSE);
+			}
 			if (incombat204) {
 				out_func();
 				centerstage(0);
@@ -110,10 +152,13 @@ short HandleMenuChoice(void)
 			break;
 		case 4:
 			if (FrontWindow() == look) updatemain(FALSE, 0);
-			if (indung && viewtype == 1) UpdateWindow(FALSE);
+			if (indung && viewtype == 1) {
+				updatemain(FALSE, 0);
+				UpdateWindow(FALSE);
+			}
 			break;
 		}
-		goto saveprefs;
+		break;
 
 	case 129: /* File menu */
 		switch (theItem) {
@@ -138,7 +183,8 @@ short HandleMenuChoice(void)
 			if (!loadsavedgame()) {
 				if (incombat204) centerstage(0);
 				else centerpict();
-				return;
+				in_func();
+				return (0);
 			}
 			revertgame = TRUE;
 			goto playsaved;
@@ -175,6 +221,7 @@ short HandleMenuChoice(void)
 	case 200: /* Scenario Maps, Notes & Journal menu */
 		if (theItem > 2) {
 			showmap(theItem - 4);
+			CheckItem(gScenario, theItem, FALSE);
 		} else if (theItem == 1) {
 			if (indung) saveland(dunglevel);
 			else saveland(landlevel);
@@ -186,12 +233,14 @@ short HandleMenuChoice(void)
 			innotes = TRUE;
 			info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
 			SetPort(info2);
+			BackPixPat(greyPat);
 			gCurrent = info2;
 			TextFont(defaultfont);
 			ForeColor(yellowColor);
 			GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
 			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
 			ShowWindow(info2);
+			EraseRect(&thePort->portRect);
 
 			temppartyx = partyx;
 			temppartyy = partyy;
@@ -274,7 +323,7 @@ short HandleMenuChoice(void)
 			dunglevel = landlevel = note204.level;
 			templong = note204.level;
 			loadland(templong, TRUE);
-			DialogNum(11, notenum + 1);
+			DialogNum(6, notenum + 1);
 			if (note204.wasdark) loaddark(note204.wasdark);
 			else loaddark(0);
 
@@ -391,57 +440,59 @@ short HandleMenuChoice(void)
 			centerpict();
 			timeclick(0, FALSE);
 			if (revertgame) return;
-		} else { /* Journal */
-			if ((fp = fopen(":Data Files:Journal", "r+b")) != NULL) {
-				edit = GetCCursor(155);
-				SetCCursor(edit);
-				DisposCCursor(edit);
-				if (!reducesound) sound(647);
-				fseek(fp, journalindex2 * 256L, SEEK_SET);
-				fread(tempstr, 256, 1, fp);
-				info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
-				SetPort(info2);
-				gCurrent = info2;
-				TextFont(defaultfont);
-				ForeColor(yellowColor);
-				GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
-				MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
-				ShowWindow(info2);
-				DialogStr(2, tempstr);
-				itemHit = 0;
-				if (journalindex2 < 0) journalindex2 = 0;
-				while (itemHit != 1 && itemHit != 3) {
-					DialogNum(11, journalindex2 + 1);
-					FlushEvents(everyEvent, 0);
-					ModalDialog(0L, &itemHit);
-					GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
-					if (itemHit == 4 || itemHit == 5) {
-						ploticon3(135, itemRect);
-						GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
-						GetIText(itemHandle, tempstr);
-						fseek(fp, journalindex2 * 256L, SEEK_SET);
-						fwrite(tempstr, 256, 1, fp);
-						dir = 1;
-						if (itemHit == 4) dir = -1;
-						journalindex2 += dir;
-						if (journalindex2 < 0) journalindex2 = 0;
-						GetIndString(tempstr, 3, 1);
-						fseek(fp, journalindex2 * 256L, SEEK_SET);
-						if (!fread(tempstr, 256, 1, fp)) {
-							journalindex2 -= dir;
-							fseek(fp, journalindex2 * 256L, SEEK_SET);
-							fread(tempstr, 256, 1, fp);
-						}
-						GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
-						ploticon3(136, itemRect);
-						DialogStr(2, tempstr);
-						sound(141);
-					}
+		} else { /* Changed in 3.3: Scenario Journal reader (Data MD) */
+			SetCCursor(sword);
+			if (!reducesound) sound(647);
+			info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
+			SetPort(info2);
+			gCurrent = info2;
+			ForeColor(yellowColor);
+			GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
+			MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
+			ShowWindow(info2);
+			GetIndString(tempstr, 3, 1);
+			makepath("Data MD");
+			if ((fp = fopen(filename, "rb")) == NULL) scratch(200);
+			fseek(fp, abs(journal_idx) * 256L, SEEK_SET);
+			fread(tempstr, 256, 1, fp);
+			DialogStr(2, tempstr);
+			DialogNum(6, journal_idx + 1);
+		journal_loop:
+			itemHit = 0;
+			while (itemHit != 1 && itemHit != 3) {
+				FlushEvents(everyEvent, 0);
+				ModalDialog(0L, &itemHit);
+				GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
+				if (itemHit == 6) {
+					if (!journal_seen[GetDialogNum(6) - 1]) goto journal_loop;
+					journal_idx = GetDialogNum(6) - 1;
+				} else if (itemHit == 4 || itemHit == 5) {
+					ploticon3(135, itemRect);
+					old_journal = journal_idx;
+					do {
+						if (itemHit == 4) journal_idx--;
+						else journal_idx++;
+					} while (!journal_seen[journal_idx] && journal_idx >= 0 && journal_idx < 3000);
 				}
-				goto blownotes;
-			} else {
-				warn(101);
+				if (journal_idx < 1) journal_idx = 1;
+				if (journal_idx > 2999) journal_idx = 2999;
+				if (journal_idx == 1 || journal_idx == 2999) {
+					journal_idx = old_journal;
+					sound(147);
+				} else if (itemHit == 4 || itemHit == 5) {
+					sound(141);
+				}
+				GetIndString(tempstr, 3, 1);
+				fseek(fp, abs(journal_idx) * 256L, SEEK_SET);
+				fread(tempstr, 256, 1, fp);
+				DialogStr(2, tempstr);
+				DialogNum(6, journal_idx + 1);
+				if (itemHit == 4 || itemHit == 5) {
+					GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
+					ploticon3(136, itemRect);
+				}
 			}
+			goto blownotes;
 		}
 		break;
 
@@ -456,6 +507,7 @@ short HandleMenuChoice(void)
 			PtoCstr(tempstr);
 			strcpy(filename, (char *)tempstr);
 			if (selectscenario(filename, reply204)) {
+				flag_5197 = 0;
 				partyselect(0);
 				SetPort(background);
 				BackColor(blackColor);

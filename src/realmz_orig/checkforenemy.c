@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- checkforenemy.c */
+/* Realmz 3.3 -- checkforenemy.c */
 
-/****************************** checkforenemy (CODE 3 + 0x2D28, 1670B) ***********************/
+/****************************** checkforenemy (CODE 3 + 0x3722, 1656B) ***********************/
 /* Scan adjacent tiles for hostile combatants; trigger opportunity/guarding attacks and melee. */
 short checkforenemy(code)
 char code;
@@ -10,10 +10,11 @@ char code;
 	short temp;
 
 	tag = 0;
-	num = 0;
+	sz = 0;
 	kill = 0;
 	behind = 0;
 
+newenemy:
 	if (q[lightthresh] > 9) {
 		monx = monpos[monsterup][0];
 		mony = monpos[monsterup][1];
@@ -28,8 +29,10 @@ char code;
 		mony += deltay;
 	}
 
-newenemy:
-	for (t = 0; t < 60; t++) trace[code][t] = 0;
+	num = 0;
+	/* Changed in 3.3: clear enemy[0..11] and trace[code][0..109] */
+	for (t = 0; t < 12; t++) enemy[t] = 0;
+	for (t = 0; t < 110; t++) trace[code][t] = 0;
 	loopx = loopy = -1;
 	if (sz == 1 || sz == 3) loopy = -2;
 	if (sz == 2 || sz == 3) loopx = -2;
@@ -38,7 +41,7 @@ newenemy:
 	for (tt = loopy; tt < 2; tt++) {
 		for (t = loopx; t < 2; t++) {
 			temp = abs(field[fieldx + monx + t][fieldy + mony + tt]);
-			if (temp < 61) {
+			if (temp < 110) {
 				bad = 0;
 				if (q[lightthresh] < 9) {
 					if ((temp < 9 && c[charup].traiter != c[temp].traiter && c[temp].inbattle) ||
@@ -47,7 +50,7 @@ newenemy:
 					}
 				} else {
 					if ((monster[temp - 10].stamina > 0 && monster[temp - 10].traiter != monster[monsterup].traiter && temp > 9 && q[lightthresh] != temp) ||
-					    (c[temp].traiter != monster[monsterup].traiter && temp < 9 && monster[monsterup].stamina > 0)) {
+					    (c[temp].traiter != monster[monsterup].traiter && temp < 9 && c[temp].inbattle)) {
 						bad = 1;
 					}
 				}
@@ -64,7 +67,7 @@ newenemy:
 		num = 0;
 		if ((q[lightthresh] < 9 && !c[charup].condition[24]) ||
 		    (q[lightthresh] > 9 && !monster[monsterup].condition[24])) {
-			for (t = 0; t < 60; t++) {
+			for (t = 0; t < 110; t++) {
 				if (trace[1][t] && !trace[2][t]) enemy[num++] = t;
 			}
 			if (num) behind = 1;

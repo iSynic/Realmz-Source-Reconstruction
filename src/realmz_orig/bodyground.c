@@ -1,8 +1,8 @@
-/* Realmz 2.4 -- bodyground.c */
+/* Realmz 3.3 -- bodyground.c */
 
-/******************************** bodyground (CODE 2 + 0x31BE, 344B) ******************/
+/******************************** bodyground (CODE 2 + 0x35D0, 346B) ******************/
 /* Redraws underlying ground tile(s) beneath a character or monster */
-void bodyground(body, where)
+short bodyground(body, where)
 char body;
 char where;
 {
@@ -10,7 +10,7 @@ char where;
 	short t, tt;
 	Rect groundrect;
 
-	if (!incombat) return;
+	if (!incombat) return 0;
 	SetPort(look);
 
 	if (body > 9) {
@@ -24,7 +24,7 @@ char where;
 					groundrect.left = 32 * (x + t);
 					groundrect.right = groundrect.left + 32;
 					groundrect.bottom = groundrect.top + 32;
-					fastplot(MON2[body].underneath[t][tt], groundrect, 0, where);
+					fastplot(MON2[body].underneath[t][tt], groundrect, 0, where, 0);
 				}
 			}
 		}
@@ -33,6 +33,8 @@ char where;
 		groundrect.left = 32 * pos[body][0];
 		groundrect.right = groundrect.left + 32;
 		groundrect.bottom = groundrect.top + 32;
-		fastplot((unsigned char)c[body].pad2_10, groundrect, 0, where);
+		/* Changed in 3.3: uses short charunder_33[body] and 5-arg fastplot */
+		fastplot(charunder_33[body], groundrect, 0, where, 0);
 	}
+	return 0;
 }

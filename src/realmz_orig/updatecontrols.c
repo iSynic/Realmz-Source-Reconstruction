@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatecontrols.c */
+/* Realmz 3.3 -- updatecontrols.c */
 
-/****************************** updatecontrols (CODE 11 + 0x16FA, 872B) **********************/
+/****************************** updatecontrols (CODE 11 + 0x3D7C, 890B) **********************/
 /* Redraws active character marker and context-sensitive action buttons (cast/shop/camp/turn) */
 void updatecontrols(void)
 {
@@ -12,11 +12,13 @@ void updatecontrols(void)
 	DrawPicture(grey, &selectrect);
 	if (incombat) {
 		charselectnew = charup;
-		if (!inspell && undead && !c[charup].hasturned) {
-			controlrect.left = 526;
-			controlrect.right = 559;
-			controlrect.top = 333;
-			controlrect.bottom = 383;
+		/* Changed in 3.3: added turnundead_avail gate */
+		if (!inspell && undead && turnundead_avail && !c[charup].hasturned) {
+			/* Changed in 3.3: shifted turn-undead button rect */
+			controlrect.left = 522;
+			controlrect.right = controlrect.left + 34;
+			controlrect.top = 366;
+			controlrect.bottom = controlrect.top + 39;
 			if ((c[charselectnew].caste == 7) || (c[charselectnew].caste == 3 && c[charselectnew].level > 3)) {
 				pict(181, controlrect);
 			}

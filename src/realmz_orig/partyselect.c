@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- partyselect.c */
+/* Realmz 3.3 -- partyselect.c */
 
 /****************************** iconselect (CODE 05 + 0x4D62, 1636B) *********/
 /* Character combat icon picker dialog (DLOG 170, CIcon IDs 9000..9064). */
@@ -12,10 +12,11 @@ void iconselect(short mode)
 	freemem = MaxMem(&grow);
 	curicon = characterl.iconid;
 	GetPort(&oldport);
-	ParamText("\pSelect Character Combat Icon", "\p", "\p", "\p");
+	if (mode != 2) ParamText("\pSelect Character Combat Icon", "\p", "\p", "\p");
 	win = GetNewDialog(170, 0L, (WindowPtr)-1L);
 	gCurrent = win;
 	SetPort(win);
+	BackPixPat(greyPat);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
@@ -23,6 +24,7 @@ void iconselect(short mode)
 	needdungeonupdate = TRUE;
 	MoveWindow(win, GlobalLeft + 15, GlobalTop, FALSE);
 	ShowWindow(win);
+	EraseRect(&thePort->portRect);
 	DrawDialog(win);
 
 	for (t = 3; t < 68; t++) {
@@ -61,7 +63,7 @@ void iconselect(short mode)
 			GetDItem(win, t + 93, &itemType, &itemHandle, &buttonrect);
 			downbutton(FALSE);
 		}
-	} else {
+	} else if (mode != 2) {
 		GetDItem(win, 69, &itemType, &itemHandle, &itemRect);
 		pict(154, itemRect);
 		GetDItem(win, 81, &itemType, &itemHandle, &itemRect);
@@ -72,6 +74,9 @@ void iconselect(short mode)
 		PtoCstr((unsigned char *)characterl.name);
 		GetDItem(win, 93, &itemType, &itemHandle, &buttonrect);
 		downbutton(FALSE);
+	} else {
+		GetDItem(win, 87, &itemType, &itemHandle, &itemRect);
+		ploticon3(partyicon + 9000, itemRect);
 	}
 
 	BeginUpdate(win);
@@ -89,16 +94,28 @@ void iconselect(short mode)
 		}
 
 		if (itemHit > 2 && itemHit < 68) {
-			GetDItem(win, characterl.iconid - 8997, &itemType, &itemHandle, &buttonrect);
-			upbutton(FALSE);
-			GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
-			downbutton(FALSE);
-			sound(130);
-			characterl.iconid = itemHit + 8997;
-			GetDItem(win, charselectnew + 69, &itemType, &itemHandle, &itemRect);
-			pict(154, itemRect);
-			GetDItem(win, charselectnew + 81, &itemType, &itemHandle, &itemRect);
-			plotportrait(characterl.iconid, itemRect, characterl.caste);
+			if (mode == 2) {
+				GetDItem(win, partyicon + 3, &itemType, &itemHandle, &buttonrect);
+				upbutton(FALSE);
+				GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
+				downbutton(FALSE);
+				sound(130);
+				partyicon = itemHit - 3;
+				GetDItem(win, 87, &itemType, &itemHandle, &itemRect);
+				EraseRect(&itemRect);
+				ploticon3(partyicon + 9000, itemRect);
+			} else {
+				GetDItem(win, characterl.iconid - 8997, &itemType, &itemHandle, &buttonrect);
+				upbutton(FALSE);
+				GetDItem(win, itemHit, &itemType, &itemHandle, &buttonrect);
+				downbutton(FALSE);
+				sound(130);
+				characterl.iconid = itemHit + 8997;
+				GetDItem(win, charselectnew + 69, &itemType, &itemHandle, &itemRect);
+				pict(154, itemRect);
+				GetDItem(win, charselectnew + 81, &itemType, &itemHandle, &itemRect);
+				plotportrait(characterl.iconid, itemRect, characterl.caste);
+			}
 			oldicon = itemHit;
 		}
 
@@ -120,14 +137,13 @@ void iconselect(short mode)
 	}
 
 	sound(141);
-	c[charselectnew] = characterl;
+	if (mode != 2) c[charselectnew] = characterl;
 	DisposDialog(win);
 	SetPort(oldport);
 }
 
-/* Realmz 2.4 -- partyselect_seg08.c */
-
-/****************************** partyselect (CODE 8 + 0x005A, 5212B) *************************/
+/* Realmz 3.3 -- partyselect_seg08.c */
+/****************************** partyselect (CODE 8 + 0x1744, 5780B) *********************/
 /* Party selection and difficulty dialog (DLOG 145): add/drop/import/inspect characters. */
 void partyselect(short mode)
 {
@@ -143,12 +159,25 @@ void partyselect(short mode)
 	Point where;
 
 	strcpy((char *)types, "APPL");
+	SetCCursor(mouse);
 	oldcharpick = newcharpick = index = filepick = totallevel = required = 0;
 	needdungeonupdate = 1;
 	party = GetNewDialog(145, 0L, (WindowPtr)-1L);
 	if (!demo) sound(10004);
 	MoveWindow(party, GlobalLeft, GlobalTop, FALSE);
 	ShowWindow(party);
+	SetPort(party);
+	BackPixPat(gBackPat);
+	EraseRect(&thePort->portRect);
+
+	/* Added in 3.3: ensure :Character Files:Data CD exists */
+	if ((fp = fopen(":Character Files:Data CD", "rb")) == NULL) {
+		if ((fp = fopen(":Character Files:Data CD", "wb")) == NULL) scratch(131);
+		fclose(fp);
+		setfiletype(":Character Files:Data CD", "CDat");
+		flashmessage((StringPtr)"\pYour Data CD file may be damaged or missing. You need to IMPORT your PCs.", 15, 60, 0, 6000);
+	}
+
 	GetItem(gGame, currentscenario, tempstr);
 	PtoCstr(tempstr);
 	getfilename((char *)tempstr);
@@ -161,9 +190,14 @@ void partyselect(short mode)
 	for (i = 0; i <= charnum; i++) c[i].inbattle = 1;
 bigupdate:
 	SetPort(party);
+	BackPixPat(gBackPat);
+	TextFont(font);
+	ForeColor(yellowColor);
 	TextSize(17);
 	TextFace(bold);
 	gCurrent = party;
+	EraseRect(&thePort->portRect);
+	DrawDialog(party);
 	for (i = 85; i < 88; i++) {
 		GetDItem(party, i, &itemType, &itemHandle, &buttonrect);
 		downbutton(0);
@@ -172,13 +206,24 @@ bigupdate:
 	downbutton(0);
 	GetDItem(party, 69, &itemType, &itemHandle, &buttonrect);
 	downbutton(0);
+	/* Added in 3.3: item 60 button */
+	GetDItem(party, 60, &itemType, &itemHandle, &buttonrect);
+	downbutton(0);
 	for (i = 80; i < 85; i++) {
+		GetDItem(party, i, &itemType, &itemHandle, &itemRect);
+		SetIText(itemHandle, "\p");
+		pict(179, itemRect);
+	}
+	/* Added in 3.3: speed/mode radio buttons 54..56 */
+	for (i = 54; i < 57; i++) {
 		GetDItem(party, i, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");
 		pict(179, itemRect);
 	}
 update:
 	SetPort(party);
+	ForeColor(yellowColor);
+	RGBBackColor(&greycolor);
 	if (mode || charnum > 1) DialogStr(89, "\p");
 	shortupdate(1);
 shortupdate:
@@ -198,6 +243,10 @@ shortupdate:
 		charnum = 5;
 	}
 	GetDItem(party, 82 + howhard, &itemType, &itemHandle, &itemRect);
+	InsetRect(&itemRect, 2, 2);
+	DrawPicture(picLightGreen, &itemRect);
+	/* Added in 3.3: draw green indicator for speedmode */
+	GetDItem(party, 55 + speedmode, &itemType, &itemHandle, &itemRect);
 	InsetRect(&itemRect, 2, 2);
 	DrawPicture(picLightGreen, &itemRect);
 	GetDItem(party, newcharpick + 28, &itemType, &itemHandle, &itemRect);
@@ -227,7 +276,8 @@ shortupdate:
 	percent /= 100;
 	if ((fp = fopen(":Character Files:Data CD", "rb")) == NULL) scratch(131);
 	fseek(fp, index * 32, SEEK_SET);
-	for (i = 2; i < 21; i++) {
+	/* Changed in 3.3: 12 visible roster slots (items 2..13) */
+	for (i = 2; i < 14; i++) {
 		if (i == filepick) ForeColor(yellowColor);
 		else ForeColor(blackColor);
 		fread(name, 30, 1, fp);
@@ -251,12 +301,43 @@ over:
 		ModalDialog(0L, &itemHit);
 		GetDItem(party, itemHit, &itemType, &itemHandle, &buttonrect);
 		if (itemHit > 79 && itemHit < 85) {
+			/* Added in 3.3: registration gate for difficulty > 83 */
+			if (itemHit > 83) {
+				if (!doreg()) {
+					SetPort(party);
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					warn(103);
+					goto update;
+				}
+			}
 			sound(144);
 			GetDItem(party, 82 + howhard, &itemType, &itemHandle, &itemRect);
 			InsetRect(&itemRect, 2, 2);
 			DrawPicture(picLightYellow, &itemRect);
 			howhard = itemHit - 82;
 			goto shortupdate;
+		}
+		/* Added in 3.3: speedmode radio group 54..56 */
+		if (itemHit > 53 && itemHit < 57) {
+			if (itemHit == 56 || itemHit == 54) {
+				if (!doreg()) {
+					SetPort(party);
+					ForeColor(blackColor);
+					BackColor(whiteColor);
+					warn(103);
+					goto update;
+				}
+			}
+			sound(144);
+			GetDItem(party, 55 + speedmode, &itemType, &itemHandle, &itemRect);
+			InsetRect(&itemRect, 2, 2);
+			DrawPicture(picLightYellow, &itemRect);
+			speedmode = itemHit - 55;
+			GetDItem(party, 55 + speedmode, &itemType, &itemHandle, &itemRect);
+			InsetRect(&itemRect, 2, 2);
+			DrawPicture(picLightGreen, &itemRect);
+			saveprefs();
 		}
 		if (itemHit > 37 && itemHit < 40) {
 			ploticon3(129, buttonrect);
@@ -324,7 +405,7 @@ charerror:
 			DisposDialog(party);
 			return;
 		}
-		if (itemHit < 21) {
+		if (itemHit < 14) {
 			sound(145);
 			if (itemHit == filepick) {
 				GetDItem(party, filepick, &itemType, &itemHandle, &itemRect);
@@ -392,6 +473,7 @@ charerror:
 			ploticon3(130, buttonrect);
 		}
 		if (itemHit == 36 && charnum > -1) {
+			charselectnew = 0;
 			if (mode && !charnum) {
 				SetPort(party);
 				ForeColor(blackColor);
@@ -457,8 +539,6 @@ charerror:
 				ForeColor(blackColor);
 				BackColor(whiteColor);
 				warn(64);
-				ForeColor(yellowColor);
-				RGBBackColor(&greycolor);
 				goto update;
 			}
 			ploticon3(129, buttonrect);
@@ -479,8 +559,6 @@ charerror:
 					GetIText(itemHandle, tempstr);
 					PtoCstr(tempstr);
 					deletechar((char *)tempstr, 1);
-					ForeColor(yellowColor);
-					RGBBackColor(&greycolor);
 					goto update;
 				}
 				fread(&characterl, sizeof(characterl), 1, fp);
@@ -490,29 +568,28 @@ charerror:
 					ForeColor(blackColor);
 					BackColor(whiteColor);
 					warn(76);
-					ForeColor(yellowColor);
-					RGBBackColor(&greycolor);
 					goto update;
 				}
 				c[charnum] = characterl;
 				deletechar(c[charnum].name, 1);
 				filepick = 0;
-				GetDItem(party, 22 + charnum, &itemType, &itemHandle, &itemRect);
+				GetDItem(party, charnum + 22, &itemType, &itemHandle, &itemRect);
 				itemRect.left -= 10;
 				pict(1, itemRect);
 				updatechar(charnum, 5);
 				ploticon3(130, buttonrect);
 				if (c[charnum].stamina < 1 || c[charnum].condition[25]) killparty++;
 				goto shortupdate;
+			} else {
+				ploticon3(130, buttonrect);
 			}
-			ploticon3(130, buttonrect);
 		}
 	}
 }
 
-/* Realmz 2.4 -- partyselect_seg12.c */
+/* Realmz 3.3 -- partyselect_seg11.c */
 
-/****************************** updatepartyselect (CODE 12 + 0x1B90, 104B) *******************/
+/****************************** updatepartyselect (CODE 11 + 0x2764, 104B) *******************/
 /* Flushes dirty per-character select[] flags via fast partial updatecharshort() redraws */
 void updatepartyselect(void)
 {
@@ -523,6 +600,68 @@ void updatepartyselect(void)
 			if (select[t] > 0) updatecharshort(t, 0);
 			else updatecharshort(t, 1);
 			select[t] = 0;
+		}
+	}
+}
+
+/* Realmz 3.3 -- partyselect_seg12.c */
+
+/****************************** selectportrait (CODE 12 + 0x149C, 466B) **********************/
+/* Changed in 3.3: BackPixPat(base), EraseRect, and demo gate for portraits > 3 */
+short selectportrait(void)
+{
+	register short sel = 0;
+	register Boolean first = 1;
+
+	gGeneration = GetNewDialog(161, 0L, (WindowPtr)-1L);
+	gStop33 = 0;
+	SetPort(gGeneration);
+	BackPixPat(base);
+	TextFont(defaultfont);
+	ForeColor(yellowColor);
+	MoveWindow(gGeneration, GlobalLeft + 206, GlobalTop + 134, FALSE);
+	ShowWindow(gGeneration);
+	EraseRect(&thePort->portRect);
+	while (!gStop33)
+	{
+		FlushEvents(everyEvent, 0);
+		ModalDialog(0L, &itemHit);
+		if (itemHit > 2 && itemHit < 15)
+		{
+			sound(130);
+			if (itemHit > 3 && !checkdemo())
+			{
+				warn(103);
+				warn(104);
+				goto checkok;
+			}
+			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
+			downbutton(0);
+			if (sel != itemHit && !first)
+			{
+				GetDItem(gGeneration, sel, &itemType, &itemHandle, &buttonrect);
+				upbutton(0);
+			}
+			first = 0;
+			sel = itemHit;
+		}
+	checkok:
+		if (itemHit == 1 || itemHit == 29)
+		{
+			if (sel)
+			{
+				GetDItem(gGeneration, 29, &itemType, &itemHandle, &buttonrect);
+				ploticon3(133, buttonrect);
+				sound(6001);
+				DisposDialog(gGeneration);
+				deletechar(characterl.name, 1);
+				addcharlist(characterl.name, sel - 2);
+				return sel - 3;
+			}
+			else
+			{
+				sound(6000);
+			}
 		}
 	}
 }

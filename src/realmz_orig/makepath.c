@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- makepath.c */
+/* Realmz 3.3 -- makepath.c */
 
-/****************************** makepath (CODE 12 + 0x238C, 38B) *****************************/
+/****************************** makepath (CODE 11 + 0x2D04, 38B) *****************************/
 /* Concatenates basepath + sub into global filename[] */
 void makepath(char *sub)
 {

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- class.c */
+/* Realmz 3.3 -- class.c */
 
-/****************************** chooseclass (CODE 3 + 0x4CFE, 594B) **************************/
+/****************************** chooseclass (CODE 3 + 0x5BE6, 614B) **************************/
 /* Run character creation caste-selection dialog (DLOG 131). */
 void chooseclass(void)
 {
@@ -9,11 +9,14 @@ void chooseclass(void)
 	gGeneration = GetNewDialog(131, 0L, (WindowPtr)-1L);
 	gStop_s = false;
 	SetPort(gGeneration);
+	/* Added in 3.3: background PixPat and EraseRect */
+	BackPixPat(gBackPixPat);
 	TextSize(21);
 	ForeColor(yellowColor);
 	TextFont(font);
 	MoveWindow(gGeneration, winx_a4c8 + 240, winy_a4c6 + 72, false);
 	ShowWindow(gGeneration);
+	EraseRect(&thePort->portRect);
 
 	for (t = 2; t < 10; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
@@ -54,9 +57,9 @@ void chooseclass(void)
 	DisposDialog(gGeneration);
 }
 
-/* Realmz 2.4 -- class_seg08.c */
+/* Realmz 3.3 -- class_seg08.c */
 
-/****************************** pickclass (CODE 8 + 0x3374, 722B) ****************************/
+/****************************** pickclass (CODE 8 + 0x4DF6, 742B) ****************************/
 /* Character generation social/background class selection dialog (DLOG 130, STR# 130). */
 void pickclass(void)
 {
@@ -75,11 +78,14 @@ void pickclass(void)
 	gGeneration = GetNewDialog(130, 0L, (WindowPtr)-1L);
 	gStop = 0;
 	SetPort(gGeneration);
+	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextSize(18);
 	ForeColor(yellowColor);
 	TextFont(font);
 	MoveWindow(gGeneration, GlobalLeft + 240, GlobalTop + 72, FALSE);
 	ShowWindow(gGeneration);
+	EraseRect(&thePort->portRect);
 	for (t = 2; t < 9; t++) {
 		GetDItem(gGeneration, t, &itemType, &itemHandle, &itemRect);
 		SetIText(itemHandle, "\p");

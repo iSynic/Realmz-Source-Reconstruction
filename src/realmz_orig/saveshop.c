@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- saveshop.c */
+/* Realmz 3.3 -- saveshop.c */
 
 /****************************** openshop (CODE 9 + 0x2FDC, 924B) *****************************/
 /* Opens and lays out the shop/camp exchange window (WIND 129) and its scrollbar controls */
@@ -63,7 +63,9 @@ void openshop(short mode)
 		itemRect.bottom -= 50;
 		itemRect.left += 32;
 		itemRect.right -= 32;
+		BackPixPat(backpat);
 		EraseRect(&itemRect);
+		BackPixPat(whitepat);
 		BackColor(whiteColor);
 	}
 	if (characterl.numitems - 9 > 0) SetCtlMax(ctrl_2146, characterl.numitems - 9);
@@ -71,11 +73,11 @@ void openshop(short mode)
 	if (!mode) var_20ee = 0;
 	if (mode == 2) {
 		gCurCtrl = ctrl_217e;
-		change(2L);
+		change(0, 2);
 	} else {
 		gCurCtrl = ctrl_217a;
-		change(0L);
+		change(0, 0);
 		gCurCtrl = ctrl_217e;
-		change(0L);
+		change(0, 0);
 	}
 }

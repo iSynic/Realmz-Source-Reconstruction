@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- showstats.c */
+/* Realmz 3.3 -- showstats.c */
 
 /****************************** ShowStats (CODE 10 + 0x0F42, 1322B) ****************************/
 void ShowStats(void)
@@ -9,6 +9,8 @@ void ShowStats(void)
 
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
+	/* Added in 3.3: set background pixpat */
+	BackPixPat(greyppat);
 	TextSize(20);
 	TextFace(bold);
 	TextFont(font);
@@ -25,7 +27,11 @@ void ShowStats(void)
 	DialogNumLong(71, templong);
 
 	TextSize(14);
-	GetIndString(tempstr, 900 + characterl.caste, characterl.level);
+	/* Changed in 3.3: clamp level to 19 for title lookup */
+	t = characterl.level;
+	if (t > 19)
+		t = 19;
+	GetIndString(tempstr, 900 + characterl.caste, t);
 	DialogStr(33, tempstr);
 	TextSize(20);
 	ForeColor(yellowColor);
@@ -67,12 +73,16 @@ void ShowStats(void)
 	DialogNum(53, characterl.tohit);
 
 	if (((characterl.caste == 3) || (characterl.caste > 5)) && (characterl.spellpointsmax)) {
+		/* Added in 3.3: shrink font for 4-digit spell points */
+		if (characterl.spellpointsmax > 999)
+			TextSize(16);
 		DialogNum(54, characterl.spellpoints);
 		DialogNum(55, characterl.spellpointsmax);
 	} else {
 		DialogStr(54, "\p");
 		DialogStr(55, "\p");
 	}
+	TextSize(20);
 	DialogNum(56, characterl.stamina);
 	DialogNum(57, characterl.staminamax);
 	DialogNum(58, characterl.ac);

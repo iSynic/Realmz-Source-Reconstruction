@@ -1,8 +1,44 @@
-/* Realmz 2.4 -- booty.c */
-/****************************** booty (CODE 2 + 0x3316, 8488B) ******************************/
-/* Post-combat / treasure distribution window: XP, money, item list, detect magic, level-up */
+/* Realmz 3.3 -- booty.c */
+/************************* updatebootymoney (CODE 2 + 0x372A, 254B) *************************/
+/* Redraws gold/gems/jewelry totals and swap button in the booty window */
+void updatebootymoney(r1, r2)
+Rect r1, r2;
+{
+	register short moneytop, goldleft, gemleft, jewleft;
+
+	SetPort(bootywindow);
+	TextFont(1601);
+	TextSize(10);
+	TextFace(bold);
+	pict(163, r1);
+	RGBForeColor(&cyancolor);
+	moneytop = r1.top + 14;
+	goldleft = r1.left + 29;
+	gemleft = r1.left + 34;
+	jewleft = r1.left + 42;
+
+	MoveTo(goldleft, moneytop);
+	NumToString(moneypool[0], tempstr);
+	DrawString(tempstr);
+
+	MoveTo(gemleft, moneytop + 15);
+	NumToString(moneypool[1], tempstr);
+	DrawString(tempstr);
+
+	MoveTo(jewleft, moneytop + 30);
+	NumToString(moneypool[2], tempstr);
+	DrawString(tempstr);
+
+	if ((!moneypool[0]) && (!moneypool[1]) && (!moneypool[2]))
+		ploticon3(2019, r2);
+	else
+		pict(167, r2);
+}
+
+/****************************** booty (CODE 2 + 0x3828, 12952B) *****************************/
+/* Post-combat / treasure distribution window: XP, money, item list, hover info, detect magic */
 void booty(mode)
-char mode;
+short mode;
 {
 	FILE *fp = NULL;
 	WindowPtr whichWindow;
@@ -13,9 +49,12 @@ char mode;
 	short element, itemid, listindex, numtreasure, a;
 	long shareamount;
 	char make = 1;
+	char dropped_flag = 0;
 	Rect selrect, scroll_r, ic, temprect, moneyicon;
+	Rect hoverrect, itemsarea, msgrect, msgbox;
 	ControlHandle charb, downarrow, uparrow, done, detect, swapb, shareb, poolb;
 	short leftindex, downindex, bootyitemindex;
+	short hoverelem = 0;
 	char dividers;
 	Rect magicrect;
 	unsigned char detectavial;
@@ -37,8 +76,8 @@ char mode;
 	EnableItem(gFile, 3);
 	EnableItem(gFile, 4);
 	for (t = 0; t < 20; t++) {
-		spellfield204[t].active = 0;
-		spellfield204[t].phase = 0;
+		spellfield33[t].active = 0;
+		spellfield33[t].phase = 0;
 	}
 	for (t = 0; t < 332; t++) list[t] = 0;
 
@@ -63,9 +102,18 @@ char mode;
 	leftindex = downindex = bootyitemindex = listindex = detectavial = numtreasure =
 		tempshare = shareamount = dividers = 0;
 
-	if (mode) {
+	/* Added in 3.3: recover weapons fumbled/dropped during combat */
+	for (t = 0; t < numdropped_33; t++) {
+		list[listindex++] = -dropped_items_33[t];
+		dropped_items_33[t] = 0;
+	}
+	if (numdropped_33) dropped_flag = 1;
+	numdropped_33 = 0;
+
+	if ((mode) && (mode != 5)) {
 		for (t = 0; t < 20; t++) {
 			if (treasure_items[t] > 0) list[listindex++] = treasure_items[t];
+			treasure_items[t] = 0;
 		}
 		if (treasure_exp < 0) totalexp += Rand(abs(treasure_exp));
 		else totalexp += treasure_exp;
@@ -168,12 +216,17 @@ char mode;
 
 	bootywindow = GetNewCWindow(130, 0L, (WindowPtr)-1L);
 	SetPort(bootywindow);
+	BackPixPat(myPixPat);
 	TextFont(font);
 	MoveWindow(bootywindow, GlobalLeft, GlobalTop, 0);
 	ShowWindow(bootywindow);
+	EraseRect(&bootywindow->portRect);
+
+	SetRect(&itemsarea, 8, 17, 308, 437);
 
 update2:
 	SetPort(bootywindow);
+	BackPixPat(myPixPat);
 	for (t = 0; t < 7; t++) {
 		for (tt = 0; tt < 6; tt++) {
 			temp = list[bootyitemindex * 6 + t * 6 + tt];
@@ -210,6 +263,7 @@ update2:
 
 	if (make) {
 		SetPort(bootywindow);
+		BackPixPat(myPixPat);
 		charb = NewControl(bootywindow, &ic, (StringPtr)"\p", 1, 0, 0, 0, 0, 0L);
 		updatechar(0, 4);
 		ic.top = 0;
@@ -226,6 +280,7 @@ update2:
 			ForeColor(blackColor);
 			BackColor(whiteColor);
 			SetPort(bootywindow);
+			BackPixPat(myPixPat);
 			if (t < charnum)
 				CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
 			ic.top += 50;
@@ -246,6 +301,7 @@ update2:
 	ic.left = 320;
 	ic.top = 50 * (charnum + 1);
 	ic.bottom = ic.top + 84;
+	msgbox = ic;
 	pict(182, ic);
 	ForeColor(yellowColor);
 
@@ -253,6 +309,7 @@ update2:
 	ic.left += 10;
 	ic.right -= 10;
 	ic.bottom -= 8;
+	msgrect = ic;
 
 	if (!messageafter) {
 		temp = 71;
@@ -340,10 +397,57 @@ update2:
 	selrect.bottom = selrect.top + 50;
 	DrawPicture(marker, &selrect);
 
+	/* Added in 3.3: notify player of dropped weapons recovered in booty */
+	if (dropped_flag) {
+		warn(115);
+		dropped_flag = 0;
+	}
+	PenSize(2, 2);
+
 	for (;;) {
 		if (BitAnd((long)gTheEvent.modifiers, (long)alphaLock)) warn(21);
 		SystemTask();
 		a = GetNextEvent(everyEvent, &gTheEvent);
+
+		/* Added in 3.3: mouseover item hover preview */
+		GetMouse(&point);
+		if (!PtInRect(point, &itemsarea)) {
+			if (hoverelem) {
+				PenMode(patXor);
+				FrameRect(&hoverrect);
+				hoverelem = 0;
+				pict(198, msgbox);
+				if (!messageafter) {
+					temp = 71;
+					if ((numtreasure) || (moneypool[0]) || (moneypool[1]) || (moneypool[2])) temp = 35;
+					if ((totalexp) && (temp == 35)) temp = 36;
+					else if (totalexp) temp = 34;
+					textbox(3, temp, 0, 1, msgrect);
+				} else {
+					textbox(-1, -messageafter, 0, 1, msgrect);
+				}
+			}
+		} else {
+			RGBForeColor(&yellowcolor_33);
+			leftindex = point.h / 50;
+			downindex = (point.v / 62) + bootyitemindex;
+			if (leftindex < 6) {
+				element = leftindex + downindex * 6;
+				if ((list[element]) && (hoverelem != element + 1)) {
+					if (hoverelem) {
+						PenMode(patXor);
+						FrameRect(&hoverrect);
+					}
+					hoverelem = element + 1;
+					hoverrect.top = (downindex - bootyitemindex) * 60 + 17;
+					hoverrect.left = leftindex * 50 + 8;
+					hoverrect.right = hoverrect.left + 48;
+					hoverrect.bottom = hoverrect.top + 48;
+					PenMode(patXor);
+					FrameRect(&hoverrect);
+				}
+			}
+		}
 
 		switch (gTheEvent.what) {
 		case updateEvt:
@@ -373,6 +477,7 @@ update2:
 						ForeColor(blackColor);
 						BackColor(whiteColor);
 						SetPort(bootywindow);
+						BackPixPat(myPixPat);
 						if (t < charnum)
 							CopyBits(&bootywindow->portBits, &bootywindow->portBits, &ic, &temprect, 0, 0L);
 						ic.top += 50;
@@ -425,7 +530,7 @@ update2:
 						c[t].staminamax = -10;
 						c[t].stamina = -10;
 						killparty++;
-						if (checkdead()) killchar(t);
+						if (killparty > charnum) partyloss(0);
 					} else {
 						getexp(c[t].level, c[t].caste, t);
 						if ((c[t].caste == 6) || (c[t].caste == 8)) flag[t] = 1;
@@ -462,6 +567,7 @@ update2:
 			do_equip();
 iteminfoupdate:
 			SetPort(bootywindow);
+			BackPixPat(myPixPat);
 			ForeColor(blackColor);
 			BackColor(whiteColor);
 			CopyBits(*gbuff2, &bootywindow->portBits, &backrect, &magicrect, 0, 0L);
@@ -695,7 +801,7 @@ iteminfoupdate:
 								ForeColor(whiteColor);
 								FrameOval(&ic);
 							}
-							PenSize(1, 1);
+							PenSize(2, 2);
 							sound(6002);
 						} else {
 							warn(43);
@@ -709,40 +815,4 @@ iteminfoupdate:
 			break;
 		}
 	}
-}
-
-/************************* updatebootymoney (CODE 2 + 0x543E, 254B) *************************/
-/* Redraws gold/gems/jewelry totals and swap button in the booty window */
-void updatebootymoney(r1, r2)
-Rect r1, r2;
-{
-	register short moneytop, goldleft, gemleft, jewleft;
-
-	SetPort(bootywindow);
-	TextFont(1601);
-	TextSize(10);
-	TextFace(bold);
-	pict(163, r1);
-	RGBForeColor(&cyancolor);
-	moneytop = r1.top + 14;
-	goldleft = r1.left + 29;
-	gemleft = r1.left + 34;
-	jewleft = r1.left + 42;
-
-	MoveTo(goldleft, moneytop);
-	NumToString(moneypool[0], tempstr);
-	DrawString(tempstr);
-
-	MoveTo(gemleft, moneytop + 15);
-	NumToString(moneypool[1], tempstr);
-	DrawString(tempstr);
-
-	MoveTo(jewleft, moneytop + 30);
-	NumToString(moneypool[2], tempstr);
-	DrawString(tempstr);
-
-	if ((!moneypool[0]) && (!moneypool[1]) && (!moneypool[2]))
-		ploticon3(2019, r2);
-	else
-		pict(167, r2);
 }

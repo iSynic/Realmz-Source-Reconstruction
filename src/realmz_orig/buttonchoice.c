@@ -1,15 +1,13 @@
-/* Realmz 2.4 -- buttonchoice.c */
-/************************** buttonchoice (CODE 2 + 0x553C, 4622B) ***************************/
-/* Dispatches main-screen control clicks: outdoor movement, camp, rest, heal, shop, spells */
+/* Realmz 3.3 -- buttonchoice.c */
+/************************** buttonchoice (CODE 15 + 0x0A30, 5728B) ***********************/
 short buttonchoice(short skipin)
 {
 	short hit, t, tt, temp;
-	Boolean nosound = 0, usedscroll = 0;
+	Boolean usedscroll = 0, nosound = 0;
 	Point test;
-	Rect pad_r;
-	short reply = 0;
+	short reply_v;
 
-	if ((!indung) && (gCurCtrl == movelook)) {
+	if ((!indung33) && (gCurCtrl == movelook)) {
 		checkmoneypool();
 		if (fat > 134) {
 			warn(54);
@@ -42,11 +40,20 @@ short buttonchoice(short skipin)
 					if (point.h > lookx * 32 + 32) deltax++;
 					if ((!deltax) && (!deltay)) return 0;
 				}
+				if (deltax == -1) lr_party = -1;
+				else if (deltax == 1) lr_party = 0;
+
+				if ((partyx + lookx + deltax < 0) || (partyx + lookx + deltax > 89)) return 0;
+				if ((partyy + looky + deltay < 0) || (partyy + looky + deltay > 89)) return 0;
+
 				hit = field[partyx + lookx + deltax][partyy + looky + deltay];
 				nosound = (hit < 0);
 				if (nosound) hit = abs(hit);
+				if ((hit > 168) && (hit < 180) && (lastpix != 4))
+					BitSet(&field[partyx + lookx + deltax][partyy + looky + deltay], 2L);
 				BitClr(&hit, 1L);
-				if ((hit > 179) && (hit < 186)) hit = 60;
+				BitClr(&hit, 2L);
+				if ((lastpix != 4) && (hit > 179) && (hit < 186)) hit = 60;
 				if ((hit > 2999) || (hit < -2999)) {
 					if (hit > 2999) hit -= 3000;
 					else hit += 3000;
@@ -55,11 +62,13 @@ short buttonchoice(short skipin)
 					temp = hit - 1000;
 					if (temp > 999) temp -= 1000;
 					if (temp > 999) temp -= 1000;
+					if ((hit > 168) && (hit < 180) && (lastpix != 4))
+						BitSet(&field[partyx + lookx + deltax][partyy + looky + deltay], 2L);
 					fieldx = partyx + lookx;
 					fieldy = partyy + looky;
 					moveparty(1);
 					for (t = 1; t < 9; t++) {
-						if (check_43a(temp, mapstats2[t][0], mapstats2[t][1])) {
+						if (twixt(temp, mapstats2[t][0], mapstats2[t][1])) {
 							if (!nosound) sound(t + 81);
 							timeclick(t, 1);
 							if (revertgame) return 0;
@@ -71,14 +80,42 @@ door_done:
 					if (nosound) sound(82);
 					nosound = 0;
 					if (hit < 2999)
-						newland(partyx + lookx, partyy + looky, 0, 0);
+						newland(partyx + lookx, partyy + looky, 0, 0, 0);
+					if (((hit == 147) || (hit == 1147)) && (lastpix != 4)) goto askboat;
 				} else {
-					if (check_43a(hit, mapstats2[0][0], mapstats2[0][1])) {
+					if (twixt(hit, mapstats2[0][0] + inboat, mapstats2[0][1])) {
 						sound(-148);
 					} else if (deltax || deltay) {
+						if (inboat) {
+							if (twixt(hit, 35, 33)) {
+								sound(-148);
+								deltax = deltay = 0;
+							}
+							if ((hit < 33) || (hit > 104)) {
+								sound(-148);
+								deltax = deltay = 0;
+								hit = 61;
+								boatbumps++;
+								if (boatbumps > 2) {
+									boatbumps = 0;
+									if (yesno(14)) {
+										key_g = 0;
+										inboat = 0;
+										field[partyx + lookx][partyy + looky] = 147;
+									}
+								}
+							}
+						} else if (((hit == 147) || (hit == 1147)) && (lastpix != 4)) {
+askboat:
+							if (yesno(15)) {
+								inboat = 1;
+								field[partyx + lookx + deltax][partyy + looky + deltay] = 60;
+							}
+						}
+						if ((deltax) || (deltay)) boatbumps = 0;
 						moveparty(1);
 						for (t = 1; t < 9; t++) {
-							if (check_43a(hit, mapstats2[t][0], mapstats2[t][1])) {
+							if (twixt(hit, mapstats2[t][0], mapstats2[t][1])) {
 								if (!nosound) sound(t + 81);
 								timeclick(t, 1);
 								if (revertgame) return 0;
@@ -92,7 +129,7 @@ move_done:
 				if (nosound) sound(82);
 				key_g = 0;
 				if (checkforsecret(0))
-					newland(partyx + lookx, partyy + looky, 0, 1);
+					newland(partyx + lookx, partyy + looky, 0, 1, 0);
 			}
 		} while (((StillDown()) || (key_g)) && (fat < 135));
 	}
@@ -129,7 +166,7 @@ move_done:
 		sound(10105);
 		do {
 			delay(2);
-			timeclick(1 + 4 * (unsigned char)indung, 1);
+			timeclick(1 + 4 * (unsigned short)indung33, 1);
 			if (revertgame) return 0;
 			tickcheck();
 			for (t = 0; t <= charnum; t++) {
@@ -141,6 +178,17 @@ move_done:
 							c[t].spellpoints -= 10;
 							updatecharshort(t, 0);
 							heal(tt, Rand(8), 0);
+						}
+					}
+					for (tt = 0; tt < heldover; tt++) {
+						if ((holdover[tt].stamina < holdover[tt].staminamax) && (holdover[tt].stamina > -10) &&
+							(c[t].spellpoints > 9) &&
+							((c[t].caste != 6) || (c[t].spellbook[4][2]))) {
+							c[t].spellpoints -= 10;
+							heal(tt, Rand(8), 0);
+							holdover[tt].stamina += Rand(8);
+							if (holdover[tt].stamina > holdover[tt].staminamax)
+								holdover[tt].stamina = holdover[tt].staminamax;
 						}
 					}
 				}
@@ -178,10 +226,11 @@ move_done:
 	}
 
 	if (gCurCtrl == campbut) {
-		if (!indung) EraseRect(&textrect);
+		if (!indung33) EraseRect(&textrect);
 		ploticon3(129, (**campbut).contrlRect);
 		if (!incamp) {
 			sound(10001);
+			music(9, -2);
 			incamp = 1;
 			currentlog = 0;
 			logloaded = 0;
@@ -230,7 +279,7 @@ move_done:
 			while ((Button()) && (fat < 135)) {
 				delay(1);
 				if (checkforsecret(1))
-					newland(partyx + lookx, partyy + looky, 0, 1);
+					newland(partyx + lookx, partyy + looky, 0, 1, 0);
 				if (revertgame) return 0;
 				timeclick(1, 1);
 				if (revertgame) return 0;
@@ -251,8 +300,9 @@ moveon:
 			cr = -1;
 			numitems_g = 200;
 			if (!skipin) in_func();
-			reply = seeshop(0);
-			return reply;
+			music(8, -2);
+			reply_v = seeshop(0);
+			return reply_v;
 		} else if (templeavail) {
 			intemple = 1;
 			ploticon3(129, (**shopbut).contrlRect);
@@ -261,7 +311,7 @@ moveon:
 			return 0;
 		} else {
 			ploticon3(129, (**shopbut).contrlRect);
-			if (!indung) {
+			if (!indung33) {
 				test.h = lookx + partyx;
 				test.v = looky + partyy;
 			} else {
@@ -270,24 +320,24 @@ moveon:
 			}
 			temp = 0;
 			for (t = 19; t > -1; t--) {
-				if ((PtInRect(test, &randlevel204.randrect[t])) && (randlevel204.percent[t] < 0)) {
+				if ((PtInRect(test, &randlevel33.randrect[t])) && (randlevel33.percent[t] < 0)) {
 					for (tt = 0; tt < 3; tt++) {
-						if (Rand(100) <= abs(randlevel204.randdoorpercent[t][tt])) {
-							temp = randlevel204.randdoor[t][tt];
-							if (randlevel204.randdoorpercent[t][tt] > 0)
-								randlevel204.randdoorpercent[t][tt] = 0;
+						if (Rand(100) <= abs(randlevel33.randdoorpercent[t][tt])) {
+							temp = randlevel33.randdoor[t][tt];
+							if (randlevel33.randdoorpercent[t][tt] > 0)
+								randlevel33.randdoorpercent[t][tt] = 0;
 						}
 					}
 				}
 			}
-			if (!indung) saveland(landlevel);
+			if (!indung33) saveland(landlevel);
 			else saveland(dunglevel);
 			ploticon3(130, (**shopbut).contrlRect);
 			needdungeonupdate = 1;
 			seemless = 1;
-			reply = newland(0L, 0L, 1, temp);
+			reply_v = newland(0L, 0L, 1, temp, 0);
 			seemless = 0;
-			if (reply == -1) goto godooritem;
+			if (reply_v == -1) goto godooritem;
 			return 0;
 		}
 	}
@@ -302,8 +352,8 @@ moveon:
 		if (cr > charnum) cr = 0;
 		characterr = c[cr];
 		numitems_g = characterr.numitems;
-		reply = seeshop(0);
-		return reply;
+		reply_v = seeshop(0);
+		return reply_v;
 	}
 
 	if (gCurCtrl == charbut) {
@@ -319,7 +369,7 @@ moveon:
 				ploticon3(130, itemRect);
 				in_func();
 				viewchar(charselectnew, 0);
-				if ((indung) && (viewtype == 1)) UpdateWindow3D(0);
+				if ((indung33) && (viewtype == 1)) UpdateWindow3D(0);
 				updatemain(0, -1);
 			} else {
 				updatecontrols();
@@ -337,15 +387,15 @@ moveon:
 		sound(141);
 		if (!skipin) in_func();
 		if (skipin != -1) ploticon3(129, (**orderbut).contrlRect);
-		reply = do_order();
-		if (reply < -99) {
+		reply_v = do_order();
+		if (reply_v < -99) {
 			updatemain(0, -1);
 godooritem:
-			newland(0L, 0L, 1, abs(itemused) - 100);
+			newland(0L, 0L, 1, abs(itemused) - 100, 0);
 			goto move_done;
 		}
-		if (reply < 0) return reply;
-		if (!indung) {
+		if (reply_v < 0) return reply_v;
+		if (!indung33) {
 			updatemain(0, -1);
 		} else {
 			updatemain(1, -1);
@@ -358,27 +408,31 @@ godooritem:
 		sound(141);
 		in_func();
 		ploticon3(129, (**equipbut).contrlRect);
-		do_equip();
+		swap_func();
 		characterl = c[charselectnew];
 		updatemain(0, -1);
 	}
 
 	if (gCurCtrl == viewspellsbut) {
 		ploticon3(129, (**viewspellsbut).contrlRect);
-		if (!do_scroll()) {
+		if (!getscroll()) {
 			ploticon3(130, (**viewspellsbut).contrlRect);
 			return 0;
 		}
 		usedscroll = 1;
 		ploticon3(130, (**viewspellsbut).contrlRect);
 	} else {
-		if (gCurCtrl != castbut) return 0;
-		sound(141);
-		if (!cancast(charselectnew)) return 0;
-		scribing = 1;
-		if (!inspell) {
+		if (gCurCtrl != castbut) goto done_check;
+		if (!compcast) {
+			sound(141);
+			if (!cancast(charselectnew)) return 0;
+			scribing = 1;
+			if (!inspell33) {
+				ploticon3(129, (**castbut).contrlRect);
+				castspell();
+			}
+		} else {
 			ploticon3(129, (**castbut).contrlRect);
-			castspell();
 		}
 	}
 
@@ -387,7 +441,7 @@ godooritem:
 	} else {
 		if (!usedscroll) updatemain(1, -1);
 		updatecharshort(charselectnew, 0);
-		prep_spell();
+		updateprep();
 		t = 0;
 		if (spellinfo[23] > 2) t = charnum;
 		if (spellinfo[23] == 0) t = powerlevel - 1;
@@ -395,7 +449,7 @@ godooritem:
 			track[charselectnew] = 1;
 		} else if (t < charnum) {
 			textbox(3, 47, 0, 0, &textrect);
-			if (!gettargets(t, 0, 1)) return 0;
+			if (!getchoice(t, 0, 1)) return 0;
 		} else {
 			for (t = 0; t <= charnum; t++) track[t] = 1;
 		}
@@ -404,8 +458,11 @@ godooritem:
 		resolvespell();
 		if (spellinfo[23] == 11) sound(spellinfo[22] + 600);
 		EraseRect(&textrect);
-		inspell = 0;
+		inspell33 = 0;
 		updatecontrols();
 	}
+
+done_check:
+	checkcomputer();
 	return 0;
 }

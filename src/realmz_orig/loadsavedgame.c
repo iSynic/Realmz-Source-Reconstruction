@@ -1,12 +1,12 @@
-/* Realmz 2.4 -- loadsavedgame.c */
-/****************************** loadlog (CODE 06 + 0x4780, 156B) *****************************/
-/* Load party log entry `id` (or currentlog if id == 0) from :Data Files:Log. */
+/* Realmz 3.3 -- loadsavedgame.c */
+/****************************** loadlog (CODE 06 + 0x48BC, 156B) *****************************/
+/* Load shop/log entry `id` (or currentlog if id == 0) from :Data Files:CS. */
 void loadlog(short id)
 {
 	FILE *fp = NULL;
 
 	if (id) currentlog = id;
-	if ((fp = fopen(":Data Files:CS", "rb")) == NULL) scratch(99);
+	if ((fp = fopen(":Data Files:Log", "rb")) == NULL) scratch(99);
 	fseek(fp, currentlog * (long)sizeof(logdata), SEEK_SET);
 	fread(&logdata, sizeof(logdata), 1, fp);
 	fclose(fp);
@@ -17,8 +17,8 @@ void loadlog(short id)
 	}
 }
 
-/****************************** savelog (CODE 06 + 0x481C, 300B) *****************************/
-/* mode 1: write current log record into :Data Files:Log; mode 2: export entire log file. */
+/****************************** savelog (CODE 06 + 0x4958, 300B) *****************************/
+/* mode 1: write current shop/log record into :Data Files:CS; mode 2: export entire file. */
 void savelog(mode, destname)
 char mode;
 char *destname;
@@ -26,13 +26,13 @@ char *destname;
 	FILE *fp = NULL, *fp2;
 
 	if (mode == 1) {
-		if ((fp = fopen(":Data Files:CS", "r+b")) == NULL) scratch(100);
+		if ((fp = fopen(":Data Files:Log", "r+b")) == NULL) scratch(100);
 		fseek(fp, currentlog * (long)sizeof(logdata), SEEK_SET);
 		fwrite(&logdata, sizeof(logdata), 1, fp);
 		fclose(fp);
 	}
 	if (mode == 2) {
-		if ((fp = fopen(":Data Files:CS", "rb")) == NULL) scratch(101);
+		if ((fp = fopen(":Data Files:Log", "rb")) == NULL) scratch(101);
 		if ((fp2 = fopen(destname, "wb")) == NULL) scratch(102);
 		while (fread(&logdata, sizeof(logdata), 1, fp)) {
 			if (!fwrite(&logdata, sizeof(logdata), 1, fp2)) scratch(103);
@@ -44,13 +44,15 @@ char *destname;
 	}
 }
 
-/* Realmz 2.4 -- loadsavedgame_seg06.c */
+/* Realmz 3.3 -- loadsavedgame_seg06.c */
 
-/****************************** loadsavedgame (CODE 06 + 0x38B4, 3788B) **********************/
+/****************************** loadsavedgame (CODE 06 + 0x385C, 4192B) **********************/
 /* Prompt for save slot A-J, restore belowA5 state + c[6], and copy Data files into :Data Files:. */
+/* Changed in 3.3: disk-space check, extended Data I1 state + registration check, 10-level cap, landmap copy. */
 short loadsavedgame(void)
 {
 	FILE *fp = NULL, *op = NULL;
+	long serial = 0;
 	WindowPtr splash = 0L;
 	PicHandle picturehandle;
 	short choice, t;
@@ -65,6 +67,11 @@ short loadsavedgame(void)
 		gCurrent = background;
 	}
 	if (!choice) return 0;
+
+	/* Added in 3.3: low-disk-space check */
+	lowdisk = 0;
+	GetVInfo(0, tempstr, &temp, &templong);
+	if (templong < 512000L) lowdisk = 1;
 
 	switch (choice) {
 		case 4: strcat(hold, "A:"); break;
@@ -96,7 +103,8 @@ short loadsavedgame(void)
 		ForeColor(yellowColor);
 		DialogStr(2, (char *)"\pLoading......Please wait.");
 	} else {
-		centerpict();
+		if (!incombat_w) centerpict();
+		else centerfield(5, 5);
 		flashmessage("Reverting to a previously saved game, please wait...", 25, 350, -1, 0);
 		showing = 1;
 		partyloss(1);
@@ -104,6 +112,7 @@ short loadsavedgame(void)
 
 	if (currentscenario < 5) currentscenario = 5;
 	CheckItem(gGame, currentscenario, 0);
+	save_extra3[0] = 0;
 
 	strcpy(fname, hold);
 	strcat(fname, "Data I1");
@@ -118,24 +127,45 @@ short loadsavedgame(void)
 	fread(&x, 4, 19, fp);
 	fread(&tyme, 18, 1, fp);
 	fread(c, 0xC30, 1, fp);
-	fread(extra_save, 1, 10, fp);
-	fclose(fp);
-
-	viewtype = 1;
+	/* Changed in 3.3: expanded Data I1 state blocks */
+	fread(extra_save33, 1, 30, fp);
+	fread(save_extra2, 0x4EC, 1, fp);
+	fread(save_extra3, 2, 2, fp);
+	fread(&serial, 4, 1, fp);
+	fread(&save_flag_c1, 1, 1, fp);
+	fread(save_opts, 0x28, 1, fp);
+	fread(char_extra6, 6, 1, fp);
+	fread(char_extra_1e0, 0x1E0, 1, fp);
+	fread(save_buf_3000, 3000, 1, fp);
 
 	if (reg_flag == 'B') {
-		if (showing) flashmessage("", 25, 350, -1, 0);
-		if (background)
-			flashmessage("This is a registered saved game.", 10, 10, -1, 0);
-		else
-			flashmessage("This is a registered saved game.", 25, 350, -1, 0);
-		showing = 1;
+		if (!fread(reg_name_buf, 0x28, 1, fp)) {
+			if (showing) flashmessage("", 25, 350, -1, 0);
+			showing = 0;
+			warn(125);
+		} else {
+			strcpy(reg_name_cur, reg_name_buf);
+		}
 	}
+	if (reg_override) reg_serial = serial;
+	if (serial != reg_serial && reg_flag == 'B') {
+		warn(110);
+		quitgame(0);
+	}
+	fclose(fp);
+
+	for (t = 0; t < 11; t++) {
+		if (!save_opts[t]) CheckItem(gOptionsMenu, t + 8, 1);
+		else CheckItem(gOptionsMenu, t + 8, 0);
+	}
+
+	viewtype = 1;
 
 	if (!checkdemo() && currentscenario > 5) {
 		CheckItem(gGame, 5, 1);
 		currentscenario = 5;
 		strcpy(scenarioname, ":Scenarios:City of Bywater:");
+		if (showing) flashmessage("", 10, 10, -1, 0);
 		warn(65);
 		return 0;
 	}
@@ -147,9 +177,10 @@ short loadsavedgame(void)
 		CheckItem(gGame, 5, 1);
 		strcpy(scenarioname, ":Scenarios:City of Bywater:");
 		currentscenario = 5;
+		if (showing) flashmessage("", 10, 10, -1, 0);
 		warn(69);
 		if (background) return 0;
-		exit(0);
+		quitgame(0);
 	}
 
 	if ((CountResources('RLMZ') - 1 != currentscenario) && (CountResources('RLMZ') != 1)) {
@@ -157,23 +188,23 @@ short loadsavedgame(void)
 		scratch(-502);
 	}
 
-	if (look) {
-		picturehandle = GetPicture(32128);
-		if (picturehandle) {
-			splash = GetNewCWindow(131, 0L, (WindowPtr)-1L);
-			MoveWindow(splash, GlobalLeft, GlobalTop, 0);
-			ShowWindow(splash);
-			itemRect.top = itemRect.left = 0;
-			itemRect.bottom = itemRect.right = 320;
-			SetPort(splash);
-			DrawPicture(picturehandle, &itemRect);
-			GetIndString(tempstr, 1, 3);
-			getversion((char *)tempstr, 2);
-			TextFace(bold);
-			ForeColor(redColor);
-			MoveTo(60, 15);
-			DrawString(tempstr);
-		}
+	picturehandle = GetPicture(32128);
+	if (picturehandle) {
+		splash = GetNewCWindow(131, 0L, (WindowPtr)-1L);
+		if (look) MoveWindow(splash, GlobalLeft, GlobalTop, 0);
+		else MoveWindow(splash, GlobalLeft + 160, GlobalTop + 70, 0);
+		ShowWindow(splash);
+		itemRect.top = itemRect.left = 0;
+		itemRect.bottom = itemRect.right = 320;
+		SetPort(splash);
+		DrawPicture(picturehandle, &itemRect);
+		GetIndString(tempstr, 1, 3);
+		getversion(2);
+		TextSize(18);
+		TextFace(bold);
+		ForeColor(redColor);
+		MoveTo(90, 15);
+		DrawString(scenario_title);
 	}
 
 	CheckItem(gGame, currentscenario, 1);
@@ -184,17 +215,6 @@ short loadsavedgame(void)
 
 	if (partycondition[0]) seg09_2396(partycondition[0] / 30 + 1);
 	else seg09_2396(0);
-
-	strcpy(fname, hold);
-	strcat(fname, "Journal");
-	if ((fp = fopen(fname, "rb")) != NULL) {
-		if ((op = fopen(":Data Files:Journal", "w+b")) == NULL) scratch(398);
-		while (fread(tempstr, 256, 1, fp) == 1) {
-			if (!fwrite(tempstr, 256, 1, op)) scratch(397);
-		}
-		fclose(op);
-		fclose(fp);
-	}
 
 	strcpy(fname, hold);
 	strcat(fname, "Data H1");
@@ -248,8 +268,8 @@ short loadsavedgame(void)
 	strcat(fname, "Data D1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(80);
 	if ((op = fopen(":Data Files:DN", "w+b")) == NULL) scratch(81);
-	while (fread(note_buf204, sizeof(note_buf204), 1, fp) == 1) {
-		if (!fwrite(note_buf204, sizeof(note_buf204), 1, op)) scratch(82);
+	while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
+		if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(82);
 	}
 	fclose(op);
 	fclose(fp);
@@ -258,17 +278,19 @@ short loadsavedgame(void)
 	strcat(fname, "Data C1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(83);
 	if ((op = fopen(":Data Files:WN", "w+b")) == NULL) scratch(84);
-	while (fread(note_buf204, sizeof(note_buf204), 1, fp) == 1) {
-		if (!fwrite(note_buf204, sizeof(note_buf204), 1, op)) scratch(85);
+	while (fread(note_buf33, sizeof(note_buf33), 1, fp) == 1) {
+		if (!fwrite(note_buf33, sizeof(note_buf33), 1, op)) scratch(85);
 	}
 	fclose(op);
 	fclose(fp);
 
+	t = 0;
 	strcpy(fname, hold);
 	strcat(fname, "Data B1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(86);
 	if ((op = fopen(":Data Files:CD", "w+b")) == NULL) scratch(87);
-	while (fread(&door, sizeof(door), 1, fp) == 1) {
+	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 10) {
+		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
 		if (!fwrite(&door, sizeof(door), 1, op)) scratch(88);
@@ -278,11 +300,13 @@ short loadsavedgame(void)
 	fclose(fp);
 	fclose(op);
 
+	t = 0;
 	strcpy(fname, hold);
 	strcat(fname, "Data A1");
 	if ((fp = fopen(fname, "rb")) == NULL) scratch(91);
 	if ((op = fopen(":Data Files:CL", "w+b")) == NULL) scratch(92);
-	while (fread(&door, sizeof(door), 1, fp) == 1) {
+	while (fread(&door, sizeof(door), 1, fp) == 1 && t < 10) {
+		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
 		if (!fwrite(&door, sizeof(door), 1, op)) scratch(93);
@@ -302,6 +326,7 @@ short loadsavedgame(void)
 	fclose(fp);
 	fclose(op);
 
+	lowdisk = 0;
 	charselectnew = 0;
 	charselectold = 0;
 	if (indung) loadland(dunglevel, 1);
@@ -309,15 +334,16 @@ short loadsavedgame(void)
 	if (logloaded) loadlog(0);
 	updatemonstermenu(currentscenario);
 	setspellsmenu();
+	updatenpcmenu();
 
 	if (look == 0L) {
-		if (showing) flashmessage("", 25, 350, -1, 0);
 		SetPort(background);
 		BackColor(blackColor);
 		ForeColor(yellowColor);
 		DialogStr(2, "");
 		BackColor(whiteColor);
 		ForeColor(blackColor);
+		if (showing && background) flashmessage("", 10, 10, -1, 0);
 	} else {
 		if (showing) flashmessage("", 25, 350, -1, 0);
 	}

@@ -1,11 +1,11 @@
-/* Realmz 2.4 -- showtargets.c */
+/* Realmz 3.3 -- showtargets.c */
 
 /****************************** showtargets (CODE 9 + 0x3608, 590B) **************************/
 /* Draws red (hostile) / cyan (friendly) targeting lines from active combatant until keypress */
 void showtargets(void)
 {
 	short sx, sy, mx, my;
-	char sz;
+	char sz, tr;
 
 	for (t = 0; t < nummon; t++) {
 		if (monster204[t].stamina > 0) drawbody(t + 10, 1, 0);
@@ -20,12 +20,13 @@ void showtargets(void)
 	for (t = 0; t < nummon; t++) {
 		if (monster204[t].stamina > 0) {
 			sz = monster204[t].size;
+			tr = monster204[t].traiter;
 			mx = monpos[t][0] * 32;
 			my = monpos[t][1] * 32;
 			if (sz < 2) mx += 16;
 			if (sz == 2 || sz == 0) my += 16;
 			ForeColor(redColor);
-			if (!monster204[t].traiter) RGBForeColor(&cyancolor);
+			if (!tr) RGBForeColor(&cyancolor);
 			MoveTo(sx, sy);
 			LineTo(mx, my);
 		}
@@ -47,7 +48,7 @@ void showtargets(void)
 	} while (gTheEvent.what == updateEvt || gTheEvent.what == nullEvent);
 }
 
-/* Realmz 2.4 -- showtargets_seg10.c */
+/* Realmz 3.3 -- showtargets_seg10.c */
 
 /****************************** showtargets_10 (CODE 10 + 0x146C, 442B) ****************************/
 void showtargets_10(where)
@@ -82,6 +83,6 @@ char where;
 		}
 		icon.bottom = icon.top + 32;
 		icon.right = icon.left + 32;
-		fastplot(5, icon, 36, where);
+		fastplot(5, icon, 36, where, 1);
 	}
 }

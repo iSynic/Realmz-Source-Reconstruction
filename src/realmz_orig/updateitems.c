@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updateitems.c */
+/* Realmz 3.3 -- updateitems.c */
 
-/****************************** updateitems (CODE 11 + 0x1BF4, 422B) *************************/
+/****************************** updateitems (CODE 11 + 0x4294, 428B) *************************/
 /* Redraws visible inventory rows [top..bottom] and selection marker in itemswindow */
 void updateitems(top, bottom)
 char top, bottom;
@@ -21,7 +21,8 @@ char top, bottom;
 			shopequip = characterl.items[t + incr].equip;
 			lg = characterl.items[t + incr].ident;
 			ploticon(characterl.items[t + incr].id, 0);
-			showcharge2(characterl.items[t + incr].charge);
+			/* Changed in 3.3: showcharge2 takes ident flag as 2nd param */
+			showcharge2(characterl.items[t + incr].charge, lg);
 		} else {
 			icon.left = 10;
 			icon.right = 283;

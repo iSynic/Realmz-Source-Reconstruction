@@ -1,5 +1,6 @@
-/* Realmz 2.4 -- updatechar.c */
-/****************************** updatechar (CODE 11 + 0x0CD8, 1120B) *************************/
+/* Realmz 3.3 -- updatechar.c */
+
+/****************************** updatechar (CODE 11 + 0x32E6, 1152B) *************************/
 /* Draws a character's 50px status strip (name, AC, stamina, attacks/SP) in mainwin */
 void updatechar(who, mode)
 char who, mode;
@@ -58,7 +59,8 @@ char who, mode;
 	string(c[who].staminamax);
 	NumToString(c[who].stamina, tempstr);
 	MoveTo(444 - StringWidth(tempstr), ydist);
-	if (c[who].stamina < c[who].staminamax) ForeColor(redColor);
+	/* Changed in 3.3: whiteColor instead of redColor for damaged stamina */
+	if (c[who].stamina < c[who].staminamax) ForeColor(whiteColor);
 	DrawString(tempstr);
 	RGBForeColor(&cyancolor);
 	switch (c[who].caste) {
@@ -92,12 +94,15 @@ char who, mode;
 			break;
 		default:
 		lbl_sp:
-			MoveTo(606, ydist);
+			/* Changed in 3.3: x=604/593, smaller font for >999 SP, whiteColor for damaged SP */
+			MoveTo(604, ydist);
+			if (c[who].spellpointsmax > 999) TextSize(12);
 			string(c[who].spellpointsmax);
-			if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(redColor);
+			if (c[who].spellpoints < c[who].spellpointsmax) ForeColor(whiteColor);
 			NumToString(c[who].spellpoints, tempstr);
-			MoveTo(594 - StringWidth(tempstr), ydist);
+			MoveTo(593 - StringWidth(tempstr), ydist);
 			DrawString(tempstr);
+			TextSize(17);
 			break;
 	}
 	if (incombat) updatelight(who, 0);

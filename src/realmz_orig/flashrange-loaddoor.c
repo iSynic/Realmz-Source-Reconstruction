@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- flashrange-loaddoor.c */
+/* Realmz 3.3 -- flashrange-loaddoor.c */
 
 /***************************************** flashrange (CODE 05 + 0x08A8, 224B) */
 /* Compute and display range to a party member or monster in infosmall. */
@@ -18,7 +18,7 @@ char who;
 	ForeColor(yellowColor);
 	MoveTo(425, 440);
 	DrawString("\pRange = ");
-	ForeColor(redColor);
+	ForeColor(whiteColor);
 	string(range_val);
 }
 

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- placemonster.c */
+/* Realmz 3.3 -- placemonster.c */
 
-/****************************** placemonster (CODE 8 + 0x16E6, 302B) *************************/
+/****************************** placemonster (CODE 8 + 0x3030, 302B) *************************/
 /* Stamp monster `mon` (1x1, 1x2, 2x1, or 2x2 by size) onto field[][] and save underlying tiles. */
 void placemonster(x, y, mon)
 char x;

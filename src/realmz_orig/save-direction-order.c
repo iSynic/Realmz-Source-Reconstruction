@@ -1,6 +1,7 @@
-/* Realmz 2.4 -- save-direction-order.c */
-/****************************** savegame (CODE 9 + 0x0004, 2718B) ****************************/
+/* Realmz 3.3 -- save-direction-order.c */
+/****************************** savegame (CODE 9 + 0x0004, 2892B) ****************************/
 /* Copies active :Data Files: working files and party state into :Save:Game A..J: */
+/* Changed in 3.3: checks free disk space, drops Journal, saves extra state & land seen map. */
 void savegame(short mode)
 {
 	FILE *op = NULL;
@@ -13,9 +14,13 @@ void savegame(short mode)
 		warn(92);
 		scratch(-501);
 	}
+	flag_3c71 = 0;
+	GetVInfo_glue(0, (char *)tempstr, &temp, &templong);
+	if (templong < 512000L) flag_3c71 = 1;
 	if (!indung) saveland(landlevel);
 	else saveland(dunglevel);
 	if (inshop) savelog(1, "");
+	saveback();
 	choice = fileprep(mode);
 	centerpict(0);
 	if (!choice) return;
@@ -36,7 +41,7 @@ void savegame(short mode)
 		case 13: strcat(hold, "J:"); break;
 	}
 
-	/* Notes (DN->D1, WN->C1), timed encounters (CTD3->TD3), journal, treasure (CT->H1) */
+	/* Notes (DN->D1, WN->C1), timed encounters (CTD3->TD3), treasure (CT->H1) */
 	strcpy(filename, hold);
 	strcat(filename, "Data D1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(135);
@@ -69,18 +74,6 @@ void savegame(short mode)
 	fclose(fp);
 	fclose(op);
 	setfiletype(filename, "save");
-
-	strcpy(filename, hold);
-	strcat(filename, "Journal");
-	if ((fp = fopen(":Data Files:Journal", "rb")) != NULL) {
-		if ((op = fopen(filename, "w+b")) == NULL) scratch(395);
-		while (fread(&tempstr, 256, 1, fp) == 1) {
-			fwrite(&tempstr, 256, 1, op);
-		}
-		fclose(fp);
-		fclose(op);
-		setfiletype(filename, "save");
-	}
 
 	strcpy(filename, hold);
 	strcat(filename, "Data H1");
@@ -130,21 +123,32 @@ void savegame(short mode)
 	fwrite(&x, 4, 19, op);
 	fwrite(&tyme, 18, 1, op);
 	fwrite(c, 0xC30, 1, op);
-	fwrite(&extra_save_a9d2, 1, 10, op);
+	fwrite(var_5196, 1, 0x1E, op);
+	fwrite(var_51ba, 0x4EC, 1, op);
+	fwrite(var_56a6, 2, 2, op);
+	fwrite(&regserial, 4, 1, op);
+	fwrite(&flag_07c1, 1, 1, op);
+	fwrite(var_07d8, 0x28, 1, op);
+	fwrite(var_3560, 6, 1, op);
+	fwrite(charrects, 0x1E0, 1, op);
+	fwrite(var_081c, 3000, 1, op);
+	if (flag_50e5 == 'B') fwrite(var_41da, 0x28, 1, op);
 	fclose(op);
 	setfiletype(filename, "save");
 
-	/* Dungeon (CD->B1) & land (CL->A1) map levels, then reload active level */
+	/* Dungeon (CD->B1, max 10 levels) & land (CL->A1, with seen map) */
 	strcpy(filename, hold);
 	strcat(filename, "Data B1");
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(148);
 	if ((op = fopen(":Data Files:CD", "rb")) == NULL) scratch(149);
-	while (fread(&door, sizeof(door), 1, op) == 1) {
-		fread(&field, sizeof(field), 1, op);
+	choice = 0;
+	while ((fread(&door, 4000, 1, op) == 1) && (choice < 10)) {
+		fread(&field, 0x3F48, 1, op);
 		fread(&randlevel, sizeof(randlevel), 1, op);
-		fwrite(&door, sizeof(door), 1, fp);
-		fwrite(&field, sizeof(field), 1, fp);
+		fwrite(&door, 4000, 1, fp);
+		fwrite(&field, 0x3F48, 1, fp);
 		fwrite(&randlevel, sizeof(randlevel), 1, fp);
+		choice++;
 	}
 	fclose(op);
 	fclose(fp);
@@ -154,11 +158,11 @@ void savegame(short mode)
 	strcat(filename, "Data A1");
 	if ((op = fopen(":Data Files:CL", "rb")) == NULL) scratch(150);
 	if ((fp = fopen(filename, "w+b")) == NULL) scratch(151);
-	while (fread(&door, sizeof(door), 1, op) == 1) {
-		fread(&field, sizeof(field), 1, op);
+	while (fread(&door, 4000, 1, op) == 1) {
+		fread(&field, 0x3F48, 1, op);
 		fread(&randlevel, sizeof(randlevel), 1, op);
-		fwrite(&door, sizeof(door), 1, fp);
-		fwrite(&field, sizeof(field), 1, fp);
+		fwrite(&door, 4000, 1, fp);
+		fwrite(&field, 0x3F48, 1, fp);
 		fwrite(&randlevel, sizeof(randlevel), 1, fp);
 	}
 	fclose(op);
@@ -172,14 +176,17 @@ void savegame(short mode)
 	strcat(filename, "Data E1");
 	savelog(2, filename);
 	flashmessage("", 30, 100, -1, 0);
+	flag_3c71 = 0;
 }
 
-/****************************** saveland (CODE 9 + 0x0AA2, 182B) *****************************/
-/* Writes the current 20,844-byte (0x516C) land or dungeon map level back to :Data Files: */
-void saveland(long num)
+/****************************** saveland (CODE 9 + 0x0B50, 278B) *****************************/
+/* Writes land (0x7110B incl. seen[90][90]) or dungeon (0x516CB) map level to :Data Files: */
+/* Changed in 3.3: bounds-checks num > 10 and saves 90x90 seen fog-of-war map for land. */
+short saveland(long num)
 {
 	FILE *fp = NULL;
 
+	if (num > 10) scratch2(8);
 	if (indung) {
 		if ((fp = fopen(":Data Files:CD", "r+b")) == NULL) scratch(152);
 	} else {
@@ -187,9 +194,10 @@ void saveland(long num)
 	}
 	fseek(fp, num * 0x516cL, 0);
 	fwrite(&door, 4000, 1, fp);
-	fwrite(&field, sizeof(field), 1, fp);
+	fwrite(&field, 0x3F48, 1, fp);
 	fwrite(&randlevel, sizeof(randlevel), 1, fp);
 	fclose(fp);
+	return 0;
 }
 
 /****************************** direction (CODE 9 + 0x0B58, 488B) ****************************/
@@ -211,16 +219,22 @@ float dy;
 	return dir;
 }
 
-/****************************** order (CODE 9 + 0x0D40, 200B) ********************************/
+/****************************** order (CODE 9 + 0x0E4E, 270B) ********************************/
 /* Prompts player to reorder party marching slots and redraws the party roster */
+/* Changed in 3.3: zeroes each character's 10 cached UI rects while reordering. */
 void order(void)
 {
 	CharRecord tempc[6];
-	short i;
+	short i, j;
 
 	textmsg(3, 33, 0, 0);
 	getorder(charnum + 1, 1, 1);
-	for (i = 0; i <= charnum; i++) tempc[i] = c[i];
+	for (i = 0; i <= charnum; i++) {
+		tempc[i] = c[i];
+		for (j = 0; j < 10; j++) {
+			charrects[i][j].top = charrects[i][j].left = charrects[i][j].bottom = charrects[i][j].right = 0;
+		}
+	}
 	for (i = 0; i <= charnum; i++) c[orderlist[i] - 1] = tempc[i];
 	SetPort(mainwin);
 	EraseRect(&maprect);
@@ -249,7 +263,7 @@ void save_0b38(short id, short mode)
 	}
 }
 
-/* Realmz 2.4 -- save-direction-order_seg09.c */
+/* Realmz 3.3 -- save-direction-order_seg09.c */
 
 /****************************** dividemoney (CODE 9 + 0x1B22, 288B) **************************/
 /* Distributes pooled gems/jewelry/gold round-robin across party members within load limits */

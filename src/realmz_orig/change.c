@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- change.c */
+/* Realmz 3.3 -- change.c */
 
-/****************************** change (CODE 3 + 0x28EE, 1082B) ******************************/
+/****************************** change (CODE 3 + 0x32F4, 1070B) ******************************/
 /* Switch left/right character portraits and item scroll lists in the shop/trade window. */
 void change(short play, short mode)
 {
@@ -19,15 +19,16 @@ void change(short play, short mode)
 
 	if (theControl == rightarrow) {
 		chr.left = 375;
-		shop = 1;
+		shop_s = 1;
 		chr.right = chr.left + 32;
 		theControl = shopitemsvert;
 		if (!mode) {
 			SetCtlMax(shopitemsvert, 0);
 			SetCtlValue(shopitemsvert, 0);
-			MoveTo(421, 447);
-			DrawString("\p                                   ");
-			MoveTo(423, 447);
+			/* Changed in 3.3: use TextSize/TextMode + show_shop_name_pos */
+			TextSize(16);
+			TextMode(srcOr);
+			show_shop_name_pos(1, 1);
 			ForeColor(yellowColor);
 			if (cr == -1) {
 				SetCtlMax(shopitemsvert, 191);
@@ -43,7 +44,7 @@ void change(short play, short mode)
 			}
 		}
 		if (cr > -1) {
-			shop = 0;
+			shop_s = 0;
 			shade = (**rightcharacter).contrlRect;
 			pict(0, shade);
 			plotportrait(characterr.portrait, chr, characterr.caste);
@@ -69,17 +70,15 @@ void change(short play, short mode)
 		if (characterl.numitems > 9) SetCtlMax(charitemsvert, characterl.numitems - 9);
 		theControl = charitemsvert;
 		first_s = 1;
-		skip = 1;
+		skip_s = 1;
 		TextSize(16);
 		ForeColor(yellowColor);
-		MoveTo(71, 447);
-		DrawString("\p                                   ");
-		MoveTo(73, 447);
+		show_shop_name_pos(0, 1);
 		CtoPstr(characterl.name);
 		DrawString((StringPtr)characterl.name);
 		PtoCstr((StringPtr)characterl.name);
 		Display(0);
-		skip = 0;
+		skip_s = 0;
 		theControl = 0L;
 	}
 }

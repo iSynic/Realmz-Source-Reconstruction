@@ -1,12 +1,13 @@
-/* Realmz 2.4 -- question.c */
-/****************************** yesno (CODE 8 + 0x28FC, 468B) ********************************/
+/* Realmz 3.3 -- question.c */
+
+/****************************** yesno (CODE 8 + 0x42D8, 488B) ********************************/
 /* Modal Yes/No dialog (DLOG 137, STR# 135) with 'y'/'n' keyboard shortcuts. Returns 0=No, 1=Yes. */
 short yesno(short id)
 {
 	GrafPtr oldport;
 	long grow;
 	Boolean doin = TRUE;
-	DialogPtr unused2, dlg, unused;
+	DialogPtr dlg, unused;
 
 	GetPort(&oldport);
 	SetCCursor(mouse);
@@ -18,12 +19,15 @@ short yesno(short id)
 	id = abs(id);
 	dlg = GetNewDialog(137, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
+	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
 	GetIndString(tempstr, 135, id);
 	ParamText(tempstr, "\p", "\p", "\p");
 	MoveWindow(dlg, GlobalLeft + 384, GlobalTop + 182, FALSE);
 	ShowWindow(dlg);
+	EraseRect(&thePort->portRect);
 	FlushEvents(everyEvent, 0);
 	for (;;) {
 		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
@@ -51,7 +55,7 @@ done:
 	return itemHit - 2;
 }
 
-/****************************** choice2 (CODE 8 + 0x2AD0, 570B) ******************************/
+/****************************** choice2 (CODE 8 + 0x44C0, 624B) ******************************/
 /* Two-option encounter choice dialog (DLOG 136/200) loading 25-byte labels from Data OD. */
 short choice2(short id1, short id2)
 {
@@ -83,10 +87,13 @@ short choice2(short id1, short id2)
 	}
 	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
+	/* Added in 3.3: patterned dialog background */
+	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
 	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);
 	ShowWindow(dlg);
+	EraseRect(&thePort->portRect);
 	if (id1) {
 		key1 = tolower(s1[1]);
 		key2 = tolower(s2[1]);
@@ -111,8 +118,11 @@ done:
 	SetCCursor(sword);
 	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
 	downbutton(0);
+	/* Added in 3.3: save dialog portRect and handle combat update */
+	itemRect = thePort->portRect;
 	DisposDialog(dlg);
 	SetPort(oldport);
 	if (!incombat) updatechar3(1, 0, 0);
+	else updatechar3(0, 0, 1);
 	return itemHit - 1;
 }

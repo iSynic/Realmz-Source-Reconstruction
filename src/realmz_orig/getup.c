@@ -1,7 +1,7 @@
-/* Realmz 2.4 -- getup.c */
-/**************** getup (CODE 05 + 0x2294, 4088B) ****************************/
-/* Advance combat initiative queue, tick round conditions, and activate next unit. */
-void getup(short skip)
+/* Realmz 3.3 -- getup.c */
+/**************** getup (CODE 05 + 0x3B38, 4464B) ****************************/
+/* Changed in 3.3: 110-slot q[], 60-slot que[], 100 monsters, special_enc, haste. */
+short getup(short skip)
 {
 	float top, bottom, loc_percent = 0;
 	short loc_t, loc_tt;
@@ -11,6 +11,9 @@ void getup(short skip)
 	itemused204 = FALSE;
 	memoryspell204 = usescroll = FALSE;
 	canundo204 = TRUE;
+	flag_3b3e = FALSE;
+	flag_3b42 = FALSE;
+	flag_3c72 = FALSE;
 
 	if (killparty > charnum) partyloss(0);
 
@@ -19,12 +22,9 @@ void getup(short skip)
 		if (c[loc_t].inbattle && !c[loc_t].traiter) reply204 = TRUE;
 	if (!reply204) {
 		killmon = numenemy;
-		for (loc_t = 0; loc_t < 50; loc_t++) {
-			monster[loc_t].traiter = 0;
-			monster[loc_t].stamina = 1;
-		}
+		flag_3f8a = TRUE;
 		booty(2);
-		return;
+		return (0);
 	}
 
 startover:
@@ -48,30 +48,36 @@ startover:
 
 getnew:
 	up++;
-	for (loc_t = 0; loc_t < 20; loc_t++) {
+	for (loc_t = 0; loc_t < 60; loc_t++) {
 		if (que[loc_t].duration && que[loc_t].phase == up)
 			que[loc_t].duration--;
 	}
-	if (killmon >= numenemy) return;
+	if (killmon >= numenemy) return (0);
 
+	check_combat_hook();
 	aimindex = up;
 
-	if (up > 56) {
+	if (up > 109) {
 		combatround++;
-		if (blankround++ > 5) {
-			for (loc_t = 0; loc_t < 50; loc_t++)
-				if (monster[loc_t].stamina > 0) monster[loc_t].traiter = 0;
+		if (special_enc < 0) {
+			flag_3b3f = TRUE;
+			loaddoor2(abs(special_enc));
+			do_enc_macro(0L, 0L, -1, 0L);
+			flag_3b3f = FALSE;
+		}
+		if (blankround++ > 8) {
 			killmon = numenemy;
+			flag_3f8a = TRUE;
 			goto getnew;
 		}
 
-		up = aimindex = 1;
+		up = aimindex = 0;
 		reduce();
 
 		for (loc_t = 0; loc_t <= charnum; loc_t++) {
 			updatelight(loc_t, 0);
 			c[loc_t].pad1a = FALSE;
-			if (c[loc_t].stamina > 0) collide(loc_t, FALSE);
+			if (c[loc_t].stamina > 0) collide(loc_t, FALSE, FALSE);
 			if (c[loc_t].bleeding) {
 				if (c[loc_t].stamina > -10) {
 					c[loc_t].stamina--;
@@ -86,7 +92,7 @@ getnew:
 			}
 		}
 
-		for (loc_t = 0; loc_t < 50; loc_t++) {
+		for (loc_t = 0; loc_t < 100; loc_t++) {
 			for (loc_tt = 0; loc_tt < 40; loc_tt++)
 				if (monster[loc_t].condition[loc_tt] > 0) monster[loc_t].condition[loc_tt]--;
 			monster[loc_t].beenattacked = FALSE;
@@ -110,7 +116,7 @@ getnew:
 				damage = abs(monster[loc_t].condition[28]);
 				monster[loc_t].stamina -= damage;
 				showresults(loc_t + 10, 29);
-				if (monster[loc_t].stamina < 1) killbody(loc_t + 10);
+				if (monster[loc_t].stamina < 1) killbody(loc_t + 10, 0);
 			}
 
 			if (monster[loc_t].condition[9] && !monster[loc_t].condition[25] &&
@@ -120,7 +126,7 @@ getnew:
 				poisoned204 = TRUE;
 				showresults(loc_t + 10, 0);
 				poisoned204 = FALSE;
-				if (monster[loc_t].stamina < 1) killbody(loc_t + 10);
+				if (monster[loc_t].stamina < 1) killbody(loc_t + 10, 0);
 			}
 
 			if (monster[loc_t].condition[34]) {
@@ -132,7 +138,7 @@ getnew:
 				monster[loc_t].spellpoints += monster[loc_t].condition[34];
 			}
 
-			if (monster[loc_t].stamina > 0) collide(loc_t + 10, FALSE);
+			if (monster[loc_t].stamina > 0) collide(loc_t + 10, FALSE, FALSE);
 		}
 
 		if (!showbleedmessage) {
@@ -236,6 +242,19 @@ getnew:
 		monster[monsterup].movement = monster[monsterup].movementmax;
 		monster[monsterup].movement -= monster[monsterup].condition[2];
 		if (monster[monsterup].condition[6]) monster[monsterup].movement /= 2;
+		if (monster[monsterup].condition[23]) {
+			monster[monsterup].movement *= 2;
+			monster[monsterup].numattacks += 2;
+			if (monster[monsterup].numattacks > 5) monster[monsterup].numattacks = 5;
+			for (loc_t = 1; loc_t < monster[monsterup].numattacks; loc_t++) {
+				if (!monster[monsterup].attacks[loc_t][0]) {
+					monster[monsterup].attacks[loc_t][0] = monster[monsterup].attacks[0][0];
+					monster[monsterup].attacks[loc_t][1] = monster[monsterup].attacks[0][1];
+					monster[monsterup].attacks[loc_t][2] = monster[monsterup].attacks[0][2];
+					monster[monsterup].attacks[loc_t][3] = monster[monsterup].attacks[0][3];
+				}
+			}
+		}
 
 		combatupdate2(q[up]);
 		if (!inwindow(q[up])) centerfield(monpos[monsterup][0], monpos[monsterup][1]);
@@ -245,8 +264,8 @@ getnew:
 		bottom = monster[monsterup].stamina;
 		loc_percent = top / bottom * 100;
 
-		if (loc_percent < monster[monsterup].attacks[5][1]) {
-			if (monster[monsterup].attacks[5][1] == 101) showresults(monsterup + 10, -8);
+		if (loc_percent < monster[monsterup].attacks[5][3]) {
+			if (monster[monsterup].attacks[5][3] == 101) showresults(monsterup + 10, -8);
 			else showresults(monsterup + 10, -7);
 			monster[monsterup].stamina = 0;
 			bodyground(q[up], 0);
@@ -255,12 +274,12 @@ getnew:
 			goto startover;
 		}
 
-		if (loc_percent < monster[monsterup].attacks[5][0]) {
+		if (loc_percent < monster[monsterup].attacks[5][2]) {
 			monster[monsterup].condition[0] = -1;
 			showresults(monsterup + 10, -6);
 		}
 	}
 
-	canundo204 = TRUE;
 	FlushEvents(everyEvent, 0);
+	canundo204 = TRUE;
 }

@@ -1,6 +1,5 @@
-/* Realmz 2.4 -- movemonster.c */
-
-/****************************** movemonster (0xA0073736, 1536B) ************************/
+/* Realmz 3.3 -- movemonster.c */
+/****************************** movemonster (CODE 8 + 0x0004, 1616B) *********************/
 /* Advances the active monster one step toward (or fleeing from) its combat target. */
 short movemonster(void)
 {
@@ -48,7 +47,8 @@ goback:
 		return FALSE;
 	}
 
-	monhit[0] = monhit[1] = monhit[2] = monhit[3] = f710_base;
+	/* Changed in 3.3: tile IDs offset by +1000 */
+	monhit[0] = monhit[1] = monhit[2] = monhit[3] = f710_base + 1000;
 	monhit[0] = abs(field[monx + fieldx + deltax][mony + fieldy + deltay]);
 	if ((size == 1) || (size == 3))
 		monhit[1] = abs(field[monx + fieldx + deltax][mony + fieldy + deltay - 1]);
@@ -60,9 +60,9 @@ goback:
 	for (idx = 0; idx <= size; idx++) {
 		if ((!deltax) && (!deltay)) goto doshift;
 		if ((size == 2) && (idx == 1)) idx++;
-		if (monhit[idx] == q[lightthresh]) monhit[idx] = f710_base;
-		if (monhit[idx] <= (short)f70f_solid) {
-			if ((!size) || (monhit[idx] <= (short)f70d_solid2)) {
+		if (monhit[idx] == q[lightthresh]) monhit[idx] = f710_base + 1000;
+		if ((short)(monhit[idx] - 1000) <= (short)f70f_solid) {
+			if ((!size) || ((short)(monhit[idx] - 1000) <= (short)f70d_solid2)) {
 doshift:
 				shift(monpos[monsterup][0], monpos[monsterup][1], temptarget);
 				goto goback;
@@ -87,9 +87,15 @@ doshift:
 
 	if ((fieldx + monx + deltax < 2) || (fieldy + mony + deltay < 2) ||
 	    (fieldx + monx + deltax > 87) || (fieldy + mony + deltay > 87)) {
-		monster[monsterup].movement = monster[monsterup].pad4_a = 0;
-		lightthresh--;
-		monster[monsterup].pad2b[1] = 101;
+		/* Added in 3.3: bounce back if monster cannot flee off-map */
+		if (monster[monsterup].attacks[5][3] == -1) {
+			deltax = -deltax;
+			deltay = -deltay;
+		} else {
+			monster[monsterup].movement = monster[monsterup].pad4_a = 0;
+			lightthresh--;
+			monster[monsterup].attacks[5][1] = 101;
+		}
 	}
 
 	if ((monpos[monsterup][0] < 1) || (monpos[monsterup][0] > 8) ||

@@ -1,22 +1,31 @@
-/* Realmz 2.4 -- castspell.c */
-/**************************** castspell (CODE 3 + 0x0004, 5022B) ****************************/
-/* Modal spell selection dialog: caster cycling, level/spell/power choice, and SP deduction */
+/* Realmz 3.3 -- castspell.c */
+/**************************** castspell (CODE 3 + 0x0004, 6976B) ****************************/
+/* Modal spell selection dialog with 3.3 keyboard navigation and quick-cast hotkeys 1-0.    */
 short castspell(void)
 {
-	Rect light, pad_rect, typerect;
-	short pad_s;
-	short tempcaste;
-	char type;
-	Boolean loop, nopower;
-	char def;
+	Rect light, typerect;
+	short oldcol[3], curcol[3];
+	short tempcaste, dir;
+	char type, auto_sel;
+	Boolean loop, nopower, fromquick, def, oldred;
 	unsigned char tries, t_u;
-	Boolean oldred;
 	DialogPtr spellhelp;
 
 	spellhelp = 0L;
+	fromquick = 0;
+	oldcol[0] = oldcol[1] = 0;
+	oldcol[2] = 1;
+	curcol[0] = curcol[1] = 0;
+	curcol[2] = 1;
 	tries = 0;
+	def = 0;
 	oldred = 0;
-	for (t = 0; t < 60; t++) track[t] = 0;
+	quickmode = 0;
+	nopower = 0;
+	auto_sel = 0;
+
+	/* Changed in 3.3: 110 combatant track slots (was 60) */
+	for (t = 0; t < 110; t++) track[t] = 0;
 	for (t = 0; t <= cast_count_a49b; t++) quiet(t);
 	MaxMem(&templong);
 	templong = cast_count_a49b;
@@ -24,8 +33,7 @@ short castspell(void)
 
 	if (incombat_s) charselectnew = charup;
 	powerlevel = 1;
-	nopower = 0;
-	def = 0;
+	dir = 1;
 
 selectagain:
 	if (!cancast(charselectnew)) {
@@ -46,11 +54,15 @@ selectagain:
 	if (!mute_a4a7) sound(20002);
 	gCurrent = spellwindow;
 	SetPort(spellwindow);
+	/* Added in 3.3: background PixPat and EraseRect */
+	BackPixPat(gBackPixPat);
 	TextFont(font);
 	MoveWindow(spellwindow, winx_a4c8 + 350, winy_a4c6, false);
 	ShowWindow(spellwindow);
+	EraseRect(&thePort->portRect);
 	DrawDialog(spellwindow);
 
+redraw_all:
 	if ((incombat_s) || (!charnum)) {
 		GetDItem(spellwindow, 45, &itemType, &itemHandle, &itemRect);
 		ploticon3(0, itemRect);
@@ -76,14 +88,23 @@ selectagain:
 	BeginUpdate(spellwindow);
 	EndUpdate(spellwindow);
 
-wayback:
-	def = 0;
 	tempcaste = c[charselectnew].caste;
 	if (tempcaste == 3) tempcaste = 7;
 
 	if (defaultspell) {
-		castlevel = lastspell[charselectnew][0];
-		castnum = lastspell[charselectnew][1];
+		if (!fromquick) {
+			castlevel = lastspell[charselectnew][0];
+			castnum = lastspell[charselectnew][1];
+			powerlevel = (char)lastpower[charselectnew];
+		}
+		fromquick = 0;
+		curcol[1] = castnum;
+		curcol[0] = castlevel;
+		curcol[2] = powerlevel;
+		if (!powerlevel) powerlevel = 1;
+		GetDItem(spellwindow, 29 + powerlevel, &itemType, &itemHandle, &buttonrect);
+		downbutton(0);
+
 		if ((castnum > -1) || (lastcaste != tempcaste)) {
 			if (castnum > -1) SetPort(spellwindow);
 			showspelllist();
@@ -114,8 +135,8 @@ wayback:
 
 				if (spellinfo[10] < 0) nopower = 1;
 				ForeColor(yellowColor);
-				DialogNum(41, abs(spellinfo[10] * scribing_s));
-				DialogNum(42, abs(spellinfo[10] * scribing_s));
+				DialogNum(41, abs(spellinfo[10] * scribing_s * powerlevel));
+				DialogNum(42, abs(spellinfo[10] * scribing_s * powerlevel));
 				spellinfoupdate();
 			}
 		}
@@ -131,6 +152,7 @@ wayback:
 		if (!spellhelp) spellhelp = GetNewDialog(169, 0L, (WindowPtr)-1L);
 		SetPort(spellhelp);
 		TextFont(font);
+		BackPixPat(gBackPixPat);
 		ForeColor(yellowColor);
 		if (c[charselectnew].caste == 3)
 			GetIndString(tempstr, -(castlevel + 2000), castnum + 1);
@@ -139,6 +161,7 @@ wayback:
 		GetDItem(spellhelp, 2, &itemType, &itemHandle, &itemRect);
 		MoveWindow(spellhelp, winx_a4c8 - 1, winy_a4c6 + 321, false);
 		ShowWindow(spellhelp);
+		EraseRect(&thePort->portRect);
 		DrawDialog(spellhelp);
 		SetIText(itemHandle, tempstr);
 		BeginUpdate(spellhelp);
@@ -148,32 +171,64 @@ wayback:
 	SelectWindow(spellwindow);
 
 back:
-	tempcaste = c[charselectnew].caste;
-	if (tempcaste == 3) tempcaste = 7;
-
-	SetPort(spellwindow);
 	FlushEvents(everyEvent, 0);
-	ModalDialog(0L, &itemHit);
-	GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &buttonrect);
+	drawquickslot(1);
 
-	if (itemHit == 37) {
-		loadspell(tempcaste - 6, castlevel, castnum);
-		if (castnum == -1) {
-			warn(12);
-			ploticon3(130, buttonrect);
-			goto back;
+eventloop:
+	/* Added in 3.3: custom event loop supporting keyboard navigation & quick-cast hotkeys */
+	for (;;) {
+		SystemTask();
+		t = GetNextEvent(everyEvent, &gTheEvent);
+		if (gTheEvent.what == keyDown) goto handle_key;
+		if (IsDialogEvent(&gTheEvent)) {
+			if (DialogSelect(&gTheEvent, &whichDialog, &itemHit)) break;
 		} else {
-			ploticon3(129, buttonrect);
-			if (abs(spellinfo[10] * powerlevel * scribing_s) > c[charselectnew].spellpoints) {
-				warn(18);
-				ploticon3(130, buttonrect);
-				goto back;
-			}
-			goto cast;
+			if (gTheEvent.what == keyDown) goto handle_key;
 		}
 	}
 
+	GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &buttonrect);
+	tempcaste = c[charselectnew].caste;
+	if (tempcaste == 3) tempcaste = 7;
+
+	if (itemHit == 37) {
+do_cast:
+		GetDItem(spellwindow, 37, &itemType, &itemHandle, &buttonrect);
+		loadspell(tempcaste - 6, castlevel, castnum);
+		if (castnum == -1) {
+			warn(12);
+			GetDItem(spellwindow, 37, &itemType, &itemHandle, &buttonrect);
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
+		ploticon3(129, buttonrect);
+		if (abs(spellinfo[10] * powerlevel * scribing_s) > c[charselectnew].spellpoints) {
+			warn(18);
+			GetDItem(spellwindow, 37, &itemType, &itemHandle, &buttonrect);
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
+		if (spellinfo[29] < 0 && !encountflag && scribing_s != 2) {
+			warn(91);
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
+		if ((incombat_s) && (!spellinfo[28]) && (!encountflag)) {
+			warn(23);
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
+		if ((!incombat_s) && (!spellinfo[29]) && (scribing_s != 2) && (!encountflag)) {
+			warn(22);
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
+		castcaste = tempcaste - 6;
+		goto out;
+	}
+
 	if (itemHit == 38) {
+do_cancel:
 		ploticon3(129, buttonrect);
 		castcaste = 0;
 		castlevel = 0;
@@ -186,6 +241,8 @@ back:
 		def = 1;
 		loop = 1;
 		GetDItem(spellwindow, castlevel + 23, &itemType, &itemHandle, &buttonrect);
+		upbutton(0);
+		GetDItem(spellwindow, powerlevel + 29, &itemType, &itemHandle, &buttonrect);
 		upbutton(0);
 		GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &itemRect);
 		ploticon3(135, itemRect);
@@ -219,6 +276,12 @@ back:
 
 	if ((itemHit > 22) && (itemHit < 37)) {
 		if (itemHit < 30) {
+do_level:
+			if (quickmode != 0) {
+				drawquickslot(0);
+				quickmode = 0;
+				drawquickslot(1);
+			}
 			if (itemHit - 23 == castlevel) goto back;
 			GetDItem(spellwindow, castlevel + 23, &itemType, &itemHandle, &buttonrect);
 			upbutton(0);
@@ -233,17 +296,21 @@ newjump:
 			DialogStr(15, (StringPtr)"\p");
 			DialogStr(18, (StringPtr)"\p");
 			DialogStr(19, (StringPtr)"\p");
-			DialogStr(16, (StringPtr)"\p");
 			DrawPicture(picLightYellow, &typerect);
 			if (def) {
-				goto wayback;
+				def = 0;
+				goto redraw_all;
 			}
 			castnum = -1;
+			curcol[1] = 0;
 			castlevel = itemHit - 23;
+			curcol[0] = castlevel;
 			GetDItem(spellwindow, castlevel + 23, &itemType, &itemHandle, &buttonrect);
 			downbutton(0);
 			showspelllist();
-			goto back;
+			itemHit = 1;
+			auto_sel = 1;
+			goto do_spell;
 		} else {
 			if (nopower) {
 				itemHit = 30;
@@ -251,16 +318,23 @@ newjump:
 			}
 			if ((castnum == -1) || (itemHit - 29 == powerlevel)) goto back;
 			if (abs((itemHit - 29) * spellinfo[10] * scribing_s) <= c[charselectnew].spellpoints) {
+do_power:
+				if (quickmode != 2) {
+					drawquickslot(0);
+					quickmode = 2;
+					drawquickslot(1);
+				}
 maxpower2:
 				ForeColor(yellowColor);
 				sound(137);
 				powerlevel = itemHit - 29;
+				curcol[2] = powerlevel;
 				if (castnum > -1)
 					DialogNum(42, abs(spellinfo[10] * powerlevel * scribing_s));
 				if (nopower) {
 					itemHit = castnum + 1;
-					GetDItem(spellwindow, 48, &itemType, &itemHandle, &itemRect);
-					OffsetRect(&itemRect, 25, 6);
+					curcol[2] = castnum - 28;
+					GetDItem(spellwindow, 57, &itemType, &itemHandle, &itemRect);
 					ploticon3(2019, itemRect);
 					GetDItem(spellwindow, 30, &itemType, &itemHandle, &buttonrect);
 					downbutton(0);
@@ -270,6 +344,7 @@ maxpower2:
 					GetDItem(spellwindow, 29 + powerlevel, &itemType, &itemHandle, &buttonrect);
 					downbutton(0);
 				}
+				drawquickslot(1);
 				goto updateinfo;
 			} else {
 maxout:
@@ -282,61 +357,73 @@ maxout:
 	}
 
 	if (itemHit < 13) {
-		GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &itemRect);
-		GetIText(itemHandle, tempstr);
-		if (StringWidth(tempstr)) {
-			if (nopower) {
-				GetDItem(spellwindow, 48, &itemType, &itemHandle, &itemRect);
-				pict(129, itemRect);
-				GetDItem(spellwindow, 30, &itemType, &itemHandle, &buttonrect);
-				downbutton(0);
-				nopower = 0;
+		if (quickmode != 1) {
+			drawquickslot(0);
+			quickmode = 1;
+			drawquickslot(1);
+		}
+do_spell:
+		for (;;) {
+			curcol[1] = itemHit - 1;
+			GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &itemRect);
+			GetIText(itemHandle, tempstr);
+			if (StringWidth(tempstr)) {
+				if (nopower) {
+					GetDItem(spellwindow, 48, &itemType, &itemHandle, &itemRect);
+					pict(129, itemRect);
+					GetDItem(spellwindow, 30, &itemType, &itemHandle, &buttonrect);
+					downbutton(0);
+					nopower = 0;
+				}
+				GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &buttonrect);
+				buttonrect.left -= 2;
+				buttonrect.right += 2;
+				buttonrect.top--;
+				loadspell(tempcaste - 6, castlevel, itemHit - 1);
+				if (showspellhelp_a4a8 && spellhelp) {
+					if (c[charselectnew].caste == 3)
+						GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 1) * 1000), itemHit);
+					else
+						GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 5) * 1000), itemHit);
+					GetDItem(spellhelp, 2, &itemType, &itemHandle, &itemRect);
+					SetIText(itemHandle, tempstr);
+				}
+				if (((incombat_s) && (spellinfo[28])) || ((!incombat_s) && (spellinfo[29])) ||
+					(scribing_s == 2) || (encountflag)) {
+					sound(141);
+					GetDItem(spellwindow, castnum + 1, &itemType, &itemHandle, &itemRect);
+					GetIText(itemHandle, tempstr);
+					if (oldred) RGBForeColor(&greycolor);
+					else ForeColor(yellowColor);
+					oldred = 0;
+					if (castnum + 1 != itemHit) DialogStr(castnum + 1, tempstr);
+					castnum = itemHit - 1;
+					DrawPicture(picLightYellow, &light);
+					GetDItem(spellwindow, 17, &itemType, &itemHandle, &light);
+					light.top += 17 * castnum + 1;
+					light.left += 2;
+					light.right -= 2;
+					light.bottom = light.top + 9;
+					downbutton(0);
+					ForeColor(yellowColor);
+					DrawPicture(picLightGreen, &light);
+					RGBForeColor(&cyancolor);
+					GetIndString(tempstr, 1000 * (tempcaste - 5) + castlevel, itemHit);
+					DialogStr(itemHit, tempstr);
+					ForeColor(yellowColor);
+					DialogNum(41, abs(spellinfo[10] * scribing_s));
+					DialogNum(42, abs(powerlevel * spellinfo[10] * scribing_s));
+					upbutton(0);
+					if (abs(spellinfo[10] * powerlevel * scribing_s) > c[charselectnew].spellpoints)
+						goto maxout;
+					break;
+				} else {
+					sound(6000);
+					goto back;
+				}
 			}
-			GetDItem(spellwindow, itemHit, &itemType, &itemHandle, &buttonrect);
-			buttonrect.left -= 2;
-			buttonrect.right += 2;
-			buttonrect.top--;
-			loadspell(tempcaste - 6, castlevel, itemHit - 1);
-			if (showspellhelp_a4a8 && spellhelp) {
-				if (c[charselectnew].caste == 3)
-					GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 1) * 1000), itemHit);
-				else
-					GetIndString(tempstr, -(castlevel + (c[charselectnew].caste - 5) * 1000), itemHit);
-				GetDItem(spellhelp, 2, &itemType, &itemHandle, &itemRect);
-				SetIText(itemHandle, tempstr);
-			}
-			if (((incombat_s) && (spellinfo[28])) || ((!incombat_s) && (spellinfo[29])) ||
-				(scribing_s == 2) || (encountflag)) {
-				sound(141);
-				GetDItem(spellwindow, castnum + 1, &itemType, &itemHandle, &itemRect);
-				GetIText(itemHandle, tempstr);
-				if (oldred) RGBForeColor(&greycolor);
-				else ForeColor(yellowColor);
-				oldred = 0;
-				if (castnum + 1 != itemHit) DialogStr(castnum + 1, tempstr);
-				castnum = itemHit - 1;
-				DrawPicture(picLightYellow, &light);
-				GetDItem(spellwindow, 17, &itemType, &itemHandle, &light);
-				light.top += 17 * castnum + 1;
-				light.left += 2;
-				light.right -= 2;
-				light.bottom = light.top + 9;
-				downbutton(0);
-				ForeColor(yellowColor);
-				DrawPicture(picLightGreen, &light);
-				RGBForeColor(&cyancolor);
-				GetIndString(tempstr, 1000 * (tempcaste - 5) + castlevel, itemHit);
-				DialogStr(itemHit, tempstr);
-				ForeColor(yellowColor);
-				DialogNum(41, abs(spellinfo[10] * scribing_s));
-				DialogNum(42, abs(powerlevel * spellinfo[10] * scribing_s));
-				upbutton(0);
-				if (abs(spellinfo[10] * powerlevel * scribing_s) > c[charselectnew].spellpoints)
-					goto maxout;
-			} else {
-				sound(6000);
-				goto back;
-			}
+			itemHit += dir;
+			if (itemHit < 1 || itemHit > 12) dir = -dir;
 		}
 
 updateinfo:
@@ -367,25 +454,96 @@ updateinfo:
 			goto maxpower2;
 		}
 	}
-	goto back;
+	goto eventloop;
 
-cast:
-	if (spellinfo[29] < 0 && !encountflag) {
-		warn(91);
-		ploticon3(130, buttonrect);
-		goto back;
+handle_key:
+	key = (short)gTheEvent.message;
+	oldcol[quickmode] = curcol[quickmode];
+	fromquick = 0;
+	quickslot_b = 0;
+	switch (key) {
+		case 0x0061: itemHit = 38; goto do_cancel;
+		case 0x0863: itemHit = 37; goto do_cast;
+		case 0x240d: itemHit = 37; goto do_cast;
+		case 0x1231: quickslot_b = 1; break;
+		case 0x1332: quickslot_b = 2; break;
+		case 0x1433: quickslot_b = 3; break;
+		case 0x1534: quickslot_b = 4; break;
+		case 0x1735: quickslot_b = 5; break;
+		case 0x1636: quickslot_b = 6; break;
+		case 0x1a37: quickslot_b = 7; break;
+		case 0x1c38: quickslot_b = 8; break;
+		case 0x1939: quickslot_b = 9; break;
+		case 0x1d30: quickslot_b = 10; break;
+		case 0x5b38:
+		case 0x7e1e:
+			curcol[quickmode]--;
+			dir = -1;
+			break;
+		case 0x5432:
+		case 0x7d1f:
+			curcol[quickmode]++;
+			dir = 1;
+			break;
+		case 0x5634:
+		case 0x7b1c:
+			drawquickslot(0);
+			quickmode--;
+			break;
+		case 0x5836:
+		case 0x7c1d:
+			drawquickslot(0);
+			quickmode++;
+			break;
 	}
-	if ((incombat_s) && (!spellinfo[28]) && (!encountflag)) {
-		warn(23);
-		ploticon3(130, buttonrect);
-		goto back;
+	if (quickslot_b) {
+		if (BitAnd(gTheEvent.modifiers, cmdKey)) {
+			sound(144);
+			castcaste = tempcaste - 6;
+			quickspells[charselectnew][quickslot_b].caste = castcaste;
+			quickspells[charselectnew][quickslot_b].level = castlevel;
+			quickspells[charselectnew][quickslot_b].num = castnum;
+			quickspells[charselectnew][quickslot_b].power = powerlevel;
+		} else {
+			fromquick = 1;
+			sound(145);
+			castcaste = (char)quickspells[charselectnew][quickslot_b].caste;
+			castlevel = (char)quickspells[charselectnew][quickslot_b].level;
+			castnum = (char)quickspells[charselectnew][quickslot_b].num;
+			powerlevel = (char)quickspells[charselectnew][quickslot_b].power;
+			DrawDialog(spellwindow);
+			goto redraw_all;
+		}
 	}
-	if ((!incombat_s) && (!spellinfo[29]) && (scribing_s != 2) && (!encountflag)) {
-		warn(22);
-		ploticon3(130, buttonrect);
-		goto back;
+	if (quickmode < 0) quickmode = 0;
+	if (quickmode > 2) quickmode = 2;
+	sound(130);
+	drawquickslot(1);
+	if (quickmode == 0) {
+		if (curcol[0] < 0) curcol[0] = 0;
+		if (curcol[0] > 6) curcol[0] = 6;
 	}
-	castcaste = tempcaste - 6;
+	if (quickmode == 2) {
+		if (curcol[2] < 1) curcol[2] = 1;
+		if (curcol[2] > 7) curcol[2] = 7;
+	}
+	if (quickmode == 1) {
+		if (curcol[1] < 0) curcol[1] = 0;
+		if (curcol[1] > 11) curcol[1] = 11;
+	}
+	if (oldcol[quickmode] != curcol[quickmode]) {
+		if (quickmode == 0) {
+			itemHit = curcol[0] + 23;
+			goto do_level;
+		} else if (quickmode == 2) {
+			itemHit = curcol[2] + 29;
+			goto do_power;
+		} else if (quickmode == 1) {
+			itemHit = curcol[1] + 1;
+			goto do_spell;
+		}
+	}
+	goto eventloop;
 
 out:
 	DisposDialog(spellwindow);
@@ -398,6 +556,7 @@ out:
 		c[charselectnew].spellpoints -= abs(spellinfo[10] * powerlevel * scribing_s);
 		lastspell[charselectnew][0] = castlevel;
 		lastspell[charselectnew][1] = castnum;
+		lastpower[charselectnew] = powerlevel;
 		select[charselectnew] = 1;
 	}
 	if (spellhelp) DisposDialog(spellhelp);

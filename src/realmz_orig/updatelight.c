@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatelight.c */
+/* Realmz 3.3 -- updatelight.c */
 
-/****************************** updatelight (CODE 11 + 0x1D9A, 142B) *************************/
+/****************************** updatelight (CODE 11 + 0x4440, 142B) *************************/
 /* Draws combat turn indicator LED (yellow active, green ready, red acted) */
 void updatelight(mon, mode)
 char mon, mode;
@@ -9,7 +9,8 @@ char mon, mode;
 
 	SetPort(mainwin);
 	r.top = mon * 50 + 9;
-	r.left = 393;
+	/* Changed in 3.3: r.left = 387 (was 393) */
+	r.left = 387;
 	r.right = r.left + 9;
 	r.bottom = r.top + 9;
 	if (mode) {

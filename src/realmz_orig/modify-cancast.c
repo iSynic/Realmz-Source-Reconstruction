@@ -1,6 +1,5 @@
-/* Realmz 2.4 -- modify-cancast.c */
-
-/****************************** modify (0xA0071C7C, 346B) ******************************/
+/* Realmz 3.3 -- modify-cancast.c */
+/****************************** modify (0xA0070004, 346B) ******************************/
 /* Loads selected party member's character file, updates portrait or icon, and saves. */
 void modify(short mode)
 {
@@ -37,7 +36,7 @@ void modify(short mode)
 	updatemain(TRUE, -1);
 }
 
-/****************************** cancast (0xA0071DD6, 156B) *****************************/
+/****************************** cancast (0xA007015E, 156B) *****************************/
 /* Returns TRUE if party member who is able to cast spells right now. */
 short cancast(short who)
 {

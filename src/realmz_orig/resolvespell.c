@@ -1,11 +1,10 @@
-/* Realmz 2.4 -- resolvespell.c */
-
-/****************************** resolvespell (CODE 8 + 0x3D76, 3424B) ************************/
+/* Realmz 3.3 -- resolvespell.c */
+/****************************** resolvespell (CODE 8 + 0x58A0, 4564B) ************************/
 /* Resolve active spell effects (light, buffs, phase, summon, damage, conditions) on targets. */
 short resolvespell(void)
 {
 	MonsterRecord monst;
-	short unused_s;
+	float fmult;
 	char misslecount = 1;
 	register char doesresist = 0;
 	register unsigned char special;
@@ -20,6 +19,20 @@ short resolvespell(void)
 	damagetype = abs(spellinfo[26]);
 	spellclass = spellinfo[27];
 	duration = randrange(spellinfo[15], spellinfo[16]);
+
+	/* Added in 3.3: remember last cast spell per character */
+	if (incombat && q[lightthresh] < 9) {
+		lastspell[charup].castcaste = castcaste;
+		lastspell[charup].castlevel = castlevel;
+		lastspell[charup].castnum = castnum;
+		lastspell[charup].powerlevel = powerlevel;
+	} else if (!incamp) {
+		lastspell[charselectnew].castcaste = castcaste;
+		lastspell[charselectnew].castlevel = castlevel;
+		lastspell[charselectnew].castnum = castnum;
+		lastspell[charselectnew].powerlevel = powerlevel;
+	}
+
 	if (spellinfo[17]) {
 		for (i = 0; i < powerlevel; i++) {
 			duration += randrange(spellinfo[17], spellinfo[18]);
@@ -32,8 +45,22 @@ short resolvespell(void)
 		}
 	}
 	adjdam = damage;
+
+	/* Added in 3.3: special 48 identifies all items of targeted party members */
+	if (special == 48) {
+		sound(spellinfo[22] + 600);
+		for (i = 0; i <= charnum; i++) {
+			if (track[i]) {
+				for (tt = 0; tt <= c[i].numitems; tt++) {
+					c[i].items[tt].ident = 1;
+				}
+			}
+		}
+	}
+
 	if (spellinfo[23] == 7) {
 		if (special == 50) {
+			sound(spellinfo[22] + 600);
 			if (powerlevel * 30 > partycondition[0]) {
 				partycondition[0] = powerlevel * 30 - 1;
 				if (thePort == mainwin || thePort == look) {
@@ -53,12 +80,12 @@ short resolvespell(void)
 		} else {
 			if (duration > partycondition[special]) partycondition[special] = duration;
 			inspell = 0;
-			if (special == 4) {
+			if (special == 4 && indung) {
 				warn(96);
 				drawmap(0);
 			}
 		}
-		return;
+		return 0;
 	}
 	if (special == 66) {
 		if (!spellinfo[24]) spellinfo[24] = Rand(7);
@@ -66,22 +93,36 @@ short resolvespell(void)
 			if (track[i]) {
 				attr = &c[i].st;
 				attr += (spellinfo[24] - 1);
-				*attr += 1;
-				switch (spellinfo[24]) {
-					case 1:
-						if (c[i].st > 16 && c[i].st > 19) c[i].damage++;
-						else if (c[i].caste == 1 || c[i].caste == 3 || (c[i].caste == 4 && c[i].st > 16))
-							c[i].damage++;
-						break;
-					case 2:
-						if (c[i].in > 16) c[i].magres++;
-						break;
-					case 3:
-						if (c[i].wi > 16) c[i].magres++;
-						break;
-					case 4:
-						if (c[i].de > 14) c[i].ac--;
-						break;
+				/* Changed in 3.3: cap stat at 25, add tohit & con save bonuses */
+				if (*attr < 25) {
+					*attr += 1;
+					switch (spellinfo[24]) {
+						case 1:
+							if (c[i].st > 15 && c[i].st < 18) {
+								c[i].damage++;
+								c[i].tohit += 5;
+							} else if (c[i].caste == 1 || c[i].caste == 3 || (c[i].caste == 4 && c[i].st > 15)) {
+								c[i].damage++;
+								c[i].tohit += 5;
+							}
+							break;
+						case 2:
+							if (c[i].in > 15) c[i].magres++;
+							break;
+						case 3:
+							if (c[i].wi > 15) c[i].magres++;
+							break;
+						case 4:
+							if (c[i].de > 14) c[i].ac--;
+							break;
+						case 5:
+							if (c[i].co > 18) {
+								for (tt = 0; tt < 8; tt++) c[i].save[tt] += 5;
+							}
+							break;
+					}
+				} else {
+					warn(111);
 				}
 			}
 		}
@@ -100,52 +141,65 @@ short resolvespell(void)
 			pos[charup][0] = target[0][0] - fieldx;
 			pos[charup][1] = target[0][1] - fieldy;
 			centerfield(pos[charup][0], pos[charup][1]);
-			c[charup].pad2_10 = field[pos[charup][0] + fieldx][pos[charup][1] + fieldy];
-			field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
-			sound(658);
-			spelleffect(charup);
-			if (spellinfo[24]) lightthresh--;
-			c[charup].pad1a = 1;
-			return;
+			temp = field[pos[charup][0] + fieldx][pos[charup][1] + fieldy];
+			char_ground[charup] = temp;
+			/* Changed in 3.3: telefrag if destination tile is solid */
+			if (!checksolid(temp) && temp > 60) {
+				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
+				sound(658);
+				spelleffect(charup);
+				if (spellinfo[24]) lightthresh--;
+				c[charup].pad1a = 1;
+			} else {
+				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
+				sound(658);
+				spelleffect(charup);
+				warn(112);
+				c[charup].stamina = -10;
+				killbody(charup, 0);
+			}
+			return 0;
 		} else {
 			warn(87);
-			return;
+			return 0;
 		}
 	}
 	if (special == 58) {
-		if (nummon > 49) {
+		/* Changed in 3.3: summon monster cap raised to 100 */
+		if (nummon >= 100) {
 			cleartarget();
 			targetnum = 0;
 			loop = 6;
-			flashmessage("\pSorry, this battle has reached it's limit of monsters.", 50, 100, 0, 6000);
+			flashmessage((StringPtr)"\pSorry, this battle has reached it's limit of monsters.", 50, 100, 0, 6000);
 			inspell = 0;
 			combatupdate2(charup);
-			return;
+			return 0;
 		} else {
 			spelllist(0, special);
-			return;
+			return 0;
 		}
 	}
 	if (spellinfo[23] == 9) {
 		if (incombat) {
-			flashmessage("\pThis spell affects all those friendly to the caster.", 305, 322, -1, 6001);
+			flashmessage((StringPtr)"\pThis spell affects all those friendly to the caster.", 305, 322, -1, 6001);
 			delay(60);
 		}
 	} else if (spellinfo[23] == 10 && incombat) {
-		flashmessage("\pThis spell affects all enemies of the caster.", 305, 322, -1, 6001);
+		flashmessage((StringPtr)"\pThis spell affects all enemies of the caster.", 305, 322, -1, 6001);
 		delay(60);
 	}
-	for (i = 0; i < 60; i++) {
+	/* Changed in 3.3: target array expanded from 60 to 110 */
+	for (i = 0; i < 110; i++) {
 		if (track[i] > 0) {
 doagain:
 			damage = adjdam;
 			monst = monster[i - 10];
 			if (i < 9) {
-				if (i != q[lightthresh] && c[i].spellpointsmax && c[i].condition[35]) {
+				if (i != q[lightthresh] && c[i].spellpointsmax && c[i].condition[35] && incombat && q[lightthresh] > 9) {
 					c[i].spellpoints += curControlValue;
 				}
 			} else {
-				if (i != q[lightthresh] && monster[i - 10].pad64[0] && monster[i - 10].condition[35]) {
+				if (i != q[lightthresh] && monster[i - 10].pad64[0] && monster[i - 10].condition[35] && incombat && q[lightthresh] < 9) {
 					monster[i - 10].pad64[0] += curControlValue;
 				}
 			}
@@ -178,18 +232,22 @@ doagain:
 						showresults(i, -4, q[lightthresh]);
 						continue;
 					}
+					/* Added in 3.3: negative monster save amplifies spell damage */
+					if (damagetype && monst.save[damagetype - 1] < 0) {
+						temp = abs(monst.save[damagetype - 1]);
+						fmult = (float)temp / 100.0 + 1.0;
+						damage = (short)(damage * fmult);
+					}
 				}
 				if (special < 41 && special) {
 					if (special == 28) adjdam = damage = duration;
 					if (i > 9) {
-						if (monster[i - 10].condition[special - 1] > -1) {
-							if ((unsigned char)spellinfo[25] < 0) monster[i - 10].condition[special - 1] = 2;
-							else monster[i - 10].condition[special - 1] += duration;
+						if (abs(monster[i - 10].condition[special - 1] + duration) < 125 && monster[i - 10].condition[special - 1] > -1) {
+							monster[i - 10].condition[special - 1] += duration;
 						}
 					} else {
-						if (c[i].condition[special - 1] > -1) {
-							if ((unsigned char)spellinfo[25] < 0) c[i].condition[special - 1] = 2;
-							else c[i].condition[special - 1] += duration;
+						if (c[i].condition[special - 1] + duration < 125 && c[i].condition[special - 1] > -1) {
+							c[i].condition[special - 1] += duration;
 						}
 					}
 				} else if (special > 99) {
@@ -215,7 +273,7 @@ doagain:
 						select[i] = -1;
 						if (damage > 0) c[i].pad1a = 1;
 						if (c[i].stamina <= 0 && c[i].stamina + damage > 0) {
-							killbody(i);
+							killbody(i, 0);
 						} else {
 							showresults(i, abs(special), q[lightthresh]);
 							spelleffect(i);
@@ -231,7 +289,7 @@ doagain:
 					monster[i - 10].pad4_c = 1;
 					monster[i - 10].stamina -= damage;
 					if (monster[i - 10].stamina <= 0) {
-						killbody(i);
+						killbody(i, 0);
 					} else {
 						if (damage) showresults(i, 0, q[lightthresh]);
 						spelleffect(i);
@@ -256,6 +314,7 @@ out:
 		}
 	}
 	if ((spellinfo[23] == 9 || spellinfo[23] == 10) && incombat) {
-		flashmessage("\p", 342, 305, 0, -1);
+		flashmessage((StringPtr)"\p", 342, 305, 0, -1);
 	}
+	return 0;
 }

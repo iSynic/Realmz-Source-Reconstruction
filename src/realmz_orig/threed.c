@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- threed.c */
+/* Realmz 3.3 -- threed.c */
 
 /****************************** updatewalls (CODE 10 + 0x5628, 512B) ****************************/
 /* Renders the 20x20 2D dungeon wall grid or 3D raycast view into look window */
@@ -8,6 +8,7 @@ void updatewalls(long x, long y)
 	Rect srcr, dstr;
 
 	if (use3d == 1) {
+		FrontWindow();
 		if (dung3d_mode == 0) {
 			SetPort(look);
 			ForeColor(blackColor);
@@ -54,15 +55,15 @@ void updatewalls(long x, long y)
 	xy(0);
 }
 
-/****************************** plotwall (CODE 10 + 0x5828, 120B) ****************************/
+/****************************** plotwall (CODE 10 + 0x6006, 124B) ****************************/
 /* Composites bit-flagged wall/door tiles from gthePixels onto gbuff2 at box */
-void plotwall(short id)
+short plotwall(short id)
 {
 	register char t;
 	char stop = 7;
 
 	if (!editon) {
-		if (BitTst(&id, 8)) return;
+		if (BitTst(&id, 8)) return (0);
 	} else {
 		stop += 5;
 	}
@@ -71,17 +72,18 @@ void plotwall(short id)
 		if (BitTst(&id, 15 - t))
 			CopyBits(*gthePixels, *gbuff2, &tiny[t], &box, 36, 0L);
 	}
+	return (0);
 }
 
-/****************************** threed (CODE 10 + 0x58A0, 3036B) ****************************/
+/****************************** threed (CODE 10 + 0x6082, 3766B) ****************************/
 /* Main 2D/3D dungeon exploration event loop handling movement, walls, and controls */
-void threed(id, gox, goy, dir)
+short threed(id, gox, goy, dir)
 long id;
 short gox, goy;
 char dir;
 {
 	long checktime;
-	short wall;
+	short wall, curs_id, old_curs = 20;
 	Boolean forward = FALSE, skiptime = TRUE;
 	Boolean bringbacktag, goodkey;
 	char rep = FALSE;
@@ -162,7 +164,7 @@ move:
 		case 15:
 			if ((gTheEvent.message >> 24) == 1) {
 				if (suspended) {
-					compactheap();
+					CompactMem(0);
 					needdungeonupdate = TRUE;
 					suspended = FALSE;
 					updatemain(FALSE, 0);
@@ -177,7 +179,7 @@ move:
 			thePart = FindWindow(gTheEvent.where, &whichWindow);
 			switch (thePart) {
 			case inMenuBar:
-				compactheap();
+				CompactMem(0);
 				menuChoice = MenuSelect(gTheEvent.where);
 			gomenu:
 				HandleMenuChoice(0);
@@ -186,8 +188,8 @@ move:
 				ForeColor(blackColor);
 				BackColor(whiteColor);
 				SetPort(mainwin);
-				if (revertgame) return;
-				if (!indung) return;
+				if (revertgame) return (0);
+				if (!indung) return (0);
 				goto update;
 
 			case inSysWindow:
@@ -198,18 +200,76 @@ move:
 				point = gTheEvent.where;
 				GlobalToLocal(&point);
 				if (PtInRect(point, &backrect)) {
-					warn(94);
+					/* Changed in 3.3: mouse click movement in 3D/2D view */
+					if (use3d == 1) {
+						SetRect(&itemRect, 80, 0, 240, 160);
+						if (PtInRect(point, &itemRect)) curs_id = 165;
+						SetRect(&itemRect, 80, 160, 240, 320);
+						if (PtInRect(point, &itemRect)) curs_id = 166;
+						SetRect(&itemRect, 0, 0, 80, 320);
+						if (PtInRect(point, &itemRect)) curs_id = 167;
+						SetRect(&itemRect, 240, 0, 320, 320);
+						if (PtInRect(point, &itemRect)) curs_id = 168;
+					} else {
+						curs_id = 142;
+						if ((point.v <= point.h) && (point.h <= 320 - point.v)) curs_id = 139;
+						if ((point.h <= point.v) && (point.v <= 320 - point.h)) curs_id = 141;
+						if ((320 - point.h <= point.v) && (point.h <= point.v)) curs_id = 145;
+						if ((320 - point.v <= point.h) && (point.v <= point.h)) curs_id = 143;
+					}
+					if (old_curs != curs_id) {
+						dir_cursor = GetCCursor(curs_id);
+						SetCCursor(dir_cursor);
+						DisposCCursor(dir_cursor);
+						old_curs = curs_id;
+					}
+					stepdx = stepdy = 0;
+					gCurCtrl = 0L;
+					if (curs_id == 165) {
+						reRender = forward = TRUE;
+						switch (head) {
+						case 1: stepdy = -1; break;
+						case 2: stepdx = 1; break;
+						case 3: stepdy = 1; break;
+						case 4: stepdx = -1; break;
+						}
+					} else if (curs_id == 166) {
+						reRender = TRUE;
+						switch (head) {
+						case 1: stepdy = 1; break;
+						case 2: stepdx = -1; break;
+						case 3: stepdy = -1; break;
+						case 4: stepdx = 1; break;
+						}
+					} else if (curs_id == 167) {
+						head--;
+						reRender = TRUE;
+					} else if (curs_id == 168) {
+						head++;
+						reRender = TRUE;
+					} else if (curs_id == 139) {
+						stepdy = -1;
+					} else if (curs_id == 145) {
+						stepdy = 1;
+					} else if (curs_id == 141) {
+						stepdx = -1;
+					} else if (curs_id == 143) {
+						stepdx = 1;
+					}
+					if (head > 4) head = 1;
+					if (head < 1) head = 4;
+					goto makemove;
 				} else {
 					thePart = FindControl(point, mainwin, &gCurCtrl);
 					rep = FALSE;
 				goback:
 					rep = buttonchoice204(rep);
-					if (revertgame) return;
+					if (revertgame) return (0);
 					if ((gCurCtrl == tradebut) && (charnum)) seg17_220(FALSE);
 					if (gCurCtrl == shopbut) seg17_220(FALSE);
 					if (gCurCtrl == itemsbut) seg17_220(FALSE);
 					if (gCurCtrl == swapbut) seg17_220(FALSE);
-					if (!indung) return;
+					if (!indung) return (0);
 					switch (rep) {
 					case -2:
 						if (shopavail) gCurCtrl = shopbut;
@@ -357,8 +417,8 @@ move:
 				incamp = templeavail = shopavail = inshop = currentlog = 0;
 				updatecontrols();
 				if (!skiptime) timeclick(2, 1);
-				if (revertgame) return;
-				if (!indung) return;
+				if (revertgame) return (0);
+				if (!indung) return (0);
 			}
 			wall = field[floory + stepdy][floorx + stepdx];
 			if ((wall) && (!BitTst(&wall, 14)) && (!BitTst(&wall, 13))) {
@@ -376,8 +436,8 @@ move:
 			} else {
 			check1:
 				if (!skiptime) timeclick(1, 1);
-				if (revertgame) return;
-				if (!indung) return;
+				if (revertgame) return (0);
+				if (!indung) return (0);
 				if (BitAnd(wall, 6)) {
 					if ((!BitTst(&wall, 2)) && (Rand(10) < 4))
 						sound(134);
@@ -393,20 +453,21 @@ move:
 				goto move;
 			bringback:
 				bringbacktag = FALSE;
-				if (newland(floorx, floory, 0, 0)) {
-					if (revertgame) return;
-					if (!indung) return;
+				if (newland(floorx, floory, 0, 0, 0)) {
+					if (revertgame) return (0);
+					if (!indung) return (0);
 					stepdx = -stepdx;
 					stepdy = -stepdy;
 					if (needdungeonupdate) seg17_220(FALSE);
 					goto makemove;
 				}
-				if (revertgame) return;
+				if (revertgame) return (0);
 				if (needdungeonupdate) seg17_220(FALSE);
-				if (!indung) return;
+				if (!indung) return (0);
 			}
 			if (goodkey) goto update;
 			break;
 		}
 	}
+	return (0);
 }

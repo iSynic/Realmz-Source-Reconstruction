@@ -1,12 +1,10 @@
-/* Realmz 2.4 -- centeronwho.c */
+/* Realmz 3.3 -- centeronwho.c */
 
-/****************************** centeronwho (CODE 12 + 0x1BF8, 222B) *************************/
+/****************************** centeronwho (CODE 11 + 0x27CC, 222B) *************************/
 /* Centers the 9x9 combat viewport on party member (<10) or monster (>=10) if near edge */
 void centeronwho(who)
 char who;
 {
-	short unused;
-
 	if (who > 9)
 	{
 		who -= 10;

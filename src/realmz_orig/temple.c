@@ -1,13 +1,21 @@
-/* Realmz 2.4 -- temple.c */
-/****************************** temple (CODE 10 + 0x4296, 2450B) ****************************/
+/* Realmz 3.3 -- temple.c */
+/****************************** temple (CODE 10 + 0x47E4, 2640B) ****************************/
 /* Modal temple dialog for healing, curing conditions, and resurrection */
-void temple(void)
+short temple(void)
 {
 	short cost[9] = {250, 350, 850, 200, 750, 200, 350, 550, 1500};
 	short templong, conditionindex = 0;
 	float tempcost;
 
 	in();
+	/* Added in 3.3: stop music and merge pending money pool */
+	stopmusic(-2, 10);
+	if (swap_pending_flag) {
+		moneypool[0] += swap_pending[0];
+		moneypool[1] += swap_pending[1];
+		moneypool[2] += swap_pending[2];
+		swap_pending[2] = swap_pending[1] = swap_pending[0] = 0;
+	}
 
 	for (t = 0; t < 9; t++) {
 		tempcost = cost[t];
@@ -20,6 +28,8 @@ void temple(void)
 	if (!reducesound) sound(10105);
 	MoveWindow(templewindow, GlobalLeft + 20, GlobalTop + 19, FALSE);
 	ShowWindow(templewindow);
+	SetPort(templewindow);
+	BackPixPat(grey_ppat);
 
 bigupdate:
 	SelectWindow(templewindow);
@@ -29,6 +39,10 @@ bigupdate:
 	TextFont(font);
 	TextSize(14);
 	TextFace(bold);
+	/* Added in 3.3: erase background and redraw dialog */
+	EraseRect(&thePort->portRect);
+	ForeColor(yellowColor);
+	DrawDialog(templewindow);
 
 	for (t = 15; t < 24; t++) {
 		GetDItem(templewindow, t, &itemType, &itemHandle, &buttonrect);
@@ -51,7 +65,7 @@ update:
 	PtoCstr((StringPtr)c[charselectnew].name);
 
 	if (c[charselectnew].stamina < c[charselectnew].staminamax)
-		ForeColor(redColor);
+		ForeColor(whiteColor);
 	DialogNum(66, c[charselectnew].stamina);
 	ForeColor(yellowColor);
 	DialogNum(67, c[charselectnew].staminamax);
@@ -173,15 +187,22 @@ update:
 			ploticon3(129, buttonrect);
 			in();
 			if ((moneypool[0]) || (moneypool[1]) || (moneypool[2])) {
-				if (question(6))
-					swap();
-				else
+				if (!swap_pending_flag) {
+					if (question(6))
+						swap();
+					else
+						moneypool[0] = moneypool[1] = moneypool[2] = 0;
+				} else {
+					swap_pending[0] += moneypool[0];
+					swap_pending[1] += moneypool[1];
+					swap_pending[2] += moneypool[2];
 					moneypool[0] = moneypool[1] = moneypool[2] = 0;
+				}
 			}
 			DisposDialog(templewindow);
 			updatemain(FALSE, -1);
 			intemple = FALSE;
-			return;
+			return (0);
 		}
 
 		if ((itemHit == 8) || (itemHit == 9)) {
@@ -197,7 +218,7 @@ update:
 
 		if (itemHit == 3) {
 			downbutton(FALSE);
-			if (showcondition(charselectnew, charselectnew, 1) > -1) {
+			if (showcondition(charselectnew, charselectnew, 1, 0) > -1) {
 				characterl = c[charselectnew];
 			}
 			upbutton(FALSE);
@@ -206,7 +227,7 @@ update:
 
 		if (itemHit == 2) {
 			downbutton(FALSE);
-			showcondition(charselectnew, charselectnew, 0);
+			showcondition(charselectnew, charselectnew, 0, 0);
 			upbutton(FALSE);
 		}
 	}

@@ -1,6 +1,5 @@
-/* Realmz 2.4 -- updatemoney.c */
-
-/****************************** updatemoney (CODE 11 + 0x0996, 238B) *************************/
+/* Realmz 3.3 -- updatemoney.c */
+/****************************** updatemoney (CODE 11 + 0x2F9A, 238B) *************************/
 /* Refreshes pooled gold/gems/jewelry (and per-character totals if mode == 0) in gswap */
 void updatemoney(mode)
 char mode;

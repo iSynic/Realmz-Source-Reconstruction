@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- updatearrow.c */
+/* Realmz 3.3 -- updatearrow.c */
 
-/****************************** updatearrow (CODE 11 + 0x0A84, 274B) *************************/
+/****************************** updatearrow (CODE 11 + 0x3088, 274B) *************************/
 /* Updates 8-way directional color cursor (crsr 138..146) relative to party/active tile */
 void updatearrow(short mode)
 {

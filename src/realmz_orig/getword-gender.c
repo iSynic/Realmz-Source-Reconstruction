@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- getword-gender.c */
+/* Realmz 3.3 -- getword-gender.c */
 /******************************** getword (CODE 05 + 0x328C, 224B) ***********/
 /* Prompt player for a keyword in DLOG 157 and store Pascal string in gotword. */
 void getword(void)
@@ -12,11 +12,13 @@ void getword(void)
 
 	win = GetNewDialog(157, 0L, (WindowPtr)-1L);
 	SetPort(win);
+	BackPixPat(greyPat);
 	TextFont(defaultfont);
 	TextSize(18);
 	ForeColor(yellowColor);
 	MoveWindow(win, GlobalLeft + 30, GlobalTop + 110, FALSE);
 	ShowWindow(win);
+	EraseRect(&thePort->portRect);
 
 	do {
 		FlushEvents(everyEvent, 0);
@@ -40,12 +42,14 @@ void Gender(void)
 	oldhit = 2;
 	gGeneration = GetNewDialog(133, 0L, (WindowPtr)-1L);
 	SetPort(gGeneration);
+	BackPixPat(greyPat);
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);
 	gStop204 = FALSE;
 	MoveWindow(gGeneration, GlobalLeft + 147, GlobalTop + 125, FALSE);
 	ShowWindow(gGeneration);
+	EraseRect(&thePort->portRect);
 
 	GetDItem(gGeneration, 2, &itemType, &itemHandle, &itemRect);
 	SetIText(itemHandle, "\p");

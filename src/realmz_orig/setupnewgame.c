@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- setupnewgame.c */
+/* Realmz 3.3 -- setupnewgame.c */
 /****************************** initscenario (CODE 9 + 0x1166, 2492B) ************************/
 /* Stages fresh scenario map/shop/treasure/encounter files into :Data Files: and resets state */
 void initscenario(void)
@@ -16,6 +16,13 @@ void initscenario(void)
 	EnableItem(gSpellMenu, 0);
 	EnableItem(gMenu2216, 0);
 	DisableItem(gMenu2216, 5);
+	/* Added in 3.3: clear 90x90 seen fog-of-war map and check free disk space */
+	for (t = 0; t < 90; t++) {
+		for (tt = 0; tt < 90; tt++) seen[t][tt] = 0;
+	}
+	flag_3c71 = 0;
+	GetVInfo_glue(0, (char *)tempstr, &temp, &templong);
+	if (templong < 512000L) flag_3c71 = 1;
 	flag_3343 = 0;
 	nummon = 0;
 	for (t = 0; t < 10; t++) {
@@ -24,15 +31,16 @@ void initscenario(void)
 		map_e812[t] = 0;
 	}
 	map_e808[0] = 1;
+	var_3b48 = 1;
 	seg09_2396(0);
 	loadpixmap();
 
-	if ((fp1 = fopen(":Data Files:DN", "w+b")) == NULL) scratch(156);
+	if ((fp1 = fopen(":Data Files:DN", "w+b")) == NULL) scratch2(156);
 	fclose(fp1);
 	if ((fp1 = fopen(":Data Files:WN", "w+b")) == NULL) scratch(157);
 	fclose(fp1);
 
-	/* Merge scenario land (DD+LD+RD -> CL) and dungeon (DDD+DL+RDD -> CD) layers */
+	/* Merge scenario land (DD+LD+RD -> CL, plus 90x90 seen map) and dungeon (DDD+DL+RDD -> CD) */
 	if ((fp2 = fopen(":Data Files:CL", "w+b")) == NULL) scratch(158);
 	getfilename("Data DD");
 	if ((fp1 = fopen(filename, "rb")) == NULL) scratch(159);
@@ -40,11 +48,11 @@ void initscenario(void)
 	if ((fp3 = fopen(filename, "rb")) == NULL) scratch(160);
 	getfilename("Data RD");
 	if ((fp4 = fopen(filename, "rb")) == NULL) scratch(161);
-	while (fread(&door, sizeof(door), 1, fp1) == 1) {
-		fread(&field, sizeof(field), 1, fp3);
+	while (fread(&door, 4000, 1, fp1) == 1) {
+		fread(&field, 0x3F48, 1, fp3);
 		fread(&randlevel, sizeof(randlevel), 1, fp4);
-		if (!fwrite(&door, sizeof(door), 1, fp2)) scratch(162);
-		if (!fwrite(&field, sizeof(field), 1, fp2)) scratch(163);
+		if (!fwrite(&door, 4000, 1, fp2)) scratch(162);
+		if (!fwrite(&field, 0x3F48, 1, fp2)) scratch(163);
 		if (!fwrite(&randlevel, sizeof(randlevel), 1, fp2)) scratch(164);
 	}
 	fclose(fp1);
@@ -59,11 +67,11 @@ void initscenario(void)
 	if ((fp3 = fopen(filename, "rb")) == NULL) scratch(167);
 	getfilename("Data RDD");
 	if ((fp4 = fopen(filename, "rb")) == NULL) scratch(168);
-	while (fread(&door, sizeof(door), 1, fp1) == 1) {
-		fread(&field, sizeof(field), 1, fp3);
+	while (fread(&door, 4000, 1, fp1) == 1) {
+		fread(&field, 0x3F48, 1, fp3);
 		fread(&randlevel, sizeof(randlevel), 1, fp4);
-		if (!fwrite(&door, sizeof(door), 1, fp2)) scratch(169);
-		if (!fwrite(&field, sizeof(field), 1, fp2)) scratch(170);
+		if (!fwrite(&door, 4000, 1, fp2)) scratch(169);
+		if (!fwrite(&field, 0x3F48, 1, fp2)) scratch(170);
 		if (!fwrite(&randlevel, sizeof(randlevel), 1, fp2)) scratch(171);
 	}
 	fclose(fp1);
@@ -75,8 +83,8 @@ void initscenario(void)
 	getfilename("Data SD");
 	if ((fp1 = fopen(filename, "rb")) == NULL) scratch(172);
 	if ((fp2 = fopen(":Data Files:CS", "w+b")) == NULL) scratch(173);
-	while (fread(&logdata, sizeof(logdata), 1, fp1) == 1) {
-		if (!fwrite(&logdata, sizeof(logdata), 1, fp2)) scratch(174);
+	while (fread(&logdata, 3002, 1, fp1) == 1) {
+		if (!fwrite(&logdata, 3002, 1, fp2)) scratch(174);
 	}
 	fclose(fp1);
 	fclose(fp2);
@@ -133,6 +141,7 @@ void initscenario(void)
 		lastspell[t][1] = 0;
 		c[t].inbattle = 1;
 	}
+	flag_3c71 = 0;
 
 	/* Read scenario header (reclevel[5]), initialize quest flags, and load starting land */
 	GetItem(gGame, currentscenario, tempstr);
@@ -149,7 +158,10 @@ void initscenario(void)
 	quest[0] = -1;
 	updatemonstermenu(currentscenario);
 	fat = 4;
+	flag_07cc = 1;
+	flag_07c1 = 1;
 	campavail = 1;
+	var_56a6[0] = 0;
 	indung = 0;
 	editon = 0;
 	killparty = 0;
@@ -158,7 +170,9 @@ void initscenario(void)
 	inspell204 = 0;
 	logloaded = 0;
 	canshop = 0;
-	lookx = looky = (unsigned char)0;
+	looky = 0;
+	var_51a8 = 0;
+	lookx = 0;
 	loadland(landlevel, 1);
 	BackColor(blackColor);
 	ForeColor(yellowColor);

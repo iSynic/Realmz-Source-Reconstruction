@@ -1,16 +1,29 @@
-/* Realmz 2.4 -- quitgame.c */
+/* Realmz 3.3 -- quitgame.c */
 
-/****************************** quitgame (CODE 12 + 0x2248, 324B) ****************************/
-/* Saves party characters, deletes Current temp files, restores sound/depth, closes windows */
+/****************************** quitgame (CODE 11 + 0x2B4A, 442B) ****************************/
+/* Changed in 3.3: disposes 5 GWorlds, stops music, gamma cleanup, ExitToShell */
 void quitgame(void)
 {
 	WindowPtr w;
 
-	flashmessage("Thank you for playing Realmz", 190, 200, -1, 26260);
-	delay(120);
+	DisposeGWorld(gw1);
+	DisposeGWorld(gw2);
+	DisposeGWorld(gw3);
+	DisposeGWorld(gw4);
+	DisposeGWorld(gw5);
+	savepref();
+	if (music_active == 1 && !music_disabled)
+	{
+		MADStopDriver();
+		CleanDriver();
+		MADDisposeMusic();
+		MADDisposeDriver();
+	}
+	sound(26260);
+	if (!fastquit) delay(90);
 	if (charnum > -1)
 	{
-		for (t = 0; t <= charnum; t++) savechar(t, 0);
+		for (t = 0; t <= charnum; t++) savechar(t);
 	}
 	remove(":Data Files:CTD2");
 	remove(":Data Files:CTD3");
@@ -23,16 +36,15 @@ void quitgame(void)
 	remove(":Data Files:CD");
 	remove(":Data Files:CT");
 	remove(":Data Files:CS");
-	remove(":Data Files:Journal");
 	temp = origvol;
 	SetSoundVol(temp);
-	delay(60);
+	FlushEvents(everyEvent, 0);
 	SetDepth(gMainDevice, currentDepth, 4, 8);
-	for (t = 0; t < 20; t++)
+	for (t = 0; t < 60; t++)
 	{
-		w = 0L;
-		w = FrontWindow();
-		if (w) DisposeWindow(w);
+		if (FrontWindow()) DisposeWindow(FrontWindow());
 	}
-	exit(0);
+	if (!no_gamma) fade_gamma(2, 1);
+	if (ansi_gama_setup()) ansi_gama_dispose();
+	ExitToShell();
 }

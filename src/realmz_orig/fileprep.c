@@ -1,4 +1,4 @@
-/* Realmz 2.4 -- fileprep.c */
+/* Realmz 3.3 -- fileprep.c */
 
 /************************************* fileprep (CODE 05 + 0x00DC, 1996B) ****/
 /* Save/Load slot selector dialog (DLOG 139, slots A..K with descriptions). */
@@ -20,11 +20,13 @@ short fileprep(short mode)
 	SetCCursor(sword);
 	savewindow = GetNewDialog(139, 0L, (WindowPtr)-1L);
 	SetPort(savewindow);
+	BackPixPat(greyPat);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gCurrent = savewindow;
 	MoveWindow(savewindow, GlobalLeft + 43, GlobalTop + 25, FALSE);
 	ShowWindow(savewindow);
+	EraseRect(&thePort->portRect);
 	DrawDialog(savewindow);
 	BeginUpdate(savewindow);
 	EndUpdate(savewindow);
@@ -39,7 +41,7 @@ short fileprep(short mode)
 	DrawPicture(on, &itemRect);
 
 update:
-	if ((fp = fopen(":Data Files:Realmz Preferences", "rb")) != NULL) {
+	if ((fp = fopen(":Data Files:Save Game Descriptions", "rb")) != NULL) {
 		fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
 		if (fread(&descript, sizeof(descript), 1, fp))
 			DialogStr(41, descript);
@@ -48,6 +50,11 @@ update:
 		fclose(fp);
 	} else {
 		DialogStr(41, "\pNo Game Description");
+		if ((fp = fopen(":Data Files:Save Game Descriptions", "wb")) != NULL) {
+			fclose(fp);
+			setfiletype(":Data Files:Save Game Descriptions", "save");
+			goto update;
+		}
 	}
 
 	strcpy(hold, ":Save:Game ");
@@ -93,7 +100,7 @@ update:
 		if (((itemHit > 2) && (itemHit < 14)) || (itemHit == 1)) {
 			GetDItem(savewindow, 41, &itemType, &itemHandle, &itemRect);
 			GetIText(itemHandle, descript);
-			if ((fp = fopen(":Data Files:Realmz Preferences", "r+b")) != NULL) {
+			if ((fp = fopen(":Data Files:Save Game Descriptions", "r+b")) != NULL) {
 				fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
 				fwrite(&descript, sizeof(descript), 1, fp);
 				fclose(fp);
@@ -139,9 +146,7 @@ update:
 
 out:
 	lastgame = oldchoice;
-	if ((fp = fopen(":Data Files:Realmz Preferences", "r+b")) == NULL) scratch(55);
-	fwrite(pref, 40, 1, fp);
-	fclose(fp);
+	saveprefs();
 
 cancel:
 	if (!reducesound) sound(3000);

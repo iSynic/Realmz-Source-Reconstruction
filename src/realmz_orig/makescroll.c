@@ -1,7 +1,8 @@
-/* Realmz 2.4 -- makescroll.c */
+/* Realmz 3.3 -- makescroll.c */
 
-/****************************** makescroll (CODE 06 + 0x4DB6, 2106B) *************************/
+/****************************** makescroll (CODE 06 + 0x4EF4, 2134B) *************************/
 /* Interactive scroll-scribing dialog (DLOG 155): displays 5 scrollcase slots & parchment (ID 806). */
+/* Changed in 3.3: BackPixPat + EraseRect + DrawDialog on DLOG 155, inner redraw label. */
 void makescroll(void)
 {
 	GrafPtr oldport;
@@ -22,13 +23,18 @@ bustout:
 	gStop_w = numparch = 0;
 	SetCCursor(sword);
 	SetPort(scroll);
+	BackPixPat(gBackPat);
 	TextFont(font);
 	TextSize(16);
 	TextFace(bold);
-	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
 	MoveWindow(scroll, GlobalLeft + 356, GlobalTop + 9, 0);
 	ShowWindow(scroll);
+	EraseRect(&scroll->portRect);
+	DrawDialog(scroll);
+
+redraw:
+	ForeColor(yellowColor);
 	gCurrent = scroll;
 	DialogStr(19, "");
 	pict(0, itemRect);
@@ -99,7 +105,7 @@ bustout:
 				if (charselectnew < 0) charselectnew = charnum;
 			} while (!c[charselectnew].armor[13]);
 			ploticon3(136, buttonrect);
-			goto bustout;
+			goto redraw;
 		}
 		if (itemHit == 19) {
 			ploticon3(129, buttonrect);
@@ -130,7 +136,7 @@ bustout:
 				BackColor(whiteColor);
 				warn(14);
 				SetPort(scroll);
-				goto bustout;
+				goto redraw;
 			}
 			ploticon3(129, buttonrect);
 			scribing_w = 2;

@@ -1,6 +1,6 @@
-/* Realmz 2.4 -- combaterrors.c */
+/* Realmz 3.3 -- combaterrors.c */
 
-/****************************** combaterror (CODE 3 + 0x7194, 212B) **************************/
+/****************************** combaterror (CODE 3 + 0x6050, 212B) **************************/
 /* Flash a combat error message in the bottom-right panel and restore the control panel. */
 void combaterror(err)
 char err;
