@@ -63,9 +63,7 @@ void openshop(short mode)
 		itemRect.bottom -= 50;
 		itemRect.left += 32;
 		itemRect.right -= 32;
-		BackPixPat(backpat);
 		EraseRect(&itemRect);
-		BackPixPat(whitepat);
 		BackColor(whiteColor);
 	}
 	if (characterl.numitems - 9 > 0) SetCtlMax(ctrl_2146, characterl.numitems - 9);

@@ -37,8 +37,8 @@ void music(short mode, short song)
 	if (song != 0)
 	{
 		if (song == currentplay) return;
-		/* 2.5 uses :Realmz Music:Default Music instead of STR# 140 playlist */
-		strcpy((char *)songname, ":Realmz Music:Default Music");
+		GetIndString(songname, 140, song);
+		PtoCstr(songname);
 		mfp = fopen((char *)songname, "rb");
 		if (!mfp) return;
 		fclose(mfp);
@@ -70,27 +70,27 @@ void music(short mode, short song)
 		{
 			if (hasSndMgr3)
 			{
-				MADInitDriver(4, 0x00040000L);
+				if (MADInitDriver(4, 0x00040000L)) ExitToShell();
 				return;
 			}
 			if (hasASC == 1)
 			{
-				MADInitDriver(2, 0x00040000L);
+				if (MADInitDriver(2, 0x00040000L)) ExitToShell();
 				return;
 			}
-			MADInitDriver(5, 0x00040000L);
+			if (MADInitDriver(5, 0x00040000L)) ExitToShell();
 			return;
 		}
 		else
 		{
 			if (hasSndMgr3)
 			{
-				MADInitDriver(3, 0x00040000L);
+				if (MADInitDriver(3, 0x00040000L)) ExitToShell();
 				return;
 			}
 			if (hasASC == 1)
 			{
-				MADInitDriver(1, 0x00040000L);
+				if (MADInitDriver(1, 0x00040000L)) ExitToShell();
 				return;
 			}
 		}

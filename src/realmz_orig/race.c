@@ -19,7 +19,6 @@ void pickrace(void)
 	gStop = 0;
 	SetPort(gGeneration);
 	/* Added in 3.3: patterned dialog background */
-	BackPixPat(gBackPat);
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);

@@ -1,10 +1,10 @@
-# Realmz Source Reconstruction (`2.5`)
+# Realmz Source Reconstruction (`3.0`)
 
 Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) under `src/realmz_orig/`, organized to align directly with [Realmz-Castle/realmz](https://github.com/Realmz-Castle/realmz).
 
-- **Snapshot**: `2.5` (8 / 22)
-- **Original Compiler**: THINK C 6 (68k, 15-slot segmented)
-- **Audio Dependency**: `libs/playerpro4_early/`
+- **Snapshot**: `3.0` (9 / 22)
+- **Original Compiler**: THINK C 6 / Symantec C 7 (68k, 15-slot segmented)
+- **Audio Dependency**: `libs/playerpro4/`
 - **Build Notes**: See [`BUILD_CLASSIC.md`](BUILD_CLASSIC.md)
 - **Decompilation & automated verification suite**: [iSynic/realmz-decomp](https://github.com/iSynic/realmz-decomp)
 
@@ -20,6 +20,7 @@ Clean, chronological C89 source-code reconstruction of **Realmz** (1994–2002) 
 | `v2.2.2` | 1995 | 2.2.x maintenance updates and music segment adjustments. |
 | `v2.4` | 1995 | Support for Destroy the Necronomicon and Data S spell loading. |
 | `v2.5` | 1996 | Major engine transition (expanded map/scenario structures and THINK C 6 layout). |
+| `v3.0` | 1996 | 3.x map architecture (0x7110 stride), expanded menus, and full PlayerPRO 4 ('BGGB') audio. |
 
 ## License
 

@@ -5,7 +5,7 @@
 void showtargets(void)
 {
 	short sx, sy, mx, my;
-	char sz, tr;
+	char sz;
 
 	for (t = 0; t < nummon; t++) {
 		if (monster204[t].stamina > 0) drawbody(t + 10, 1, 0);
@@ -20,13 +20,12 @@ void showtargets(void)
 	for (t = 0; t < nummon; t++) {
 		if (monster204[t].stamina > 0) {
 			sz = monster204[t].size;
-			tr = monster204[t].traiter;
 			mx = monpos[t][0] * 32;
 			my = monpos[t][1] * 32;
 			if (sz < 2) mx += 16;
 			if (sz == 2 || sz == 0) my += 16;
 			ForeColor(redColor);
-			if (!tr) RGBForeColor(&cyancolor);
+			if (!monster204[t].traiter) RGBForeColor(&cyancolor);
 			MoveTo(sx, sy);
 			LineTo(mx, my);
 		}

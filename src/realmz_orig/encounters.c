@@ -21,7 +21,6 @@ short encounter2(void)
 	MoveWindow(win, GlobalLeft - 1, GlobalTop + 270, FALSE);
 	ShowWindow(win);
 	SetPort(win);
-	BackPixPat(backpat);
 	EraseRect(&thePort->portRect);
 	FlushEvents(everyEvent, 0);
 
@@ -504,7 +503,6 @@ short thiefenc(void)
 	ShowWindow(win);
 	SetPort(win);
 	gCurrent = win;
-	BackPixPat(backpat);
 	sound(6001);
 	in_func();
 
@@ -722,7 +720,6 @@ short encounter(short id, short mode)
 	else SizeWindow(win, 259, 320, 0);
 	MoveWindow(win, GlobalLeft + 30, GlobalTop, FALSE);
 	ShowWindow(win);
-	BackPixPat(backpat);
 	EraseRect(&thePort->portRect);
 
 	FlushEvents(everyEvent, 0);

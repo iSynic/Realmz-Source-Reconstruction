@@ -9,7 +9,6 @@ void showgold(void)
 	TextSize(16);
 	TextMode(1);
 	TextFace(0);
-	BackPixPat(greypat);
 	RGBForeColor(&shopcolor);
 	r.left = 460;
 	r.right = r.left + 45;
@@ -27,6 +26,5 @@ void showgold(void)
 	MoveTo(462, 426);
 	NumToString(moneypool[0], tempstr);
 	DrawString(tempstr);
-	BackPixPat(whitepat);
 	BackColor(whiteColor);
 }

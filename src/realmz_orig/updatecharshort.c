@@ -14,7 +14,6 @@ char who, forcebox;
 	SetPort(mainwin);
 	RGBBackColor(&greycolor);
 	/* Added in 3.3: set background PixPat */
-	BackPixPat(greypat);
 	TextFont(font);
 	TextFace(bold);
 	TextMode(1);

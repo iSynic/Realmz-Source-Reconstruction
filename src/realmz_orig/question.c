@@ -20,7 +20,6 @@ short yesno(short id)
 	dlg = GetNewDialog(137, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
 	/* Added in 3.3: patterned dialog background */
-	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
 	GetIndString(tempstr, 135, id);
@@ -88,7 +87,6 @@ short choice2(short id1, short id2)
 	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
 	/* Added in 3.3: patterned dialog background */
-	BackPixPat(gBackPat);
 	TextFont(font2);
 	ForeColor(yellowColor);
 	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);

@@ -15,11 +15,12 @@ Boolean mode;
 		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel)), SEEK_SET);
 	} else {
 		if ((fp = fopen(":Data Files:CL", "rb")) == NULL) scratch(107);
-		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel)), SEEK_SET);
+		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel) + 0x1FA4L), SEEK_SET);
 	}
 	fread(door, sizeof(door), 1, fp);
 	fread(&field, sizeof(field), 1, fp);
 	fread(&randlevel, sizeof(randlevel), 1, fp);
+	if (!indung) fread(landmap, 0x1FA4, 1, fp);
 	fclose(fp);
 	if (mode) {
 		if (!indung) loadpixmap(randlevel.landlook);
@@ -47,6 +48,9 @@ short loadpixmap(short id)
 			break;
 		case 3:
 			if ((fp = fopen(":Data Files:Data SUB", "rb")) == NULL) scratch(111);
+			break;
+		case 4:
+			if ((fp = fopen(":Data Files:Data Castle", "rb")) == NULL) scratch(411);
 			break;
 	}
 	fread((**gthePixels).baseAddr, 0x32000L, 1, fp);

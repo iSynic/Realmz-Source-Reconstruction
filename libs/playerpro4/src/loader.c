@@ -1,17 +1,17 @@
 /*
- * loader.c -- Early PlayerPRO 4 / MADLibrary MADF/MADG/MOD loaders & converters
+ * loader.c -- PlayerPRO 4 / MADLibrary MADF/MADG/MOD loaders & converters
  */
 
-#include "PlayerPRO4Early.h"
+#include "PlayerPRO4.h"
 
-#if defined(THINK_C) || defined(__MWERKS__) || defined(_MSC_VER)
+#if defined(THINK_C) || defined(__MWERKS__)
 #include <Packages.h>
 #else
 #include <TextUtils.h>
 #endif
 
 /* -------------------------------------------------------------------------
- * MADF / MADG Loading & MAD1 Pattern RLE Compression
+ * MADF / MADG Loading & Compression
  * ------------------------------------------------------------------------- */
 
 short MADLoadMusicRsrc(OSType resType, short resID)
@@ -21,12 +21,19 @@ short MADLoadMusicRsrc(OSType resType, short resID)
 	SetResLoad(false);
 	h = GetResource(resType, resID);
 	if (!h)
-		return P4E_ERR_MEM;
-	MADLoadMusic(0, true, h);
+		return P4_ERR_MEM;
+	MADLoadMusic(0, 2, h, 0L);
 	ReleaseResource(h);
 	SetResLoad(true);
 	MADReset();
-	return P4E_NO_ERR;
+	return P4_NO_ERR;
+}
+
+short MADLoadMusicPtr(Ptr memPtr)
+{
+	MADLoadMusic(0, 3, 0L, memPtr);
+	MADReset();
+	return P4_NO_ERR;
 }
 
 short MADLoadMusicFile(Str255 fName)
@@ -36,21 +43,14 @@ short MADLoadMusicFile(Str255 fName)
 	short err;
 
 	CleanDriver();
-	gSpeed = 6;
-	gTempo = 125;
-	gTickRate = (long)(6 * gTempo);
-	gTickStep = 1;
-	gBufCounter = 0;
-	gTickTarget = 0;
-	gSpeedCounter = 0;
 	err = FSOpen(fName, 0, &refNum);
 	if (err)
 		return err;
 	GetEOF(refNum, &eof);
-	MADLoadMusic(refNum, false, 0L);
+	MADLoadMusic(refNum, 1, 0L, 0L);
 	err = FSClose(refNum);
 	MADReset();
-	return P4E_NO_ERR;
+	return P4_NO_ERR;
 }
 
 PatHeader *DecompressMAD1(PatHeader *src)
@@ -150,7 +150,24 @@ PatHeader *CompressMAD1(PatHeader *src)
 	return dst;
 }
 
-short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
+Ptr MACEExpand(Ptr src, long *sizePtr)
+{
+	Ptr outState, inState, dst;
+
+	outState = NewPtrClear(128);
+	inState = NewPtrClear(128);
+	dst = NewPtr((*sizePtr) * 6L);
+	if (!dst)
+		DebugStr("\pMusicDriver needs more memory");
+	P4_Exp1to6(src, dst, *sizePtr, inState, outState, 1, 1);
+	DisposePtr(src);
+	src = dst;
+	DisposePtr(inState);
+	DisposePtr(outState);
+	return src;
+}
+
+short MADLoadMusic(short refNum, short mode, Handle rsrcH, Ptr memPtr)
 {
 	long inOutCount;
 	PatHeader tmpPat;
@@ -171,12 +188,20 @@ short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
 	if (!gMusic.header)
 		DebugStr("\pMemory Prob3");
 
-	if (isRsrc) {
+	switch (mode) {
+	case 2:
 		offset = 0;
-		P4E_ReadPartialResource(rsrcH, 0, (Ptr)gMusic.header, inOutCount);
+		P4_ReadPartialResource(rsrcH, 0, (Ptr)gMusic.header, inOutCount);
 		offset += inOutCount;
-	} else {
+		break;
+	case 3:
+		offset = 0;
+		BlockMove(memPtr, (Ptr)gMusic.header, inOutCount);
+		offset += inOutCount;
+		break;
+	case 1:
 		sig = FSRead(refNum, &inOutCount, (Ptr)gMusic.header);
+		break;
 	}
 
 	gCurMusic = gMusic.header;
@@ -186,25 +211,30 @@ short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
 	else if (sig == 'MADG')
 		isMADF = false;
 	else
-		return P4E_ERR_FORMAT;
+		return P4_ERR_FORMAT;
 
-	for (i = gCurMusic->numPat; i < P4E_MAX_PATTERNS; i++)
+	for (i = gCurMusic->numPat; i < P4_MAX_PATTERNS; i++)
 		gMusic.partition[i] = 0L;
 
 	for (i = 0; i < gCurMusic->numPat; i++) {
 		if (!isMADF) {
 			inOutCount = sizeof(PatHeader);
-			if (isRsrc) {
-				P4E_ReadPartialResource(rsrcH, offset, (Ptr)&tmpPat, inOutCount);
-			} else {
+			switch (mode) {
+			case 2:
+				P4_ReadPartialResource(rsrcH, offset, (Ptr)&tmpPat, inOutCount);
+				break;
+			case 3:
+				BlockMove(memPtr + offset, (Ptr)&tmpPat, inOutCount);
+				break;
+			case 1:
 				sig = FSRead(refNum, &inOutCount, (Ptr)&tmpPat);
 				sig = SetFPos(refNum, fsFromMark, -(long)sizeof(PatHeader));
+				break;
 			}
 		} else {
 			tmpPat.size = 64;
 			tmpPat.compMode = 'NONE';
 		}
-
 		if (tmpPat.compMode == 'MAD1')
 			inOutCount = tmpPat.patBytes + sizeof(PatHeader);
 		else
@@ -221,11 +251,18 @@ short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
 			gMusic.partition[i] = (PatHeader *)((char *)gMusic.partition[i] + sizeof(PatHeader));
 			inOutCount -= sizeof(PatHeader);
 		}
-		if (isRsrc) {
-			P4E_ReadPartialResource(rsrcH, offset, (Ptr)gMusic.partition[i], inOutCount);
+		switch (mode) {
+		case 2:
+			P4_ReadPartialResource(rsrcH, offset, (Ptr)gMusic.partition[i], inOutCount);
 			offset += inOutCount;
-		} else {
+			break;
+		case 3:
+			BlockMove(memPtr + offset, (Ptr)gMusic.partition[i], inOutCount);
+			offset += inOutCount;
+			break;
+		case 1:
 			sig = FSRead(refNum, &inOutCount, (Ptr)gMusic.partition[i]);
+			break;
 		}
 		if (isMADF) {
 			gMusic.partition[i] = (PatHeader *)((char *)gMusic.partition[i] - sizeof(PatHeader));
@@ -242,7 +279,7 @@ short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
 		}
 	}
 
-	for (i = 0; i < P4E_MAX_INSTRUMENTS; i++) {
+	for (i = 0; i < P4_MAX_INSTRUMENTS; i++) {
 		long sSize = gCurMusic->fid[i].size;
 		if (sSize > 0) {
 			inOutCount = sSize;
@@ -252,66 +289,35 @@ short MADLoadMusic(short refNum, Boolean isRsrc, Handle rsrcH)
 				gMusic.sample[i] = NewPtr(inOutCount);
 			if (!gMusic.sample[i])
 				DebugStr("\pMemory Prob1");
-			if (isRsrc) {
-				P4E_ReadPartialResource(rsrcH, offset, gMusic.sample[i], inOutCount);
+			switch (mode) {
+			case 2:
+				P4_ReadPartialResource(rsrcH, offset, gMusic.sample[i], inOutCount);
 				offset += inOutCount;
-			} else {
+				break;
+			case 3:
+				BlockMove(memPtr + offset, gMusic.sample[i], inOutCount);
+				offset += inOutCount;
+				break;
+			case 1:
 				sig = FSRead(refNum, &inOutCount, gMusic.sample[i]);
+				break;
+			}
+			if (gCurMusic->fid[i].amp != 0) {
 			}
 		} else {
 			gMusic.sample[i] = 0L;
 		}
 	}
-
 	gCurMusic->MAD = 'MADG';
 	CleanDriver();
-	return P4E_NO_ERR;
+	return P4_NO_ERR;
 }
 
 /* -------------------------------------------------------------------------
  * Amiga ProTracker / SoundTracker MOD <-> MAD Converters
  * ------------------------------------------------------------------------- */
 
-short FindNoteFromPeriod(short period)
-{
-	short i;
-	short p10;
-
-	p10 = (short)(period * 10);
-	for (i = 1; i <= P4E_NUM_NOTES; i++) {
-		if (p10 >= gPeriodTable[i])
-			return i;
-	}
-	return 0;
-}
-
-void LoadMODFile(Str255 fName, short vRefNum)
-{
-	short refNum;
-	long eof;
-	Ptr buf;
-	OSErr err;
-	MADMusic tmp;
-
-	err = FSOpen(fName, vRefNum, &refNum);
-	GetEOF(refNum, &eof);
-	buf = NewPtr(eof);
-	err = FSRead(refNum, &eof, buf);
-	FSClose(refNum);
-	ConvertMODToMAD(buf, eof, &tmp);
-	DisposePtr(buf);
-	(void)err;
-}
-
-MODCmd *GetMODCommandPtr(short row, short track, short pat, short numChn, Ptr patBase)
-{
-	Ptr p;
-
-	p = patBase + (long)pat * 64L * (long)numChn * 4L + (long)row * (long)numChn * 4L;
-	return (MODCmd *)(p + (long)track * 4L);
-}
-
-void TestMODFormat(OSType sig, short *numIns, long *patSize, short *numChn)
+void TestMODFormat(OSType sig, short *numIns, long *patSize, short *numChn, Ptr modPtr)
 {
 	*numIns = 31;
 	switch (sig) {
@@ -434,14 +440,76 @@ void TestMODFormat(OSType sig, short *numIns, long *patSize, short *numChn)
 		*numChn = 32;
 		break;
 	default:
-		*numIns = 15;
-		*patSize = 0x400;
-		*numChn = 4;
+		{
+			Boolean ok = true;
+			long totalLen = 0;
+			long i;
+			MODSample *s;
+
+			*patSize = 0x400;
+			*numChn = 4;
+			for (i = 0; i < 15; i++) {
+				unsigned short len, lim;
+				s = (MODSample *)(modPtr + 20 + i * 30);
+				len = s->length;
+				lim = len + 2;
+				if (s->loopBeg > lim)
+					ok = false;
+				if (s->loopSize > lim)
+					ok = false;
+				if (s->vol > 64)
+					ok = false;
+				totalLen += len;
+			}
+			if (totalLen == 0)
+				ok = false;
+			if (ok)
+				*numIns = 15;
+			else
+				*numIns = 0;
+		}
 		break;
 	}
 }
 
-void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
+short FindNoteFromPeriod(short period)
+{
+	short i;
+
+	for (i = 1; i < 85; i++) {
+		if (period >= gPeriodTable[i][0])
+			return i;
+	}
+	return 0;
+}
+
+void LoadMODFile(Str255 fName, short vRefNum)
+{
+	short refNum;
+	long eof;
+	Ptr buf;
+	OSErr err;
+	MADMusic tmp;
+
+	err = FSOpen(fName, vRefNum, &refNum);
+	GetEOF(refNum, &eof);
+	buf = NewPtr(eof);
+	err = FSRead(refNum, &eof, buf);
+	FSClose(refNum);
+	ConvertMODToMAD(buf, eof, &tmp);
+	DisposePtr(buf);
+	(void)err;
+}
+
+MODCmd *GetMODCommandPtr(short row, short track, short pat, short numChn, Ptr patBase)
+{
+	Ptr p;
+
+	p = patBase + (long)pat * 64L * (long)numChn * 4L + (long)row * (long)numChn * 4L;
+	return (MODCmd *)(p + (long)track * 4L);
+}
+
+short ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 {
 	short numIns, numChn, maxPat, i, j, k;
 	long patSize, off;
@@ -455,48 +523,52 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 
 	mod = (MODFile *)modPtr;
 	modEnd = modPtr + modSize;
-	modAdj = mod;
-	maxPat = 0;
-	for (i = 0; i < 128; i++) {
-		if (mod->oPointers[i] > 128)
-			mod->oPointers[i] = 0;
-		if (mod->oPointers[i] >= maxPat)
-			maxPat = mod->oPointers[i];
-	}
-	maxPat++;
-
-	TestMODFormat(mod->sig, &numIns, &patSize, &numChn);
-	off = (long)maxPat * patSize + 0x43CL;
-	patBase = (Ptr)mod + 0x43C;
-
+	TestMODFormat(mod->sig, &numIns, &patSize, &numChn, modPtr);
+	if (numIns == 0)
+		return P4_ERR_MOD;
 	if (numIns == 15) {
 		modAdj = (MODFile *)(modPtr - 0x1E0);
 		patBase = (Ptr)modAdj + 0x438;
 		maxPat = 0;
 		for (i = 0; i < 64; i++) {
+			if (modAdj->oPointers[i] > 128)
+				modAdj->oPointers[i] = 0;
 			if (modAdj->oPointers[i] >= maxPat)
 				maxPat = modAdj->oPointers[i];
 		}
 		maxPat++;
+		off = (long)maxPat * patSize + 0x258;
+	} else {
+		modAdj = mod;
+		patBase = (Ptr)modAdj + 0x43C;
+		maxPat = 0;
+		for (i = 0; i < 128; i++) {
+			if (modAdj->oPointers[i] > 128)
+				modAdj->oPointers[i] = 0;
+			if (modAdj->oPointers[i] >= maxPat)
+				maxPat = modAdj->oPointers[i];
+		}
+		maxPat++;
+		off = (long)maxPat * patSize + 0x43C;
 	}
 
 	for (i = 0; i < numIns; i++) {
 		long lenW, lenB;
 		MODSample *ms = &mod->fid[i];
 
-		samplePtrs[i] = (Ptr)modAdj + off;
+		samplePtrs[i] = modPtr + off;
 		lenW = ms->length;
-		lenB = lenW * 2L;
+		lenB = lenW * 2;
 		if (samplePtrs[i] + lenB > modEnd) {
 			ms->length = (unsigned short)(modEnd - samplePtrs[i]);
-			ms->length = (unsigned short)((long)ms->length / 2L);
+			ms->length = (unsigned short)((long)ms->length / 2);
 			lenW = ms->length;
-			lenB = lenW * 2L;
+			lenB = lenW * 2;
 		}
 		off += lenB;
-		if (ms->loopSize > 100 && lenB > 0) {
+		if (ms->loopSize > 2 && lenB > 0) {
 			if ((long)ms->loopBeg + (long)ms->loopSize > lenW) {
-				ms->loopSize = (unsigned short)(ms->length - ms->loopBeg);
+				ms->loopSize = ms->length - ms->loopBeg;
 				if ((long)ms->loopBeg + (long)ms->loopSize > (long)ms->length) {
 					ms->loopBeg = 0;
 					ms->loopSize = 0;
@@ -526,13 +598,13 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 
 		for (j = 0; j < 22; j++)
 			id->name[j] = ms->name[j];
-		id->size = (long)ms->length * 2L;
+		id->size = (long)ms->length * 2;
 		id->fineTune = ms->fineTune;
 		id->vol = ms->vol;
 		id->numSamples = 1;
 		id->bits = 8;
-		id->loopBeg = (long)ms->loopBeg * 2L;
-		id->loopSize = (long)ms->loopSize * 2L;
+		id->loopBeg = (long)ms->loopBeg * 2;
+		id->loopSize = (long)ms->loopSize * 2;
 		if (id->size > 0) {
 			dst->sample[i] = NewPtr(id->size);
 			if (!dst->sample[i])
@@ -542,7 +614,7 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 			dst->sample[i] = 0L;
 		}
 	}
-	for (i = numIns; i < P4E_MAX_INSTRUMENTS; i++) {
+	for (i = numIns; i < P4_MAX_INSTRUMENTS; i++) {
 		dst->sample[i] = 0L;
 		dst->header->fid[i].vol = 64;
 		dst->header->fid[i].numSamples = 1;
@@ -553,7 +625,7 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 		long pSz = (long)dst->header->numChn * 64L * 4L + sizeof(PatHeader);
 		dst->partition[i] = (PatHeader *)NewPtrClear(pSz);
 		if (!dst->partition[i])
-			DebugStr("\pPatterns: I NEED MEMORY !!! NOW !");
+			DebugStr("\p!Patterns: I NEED MEMORY !!! NOW !");
 		dst->partition[i]->size = 64;
 		dst->partition[i]->compMode = 'NONE';
 		for (j = 0; j < 20; j++)
@@ -568,7 +640,7 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 				if ((Ptr)cmdOut + 4 > patEnd)
 					DebugStr("\pConversion ERROR");
 				mc = GetMODCommandPtr(j, k, i, dst->header->numChn, patBase);
-				cmdOut->ins = (unsigned char)((mc->b[0] & 0xF0) + ((mc->b[2] >> 4) & 0x0F));
+				cmdOut->ins = (unsigned char)(((mc->b[0] & 0xF0)) + ((mc->b[2] >> 4) & 0x0F));
 				period = (short)(((short)(mc->b[0] & 0x0F) << 8) | mc->b[1]);
 				cmdOut->note = (unsigned char)FindNoteFromPeriod(period);
 				cmdOut->cmd = (unsigned char)(mc->b[2] & 0x0F);
@@ -576,10 +648,22 @@ void ConvertMODToMAD(Ptr modPtr, long modSize, MADMusic *dst)
 			}
 		}
 	}
+	for (i = dst->header->numPat; i < P4_MAX_PATTERNS; i++)
+		dst->partition[i] = 0L;
+	return P4_NO_ERR;
 }
 
 Ptr ConvertMADToMOD(MADMusic *src)
 {
+	static short kPeriods[65] = {
+		0,
+		1712, 1616, 1525, 1440, 1357, 1281, 1209, 1141, 1077, 1017, 961, 907,
+		856, 808, 762, 720, 678, 640, 604, 570, 538, 508, 480, 453,
+		428, 404, 381, 360, 339, 320, 302, 285, 269, 254, 240, 226,
+		214, 202, 190, 180, 170, 160, 151, 143, 135, 127, 120, 113,
+		107, 101, 95, 90, 85, 80, 76, 71, 67, 64, 60, 57,
+		0, 0, 0, 0
+	};
 	short periods[65];
 	short numIns, i, j, k;
 	long totalSize, sampleTotal, patBytes;
@@ -590,7 +674,7 @@ Ptr ConvertMADToMOD(MADMusic *src)
 	Str255 numStr;
 	char sigBuf[4];
 
-	BlockMove((Ptr)gMODPeriodTable, (Ptr)periods, sizeof(periods));
+	BlockMove((Ptr)kPeriods, (Ptr)periods, sizeof(periods));
 	numIns = 31;
 	totalSize = (long)src->header->numChn * (long)src->header->numPat * 256L + sizeof(MADSpec);
 	sampleTotal = 0;
@@ -602,7 +686,7 @@ Ptr ConvertMADToMOD(MADMusic *src)
 		sampleTotal += sLen;
 	}
 	(void)totalSize;
-	mod = (MODFile *)NewPtr((long)src->header->numChn * 64L * (long)src->header->numPat * 4L + sampleTotal + 0x43CL);
+	mod = (MODFile *)NewPtr((long)src->header->numChn * 64L * (long)src->header->numPat * 4L + sampleTotal + 0x43C);
 	mod->sig = 'M.K.';
 	if (src->header->numChn > 4) {
 		NumToString((long)src->header->numChn, numStr);
@@ -632,7 +716,7 @@ Ptr ConvertMADToMOD(MADMusic *src)
 			foundMax = true;
 	}
 	if (!foundMax)
-		mod->oPointers[mod->numPointers + 1] = (unsigned char)(src->header->numPat - 1);
+		mod->oPointers[mod->numPointers + 1] = src->header->numPat - 1;
 
 	for (i = 0; i < numIns; i++) {
 		MODSample *ms = &mod->fid[i];
@@ -640,21 +724,21 @@ Ptr ConvertMADToMOD(MADMusic *src)
 
 		for (j = 0; j < 22; j++)
 			ms->name[j] = id->name[j];
-		if (id->size / 2L > 0xFFFFL)
+		if (id->size / 2 > 0xFFFFL)
 			ms->length = 0xFFFF;
 		else
-			ms->length = (unsigned short)(id->size / 2L);
+			ms->length = (unsigned short)(id->size / 2);
 		ms->fineTune = id->fineTune;
 		ms->vol = id->vol;
-		ms->loopBeg = (unsigned short)(id->loopBeg / 2L);
-		ms->loopSize = (unsigned short)(id->loopSize / 2L);
+		ms->loopBeg = (unsigned short)(id->loopBeg / 2);
+		ms->loopSize = (unsigned short)(id->loopSize / 2);
 	}
 
 	sampleTotal = 0;
-	patBytes = (long)src->header->numPat * 256L * (long)src->header->numChn + 0x43CL;
+	patBytes = (long)src->header->numPat * 256L * (long)src->header->numChn + 0x43C;
 	for (i = 0; i < numIns; i++) {
 		Ptr dstS = (Ptr)mod + patBytes + sampleTotal;
-		long lenB = (long)mod->fid[i].length * 2L;
+		long lenB = (long)mod->fid[i].length * 2;
 		if (dstS + lenB <= modEnd)
 			BlockMove(samplePtrs[i], dstS, lenB);
 		else

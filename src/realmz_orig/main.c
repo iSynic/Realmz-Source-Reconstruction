@@ -222,9 +222,9 @@ short shopchoice(short key)
 			TextSize(16);
 			ForeColor(yellowColor);
 			show_shop_name_pos(0);
-			CtoPstr_s(c[cl].name);
+			CtoPstr(c[cl].name);
 			DrawString((ConstStr255Param)c[cl].name);
-			PtoCstr_s(c[cl].name);
+			PtoCstr((StringPtr)c[cl].name);
 			gCurCtrl = rightarrow;
 			SetCtlValue(rightarrow, 0);
 			cr = -1;

@@ -23,7 +23,6 @@ bustout:
 	gStop_w = numparch = 0;
 	SetCCursor(sword);
 	SetPort(scroll);
-	BackPixPat(gBackPat);
 	TextFont(font);
 	TextSize(16);
 	TextFace(bold);

@@ -143,8 +143,10 @@ short loadsavedgame(void)
 			if (showing) flashmessage("", 25, 350, -1, 0);
 			showing = 0;
 			warn(125);
+			if (!registergame(1)) quitgame(0);
 		} else {
 			strcpy(reg_name_cur, reg_name_buf);
+			checkpiratename();
 		}
 	}
 	if (reg_override) reg_serial = serial;
@@ -309,9 +311,12 @@ short loadsavedgame(void)
 		t++;
 		fread(&field, sizeof(field), 1, fp);
 		fread(&randlevel, sizeof(randlevel), 1, fp);
+		/* Added in 3.3: 90x90 landmap block */
+		fread(landmap, 0x1FA4, 1, fp);
 		if (!fwrite(&door, sizeof(door), 1, op)) scratch(93);
 		if (!fwrite(&field, sizeof(field), 1, op)) scratch(94);
 		if (!fwrite(&randlevel, sizeof(randlevel), 1, op)) scratch(95);
+		if (!fwrite(landmap, 0x1FA4, 1, op)) scratch(27);
 	}
 	fclose(fp);
 	fclose(op);

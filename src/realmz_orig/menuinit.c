@@ -117,6 +117,8 @@ void MenuInit(void)
 	GetItem(prefer, 10, tempstr);
 	PtoCstr(tempstr);
 	temp = OpenResFile("\p:Realmz PC Editor");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 3.0");
+	if (temp == -1) temp = OpenResFile("\p:Realmz PC Editor 2.5.2");
 	if (temp != -1) {
 		getversion(1);
 		if (temp > 0) CloseResFile(temp);
@@ -132,7 +134,11 @@ void MenuInit(void)
 	strcpy((char *)versionstr, savedver);
 	DisableItem(gScenario, 0);
 	SetItemMark(gSpeed, oldspeed, 19);
-	SetItemMark(gSound, volume + 1, 19);
+	SetItemMark(gSound, volume + 2, 19);
+	SetItemMark(gSound, musicvol + 12, 19);
+	for (t = 0; t < 11; t++) {
+		CheckItem(gMenu145, t + 8, true);
+	}
 	currentscenario = 5;
 }
 

@@ -10,8 +10,6 @@ void openmain(short mode)
 		mainwin = GetNewCWindow(128, 0L, 0L);
 		MoveWindow(mainwin, GlobalLeft, GlobalTop, FALSE);
 		SetPort(mainwin);
-		BackPixPat(base);
-		EraseRect(&thePort->portRect);
 		TextMode(1);
 		TextFace(bold);
 		TextSize(18);
@@ -48,18 +46,14 @@ void openmain(short mode)
 		look = GetNewCWindow(131, 0L, 0L);
 		MoveWindow(look, GlobalLeft, GlobalTop, FALSE);
 		ShowWindow(mainwin);
-		EraseRect(&mainwin->portRect);
 		ShowWindow(gWindow);
-		EraseRect(&gWindow->portRect);
 		ShowWindow(look);
-		EraseRect(&look->portRect);
 		BringToFront(mainwin);
 		BringToFront(gWindow);
 		BringToFront(look);
 	}
 
 	SetPort(look);
-	BackPixPat(base);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
 	PenMode(2);
@@ -96,7 +90,6 @@ char mode;
 		{
 			updatemain(1, 0);
 			SetPort(look);
-			BackPixPat(base);
 			ForeColor(blackColor);
 			BackColor(whiteColor);
 			threed(-1L, 0, 0L);

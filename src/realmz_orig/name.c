@@ -13,7 +13,6 @@ short Name(short mode)
 	gCurrent = namewindow;
 tryagain:
 	SetPort(namewindow);
-	BackPixPat(gBackPat);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gStop = 0;

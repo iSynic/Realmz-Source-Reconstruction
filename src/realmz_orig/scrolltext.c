@@ -19,10 +19,10 @@ void scrolltext(short textid, short patid, short align)
 	register PixPatHandle ppat;
 	register PixMapHandle pm;
 
-	r = box;
+	r = backrect;
 	GetPort(&saveport);
 	GetGWorld(&oldport, &olddev);
-	NewGWorld(&gw, 8, &box, 0L, 0L, 0L);
+	NewGWorld(&gw, 8, &backrect, 0L, 0L, 0L);
 	SetGWorld(gw, 0L);
 	pm = gw->portPixMap;
 	SetPort((GrafPtr)gw);
@@ -33,7 +33,7 @@ void scrolltext(short textid, short patid, short align)
 	TextMode(srcOr);
 	ppat = GetPixPat(patid);
 	BackPixPat(ppat);
-	EraseRect(&box);
+	EraseRect(&backrect);
 	SetGWorld(oldport, olddev);
 
 	win = GetNewCWindow(131, 0L, (WindowPtr)-1L);

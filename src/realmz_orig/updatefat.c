@@ -1,14 +1,12 @@
-/* Realmz 3.3 -- updatefat.c */
+/* Realmz 3.0 -- updatefat.c */
 
-/****************************** updatefat (CODE 11 + 0x40F6, 414B) ***************************/
+/****************************** updatefat (CODE 11 + 0x3504, 402B) ***************************/
 /* Updates and draws the party fatigue bar (grey -> yellow > 70 -> red > 105) */
 void updatefat(show, num, erase)
 char show, num, erase;
 {
 	if ((FrontWindow() == look) || (FrontWindow() == campwindow)) {
 		SetPort(mainwin);
-		/* Changed in 3.3: BackPixPat for grey/yellow/red fatigue bar */
-		BackPixPat(greypat);
 		if (erase) {
 			buttonrect.top = 300;
 			buttonrect.bottom = 321;
@@ -41,11 +39,11 @@ char show, num, erase;
 		buttonrect.left = 500;
 		buttonrect.right = 500 + fat;
 		RGBBackColor(&greycolor);
-		if (fat > 70) BackPixPat(yellowpat);
-		if (fat > 105) BackPixPat(redpat);
+		if (fat > 70) BackColor(yellowColor);
+		if (fat > 105) BackColor(redColor);
 		EraseRect(&buttonrect);
 		downbutton(1);
-		BackPixPat(greypat);
+		RGBBackColor(&greycolor);
 		if (!num) xy(0);
 	}
 }

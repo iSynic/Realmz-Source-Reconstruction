@@ -1,8 +1,8 @@
 /*
- * effects.c -- Early PlayerPRO 4 / MADLibrary sequencer & ProTracker/MAD effects
+ * effects.c -- PlayerPRO 4 / MADLibrary sequencer & ProTracker/MAD effects
  */
 
-#include "PlayerPRO4Early.h"
+#include "PlayerPRO4.h"
 
 Cmd *GetMADCommand(short row, short track, PatHeader *pat)
 {
@@ -33,11 +33,11 @@ void CheckPeriod(Channel *ch, Boolean dir)
 	short p;
 
 	p = ch->period;
-	if (p < P4E_PERIOD_MIN)
-		ch->period = P4E_PERIOD_MIN;
-	else if (p > P4E_PERIOD_MAX)
-		ch->period = P4E_PERIOD_MAX;
-	ch->periodFreq = (short)(ch->period / 10);
+	if (p < P4_PERIOD_MIN)
+		ch->period = P4_PERIOD_MIN;
+	else if (p > P4_PERIOD_MAX)
+		ch->period = P4_PERIOD_MAX;
+	ch->periodFreq = ch->period;
 	if (dir) {
 		while (!gFreqTable[ch->periodFreq])
 			ch->periodFreq++;
@@ -49,36 +49,40 @@ void CheckPeriod(Channel *ch, Boolean dir)
 
 void DoEffect(Channel *ch, short tick)
 {
-	short delta;
-
 	switch (ch->cmd) {
 	case 0:
 		if (ch->arp[0]) {
 			ch->arpindex++;
-			if (ch->arpindex >= 3)
+			if (ch->arpindex > 2)
 				ch->arpindex = 0;
 			ch->period = ch->arp[ch->arpindex];
 		}
 		break;
 
 	case 1:
-		ch->period -= (short)(ch->slide * 10);
+		if (ch->period > P4_PERIOD_MIN)
+			ch->period -= ch->slide;
 		break;
 
 	case 2:
-		ch->period += (short)(ch->slide * 10);
+		if (ch->period < P4_PERIOD_MAX)
+			ch->period += ch->slide;
 		break;
 
 	case 3:
 		if (ch->period != ch->pitchgoal) {
 			if (ch->period < ch->pitchgoal) {
-				ch->period += (short)(ch->pitchrate * 10);
-				if (ch->period > ch->pitchgoal)
+				ch->period += ch->pitchrate;
+				if (ch->period > ch->pitchgoal) {
+					ch->cmd = 0;
 					ch->period = ch->pitchgoal;
+				}
 			} else if (ch->period > ch->pitchgoal) {
-				ch->period -= (short)(ch->pitchrate * 10);
-				if (ch->period < ch->pitchgoal)
+				ch->period -= ch->pitchrate;
+				if (ch->period < ch->pitchgoal) {
+					ch->cmd = 0;
 					ch->period = ch->pitchgoal;
+				}
 			}
 		}
 		break;
@@ -86,8 +90,7 @@ void DoEffect(Channel *ch, short tick)
 	case 4:
 		ch->viboffset += ch->vibrato;
 		ch->viboffset &= 0x3F;
-		delta = (short)(((long)ch->vibdepth * (long)gVibTab[ch->viboffset]) / 256);
-		ch->period += (short)(delta * 10);
+		ch->period = (short)(((long)ch->vibdepth * (long)gVibTab[ch->viboffset]) / 256) + ch->vibPeriod;
 		break;
 
 	case 5:
@@ -118,43 +121,68 @@ void DoEffect(Channel *ch, short tick)
 		if (tick == gSpeed - 1) {
 			gPL = ch->arg;
 			gPat = gCurMusic->oPointers[gPL];
+			if (ch->arg >= gCurMusic->numPointers) {
+				gPL = 0;
+				gPat = gCurMusic->oPointers[0];
+				CleanDriver();
+				if (!gRepeatMusic)
+					gReading = false;
+				gMusicEnd = true;
+			}
+			gPartitionReader = 0;
 			ch->cmd = 0;
+			ch->arg = 0;
 		}
 		break;
 
 	case 13:
 		if (tick == gSpeed - 1) {
-			gPL++;
-			gPat = gCurMusic->oPointers[gPL];
-			gPartitionReader = (short)(((ch->arg >> 4) * 10) + (ch->arg & 0x0F));
+			if (gPartitionReader != 0) {
+				gPL++;
+				gPat = gCurMusic->oPointers[gPL];
+			}
+			gPartitionReader = (ch->arg & 0x0F) + (ch->arg >> 4) * 10;
+			if (gPL >= gCurMusic->numPointers) {
+				gPL = 0;
+				gPat = gCurMusic->oPointers[0];
+				CleanDriver();
+				if (!gRepeatMusic)
+					gReading = false;
+				gMusicEnd = true;
+			}
 			ch->cmd = 0;
+			ch->arg = 0;
 		}
 		break;
 
 	default:
 		ch->cmd = 0;
-		break;
+		return;
+	}
+
+	if (tick == gSpeed - 1) {
+		ch->arg = 0;
+		ch->cmd = 0;
 	}
 }
 
 void SetUpEffect(Channel *ch)
 {
 	short noteIdx;
-	unsigned char arg;
 
 	switch (ch->cmd) {
 	case 0:
 		if (ch->arg == 0) {
 			ch->arp[0] = 0;
-		} else {
-			noteIdx = (short)(ch->note + (ch->arg >> 4));
-			if (noteIdx < P4E_NUM_NOTES)
-				ch->arp[1] = gPeriodTable[noteIdx];
+		} else if (ch->note != 0) {
+			noteIdx = ch->note + (ch->arg >> 4);
+			if (noteIdx < 84)
+				ch->arp[1] = gPeriodTable[noteIdx][0];
 			else
-				DebugStr("\pTo HI");
-			noteIdx = (short)(ch->note + (ch->arg & 0x0F));
-			if (noteIdx < P4E_NUM_NOTES)
-				ch->arp[2] = gPeriodTable[noteIdx];
+				DebugStr("\pTo LOW");
+			noteIdx = ch->note + (ch->arg & 0x0F);
+			if (noteIdx < 84)
+				ch->arp[2] = gPeriodTable[noteIdx][0];
 			else
 				DebugStr("\pTo LOW");
 			ch->arpindex = 0;
@@ -173,14 +201,15 @@ void SetUpEffect(Channel *ch)
 		break;
 
 	case 3:
-		if (ch->arg != 0)
-			ch->pitchrate = ch->arg;
-		else
+		if (ch->arg == 0)
 			ch->pitchrate = ch->pitchrateOld;
+		else
+			ch->pitchrate = ch->arg;
 		ch->pitchrateOld = ch->pitchrate;
+		ch->arg = (unsigned char)ch->pitchrate;
 		if (ch->note != 0) {
 			ch->pitchgoal = ch->period;
-			ch->period = gPeriodTable[ch->noteOld];
+			ch->period = gPeriodTable[ch->noteOld][0];
 		}
 		break;
 
@@ -189,24 +218,29 @@ void SetUpEffect(Channel *ch)
 			ch->arg = (unsigned char)ch->vibOld;
 		else
 			ch->vibOld = ch->arg;
-		ch->vibrato = ch->arg >> 4;
-		ch->vibdepth = ch->arg & 0x0F;
+		ch->vibPeriod = ch->period;
+		if ((ch->arg >> 4) != 0)
+			ch->vibrato = ch->arg >> 4;
+		if ((ch->arg & 0x0F) != 0)
+			ch->vibdepth = ch->arg & 0x0F;
 		break;
 
 	case 5:
 		if (ch->note != 0) {
 			ch->pitchgoal = ch->period;
-			ch->period = gPeriodTable[ch->noteOld];
+			ch->period = gPeriodTable[ch->noteOld][0];
 		}
 		DoVolSlide(ch, ch->arg);
 		break;
 
 	case 6:
+		ch->vibPeriod = ch->period;
 		DoVolSlide(ch, ch->arg);
 		break;
 
 	case 9:
-		ch->curPtr = gMusic.sample[ch->ins] + ((long)ch->arg << 8);
+		ch->curPtr = gMusic.sample[ch->ins];
+		ch->curPtr += (long)gCurMusic->fid[ch->ins].numSamples * (long)ch->arg * 256L;
 		break;
 
 	case 10:
@@ -223,23 +257,26 @@ void SetUpEffect(Channel *ch)
 
 	case 14:
 		ch->cmd = 0;
-		arg = ch->arg;
-		switch (arg >> 4) {
+		switch (ch->arg >> 4) {
 		case 1:
-			ch->period -= (short)((arg & 0x0F) * 10);
+			ch->period -= (ch->arg & 0x0F);
 			break;
 		case 2:
-			ch->period += (short)((arg & 0x0F) * 10);
+			ch->period += (ch->arg & 0x0F);
+			break;
+		case 5:
+			ch->fineTune = ch->arg & 0x0F;
+			ch->period = gPeriodTable[ch->note][ch->fineTune];
 			break;
 		case 10:
-			ch->vol += (short)(arg & 0x0F);
+			ch->vol += (ch->arg & 0x0F);
 			if (ch->vol < 0)
 				ch->vol = 0;
 			else if (ch->vol > 64)
 				ch->vol = 64;
 			break;
 		case 11:
-			ch->vol -= (short)(arg & 0x0F);
+			ch->vol -= (ch->arg & 0x0F);
 			if (ch->vol < 0)
 				ch->vol = 0;
 			else if (ch->vol > 64)
@@ -249,16 +286,12 @@ void SetUpEffect(Channel *ch)
 		break;
 
 	case 15:
-		arg = ch->arg;
-		if (arg < 32) {
-			if (arg != 0)
-				gSpeed = arg;
-			gTempo = 125;
+		if (ch->arg < 32) {
+			if (ch->arg != 0)
+				gSpeed = ch->arg;
 		} else {
-			gTempo = arg;
+			gTempo = ch->arg;
 		}
-		gTickRate = (long)(6 * gTempo);
-		UpdateTickRate();
 		break;
 	}
 }
@@ -267,38 +300,33 @@ void MADReadNote(Channel *ch, Cmd *cmd)
 {
 	short insIdx;
 	InstrData *ins;
+	unsigned char b;
 
-	if (gDriverMode == P4E_MODE_MIDI) {
+	insIdx = ch->ins;
+	if (gDriverMode == P4_MODE_MIDI) {
 		if (gMIDINote[ch->ID] != -1)
 			MIDINoteOff(gMIDIIns[ch->ID], gMIDINote[ch->ID], gMIDIVel[ch->ID]);
 		gMIDINote[ch->ID] = -1;
 	}
-
-	if (cmd->ins != 0 || cmd->note != 0) {
-		if (cmd->ins == 0)
+	if (ch->samplePtr)
+		return;
+	b = cmd->ins;
+	if (b != 0 || cmd->note != 0) {
+		if (b == 0)
 			cmd->ins = (unsigned char)ch->insOld;
 		else
 			ch->insOld = cmd->ins;
-
-		if (cmd->note == 0)
-			cmd->note = (unsigned char)ch->noteOld;
-		else
-			ch->noteOld = ch->note;
-
-		if (cmd->ins != 0 && cmd->note != 0) {
-			insIdx = (short)cmd->ins - 1;
-			ch->note = cmd->note;
+		b = cmd->ins;
+		if (b != 0 && cmd->note != 0) {
+			insIdx = (short)b - 1;
 			ch->ins = insIdx;
-			ch->viboffset = 0;
 			ins = &gCurMusic->fid[insIdx];
 			ch->ampBits = ins->bits;
-			ch->period = (short)(((long)gPeriodTable[cmd->note] * (long)gPitchDiv) / 80L);
-
-			if (ch->cmd != 3) {
+			if (cmd->cmd != 3 && cmd->cmd != 5) {
 				ch->begPtr = gMusic.sample[insIdx];
 				ch->curPtr = ch->begPtr;
 				ch->maxPtr = ch->begPtr + ins->size;
-				if (ins->loopSize > 50) {
+				if (ins->loopSize > 2) {
 					ch->loopBeg = ins->loopBeg;
 					ch->loopSize = ins->loopSize;
 					ch->maxPtr = gMusic.sample[insIdx] + ins->loopBeg + ins->loopSize;
@@ -306,27 +334,46 @@ void MADReadNote(Channel *ch, Cmd *cmd)
 					ch->loopBeg = 0;
 					ch->loopSize = 0;
 				}
+				ch->viboffset = 0;
+				ch->vol = ins->vol;
+				if (ch->vol > 64)
+					ch->vol = 64;
 			}
-
-			ch->vol = ins->vol;
-			if (ch->vol > 64)
-				ch->vol = 64;
 			gInsVol[insIdx] = 64;
 			gInsChan[insIdx] = ch->ID;
-
-			if (gDriverMode == P4E_MODE_MIDI) {
-				MIDINoteOn(ch, ch->ID, cmd->note);
-				gMIDIIns[ch->ID] = ch->ins;
-				gMIDINote[ch->ID] = cmd->note;
-				gMIDIVel[ch->ID] = 120;
-			}
 		}
+		if (cmd->note != 0) {
+			if (ch->note != 0)
+				ch->noteOld = ch->note;
+			ch->note = cmd->note;
+			ins = &gCurMusic->fid[insIdx];
+			if (ins->numSamples > 0) {
+				ch->fineTune = ins->fineTune;
+				ch->period = (short)(((long)gPeriodTable[ch->note][ch->fineTune] * (long)gTempoDiv) / (80L * (long)ins->numSamples));
+				ch->loopFlag = false;
+			}
+		} else {
+			if (ch->note != 0)
+				ch->noteOld = ch->note;
+			ch->note = 0;
+			ch->loopBeg = 0;
+			ch->loopSize = 0;
+		}
+		if (gDriverMode == P4_MODE_MIDI) {
+			MIDINoteOn(ch, ch->ID, cmd->note);
+			gMIDIIns[ch->ID] = ch->ins;
+			gMIDINote[ch->ID] = cmd->note;
+			gMIDIVel[ch->ID] = 120;
+		}
+	} else {
+		if (ch->note != 0)
+			ch->noteOld = ch->note;
+		ch->note = 0;
 	}
-
 	ch->cmd = cmd->cmd;
 	ch->arg = cmd->arg;
+	CheckPeriod(ch, true);
 	SetUpEffect(ch);
-	ch->vol = (short)(((long)gChanVol[ch->ID] * (long)ch->vol) / 64L);
 	if (cmd->ins != 0 && cmd->note != 0)
 		gTrackVol[ch->ID] = ch->vol;
 }
@@ -334,14 +381,8 @@ void MADReadNote(Channel *ch, Cmd *cmd)
 void NoteTickUpdate(void)
 {
 	short i;
-	long acc;
 
-	gBufCounter++;
-	acc = 0x384L * gTickStep;
-	while (gBufCounter > gTickTarget) {
-		gTickTarget = ((acc / gTickRate) * 80L) / (long)gTempoDiv;
-		gTickStep++;
-		acc += 0x384L;
+	while (gBufCounter + gBufSize / 2 > gTickCounter) {
 		gSpeedCounter++;
 		if (gSpeedCounter >= gSpeed) {
 			gSpeedCounter = 0;
@@ -373,81 +414,75 @@ void NoteTickUpdate(void)
 				CheckPeriod(&gChan[i], true);
 			}
 		}
+		gTickCounter += ((gTickDiv / gTempo) * 80L) / gTempoDiv;
 	}
+	gBufCounter += gBufSize;
 }
 
-Boolean MADDirectSave(Ptr buf, unsigned char mode, short bits)
+Boolean MADDirectSave(Ptr buf, short mode, short bits)
 {
 	short i;
 	Ptr savedPtr;
 
-	gCurBuf = 0;
-	savedPtr = gIntDataPtr[0];
-	gIntDataPtr[0] = buf;
-
-	switch (mode) {
-	case P4E_MODE_MULTI:
-		if (bits == 8)
-			Sampler8Multi();
-		else
-			Sampler16Multi();
-		break;
-	case P4E_MODE_ASC_STEREO:
-	case P4E_MODE_SM_8STEREO:
-		if (bits == 8)
-			Sampler8Stereo();
-		else
-			Sampler16Stereo();
-		break;
-	case P4E_MODE_ASC_MONO:
-	case P4E_MODE_SM_8MONO:
-		if (bits == 8)
-			Sampler8Mono();
-		else
-			Sampler16Mono();
-		break;
-	case P4E_MODE_SM_16STEREO:
-		Sampler16Stereo();
-		break;
-	default:
-		gIntDataPtr[0] = savedPtr;
-		return (Boolean)(-1);
-	}
-
-	gIntDataPtr[0] = savedPtr;
-	gBufCounter++;
-	while (gBufCounter > gTickTarget) {
-		gTickTarget = (((0x384L * gTickStep) / gTickRate) * 80L) / (long)gTempoDiv;
-		gTickStep++;
+	while (gBufCounter + gBufSize / 2 > gTickCounter) {
 		gSpeedCounter++;
 		if (gSpeedCounter >= gSpeed) {
 			gSpeedCounter = 0;
-			for (i = 0; i < gCurMusic->numChn; i++) {
+			for (i = 0; i < gCurMusic->numChn; i++)
 				MADReadNote(&gChan[i], GetMADCommand(gPartitionReader, i, gMusic.partition[gPat]));
-				CheckPeriod(&gChan[i], true);
-			}
 			gPartitionReader++;
 			if (gPartitionReader >= gMusic.partition[gPat]->size) {
 				gPartitionReader = 0;
-				if (gPlayMode) {
-					gPL++;
-					gPat = gCurMusic->oPointers[gPL];
-					if (gPL >= gCurMusic->numPointers) {
-						gPL = 0;
-						gPat = gCurMusic->oPointers[gPL];
-						CleanDriver();
-						if (!gRepeatMusic)
-							gReading = false;
-						gMusicEnd = true;
-					}
-				}
+				gPL++;
+				gPat = gCurMusic->oPointers[gPL];
+				if (gPL >= gCurMusic->numPointers)
+					return false;
 			}
 		} else {
 			for (i = 0; i < gNumTracks; i++) {
 				DoEffect(&gChan[i], gSpeedCounter);
 				CheckPeriod(&gChan[i], true);
 			}
+			if (gMusicEnd == true)
+				return false;
 		}
+		gTickCounter += ((gTickDiv / gTempo) * 80L) / gTempoDiv;
 	}
+	gBufCounter += gBufSize;
+	savedPtr = gIntDataPtr;
+	gIntDataPtr = buf;
+	switch (mode) {
+	case P4_MODE_MULTI:
+		if (bits == 8)
+			Sampler8Multi();
+		else
+			Sampler16Multi();
+		break;
+	case P4_MODE_ASC_STEREO:
+	case P4_MODE_SM_8STEREO:
+		if (bits == 8)
+			Sampler8Stereo();
+		else
+			Sampler16Stereo();
+		break;
+	case P4_MODE_ASC_MONO:
+	case P4_MODE_SM_8MONO:
+		if (bits == 8)
+			Sampler8Mono();
+		else
+			Sampler16Mono();
+		break;
+	case P4_MODE_SM_16STEREO_PAN:
+	case P4_MODE_SM_8STEREO_PAN:
+		if (bits == 8)
+			DirectSaveStereo8();
+		else
+			DirectSaveStereo16();
+		break;
+	case P4_MODE_SM_16STEREO:
+		Sampler16Stereo();
+		break;
+	}
+	gIntDataPtr = savedPtr;
 	return true;
 }

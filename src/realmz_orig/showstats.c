@@ -10,7 +10,6 @@ void ShowStats(void)
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
 	/* Added in 3.3: set background pixpat */
-	BackPixPat(greyppat);
 	TextSize(20);
 	TextFace(bold);
 	TextFont(font);

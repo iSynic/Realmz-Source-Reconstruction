@@ -161,9 +161,11 @@ void savegame(short mode)
 	while (fread(&door, 4000, 1, op) == 1) {
 		fread(&field, 0x3F48, 1, op);
 		fread(&randlevel, sizeof(randlevel), 1, op);
+		if (!indung) fread(seen, 0x1FA4, 1, op);
 		fwrite(&door, 4000, 1, fp);
 		fwrite(&field, 0x3F48, 1, fp);
 		fwrite(&randlevel, sizeof(randlevel), 1, fp);
+		if (!indung) fwrite(seen, 0x1FA4, 1, fp);
 	}
 	fclose(op);
 	fclose(fp);
@@ -192,10 +194,12 @@ short saveland(long num)
 	} else {
 		if ((fp = fopen(":Data Files:CL", "r+b")) == NULL) scratch(153);
 	}
-	fseek(fp, num * 0x516cL, 0);
+	if (!indung) fseek(fp, num * 0x7110L, 0);
+	else fseek(fp, num * 0x516cL, 0);
 	fwrite(&door, 4000, 1, fp);
 	fwrite(&field, 0x3F48, 1, fp);
 	fwrite(&randlevel, sizeof(randlevel), 1, fp);
+	if (!indung) fwrite(seen, 0x1FA4, 1, fp);
 	fclose(fp);
 	return 0;
 }

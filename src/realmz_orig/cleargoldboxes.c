@@ -7,7 +7,6 @@ void cleargoldboxes(short mode)
 	Rect r;
 
 	TextFace(0);
-	BackPixPat(greypat);
 	r.top = 414;
 	r.bottom = r.top + 15;
 	r.left = 106;
@@ -25,5 +24,4 @@ void cleargoldboxes(short mode)
 		OffsetRect(&r, 0, 104);
 		EraseRect(&r);
 	}
-	BackPixPat(whitepat);
 }

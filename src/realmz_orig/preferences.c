@@ -15,7 +15,6 @@ void preferences(void)
 refresh:
 	SetPort(preferwindow);
 	ForeColor(yellowColor);
-	BackPixPat(base);
 	TextFont(defaultfont);
 	TextFace(bold);
 
@@ -260,30 +259,23 @@ backup:
 			}
 		}
 
-		if (litemHit != 8) {
-			if (GetCtlValue((ControlHandle)litemHandle))
-				SetCtlValue((ControlHandle)litemHandle, FALSE);
-			else
-				SetCtlValue((ControlHandle)litemHandle, TRUE);
+		if (GetCtlValue((ControlHandle)litemHandle))
+			SetCtlValue((ControlHandle)litemHandle, FALSE);
+		else
+			SetCtlValue((ControlHandle)litemHandle, TRUE);
 
-			GetIndString(tempstr, 6001, litemHit - 4);
-			DialogStr(3, tempstr);
+		GetIndString(tempstr, 6001, litemHit - 4);
+		DialogStr(3, tempstr);
 
-			if (litemHit == 30) {
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(113);
-				if (incombat33) {
-					warn(119);
-				}
+		if (litemHit == 30) {
+			ForeColor(blackColor);
+			BackColor(whiteColor);
+			warn(113);
+			if (incombat33) {
+				warn(119);
 			}
-			goto backup;
-		} else {
-			sound(141);
-			ParamText((StringPtr)"\pSelect New Indoor Party Icon", (StringPtr)"\p", (StringPtr)"\p", (StringPtr)"\p");
-			iconpicture(2);
-			goto refresh;
 		}
+		goto backup;
 	}
 
 out:

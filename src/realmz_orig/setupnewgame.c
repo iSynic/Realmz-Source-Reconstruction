@@ -54,6 +54,7 @@ void initscenario(void)
 		if (!fwrite(&door, 4000, 1, fp2)) scratch(162);
 		if (!fwrite(&field, 0x3F48, 1, fp2)) scratch(163);
 		if (!fwrite(&randlevel, sizeof(randlevel), 1, fp2)) scratch(164);
+		if (!fwrite(seen, 0x1FA4, 1, fp2)) scratch(164);
 	}
 	fclose(fp1);
 	fclose(fp3);

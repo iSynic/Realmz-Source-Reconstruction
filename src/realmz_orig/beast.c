@@ -25,7 +25,6 @@ void beast(short who, short mode, short specific)
 	gGeneration = GetNewDialog(163 - 5 * winjump, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
 	SetPort(gGeneration);
-	BackPixPat(base);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 

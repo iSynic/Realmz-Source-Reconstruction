@@ -156,7 +156,6 @@ void updateprep(void)
 			highlightbox(1);
 		}
 	}
-	BackPixPat(gBackPat);
 	itemRect.bottom = 300;
 	itemRect.left = 320;
 	EraseRect(&itemRect);
@@ -271,7 +270,6 @@ void xy(short mode)
 	Rect r;
 
 	SetPort(mainwin);
-	BackPixPat(gBackPat);
 	RGBBackColor(&greycolor);
 	r.top = 302;
 	r.bottom = r.top + 16;
@@ -324,6 +322,15 @@ void scratch(short location)
 	if (isbeta == 'B') strcat(loc, "S");
 
 	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 3.0", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
@@ -383,7 +390,6 @@ void scratch(short location)
 
 	dlg = GetNewDialog(168, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
-	BackPixPat(gBackPat);
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);
@@ -406,6 +412,15 @@ void scratch2(short location)
 	if (isbeta == 'B') strcat(loc, "S");
 
 	if ((errfp = fopen(":Realmz PC Editor", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 2.5.2", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 2.3", "rb")) != NULL) {
+		fclose(errfp);
+		strcat(loc, "P");
+	} else if ((errfp = fopen(":Realmz PC Editor 3.0", "rb")) != NULL) {
 		fclose(errfp);
 		strcat(loc, "P");
 	}
@@ -442,7 +457,6 @@ void scratch2(short location)
 	ParamText((StringPtr)loc, tempstr, "\p", "\p");
 	dlg = GetNewDialog(168, 0L, (WindowPtr)-1L);
 	SetPort(dlg);
-	BackPixPat(gBackPat);
 	ForeColor(yellowColor);
 	FlushEvents(everyEvent, 0);
 	ModalDialog(0L, &itemHit);

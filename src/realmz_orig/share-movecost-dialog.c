@@ -15,14 +15,13 @@ void shareware(void)
 		getpref();
 		NumToString(regserial, tempstr);
 		if (BitTst(&regnum, 8)) {
-			ParamText(tempstr, "\pUnregistered", versionstr, "\p");
+			ParamText(tempstr, "\pUnregistered Copy", versionstr, "\p");
 		} else {
 			ParamText(tempstr, (StringPtr)regname_buf, versionstr, "\p");
 		}
 
 		about_dlg = GetNewDialog(166, 0L, (WindowPtr)-1L);
 		SetPort(about_dlg);
-		BackPixPat(backpat);
 		TextFont(font);
 		ForeColor(yellowColor);
 		MoveWindow(about_dlg, leftshift, topshift + 20, 0);
@@ -74,6 +73,7 @@ void shareware(void)
 			getword();
 			flashmessage("", 40, 30, -1, 0);
 			StringToNum((StringPtr)demodata, &templong);
+			checkpirate(templong);
 			if (!BitTst(&templong, 8)) {
 				warn(77);
 				DisposDialog(about_dlg);
@@ -109,6 +109,7 @@ void shareware(void)
 			BitClr(&regnum, 8);
 			checkscenarios();
 			savepref();
+			rename(":Data Files:CU", ":Data Files:CL");
 			flashmessage((char *)"\pCopy down your Serial Number and Registration Code.  You will need them to re-register future versions.", 150, 50, 0, 1101);
 			flashmessage((char *)"\pWe are really serious. You will NEED those codes. Copy them down and put them under your pillow.", 150, 50, 0, 10141);
 			break;

@@ -79,6 +79,7 @@ void centerpict(void)
 		for (t = partyx; t < partyx + 10; t++) {
 			icon.left += 32;
 			icon.right += 32;
+			/* Added in 3.3: fog-of-war unexplored tile in mode 4 */
 			if (!explored[t][tt] && cur_mode == 4) {
 				fastplot(52, icon, 0, 1, 1);
 				continue;

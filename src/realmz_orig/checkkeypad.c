@@ -94,7 +94,6 @@ char checkkeypad(short opt_mode)
 		loadspell(castlevel);
 		if (c[charselectnew].spellpoints < abs(spell_cost)) {
 			SetPort(mainwin);
-			BackPixPat(gBackPixPat);
 			flag_5105 = 1;
 			textbox(1, 0);
 			flag_5105 = 0;

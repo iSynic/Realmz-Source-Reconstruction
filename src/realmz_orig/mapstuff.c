@@ -179,7 +179,6 @@ void showmap(short mapnumber)
 
 		show = GetNewDialog(169, 0L, (WindowPtr)-1L);
 		SetPort(show);
-		BackPixPat(gBackPat);
 		TextFont(defaultfont);
 		MoveWindow(show, GlobalLeft - 1, GlobalTop + 321, 0);
 		ForeColor(yellowColor);

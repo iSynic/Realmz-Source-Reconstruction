@@ -33,10 +33,6 @@ void ToolBoxInit(void)
 	MaxApplZone();
 	InitCursor();
 
-	base = GetPixPat(131);
-	light = GetPixPat(132);
-	dark = GetPixPat(133);
-	whitepat = GetPixPat(134);
 	applResRef = CurResFile();
 
 	dev = GetMainDevice();
@@ -58,6 +54,7 @@ void ToolBoxInit(void)
 		fread(regname33, 40, 1, fp);
 		fclose(fp);
 		BitSet(&serial33, 8);
+		checkpirate(appnum33, &appnum33);
 		savepref();
 		remove(":Data Files:Data D");
 		checkpref_path();
@@ -313,8 +310,9 @@ void ToolBoxInit(void)
 	{
 		SetItem(musicmenu, 5, "\pMusic Disabled In Preferences");
 		nodispose = TRUE;
-		DisableItem(musicmenu, 1);
-		DisableItem(musicmenu, 2);
+		for (t = 1; t < 19; t++)
+			DisableItem(musicmenu, t);
+		EnableItem(musicmenu, 2);
 		EnableItem(musicmenu, 5);
 	}
 	else
@@ -426,6 +424,11 @@ void ToolBoxInit(void)
 	if ((fp = fopen(":Data Files:Data S", "rb")) == 0L)
 		scratch2(4);
 	fread(spelldata33, 12600, 1, fp);
+	fclose(fp);
+
+	if ((fp = fopen(":Data Files:Combat Data", "rb")) == 0L)
+		scratch2(9);
+	fread((**gbuff1pm).baseAddr, 0xF000, 1, fp);
 	fclose(fp);
 
 	GWorldInit();

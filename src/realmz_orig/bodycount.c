@@ -29,7 +29,6 @@ void bodycount(void)
 	bodyc = GetNewDialog(173, 0L, (WindowPtr)-1L);
 	gCurrent = bodyc;
 	SetPort(bodyc);
-	BackPixPat(base);
 	ForeColor(yellowColor);
 	MoveWindow(bodyc, leftshift, downshift, 0);
 	ShowWindow(bodyc);
@@ -174,33 +173,31 @@ out:
 /************************** monsterupdate (CODE 15 + 0x0824, 316B) ***********************/
 short monsterupdate(short who, Rect where)
 {
-	MonsterRecord33 *m = &monster33[who];
-
 	ForeColor(yellowColor);
 	MoveTo(where.left + 5, where.bottom + 14);
-	string(m->stamina);
+	string(monster33[who].stamina);
 	MoveTo(where.left + 40, where.bottom + 14);
-	string(m->staminamax);
+	string(monster33[who].staminamax);
 
 	ForeColor(whiteColor);
 	MoveTo(where.left + 5, where.bottom + 29);
-	string(m->spellpoints);
+	string(monster33[who].spellpoints);
 	MoveTo(where.left + 40, where.bottom + 29);
-	string(m->maxspellpoints);
+	string(monster33[who].maxspellpoints);
 
-	if (m->cansum == -1) {
+	if (monster33[who].cansum == -1) {
 		icon.top = where.top;
 		icon.left = where.left;
 		ploticon2(2003);
 	}
 
 	iconhand = 0L;
-	iconhand = GetCIcon(m->iconid);
+	iconhand = GetCIcon(monster33[who].iconid);
 
-	if (!m->size) InsetRect(&where, 19, 19);
-	if (m->size == 2) InsetRect(&where, 3, 19);
-	if (m->size == 1) InsetRect(&where, 19, 3);
-	if (m->size == 3) InsetRect(&where, 3, 3);
+	if (!monster33[who].size) InsetRect(&where, 19, 19);
+	if (monster33[who].size == 2) InsetRect(&where, 3, 19);
+	if (monster33[who].size == 1) InsetRect(&where, 19, 3);
+	if (monster33[who].size == 3) InsetRect(&where, 3, 3);
 
 	if (iconhand) {
 		PlotCIcon(&where, iconhand);

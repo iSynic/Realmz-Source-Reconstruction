@@ -143,8 +143,8 @@ short resolvespell(void)
 			centerfield(pos[charup][0], pos[charup][1]);
 			temp = field[pos[charup][0] + fieldx][pos[charup][1] + fieldy];
 			char_ground[charup] = temp;
-			/* Changed in 3.3: telefrag if destination tile is solid */
-			if (!checksolid(temp) && temp > 60) {
+			/* Telefrag if destination tile is solid */
+			if (!twixt(temp, land_solid_min, land_solid_max) && temp > 60) {
 				field[pos[charup][0] + fieldx][pos[charup][1] + fieldy] = charup;
 				sound(658);
 				spelleffect(charup);

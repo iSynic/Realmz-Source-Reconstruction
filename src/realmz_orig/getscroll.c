@@ -22,7 +22,6 @@ short getscroll(void)
 
 	scroll = GetNewDialog(154, 0L, (WindowPtr)-1L);
 	SetPort(scroll);
-	BackPixPat(greyPat);
 	gStop204 = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);

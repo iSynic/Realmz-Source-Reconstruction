@@ -49,7 +49,7 @@ short HandleMenuChoice(void)
 		beast(0, 1, custom_mon[theItem - 1].pict);
 		goto beast_done;
 
-	case 145: /* Music menu (2.5: 5 items: Play Music, Choose New Music, -, Currently Playing, No Music Selected) */
+	case 145: /* Added in 3.3: Music / CD Audio menu */
 		switch (theItem) {
 		case 1:
 			if (!music_off) {
@@ -66,7 +66,16 @@ short HandleMenuChoice(void)
 			CheckItem(gMusic, 1, music_on);
 			return (0);
 		case 2:
+			show_help(1134, 129, 0);
 			return (0);
+		}
+		if (theItem > 7) {
+			if (!track_disable[theItem - 8]) track_disable[theItem - 8] = 1;
+			else track_disable[theItem - 8] = 0;
+		}
+		for (t = 0; t < 10; t++) {
+			if (!track_disable[t]) CheckItem(gMusic, t + 8, TRUE);
+			else CheckItem(gMusic, t + 8, FALSE);
 		}
 		break;
 
@@ -84,7 +93,7 @@ short HandleMenuChoice(void)
 		}
 		break;
 
-	case 128: /* Apple menu (2.5: About Realmz, Print Order Form, DAs) */
+	case 128: /* Apple menu */
 		in_func();
 		switch (theItem) {
 		case 1:
@@ -92,6 +101,24 @@ short HandleMenuChoice(void)
 			break;
 		case 2:
 			register_dlg();
+			break;
+		case 4:
+			show_help(1128, 128, 1);
+			break;
+		case 5:
+			show_help(1129, 129, 0);
+			break;
+		case 6:
+			show_help(1130, 129, 0);
+			break;
+		case 7:
+			show_help(1131, 129, 0);
+			break;
+		case 8:
+			show_help(1132, 129, 0);
+			break;
+		case 9:
+			show_help(1133, 128, 1);
 			break;
 		default:
 			GetItem(gApple, theItem, tempstr);
@@ -123,13 +150,18 @@ short HandleMenuChoice(void)
 		saveprefs();
 		break;
 
-	case 135: /* Volume menu (2.5: Sound F/X only, items 1..8) */
-		if (inrange(theItem, 1, 8)) {
-			SetItemMark(gSound, volume + 1, 0);
+	case 135: /* Volume menu */
+		if (inrange(theItem, 2, 9)) {
+			SetItemMark(gSound, volume + 2, 0);
 			SetItemMark(gSound, theItem, 19);
-			volume = theItem - 1;
+			volume = theItem - 2;
 			set_sound_vol(volume);
 			sound(642);
+		} else if (inrange(theItem, 12, 19)) {
+			SetItemMark(gSound, musicvol + 12, 0);
+			SetItemMark(gSound, theItem, 19);
+			musicvol = theItem - 12;
+			for (t = 0; t < 32; t++) midi_vol[t] = musicvol * 9;
 		}
 		saveprefs();
 		break;
@@ -233,7 +265,6 @@ short HandleMenuChoice(void)
 			innotes = TRUE;
 			info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
 			SetPort(info2);
-			BackPixPat(greyPat);
 			gCurrent = info2;
 			TextFont(defaultfont);
 			ForeColor(yellowColor);

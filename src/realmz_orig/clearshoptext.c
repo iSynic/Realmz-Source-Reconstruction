@@ -7,7 +7,6 @@ void clearshoptext(short side)
 	Rect r;
 
 	TextFace(0);
-	BackPixPat(greypat);
 	r.top = 437;
 	r.bottom = r.top + 18;
 	if (!side)
