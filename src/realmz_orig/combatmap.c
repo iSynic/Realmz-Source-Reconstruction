@@ -109,7 +109,7 @@ retry_tile:
 						{
 							tempfield[t * 3 + ttt][tt * 3 + tttt] = -1;
 						}
-						else if (twixt(temp, 1, 61))
+						else if (twixt(temp, 1, 60))
 						{
 							temp -= 1;
 							tempfield[t * 3 + ttt][tt * 3 + tttt] = tile_base[temp][tttt][ttt];

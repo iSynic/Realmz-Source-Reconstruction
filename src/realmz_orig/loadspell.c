@@ -14,7 +14,8 @@ void loadspell2(short id)
 	castlevel--;
 	castnum = id - 1;
 
-	if ((fp = fopen(":Data Files:Data S", "rb")) == NULL) scratch(113);
+	getfilename("Data S");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(113);
 	fseek(fp, (castcaste * 105 + castlevel * 15 + castnum) * (long)sizeof(spellinfo), SEEK_SET);
 	fread(&spellinfo, sizeof(spellinfo), 1, fp);
 	fclose(fp);
@@ -27,7 +28,8 @@ char ccaste, clevel, cnum;
 {
 	FILE *fp = NULL;
 
-	if ((fp = fopen(":Data Files:Data S", "rb")) == NULL) scratch(114);
+	getfilename("Data S");
+	if ((fp = fopen(filename, "rb")) == NULL) scratch(114);
 	fseek(fp, (ccaste * 105 + clevel * 15 + cnum) * (long)sizeof(spellinfo), SEEK_SET);
 	fread(&spellinfo, sizeof(spellinfo), 1, fp);
 	fclose(fp);

@@ -20,6 +20,9 @@ void MenuInit(void)
 	gParty = GetMHandle(136);
 	gBeast = GetMHandle(132);
 	prefer = GetMHandle(137);
+	gNPCs = GetMHandle(146);
+	gMusic = GetMenu(145);
+	InsertMenu(gMusic, -1);
 	currentscenario = 0;
 	CheckItem(gGame, 5, true);
 	gSound = GetMenu(135);
