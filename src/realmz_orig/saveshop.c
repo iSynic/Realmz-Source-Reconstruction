@@ -16,6 +16,7 @@ void openshop(short mode)
 		gshop = GetNewCWindow(129, 0L, (WindowPtr)-1L);
 		SetPort(gshop);
 		TextFace(0);
+		ctrl_f17e = GetNewControl(144, gshop);
 		ctrl_2182 = GetNewControl(153, gshop);
 		ctrl_2186 = GetNewControl(137, gshop);
 		ctrl_21be = GetNewControl(138, gshop);

@@ -86,6 +86,7 @@ void shareware(void)
 			getword();
 			flashmessage("", 40, 23, -1, 0);
 			StringToNum((StringPtr)demodata, &templong);
+			setfree(templong);
 			if (!BitTst(&templong, 8)) {
 				warn(77);
 				DisposDialog(about_dlg);

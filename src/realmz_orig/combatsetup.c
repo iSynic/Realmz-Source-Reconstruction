@@ -266,8 +266,8 @@ good2:
 	if (q[1] < 10) centercombat(pos[q[1]][0], pos[q[1]][1]);
 	else centercombat(monpos[q[1] - 10][0], monpos[q[1] - 10][1]);
 
-	DisableItem(gFile, 5);
-	DisableItem(gFile, 6);
+	DisableItem(gFile, 3);
+	DisableItem(gFile, 4);
 	fclose(fp);
 	getup(FALSE);
 }

@@ -202,6 +202,8 @@ void centerpict(void)
 			tempy = themap.starty;
 			updatewalls(templong, tempy);
 			editon = 0;
+		} else if (dung_flag_95d4 == 1 && dung_flag_98c8) {
+			UpdateWindow(0);
 		} else {
 			updatewalls(floorx - 10, floory - 10);
 		}

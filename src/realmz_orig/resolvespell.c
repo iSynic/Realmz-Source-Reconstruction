@@ -55,6 +55,7 @@ short resolvespell(void)
 			inspell = 0;
 			if (special == 4) {
 				warn(96);
+				drawmap(0);
 			}
 		}
 		return;

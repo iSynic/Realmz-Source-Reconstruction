@@ -34,10 +34,10 @@ void partyloss(short mode)
 	EnableItem(gGame, 1);
 	DisableItem(gBeast, 0);
 	DisableItem(gGame, 3);
-	EnableItem(gFile, 3);
-	DisableItem(gFile, 5);
-	DisableItem(gFile, 6);
-	DisableItem(gFile, 7);
+	EnableItem(gFile, 1);
+	DisableItem(gFile, 3);
+	DisableItem(gFile, 4);
+	DisableItem(gFile, 2);
 	DrawMenuBar();
 	SetCCursor(sword);
 	if (!demo && !mode) sound(26260);
@@ -45,6 +45,6 @@ void partyloss(short mode)
 	charnum = -1;
 	fat = 4;
 	cleartarget();
-	for (t = 1; t < 20; t++) DisableItem(gSpellMenu, t + 2);
+	for (t = 1; t < 20; t++) DisableItem(gSpellMenu, t + 3);
 	if (!mode) MainLoop();
 }

@@ -71,6 +71,18 @@ void savegame(short mode)
 	setfiletype(filename, "save");
 
 	strcpy(filename, hold);
+	strcat(filename, "Journal");
+	if ((fp = fopen(":Current:Journal", "rb")) != NULL) {
+		if ((op = fopen(filename, "w+b")) == NULL) scratch(395);
+		while (fread(&tempstr, 256, 1, fp) == 1) {
+			fwrite(&tempstr, 256, 1, op);
+		}
+		fclose(fp);
+		fclose(op);
+		setfiletype(filename, "save");
+	}
+
+	strcpy(filename, hold);
 	strcat(filename, "Data H1");
 	if ((op = fopen(filename, "w+b")) == NULL) scratch(141);
 	if ((fp = fopen(":Current:CT", "rb")) == NULL) scratch(142);

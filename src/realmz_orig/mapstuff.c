@@ -41,8 +41,8 @@ void setspellsmenu(void)
 		if (haveitem[t]) GetIndString(tempstr, -102, t);
 		else GetIndString(tempstr, -101, t);
 		SetItem(gSpellMenu, t + 3, tempstr);
-		DisableItem(gSpellMenu, t + 2);
-		if (haveitem[t]) EnableItem(gSpellMenu, t + 2);
+		DisableItem(gSpellMenu, t + 3);
+		if (haveitem[t]) EnableItem(gSpellMenu, t + 3);
 	}
 	getfilename("Data A");
 	if ((fp = fopen(filename, "rb")) == NULL) scratch(104);
@@ -181,5 +181,7 @@ void showmap(short mapnumber)
 	SetPort(look);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
+	viewtype = oldview;
+	if (indung && viewtype == 1) UpdateWindow(0);
 	updatemain(0, -1);
 }

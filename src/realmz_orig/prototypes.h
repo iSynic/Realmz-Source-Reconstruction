@@ -1,5 +1,5 @@
 /*
- * Realmz 1.6.2 -- Unified cross-segment function prototypes (prototypes.h)
+ * Realmz 2.0.4 -- Unified cross-segment function prototypes (prototypes.h)
  */
 
 #ifndef REALMZ_PROTOTYPES_H
@@ -18,6 +18,7 @@ extern void FadeBlack(); /* fade.c */
 extern void FadeIn(short steps, FadeSteps fs); /* fade.c */
 extern void FadeOut(short steps, FadeSteps fs); /* fade.c */
 extern void FadeScreen(short steps, short mode); /* fade.c */
+extern void GWorldInit(); /* GWorldInit_seg17_2.c */
 extern void Gender(); /* getword-gender.c */
 extern short GetDialogNum(short number); /* misc.c */
 extern pascal OSErr GetFInfo(); /* mactraps_glue.c */
@@ -31,13 +32,16 @@ extern short Name(short mode); /* name.c */
 extern pascal void NumToString(); /* mactraps_glue.c */
 extern char * PtoCstr(); /* mactraps_glue.c */
 extern short Rand(register short range); /* share-movecost-dialog_seg09.c */
+extern void Render(); /* GWorldInit_seg17.c */
 extern pascal OSErr SetFInfo(); /* mactraps_glue.c */
 extern pascal void SetSoundVol(); /* mactraps_glue.c */
+extern void SetViewVariables(); /* MacrocosmMain_seg17.c */
 extern void SetupFade(GDHandle dev); /* fade.c */
 extern void ShowStats(); /* showstats.c */
 extern short Spellselect(); /* spellselect.c */
 extern pascal void StringToNum(); /* mactraps_glue.c */
 extern void ToolBoxInit(); /* ToolBoxInit.c */
+extern void UpdateWindow(short titleonly); /* MacrocosmMain.c */
 extern short actionpicker(); /* actionpicker.c */
 extern void addcharlist(); /* addcharlist.c */
 extern short allocbuffers(); /* GWorldInit.c */
@@ -273,6 +277,7 @@ extern short moveparty_ret();
 #define GetVersStr getversion
 #define ScrollProc(code) scrollitems(gCurCtrl, (code))
 #define Showitems openshop
+#define UpdateWindow3D UpdateWindow
 #define _GetIndString GetIndString
 
 #define aboutrealmz shareware
@@ -290,6 +295,7 @@ extern short moveparty_ret();
 #define check_43a twixt
 #define check_52_4 checksave
 #define check_52_5 checkstat
+#define check_reg_override setfree
 #define check_registered checkdemo
 #define checkmoneypool checkmoney
 #define combataction combatchoice
@@ -300,7 +306,9 @@ extern short moveparty_ret();
 #define do_equip swap
 #define do_scroll getscroll
 #define doreg checkdemo
+#define draw_dungeon updatewalls
 #define drawbody1(w) drawbody((w), 0, 0)
+#define drawmap UpdateWindow
 #define drawspell drawline
 #define enc1_dialog encounter
 #define enc2_dialog encounter2
@@ -335,6 +343,10 @@ extern short moveparty_ret();
 #define saveshop openshop
 #define savevs checksave
 #define scratch2 scratch
+#define seg17_219 updatecompass
+#define seg17_220 UpdateWindow
+#define seg17_221 SetViewVariables
+#define seg17_222 Render
 #define selectscenario openscenario
 #define setfileinfo setfiletype
 #define setftype setfiletype
@@ -359,6 +371,7 @@ extern short moveparty_ret();
 #define upbutton_1 upbutton
 #define update_cond1 updatecontrols
 #define update_cond2 spelleffect
+#define update_light UpdateWindow
 #define updatecanlist updateitems
 #define updatechar3 updatefat
 #define updatecharshort2 updatecharshort

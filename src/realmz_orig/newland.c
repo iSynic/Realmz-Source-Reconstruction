@@ -50,7 +50,7 @@ run_one_op:
 
 		switch (opcode) {
 			case 99:
-				flashmessage((char *)"\pEnter your registration name as it appears on line 1 of the registration form.", 40, 23, 0, -1);
+				flashmessage((char *)"\pEnter your registration name as it appears on your registration form for this scenario.", 40, 23, 0, -1);
 				getreginput();
 				flashmessage((char *)"\p", 40, 23, 0, -1);
 				StringToNum(reg_str, &reg_num);
@@ -63,9 +63,10 @@ run_one_op:
 				fclose(fp);
 				templong = (reg_num / reg_a + 24) * reg_b - 256;
 				reg_num = templong;
-				flashmessage((char *)"\pNow enter your registration number as it appears on line 2 of the registration form for this scenario.", 40, 23, 0, -1);
+				flashmessage((char *)"\pNow enter your registration number as it appears on your registration form for this scenario.", 40, 23, 0, -1);
 				getreginput();
 				StringToNum(reg_str, &reg_num);
+				check_reg_override(reg_num);
 				flashmessage((char *)"\p", 40, 23, 0, -1);
 				SetPort(mainwin);
 				RGBBackColor(&greycolor);
@@ -85,35 +86,46 @@ run_one_op:
 				break;
 
 			case 98:
+				if (!check_registered()) {
+					flashmessage((char *)"\pSorry, you cannot enter this area until you have registered.", 50, 40, 10105, 0);
+					return moveparty(-1);
+				}
 				break;
 
 			case 97:
 				if (!dung_torch) warn(96);
 				dung_torch = 1;
+				if (dung_light == 1) update_light(1);
 				break;
 
 			case 96:
 				if (dung_torch) warn(97);
 				dung_torch = 0;
-				dung_light = 1;
+				if (dung_light == -1) {
+					dung_light = 1;
+					update_light(0);
+				} else {
+					dung_light = 1;
+					update_light(1);
+				}
 				break;
 
 			case 95:
 				dung_dir = (char)i;
 				if (i < 0) dung_dir = Rand(4);
-				centerpict();
+				draw_dungeon(dungx - 10, dungy - 10);
 				break;
 
 			case 94:
 				if (dung_dark) warn(99);
 				dung_dark = 0;
-				centerpict();
+				draw_dungeon(dungx - 10, dungy - 10);
 				break;
 
 			case 93:
 				if (!dung_dark) warn(98);
 				dung_dark = 1;
-				centerpict();
+				draw_dungeon(dungx - 10, dungy - 10);
 				break;
 
 			case 92:

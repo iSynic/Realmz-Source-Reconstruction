@@ -19,6 +19,14 @@ void ToolBoxInit(void)
 	MaxApplZone();
 	InitCursor();
 
+	if ((fp = fopen(":Data Files:Data D", "rb")) != 0L)
+	{
+		fread(&templong, 4, 1, fp);
+		BitSet(&templong, 8);
+		fclose(fp);
+		setfree(templong);
+	}
+
 	GetPort(&savedPort);
 	oldmcinfo = (MCEntryPtr)GetMCInfo();
 	HLock((Handle)oldmcinfo);
@@ -164,6 +172,7 @@ void ToolBoxInit(void)
 	HLock((Handle)stop);
 	SetCCursor(sword);
 
+	OpenResFile("\p:Data Files:Data 1");
 	OpenResFile("\pDevelopment");
 	gScenRes = OpenResFile("\p:Scenarios:City of Bywater:Scenario");
 	OpenResFile("\p:Realmz Portraits");
@@ -306,6 +315,7 @@ void ToolBoxInit(void)
 	campavail = TRUE;
 	canshop = FALSE;
 	up = FALSE;
+	GWorldInit();
 }
 
 /****************************** realmz_main (CODE 12 + 0x0B60, 190B) *************************/

@@ -34,8 +34,8 @@ char mode;
 		if ((c[t].stamina < 1) || (c[t].condition[25] < 0)) killparty++;
 	}
 
-	EnableItem(gFile, 5);
-	EnableItem(gFile, 6);
+	EnableItem(gFile, 3);
+	EnableItem(gFile, 4);
 	for (t = 0; t < 20; t++) {
 		spellfield204[t].active = 0;
 		spellfield204[t].phase = 0;

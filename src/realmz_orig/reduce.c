@@ -28,6 +28,7 @@ void reduce(void)
 		if (!partycondition[4] && had_lev && !levitate_flag && indung) {
 			warn(95);
 			levitate_redraw = 1;
+			drawmap(0);
 		}
 		if (partycondition[0] / 30 != (partycondition[0] + 1) / 30) {
 			loaddark(partycondition[0] / 30 + 1);

@@ -121,6 +121,8 @@ short loadsavedgame(void)
 	fread(extra_save, 1, 10, fp);
 	fclose(fp);
 
+	viewtype = 1;
+
 	if (reg_flag == 'B') {
 		if (showing) flashmessage("", 25, 350, -1, 0);
 		if (background)
@@ -182,6 +184,17 @@ short loadsavedgame(void)
 
 	if (partycondition[0]) seg09_2396(partycondition[0] / 30 + 1);
 	else seg09_2396(0);
+
+	strcpy(fname, hold);
+	strcat(fname, "Journal");
+	if ((fp = fopen(fname, "rb")) != NULL) {
+		if ((op = fopen(":Current:Journal", "w+b")) == NULL) scratch(398);
+		while (fread(tempstr, 256, 1, fp) == 1) {
+			if (!fwrite(tempstr, 256, 1, op)) scratch(397);
+		}
+		fclose(op);
+		fclose(fp);
+	}
 
 	strcpy(fname, hold);
 	strcat(fname, "Data H1");

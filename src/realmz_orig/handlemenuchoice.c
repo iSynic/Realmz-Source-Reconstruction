@@ -24,9 +24,11 @@ short HandleMenuChoice(void)
 			break;
 		case 2:
 			modify(1);
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			break;
 		case 3:
 			modify(2);
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			break;
 		case 5:
 			characterl.race = characterl.caste = characterl.gender = characterl.pad3c_b = 0;
@@ -35,6 +37,7 @@ short HandleMenuChoice(void)
 		case 7:
 			partyselect(1);
 			updatemain(FALSE, 0);
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			warn(20);
 			break;
 		}
@@ -42,6 +45,7 @@ short HandleMenuChoice(void)
 
 	case 132: /* Beastiary menu */
 		beast(theItem, 1);
+		if (indung && viewtype == 1) UpdateWindow(FALSE);
 		if (charnum > -1) updatemain(FALSE, -1);
 		else DrawDialog(background);
 		if (incombat204) {
@@ -96,6 +100,7 @@ short HandleMenuChoice(void)
 		case 3:
 			in_func();
 			preference();
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			if (incombat204) {
 				out_func();
 				centerstage(0);
@@ -105,13 +110,14 @@ short HandleMenuChoice(void)
 			break;
 		case 4:
 			if (FrontWindow() == look) updatemain(FALSE, 0);
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			break;
 		}
 		goto saveprefs;
 
-	case 129: /* Game menu (1.6.2: 1=Quit, 3=Load, 5=Save, 6=Fast Save, 7=Revert) */
+	case 129: /* File menu */
 		switch (theItem) {
-		case 1: /* Quit Realmz */
+		case 6: /* Quit Realmz */
 			if (!background) {
 				if (incombat204) {
 					if (question(10)) return;
@@ -121,13 +127,14 @@ short HandleMenuChoice(void)
 			}
 			quitrealmz();
 			break;
-		case 5: /* Save Current Game */
+		case 3: /* Save Current Game */
 			savegame(0);
+			if (indung && viewtype == 1) UpdateWindow(FALSE);
 			break;
-		case 6: /* Fast Save */
+		case 4: /* Fast Save */
 			savegame(-1);
 			break;
-		case 7: /* Revert */
+		case 2: /* Revert */
 			if (!loadsavedgame()) {
 				if (incombat204) centerstage(0);
 				else centerpict();
@@ -135,7 +142,7 @@ short HandleMenuChoice(void)
 			}
 			revertgame = TRUE;
 			goto playsaved;
-		case 3: /* Load Saved Game */
+		case 1: /* Play Saved Game */
 			if (!loadsavedgame()) {
 				DialogStr(2, "\p");
 				DialogStr(3, "\p");
@@ -152,10 +159,10 @@ short HandleMenuChoice(void)
 			EnableItem(gGame, 3);
 			DisableItem(gGame, 1);
 			EnableItem(gBeast, 0);
-			EnableItem(gFile, 5);
-			EnableItem(gFile, 6);
-			EnableItem(gFile, 7);
-			DisableItem(gFile, 3);
+			EnableItem(gFile, 3);
+			EnableItem(gFile, 4);
+			EnableItem(gFile, 2);
+			DisableItem(gFile, 1);
 			TextFont(defaultfont);
 			DrawMenuBar();
 			if (partycondition[0]) loaddark((partycondition[0] / 30) + 1);
@@ -165,9 +172,9 @@ short HandleMenuChoice(void)
 		}
 		break;
 
-	case 200: /* Scenario Maps & Notes menu (1.6.2: 1=Note Keeper, 2=-, 3+=Maps) */
+	case 200: /* Scenario Maps, Notes & Journal menu */
 		if (theItem > 2) {
-			showmap(theItem - 3);
+			showmap(theItem - 4);
 		} else if (theItem == 1) {
 			if (indung) saveland(dunglevel);
 			else saveland(landlevel);
@@ -384,6 +391,57 @@ short HandleMenuChoice(void)
 			centerpict();
 			timeclick(0, FALSE);
 			if (revertgame) return;
+		} else { /* Journal */
+			if ((fp = fopen(":Data Files:Journal", "r+b")) != NULL) {
+				edit = GetCCursor(155);
+				SetCCursor(edit);
+				DisposCCursor(edit);
+				if (!reducesound) sound(647);
+				fseek(fp, journalindex2 * 256L, SEEK_SET);
+				fread(tempstr, 256, 1, fp);
+				info2 = GetNewDialog(164, 0L, (WindowPtr)-1L);
+				SetPort(info2);
+				gCurrent = info2;
+				TextFont(defaultfont);
+				ForeColor(yellowColor);
+				GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
+				MoveWindow(info2, GlobalLeft - 1, GlobalTop + 321, FALSE);
+				ShowWindow(info2);
+				DialogStr(2, tempstr);
+				itemHit = 0;
+				if (journalindex2 < 0) journalindex2 = 0;
+				while (itemHit != 1 && itemHit != 3) {
+					DialogNum(11, journalindex2 + 1);
+					FlushEvents(everyEvent, 0);
+					ModalDialog(0L, &itemHit);
+					GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
+					if (itemHit == 4 || itemHit == 5) {
+						ploticon3(135, itemRect);
+						GetDItem(info2, 2, &itemType, &itemHandle, &itemRect);
+						GetIText(itemHandle, tempstr);
+						fseek(fp, journalindex2 * 256L, SEEK_SET);
+						fwrite(tempstr, 256, 1, fp);
+						dir = 1;
+						if (itemHit == 4) dir = -1;
+						journalindex2 += dir;
+						if (journalindex2 < 0) journalindex2 = 0;
+						GetIndString(tempstr, 3, 1);
+						fseek(fp, journalindex2 * 256L, SEEK_SET);
+						if (!fread(tempstr, 256, 1, fp)) {
+							journalindex2 -= dir;
+							fseek(fp, journalindex2 * 256L, SEEK_SET);
+							fread(tempstr, 256, 1, fp);
+						}
+						GetDItem(info2, itemHit, &itemType, &itemHandle, &itemRect);
+						ploticon3(136, itemRect);
+						DialogStr(2, tempstr);
+						sound(141);
+					}
+				}
+				goto blownotes;
+			} else {
+				warn(101);
+			}
 		}
 		break;
 
@@ -411,10 +469,10 @@ short HandleMenuChoice(void)
 				EnableItem(gParty, 3);
 				EnableItem(gParty, 7);
 				DisableItem(gParty, 5);
-				EnableItem(gFile, 5);
-				EnableItem(gFile, 6);
-				EnableItem(gFile, 7);
-				DisableItem(gFile, 3);
+				EnableItem(gFile, 3);
+				EnableItem(gFile, 4);
+				EnableItem(gFile, 2);
+				DisableItem(gFile, 1);
 				DisableItem(gGame, 1);
 				EnableItem(gGame, 3);
 				tyme204.sec = 0;

@@ -319,6 +319,7 @@ moveon:
 				ploticon3(130, itemRect);
 				in_func();
 				viewchar(charselectnew, 0);
+				if ((indung) && (viewtype == 1)) UpdateWindow3D(0);
 				updatemain(0, -1);
 			} else {
 				updatecontrols();

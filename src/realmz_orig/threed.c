@@ -5,35 +5,52 @@
 void updatewalls(long x, long y)
 {
 	long t, tt;
+	Rect srcr, dstr;
 
-	SetPort(look);
-	if (FrontWindow() != look)
-		SelectWindow(look);
-	CopyBits(*gthePixels, *gbuff2, &tiny[15], &backrect, 0, 0L);
-
-	box.top = -16;
-	box.bottom = 0;
-
-	for (t = y; t < y + 20; t++) {
-		box.top += 16;
-		box.bottom += 16;
-		box.left = -16;
-		box.right = 0;
-		for (tt = x; tt < x + 20; tt++) {
-			box.left += 16;
-			box.right += 16;
-			if ((t > -1) && (t < 90) && (tt > -1) && (tt < 90))
-				plotwall(field[t][tt]);
+	if (use3d == 1) {
+		if (dung3d_mode == 0) {
+			SetPort(look);
+			ForeColor(blackColor);
+			BackColor(whiteColor);
+			seg17_221();
+			seg17_222();
+			SetRect(&srcr, 0, 0, 256, 192);
+			SetRect(&dstr, 32, 30, 288, 222);
+			CopyBits(*gbuff3d, &thePort->portBits, &srcr, &dstr, 0, 0L);
+			seg17_219();
+		} else {
+			seg17_220(0);
 		}
-	}
+	} else {
+		SetPort(look);
+		if (FrontWindow() != look)
+			SelectWindow(look);
+		CopyBits(*gthePixels, *gbuff2, &tiny[15], &backrect, 0, 0L);
 
-	if (!editon) {
-		box.top = box.left = 160;
-		box.right = box.bottom = 176;
-		CopyBits(*gthePixels, *gbuff2, &tiny[head + 15], &box, 36, 0L);
-	}
+		box.top = -16;
+		box.bottom = 0;
 
-	CopyBits(*gbuff2, &thePort->portBits, &backrect, &backrect, 0, 0L);
+		for (t = y; t < y + 20; t++) {
+			box.top += 16;
+			box.bottom += 16;
+			box.left = -16;
+			box.right = 0;
+			for (tt = x; tt < x + 20; tt++) {
+				box.left += 16;
+				box.right += 16;
+				if ((t > -1) && (t < 90) && (tt > -1) && (tt < 90))
+					plotwall(field[t][tt]);
+			}
+		}
+
+		if (!editon) {
+			box.top = box.left = 160;
+			box.right = box.bottom = 176;
+			CopyBits(*gthePixels, *gbuff2, &tiny[head + 15], &box, 36, 0L);
+		}
+
+		CopyBits(*gbuff2, &thePort->portBits, &backrect, &backrect, 0, 0L);
+	}
 	xy(0);
 }
 
@@ -72,6 +89,7 @@ char dir;
 
 	editon = bringbacktag = needdungeonupdate = 0;
 	indung = TRUE;
+	seg17_220(FALSE);
 
 	if (id >= 0) {
 		loadland(id, TRUE);
@@ -187,6 +205,10 @@ move:
 				goback:
 					rep = buttonchoice204(rep);
 					if (revertgame) return;
+					if ((gCurCtrl == tradebut) && (charnum)) seg17_220(FALSE);
+					if (gCurCtrl == shopbut) seg17_220(FALSE);
+					if (gCurCtrl == itemsbut) seg17_220(FALSE);
+					if (gCurCtrl == swapbut) seg17_220(FALSE);
 					if (!indung) return;
 					switch (rep) {
 					case -2:
@@ -226,6 +248,21 @@ move:
 			gCurCtrl = 0L;
 
 			switch (key) {
+			case 0x3120:
+				if ((multiview) || (partycondition[4])) {
+					use3d *= -1;
+					if (use3d == 1) {
+						seg17_220(FALSE);
+						goto startover;
+					} else {
+						SelectWindow(look);
+					}
+				} else {
+					warn(95);
+					updatewalls(floorx - 10, floory - 10);
+				}
+				goto update;
+
 			case 0x2370:
 				if ((!inspell) && (checkfortype(charselectnew, 13, TRUE)))
 					gCurCtrl = viewspellsbut;
@@ -330,6 +367,9 @@ move:
 					BitSet(&field[floory + stepdy][floorx + stepdx], 9);
 					goto check1;
 				}
+				if (BitAnd(wall, 3840)) {
+					flashmessage("\pSomething prevents you from passing through in that direction.", 30, 375, 0, 5000);
+				}
 				if ((BitTst(&wall, 10)) || (BitTst(&wall, 3))) goto check1;
 				if (!BitTst(&wall, 15)) goto check1;
 				sound(10121);
@@ -358,9 +398,11 @@ move:
 					if (!indung) return;
 					stepdx = -stepdx;
 					stepdy = -stepdy;
+					if (needdungeonupdate) seg17_220(FALSE);
 					goto makemove;
 				}
 				if (revertgame) return;
+				if (needdungeonupdate) seg17_220(FALSE);
 				if (!indung) return;
 			}
 			if (goodkey) goto update;

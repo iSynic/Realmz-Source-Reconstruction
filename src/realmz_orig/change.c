@@ -39,6 +39,7 @@ void change(short play, short mode)
 				CtoPstr(c[cr].name);
 				DrawString((StringPtr)c[cr].name);
 				PtoCstr((StringPtr)c[cr].name);
+				pict(0, (**shopctl_f17e).contrlRect);
 			}
 		}
 		if (cr > -1) {

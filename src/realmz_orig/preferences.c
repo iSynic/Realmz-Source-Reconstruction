@@ -67,6 +67,10 @@ void preferences(void)
 	SetCtlValue((ControlHandle)itemHandle, pref_showbleedmessage);
 	GetDItem(preferwindow, 24, &itemType, &itemHandle, &itemRect);
 	SetCtlValue((ControlHandle)itemHandle, pref_shownextroundmessage);
+	GetDItem(preferwindow, 25, &itemType, &itemHandle, &itemRect);
+	SetCtlValue((ControlHandle)itemHandle, pref_auto256);
+	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
+	SetCtlValue((ControlHandle)itemHandle, pref_autoweapswitch);
 
 backup:
 	TextFont(defaultfont);
@@ -112,6 +116,10 @@ backup:
 	pref_showbleedmessage = GetCtlValue((ControlHandle)itemHandle);
 	GetDItem(preferwindow, 24, &itemType, &itemHandle, &itemRect);
 	pref_shownextroundmessage = GetCtlValue((ControlHandle)itemHandle);
+	GetDItem(preferwindow, 25, &itemType, &itemHandle, &itemRect);
+	pref_auto256 = GetCtlValue((ControlHandle)itemHandle);
+	GetDItem(preferwindow, 27, &itemType, &itemHandle, &itemRect);
+	pref_autoweapswitch = GetCtlValue((ControlHandle)itemHandle);
 
 	for (;;) {
 		FlushEvents(everyEvent, 0);
