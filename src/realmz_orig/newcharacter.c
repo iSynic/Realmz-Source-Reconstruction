@@ -1,348 +1,546 @@
-/* Realmz 5.1.5 -- newcharacter.c */
-
-/****************************** newcharacter (CODE 8 + 0x0BA4, 3436B) ********************/
-/* Interactive 5.1.5 character stat roller dialog using Data Race & Data Caste records. */
-void newcharacter(register short level)
+#include "variables.h"
+#include "prototypes.h"
+/************************* pin *********************/
+short pin(short data,short low,short high)
 {
-	register short i, j, idx;
-	short roll, rmod, cmod;
-	short *r_short = (short *)race_rec_515;
-	short *c_short = (short *)caste_rec_515;
-	char *r_age_mods = (char *)(race_rec_515 + 0x102);
-	DialogPtr agedlg;
+ if (data < low) data = low;
+ if (data > high) data = high;
+ return(data);
+}
+/******************************* addinitialitems *****************************/
+void addinitialitems(void)
+{
+ short t,index = 0;
+ 
+ for(t=0;t<20;t++)
+ {
+  if (caste.startitems[t])
+  {
+   characterl.numitems++;
+   loaditem(caste.startitems[t]);
+   
+   if ((characterl.load + item.charge*item.xcharge + item.wieght) <= characterl.loadmax)
+   {
+    characterl.items[index].id = caste.startitems[t];
+    characterl.items[index].ident = TRUE;
+    characterl.items[index].equip = FALSE;
+    characterl.items[index].charge = item.charge;
+    characterl.load += (item.charge*item.xcharge) + item.wieght;
+    index++;
+   }
+  }
+ }
+ 
+ c[0] = characterl;
+ for(t=0;t<c[0].numitems;t++) wear(0,t,0);
+ characterl = c[0];
+ characterl.money[0] = caste.startmoney;
+ characterl.load += caste.startmoney;
+}
+/***************************** newcharacter ********************************/
+void NewCharacter(short level)
+{
+	DialogRef aging;
+	short t,tempdice,temp2,offset = 0;
+	short tempstat1,tempstat2,tempstat3,tempstat4;
+	
+	loadprofile(characterl.race,characterl.caste);
 
-	load_race_caste_515(characterl.race, characterl.caste);
-
-	for (i = 0; i < 7; i++) {
-		characterl.pad3b[i] = 0;
-		for (tt = 0; tt < 12; tt++) characterl.spellbook[i][tt] = 0;
+	for(t=0;t<7;t++)
+	{
+	 characterl.nspells[t] = 0;
+	  for(tt=0;tt<12;tt++) 
+	  {
+	   characterl.cspells[t][tt] = 0;
+	  }
 	}
-	for (i = 0; i < 20; i++) characterl.armor[i] = 0;
-	for (i = 0; i < 40; i++) characterl.condition[i] = r_short[0x38 + i];
-	for (i = 0; i < 40; i++) {
-		if (c_short[0x42 + i] == 1) characterl.condition[i] = -1;
+	
+	for(t=0;t<20;t++) characterl.armor[t] = 0;
+	for(t=0;t<40;t++) characterl.condition[t] = races.conditions[t];
+	for(t=0;t<40;t++)
+	{
+	 if (caste.conditions[t] == 1) characterl.condition[t] = -1;
 	}
-	for (i = 0; i < 30; i++) {
-		characterl.items[i].equip = 0;
-		characterl.items[i].ident = 0;
-		characterl.items[i].id = characterl.items[i].charge = 0;
-	}
+	for(t=0;t<30;t++) characterl.items[t].charge = characterl.items[t].id = characterl.items[t].ident = characterl.items[t].equip = 0;
 
-	characterl.weaponsound = characterl.gender * 8 + 30;
-	characterl.stat_s12 = (long)(short)(level * level * 10);
-
-	gGeneration = GetNewDialog(128, 0L, (WindowPtr)-1L);
-	MoveWindow(gGeneration, GlobalLeft, GlobalTop, FALSE);
-	ShowWindow(gGeneration);
+	characterl.weaponsound = (30 + characterl.gender*8);
+	characterl.prestigepenelty = (10*(level*level));
+	
+	gGeneration=GetNewDialog(128,0L,(WindowPtr)-1L);
+	MoveWindow(GetDialogWindow(gGeneration),GlobalLeft,GlobalTop,FALSE);
+	ShowWindow(GetDialogWindow(gGeneration));
 	gCurrent = gGeneration;
-	SetPort(gGeneration);
-	BackPixPat(gBackPat);
-	EraseRect(&thePort->portRect);
+ 	SetPortDialogPort(gGeneration);
+ 	BackPixPat(base);
+	ErasePortRect();
 	DrawDialog(gGeneration);
-	BeginUpdate(gGeneration);
-	EndUpdate(gGeneration);
+	BeginUpdate(GetDialogWindow(gGeneration));
+	EndUpdate(GetDialogWindow(gGeneration));
+	
+	GetDialogItem(gGeneration,68,&itemType,&itemHandle,&itemRect);
+	plotportrait(characterl.pictid,itemRect,characterl.caste,-1);
+	
+    GetDialogItem(gGeneration,74,&itemType,&itemHandle,&itemRect);
+    ploticon3(characterl.iconid,itemRect);
+	
+waynew:
+	
+	for(t=0;t<15;t++) characterl.spec[t] = 0;
+	for(t=0;t<12;t++) characterl.special[t] = 0;
+	for(t=0;t<8;t++) characterl.save[t] = 50 + races.drvbonus[t] + caste.drvbonus[t];
+	for(t=0;t<8;t++) characterl.special[t] = races.plusminustohit[t];
+	
+	characterl.movebonus = characterl.magres = characterl.missile = characterl.nohands = characterl.numitems = characterl.twohand = characterl.nspells[0] = 0;
+	characterl.inbattle = characterl.level = 1;
+	characterl.damagetaken = characterl.damagegiven = characterl.hitsgiven = characterl.hitstaken = characterl.imissed = characterl.umissed = 0;
+	characterl.kills = characterl.deaths = characterl.knockouts = characterl.spellscast = characterl.destroyed = characterl.turns = 0;
+	characterl.normattacks = characterl.attacks = races.numofattacks[0] + caste.bonusattacks;
+	getexp(level+1,characterl.caste,-1);
+	characterl.handtohand = caste.hand2hand[0];
+	
+	for(;;)
+	{
+	 characterl.maglu = characterl.magst = characterl.ac = 0;//***** Fantasoft v7.1
+	 characterl.tohit = caste.tohit[0];
+	 characterl.damage = characterl.money[0] = characterl.money[1] = characterl.money[2] = characterl.load = 0;
+	 	 
+	 for (t=0;t<7;t++)
+	 {
+	  offset = 0;
+	  if (t == 6) offset = -1;
+	  
+	  temp2 = randrange(1,18) + races.attbonus[offset+t] + caste.attbonus[offset+t];
+	  temp2 = pin(temp2,caste.minmax[(offset+t)*2],caste.minmax[1+(offset+t)*2]);
+	  temp2 = pin(temp2,races.minmax[(offset+t)*2],races.minmax[1+(offset+t)*2]);
+	  	  
+	  switch(t)
+	  {
+	   case 0:/**** brawn *****/
+	   		characterl.st = temp2;
+	   break;
+	  
+	   case 1:/**** knowledge *****/
+	   		characterl.in = temp2;
+	   break;
+	  
+	   case 2:/**** judgement *****/
+	   		characterl.wi = temp2;
+	   break;
+	  
+	   case 3:/**** agility *****/
+	   		characterl.de = temp2;
+	   break;
+	  
+	   case 4:/**** vitality *****/
+	   		characterl.co = temp2;
+	   break;
 
-	GetDItem(gGeneration, 68, &itemType, &itemHandle, &itemRect);
-	plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
-	GetDItem(gGeneration, 74, &itemType, &itemHandle, &itemRect);
-	ploticon3(characterl.iconid, itemRect);
-
-	for (;;) {
-		for (i = 0; i < 15; i++) characterl.spec[i] = 0;
-		for (i = 0; i < 12; i++) characterl.special[i] = 0;
-		for (i = 0; i < 8; i++) characterl.save[i] = c_short[0x1C + i] + r_short[0x16 + i] + 50;
-		for (i = 0; i < 8; i++) characterl.special[i] = r_short[i];
-
-		characterl.pad3b[0] = 0;
-		characterl.missile = 0;
-		characterl.numitems = 0;
-		characterl.nohands = 0;
-		characterl.dodge = 0;
-		characterl.magres = 0;
-		characterl.movebonus = 0;
-		characterl.level = 1;
-		characterl.inbattle = 1;
-
-		characterl.stat_damtaken = 0;
-		characterl.stat_damdealt = 0;
-		characterl.stat_hits = 0;
-		characterl.stat_timeshit = 0;
-		characterl.stat_misses = 0;
-		characterl.stat_dodges = 0;
-		characterl.stat_kills = 0;
-		characterl.stat_deaths = 0;
-		characterl.stat_unconscious = 0;
-		characterl.stat_spellscast = 0;
-		characterl.stat_s10 = 0;
-		characterl.stat_s11 = 0;
-
-		characterl.normattacks = c_short[0x82] + r_short[0x66];
-		characterl.pad3b_odd = characterl.normattacks;
-		NEW_515_seg02_1348(level + 1, characterl.caste, -1);
-
-		characterl.pad6a2 = c_short[0x76];
-		characterl.ac = 0;
-		characterl.magst = 0;
-		characterl.maglu = 0;
-		characterl.tohit = c_short[0x72];
-		characterl.load = 0;
-		characterl.money[0] = 0;
-		characterl.money[1] = 0;
-		characterl.money[2] = 0;
-		characterl.damage = 0;
-
-		for (i = 0; i < 7; i++) {
-			idx = (i == 6) ? 5 : i;
-			roll = randrange(1, 18);
-			rmod = r_short[0x1E + idx];
-			cmod = c_short[0x24 + idx];
-			roll = clamp_515(roll + rmod + cmod, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-			roll = clamp_515(roll, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-			switch (i) {
-				case 0: characterl.st = (char)roll; break;
-				case 1: characterl.in = (char)roll; break;
-				case 2: characterl.wi = (char)roll; break;
-				case 3: characterl.de = (char)roll; break;
-				case 4: characterl.co = (char)roll; break;
-				case 5: characterl.ch = (char)roll; break;
-			}
+	   case 5:/**** luck *****/
+	   		characterl.lu = temp2;
+	   break;
+	  }
+	 }
+	 
+	 if (characterl.st > 25)
+	 {
+	  warn(111);
+	  exit(0);
+	 }
+	 
+		if (characterl.gender == 2) 
+		{
+		 characterl.st--;
+		 characterl.de++;
+		 characterl.wi++;
 		}
+		 else
+		 {
+		  characterl.st++;
+		  characterl.de--;
+		 }
+		characterl.currentagegroup = 0;
+		applyage(characterl.race,1,1);/*********** applies initial Youth age parameters ***/
+		if (caste.minimumagegroup > 1) applyage(characterl.race,2,1);/*********** applies initial Young age parameters ***/
+		if (caste.minimumagegroup > 2) applyage(characterl.race,3,1);/*********** applies initial Adult age parameters ***/
+		if (caste.minimumagegroup > 3) applyage(characterl.race,4,1);/*********** applies initial Prime age parameters ***/
+		if (caste.minimumagegroup > 4) applyage(characterl.race,5,1);/*********** applies initial Senior age parameters ***/
+		
+		
+	for(t=0;t<7;t++)
+	{
+	    offset = 0;
+	    if (t == 6) offset = -1;
+		
+		tempstat1 = caste.minmax[(offset+t)*2];
+		tempstat2 = caste.minmax[1+(offset+t)*2];
+		tempstat3 = races.minmax[(offset+t)*2];
+		tempstat4 = races.minmax[1+(offset+t)*2];
+	    switch(t)
+	    {	    
+		   case 0:/**** brawn *****/
+				characterl.st = pin(characterl.st,tempstat1,tempstat2);
+				characterl.st = pin(characterl.st,tempstat3,tempstat4);
+		   break;
+		  
+		   case 1:/**** knowledge *****/
+				characterl.in = pin(characterl.in,tempstat1,tempstat2);
+				characterl.in = pin(characterl.in,tempstat3,tempstat4);
+		   break;
+		  
+		   case 2:/**** judgement *****/
+				characterl.wi = pin(characterl.wi,tempstat1,tempstat2);
+				characterl.wi = pin(characterl.wi,tempstat3,tempstat4);
+		   break;
+		  
+		   case 3:/**** agility *****/
+				characterl.de = pin(characterl.de,tempstat1,tempstat2);
+				characterl.de = pin(characterl.de,tempstat3,tempstat4);
+		   break;
+		  
+		   case 4:/**** vitality *****/
+				characterl.co = pin(characterl.co,tempstat1,tempstat2);
+				characterl.co = pin(characterl.co,tempstat3,tempstat4);
+		   break;
+	
+		   case 5:/**** luck *****/
+				characterl.lu = pin(characterl.lu,tempstat1,tempstat2);
+				characterl.lu = pin(characterl.lu,tempstat3,tempstat4);
+		   break;
+	    }
+	}
 
-		if (characterl.st > 25) {
-			warn(111);
-			exit(0);
-		}
 
-		if (characterl.gender == 2) {
-			characterl.st--;
-			characterl.de++;
-			characterl.wi++;
-		} else {
-			characterl.st++;
-			characterl.de--;
-		}
-
-		characterl.agegroup = 0;
-		NEW_515_seg03_535A(characterl.race, 1, 1);
-		if (c_short[0x7D] > 1) NEW_515_seg03_535A(characterl.race, 1, 2);
-		if (c_short[0x7D] > 2) NEW_515_seg03_535A(characterl.race, 1, 3);
-		if (c_short[0x7D] > 3) NEW_515_seg03_535A(characterl.race, 1, 4);
-		if (c_short[0x7D] > 4) NEW_515_seg03_535A(characterl.race, 1, 5);
-
-		for (i = 0; i < 7; i++) {
-			idx = (i == 6) ? 5 : i;
-			switch (i) {
-				case 0:
-					characterl.st = (char)clamp_515(characterl.st, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.st = (char)clamp_515(characterl.st, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-				case 1:
-					characterl.in = (char)clamp_515(characterl.in, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.in = (char)clamp_515(characterl.in, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-				case 2:
-					characterl.wi = (char)clamp_515(characterl.wi, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.wi = (char)clamp_515(characterl.wi, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-				case 3:
-					characterl.de = (char)clamp_515(characterl.de, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.de = (char)clamp_515(characterl.de, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-				case 4:
-					characterl.co = (char)clamp_515(characterl.co, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.co = (char)clamp_515(characterl.co, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-				case 5:
-					characterl.ch = (char)clamp_515(characterl.ch, c_short[0x36 + idx * 2], c_short[0x37 + idx * 2]);
-					characterl.ch = (char)clamp_515(characterl.ch, r_short[0x24 + idx * 2], r_short[0x25 + idx * 2]);
-					break;
-			}
-		}
-
-		if (Rand(100) > 80) characterl.special[randrange(0, 7)]++;
-		if (Rand(100) > 90) characterl.special[randrange(0, 7)]++;
-		if (Rand(100) > 95) characterl.special[randrange(0, 7)]++;
-
-		characterl.version = -3;
-		roll = Rand(c_short[0x6C]);
+ 		if (Rand(100) > 80) characterl.special[randrange(0,7)] ++;
+	    if (Rand(100) > 90) characterl.special[randrange(0,7)] ++;
+	    if (Rand(100) > 95) characterl.special[randrange(0,7)] ++;
+ 		 
+		characterl.version = -3;/********* -3 is the first version with the new casts ***/
+						
+		tempdice = caste.stamina[0];
+		 		 
+		characterl.staminamax = Rand(tempdice);
+		
 		temp = 0;
-		if (characterl.co > 16) {
-			temp = characterl.co - 16;
-			if (temp > c_short[0x81]) temp = c_short[0x81];
+		if (characterl.co > 16)
+		{
+		 temp = characterl.co - 16;
+		 if (temp > caste.maxstaminabonus) temp = caste.maxstaminabonus;
 		}
-		characterl.staminamax = roll + temp;
-
-		getcharrange(characterl.st);
+		characterl.staminamax += temp;
+						
+		strength(characterl.st);
+		
 		characterl.damage += damage;
 		characterl.tohit += temp;
-		characterl.magres = ((characterl.wi + characterl.in) / 10) * c_short[0x7F];
-		characterl.ac = 0;
-		if (characterl.de > 14) characterl.ac = (14 - characterl.de) * -2;
-		characterl.dodge = c_short[0x70] + characterl.de * 2;
-		characterl.age = randrange(r_short[0x75 + c_short[0x7D] * 2], r_short[0x76 + c_short[0x7D] * 2]);
-		characterl.magres += r_short[0x63];
-		characterl.pad0c = c_short[0x80] + r_short[0x64];
-		characterl.missile = c_short[0x74] + r_short[0x65];
-		if (!c_short[0x6A]) characterl.missile = 0;
-		characterl.movementmax = c_short[0x7E] + r_short[0x62];
-
-		for (i = 0; i < 8; i++) {
-			if (characterl.save[i] < -99) characterl.save[i] = -99;
-			if (characterl.save[i] > 120) characterl.save[i] = 120;
+		 		
+ 		characterl.magres = (characterl.in+characterl.wi)/10;
+ 		
+ 		characterl.magres *= caste.magres;/************ caste.magres must be 1 or higher *********/
+ 		
+ 		characterl.ac = 0;
+ 		if (characterl.de > 14) characterl.ac -= 2*(14 - characterl.de);
+ 		
+ 		characterl.dodge = 2*characterl.de + caste.dodge[0];
+ 
+		characterl.age = randrange(races.agerange[caste.minimumagegroup-1][0],races.agerange[caste.minimumagegroup-1][1]);
+		characterl.magres += races.magres;
+		characterl.twohand = races.twohand + caste.twohand;
+		characterl.missile = (races.missile + caste.missile[0]);
+		 
+		if (!caste.canusemissile) characterl.missile = 0;
+		 
+		characterl.movementmax = races.basemove + caste.movebonus; 
+			
+		for(t=0;t<8;t++)
+		{
+		 if (characterl.save[t] < -99) characterl.save[t] = -99;
+		 if (characterl.save[t] > 120) characterl.save[t] = 120;
 		}
-		characterl.age *= 365;
-
-		characterl.spellpointsmax = 0;
-		characterl.spellpoints = 0;
-		characterl.spellcaste = 0;
-		if (c_short[0x2B]) {
-			characterl.spellcaste = 1;
-			if (c_short[0x2B] <= level + 1)
-				characterl.spellpointsmax = Rand(characterl.wi) + characterl.in + 4;
+			
+	    characterl.age *= 365;
+	    characterl.spellcastertype = characterl.spellpoints = characterl.spellpointsmax = 0;
+	    
+	    /*********** set spellcastertype for level up for higher starters ************/
+		if (caste.spellcasters[0][1])
+		{
+		 characterl.spellcastertype = 1;
+		 if ((level+1) >= caste.spellcasters[0][1]) characterl.spellpointsmax = 4 + characterl.in + (Rand(characterl.wi));/******* scorcerer ***/
 		}
-		if (c_short[0x2E]) {
-			characterl.spellcaste = 2;
-			if (c_short[0x2E] <= level + 1)
-				characterl.spellpointsmax = Rand(characterl.in) + characterl.wi + 4;
+		if (caste.spellcasters[1][1])
+		{
+		 characterl.spellcastertype = 2;
+		 if ((level+1) >= caste.spellcasters[1][1]) characterl.spellpointsmax = 4 + characterl.wi + (Rand(characterl.in));/******* preist ***/
 		}
-		if (c_short[0x31]) {
-			characterl.spellcaste = 3;
-			if (c_short[0x31] <= level + 1)
-				characterl.spellpointsmax = Rand(characterl.in + characterl.wi) + 10;
+		if (caste.spellcasters[2][1])
+		{
+		 characterl.spellcastertype = 3;
+		 if ((level+1) >= caste.spellcasters[2][1]) characterl.spellpointsmax = 10 + Rand(characterl.wi + characterl.in);/******* enchanter ***/
 		}
-
+				
 		movecalc(-1);
-		characterl.stamina = characterl.staminamax;
-		characterl.spellpoints = characterl.spellpointsmax;
-		updatespec(characterl.caste, 1);
+ 		characterl.stamina = characterl.staminamax;
+ 		characterl.spellpoints = characterl.spellpointsmax;
+		
+		
+		updatespec(1);/****** 1 = Initialize Spec *******/
 
-		c[0] = characterl;
-		if (level) {
-			for (i = 0; i < level; i++) levelup(0, 1);
-		}
+		c[0] = characterl;/********** do levelup for advanced characters ***********/
+		if (level) for(t=0;t<level;t++) levelup(0,TRUE);
 		characterl = c[0];
+	
+backup:
 
-		for (;;) {
-			ShowStats(0);
-			FlushEvents(everyEvent, 0);
-			ModalDialog(0L, &itemHit);
-			GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
-			sound(130);
-			if ((itemHit == 17) || (itemHit == 1)) {
-				ploticon3(133, buttonrect);
-				return;
-			}
-			if (itemHit == 4) {
-				downbutton(0);
-				showspecial();
-				SetPort(gGeneration);
-				gCurrent = gGeneration;
-				continue;
-			}
-			if (itemHit == 70) {
-				sound(3000);
-				load_race_caste_515(c[charselectnew].race, 0);
-				agedlg = GetNewDialog(191, 0L, (WindowPtr)-1L);
-				SetPort(agedlg);
-				MoveWindow(agedlg, GlobalLeft, GlobalTop, FALSE);
-				ShowWindow(agedlg);
-				EraseRect(&thePort->portRect);
-				TextFace(bold);
-				TextFont(font);
-				ForeColor(yellowColor);
-				BackPixPat(gBackPat);
-				TextSize(18);
-				DrawDialog(agedlg);
-				BeginUpdate(agedlg);
-				EndUpdate(agedlg);
-				gCurrent = agedlg;
-				DialogStr(7, "\pYouth");
-				DialogStr(8, "\pYoung");
-				DialogStr(9, "\pPrime");
-				DialogStr(10, "\pAdult");
-				DialogStr(11, "\pSenior");
-				for (i = 0; i < 5; i++) {
-					temp = (short)(c[charselectnew].age / 365);
-					if (twixt(temp, r_short[0x77 + i * 2], r_short[0x78 + i * 2]))
-						ForeColor(whiteColor);
-					else
-						ForeColor(yellowColor);
-					TextSize(16);
-					DialogNum(i * 17 + 12, r_short[0x77 + i * 2]);
-					DialogNum(i * 17 + 13, r_short[0x78 + i * 2]);
-					TextSize(18);
-					for (j = 0; j < 15; j++) {
-						DialogSignedNum(i * 17 + 14 + j, (short)r_age_mods[i * 15 + j]);
-					}
-				}
-				FlushEvents(everyEvent, 0);
-				ModalDialog(0L, &itemHit);
-				DisposDialog(agedlg);
-				SetPort(gGeneration);
-				EraseRect(&thePort->portRect);
-				DrawDialog(gGeneration);
-				GetDItem(gGeneration, 68, &itemType, &itemHandle, &itemRect);
-				plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
-				GetDItem(gGeneration, 74, &itemType, &itemHandle, &itemRect);
-				ploticon3(characterl.iconid, itemRect);
-				BeginUpdate(gGeneration);
-				EndUpdate(gGeneration);
-				continue;
-			}
-			if (itemHit == 18) break;
+		ShowStats(0);
+
+ 		FlushEvents(everyEvent,0);	
+		ModalDialog(0L,&itemHit);
+		GetDialogItem(gGeneration,itemHit,&itemType,&itemHandle,&buttonrect);
+		
+		sound(130);
+		
+		if ((itemHit == 17) || (itemHit == 1))
+		{
+		 ploticon3(133,buttonrect);
+		 return;
 		}
-		ploticon3(133, buttonrect);
-		ploticon3(134, buttonrect);
+		
+		if (itemHit == 4)
+		{
+		 downbutton(FALSE);
+		 showspecial();
+		 SetPortDialogPort(gGeneration);
+		 gCurrent = gGeneration;
+		 goto backup;
+		}
+		
+	    if (itemHit == 70)/******** view aging **********/
+		{
+			  sound(3000);
+			  loadprofile(c[charselectnew].race,0);
+			  aging = GetNewDialog(191,0L,(WindowPtr)-1L);
+			  SetPortDialogPort(aging);
+			  gCurrent = aging;
+			  MoveWindow(GetDialogWindow(aging),GlobalLeft,GlobalTop,FALSE);
+			  ShowWindow(GetDialogWindow(aging));
+			  ErasePortRect();
+			  
+		      TextFace(bold);
+		      TextFont(font);
+		      ForeColor(yellowColor);
+		      BackPixPat(base);
+			  TextSize(18);
+			  
+			  DrawDialog(aging);
+			  BeginUpdate(GetDialogWindow(aging));
+			  EndUpdate(GetDialogWindow(aging));
+			  
+			  MyrCDiStr(7,(StringPtr)"Youth");
+			  MyrCDiStr(8,(StringPtr)"Young");
+			  MyrCDiStr(9,(StringPtr)"Prime");
+			  MyrCDiStr(10,(StringPtr)"Adult");
+			  MyrCDiStr(11,(StringPtr)"Senior");
+			  
+			  for(t=0;t<5;t++)
+			  {
+			   temp = c[charselectnew].age/365;
+			   if (twixt(temp,races.agerange[t][0],races.agerange[t][1])) ForeColor(whiteColor);
+			    else ForeColor(yellowColor);
+			   TextSize(16);
+			   DialogNum(12+t*17,races.agerange[t][0]);
+			   DialogNum(13+t*17,races.agerange[t][1]);
+			   
+			   TextSize(18);
+			   for(tt=0;tt<15;tt++) DialogNumNZ(14+(t*17)+tt,races.agechange[t][tt]);
+			  }
+			  
+			FlushEvents(everyEvent,0);
+			ModalDialog(0L,&itemHit);
+			DisposeDialog(aging);
+			SetPortDialogPort(gGeneration);
+			ErasePortRect();
+			DrawDialog(gGeneration);
+			GetDialogItem(gGeneration,68,&itemType,&itemHandle,&itemRect);
+			plotportrait(characterl.pictid,itemRect,characterl.caste,-1);
+			
+		    GetDialogItem(gGeneration,74,&itemType,&itemHandle,&itemRect);
+		    ploticon3(characterl.iconid,itemRect);
+		    BeginUpdate(GetDialogWindow(gGeneration));
+		    EndUpdate(GetDialogWindow(gGeneration));
+			goto backup;
+		}
+		
+		if (itemHit != 18) goto backup;
+			else 
+			{
+			 ploticon3(133,buttonrect);
+			 ploticon3(134,buttonrect);
+			 goto waynew;
+			}
 	}
 }
-
-/* Realmz 6.1.2 -- newcharacter_seg12.c */
-
-/****************************** CharacterGen (0xA005EB22, 362B) ******************************/
-/* Updated in 6.1.2: Caste(0), Race(0), racial defaulticonset portrait/icon, addinitialitems */
-short CharacterGen(void)
+/****************************** HandleEvent ********************************/
+void HandleEvent(void)
 {
-	register short race;
+	WindowPtr	whichWindow;
+	short a;
+	
+	
+	 if (gTheEvent.modifiers&alphaLock) warn(21);
+	 
+		SystemTask();
+		a=GetNextEvent (everyEvent,&gTheEvent);
+         	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+			#endif
+		MyrCheckMemory(2);
 
-	HiliteMenu(0);
-	if (!Name(0))
-	{
-		SetPort(background);
-		BackColor(blackColor);
-		DrawDialog(background);
-		return 0;
-	}
-	music(-2, 5);
-	race = selectportrait();
-	Gender();
-	chooseclass(0);
-	pickrace(0);
-	flag_4010 = 1;
-	flag_50e9 = 0;
-	characterl.portrait = (*(short *)(race_rec_515 + 0x14E)) * 6 + 251;
-	pickportrait(1);
-	characterl.iconid = characterl.portrait + 8743;
-	iconselect(1);
-	newcharacter(race);
-	if (characterl.spellpoints)
-	{
-		for (t = 0; t < 7; t++)
+		if (IsDialogEvent (&gTheEvent))
 		{
-			for (tt = 0; tt < 12; tt++)
-			{
-				characterl.spellbook[t][tt] = 0;
-			}
+		 a=DialogSelect (&gTheEvent,&dummy,&itemHit);
+		 
+		 if(gTheEvent.what == keyDown) goto dokey;
+		 if(gTheEvent.what == mouseDown) goto domouse;
 		}
-		spelllist(0, 0);
-		gCurrent = gGeneration;
-		ShowStats(0);
-	}
-	equip_start_items_515();
-	if (yesno(2)) savechar(-1, 0);
-	else deletechar(characterl.name, 0);
-	SetPort(background);
-	BackColor(blackColor);
-	DisposDialog(gGeneration);
-	DrawDialog(background);
-	return 0;
+		else
+		{
+			switch (gTheEvent.what)
+				{
+				case (updateEvt):
+					if (mat)
+					{
+					 BeginUpdate(mat);
+					 EndUpdate(mat);
+					}
+				break;
+				
+				case (activateEvt):
+				break;
+				
+				case (mouseUp):
+				break;
+				
+				case (diskEvt):
+					if (HiWord(gTheEvent.message) != noErr)	/* if MountVol had err	*/
+						{									/* then initialize disk	*/
+						 SysBeep(NIL);								/* beep			*/
+						 SetPt (&point,30,40);					/* position		*/
+						 DIBadMount (point, gTheEvent.message);	/* initialize	*/
+						}
+				break;
+				
+				case (networkEvt):
+				break;
+				
+				case (driverEvt):
+				break;
+				
+				case (app1Evt):
+				break;
+				
+				case (app2Evt):
+				break;
+				
+				case (app3Evt):
+				break;
+				
+				case (keyUp):
+				break;
+				
+				case keyDown:
+		        dokey:
+				     if (gTheEvent.modifiers&cmdKey)
+				     {
+				      commandkey = BitAnd(gTheEvent.message,charCodeMask);
+				      menuChoice = MenuKey(commandkey);
+				      HandleMenuChoice();
+				     }
+				break;
+				
+				case (autoKey):
+				break;
+				
+				case (mouseDown):
+			domouse:
+				
+				thePart = FindWindow(gTheEvent.where,&whichWindow);
+				switch (thePart)
+				{
+					case inMenuBar:
+			        	 menuChoice = MenuSelect(gTheEvent.where);
+						 HandleMenuChoice();
+						 if (revertgame) return;
+					break;
+				}
+				break;
+				
+				
+				case osEvt:
+				    if ((gTheEvent.message >> 24) == suspendResumeMessage)
+				    {
+				     if (hide)
+				     {
+				      compactheap();
+				      SetPortDialogPort(background);
+				      BackColor(blackColor);
+				      hide = FALSE;
+				      DrawDialog(background);
+				      TextFont(font);
+				      FlushEvents(everyEvent, 0);
+				     }
+				     else hide = TRUE;
+				    }
+				break;
+			
+      		}
+      	}
+}
+/***************************** CharacterGen ********************************/
+void CharacterGen(void)
+{
+short temp;
+
+HiliteMenu(0);
+
+if (!Name(0))
+{
+SetPortDialogPort(background);
+BackColor(blackColor);
+DrawDialog(background);
+return;
+}
+
+music(5);/*********** create music *********/
+temp = Startlevel();
+
+Gender();
+Caste(0);
+Race(0);
+skip = TRUE;
+charselectnew = 0;
+
+characterl.pictid = 251+(races.defaulticonset*6);
+portrait(1);
+
+characterl.iconid = 9000-257+(characterl.pictid);
+iconpicture(1);
+
+NewCharacter(temp);
+
+if (characterl.spellpointsmax)
+{
+for (t=0;t<7;t++) for(tt=0;tt<12;tt++) characterl.cspells[t][tt] = 0;
+Spellselect();
+gCurrent = gGeneration;
+ShowStats(0);
+}
+
+addinitialitems();
+
+if (question(2)) savecharacter(-1);
+else minus(characterl.name,0);
+
+SetPortDialogPort(background);
+BackColor(blackColor);
+DisposeDialog(gGeneration);
+DrawDialog(background);
 }

@@ -1,94 +1,101 @@
-/* Realmz 3.3 -- getword-gender.c */
-/******************************** getword (CODE 05 + 0x328C, 224B) ***********/
-/* Prompt player for a keyword in DLOG 157 and store Pascal string in gotword. */
+#include "variables.h"
+#include "prototypes.h"
+/******************************** getword ******************************/
 void getword(void)
 {
-	DialogPtr win;
+	DialogRef win;
 	CCrsrHandle edit;
-
+	
 	edit = GetCCursor(155);
 	SetCCursor(edit);
-	DisposCCursor(edit);
-
-	win = GetNewDialog(157, 0L, (WindowPtr)-1L);
-	SetPort(win);
-	BackPixPat(greyPat);
+	DisposeCCursor(edit);
+	
+	win = GetNewDialog(157,0L,(WindowPtr)-1L);
+	SetPortDialogPort(win);
+	BackPixPat(base);
 	TextFont(defaultfont);
 	TextSize(18);
 	ForeColor(yellowColor);
-	MoveWindow(win, GlobalLeft + 30, GlobalTop + 110, FALSE);
-	ShowWindow(win);
-	EraseRect(&thePort->portRect);
-	DrawDialog(win);
+	
+	MoveWindow(GetDialogWindow(win),GlobalLeft+30,GlobalTop+110,FALSE);
+	ShowWindow(GetDialogWindow(win));
+	ErasePortRect();
 
-	do {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-	} while (itemHit != 4);
+	for(;;)
+	{
+		FlushEvents(everyEvent,0);
+		ModalDialog(0L,&itemHit);
 
-	GetDItem(win, 4, &itemType, &itemHandle, &buttonrect);
-	ploticon3(129, buttonrect);
-	GetDItem(win, 2, &itemType, &itemHandle, &itemRect);
-	GetIText(itemHandle, (unsigned char *)gotword);
-	DisposDialog(win);
-	SetCCursor(sword);
+		if (itemHit == 4)
+		{
+			GetDialogItem(win,4,&itemType,&itemHandle,&buttonrect);
+			ploticon3(129,buttonrect);
+			GetDialogItem(win,2,&itemType,&itemHandle,&itemRect);
+			GetDialogItemText(itemHandle,(StringPtr)gotword);
+			DisposeDialog(win);
+			SetCCursor(sword);
+			return;
+		}
+	}
 }
-
-/***************************** Gender (CODE 05 + 0x45B6, 630B) ***************/
-/* Character generation gender picker dialog (DLOG 133). Changed in 5.1.5: GlobalLeft + 90. */
+/***************************** Gender ********************************/
 void Gender(void)
 {
-	short oldhit;
+	DialogRef gGeneration;
+	short oldhit = 2;
 
-	oldhit = 2;
-	gGeneration = GetNewDialog(133, 0L, (WindowPtr)-1L);
-	SetPort(gGeneration);
-	BackPixPat(greyPat);
+	gGeneration=GetNewDialog(133,0L,(WindowPtr)-1L);
+	SetPortDialogPort(gGeneration);
+	BackPixPat(base);
 	TextSize(22);
 	ForeColor(yellowColor);
 	TextFont(font);
-	gStop204 = FALSE;
-	MoveWindow(gGeneration, GlobalLeft + 90, GlobalTop + 125, FALSE);
-	ShowWindow(gGeneration);
-	EraseRect(&thePort->portRect);
-	DrawDialog(gGeneration);
+	gStop=FALSE;
+	
+	MoveWindow(GetDialogWindow(gGeneration),GlobalLeft+90,GlobalTop+125,FALSE);
+	ShowWindow(GetDialogWindow(gGeneration));
+	ErasePortRect();
 
-	GetDItem(gGeneration, 2, &itemType, &itemHandle, &itemRect);
-	SetIText(itemHandle, "\p");
-	DrawPicture(gen, &itemRect);
-	MoveTo(itemRect.left + 30, itemRect.top + 25);
-	DrawString("\pMale");
+	GetDialogItem(gGeneration,2,&itemType,&itemHandle,&itemRect);
+	SetDialogItemText(itemHandle,(StringPtr)"");
+	
+	DrawPicture(gen,&itemRect);
+	MoveTo(itemRect.left +30,itemRect.top +25);
+	MyrDrawCString("Male");
+	GetDialogItem(gGeneration,3,&itemType,&itemHandle,&itemRect);
+	SetDialogItemText(itemHandle,(StringPtr)"");
+	DrawPicture(gen,&itemRect);
+	MoveTo(itemRect.left +30,itemRect.top +25);
+	MyrDrawCString("Female");
 
-	GetDItem(gGeneration, 3, &itemType, &itemHandle, &itemRect);
-	SetIText(itemHandle, "\p");
-	DrawPicture(gen, &itemRect);
-	MoveTo(itemRect.left + 30, itemRect.top + 25);
-	DrawString("\pFemale");
+	while (gStop == FALSE)
+	{
+		FlushEvents(everyEvent,0);
+		ModalDialog(0L,&itemHit);
 
-	while (gStop204 == FALSE) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-
-		if (itemHit != 6 && itemHit != 1) {
-			GetDItem(gGeneration, itemHit + 5, &itemType, &itemHandle, &buttonrect);
+		if ((itemHit != 6)	&& (itemHit != 1))
+		{
+			GetDialogItem(gGeneration,itemHit + 5,&itemType,&itemHandle,&buttonrect);
 			downbutton(FALSE);
 			sound(130);
-			GetDItem(gGeneration, oldhit + 2, &itemType, &itemHandle, &itemRect);
-			DrawPicture(non, &itemRect);
-			characterl.gender = itemHit - 1;
-			GetDItem(gGeneration, itemHit + 2, &itemType, &itemHandle, &itemRect);
-			DrawPicture(on, &itemRect);
+			GetDialogItem(gGeneration,oldhit+2,&itemType,&itemHandle,&itemRect);
+			DrawPicture(non,&itemRect);
+			characterl.gender = itemHit -1;
+			GetDialogItem(gGeneration,itemHit+2,&itemType,&itemHandle,&itemRect);
+			DrawPicture(on,&itemRect);
 			oldhit = itemHit;
 			upbutton(FALSE);
-		} else if ((itemHit == 6 || itemHit == 1) && characterl.gender != 0) {
-			GetDItem(gGeneration, 6, &itemType, &itemHandle, &buttonrect);
-			ploticon3(133, buttonrect);
-			sound(6001);
-			gStop204 = TRUE;
-		} else if (itemHit == 6 || itemHit == 1) {
-			sound(6000);
 		}
-	}
 
-	DisposDialog(gGeneration);
+		else if (((itemHit == 6) || (itemHit == 1)) && (characterl.gender !=0))
+			{
+				GetDialogItem(gGeneration,6,&itemType,&itemHandle,&buttonrect);
+				ploticon3(133,buttonrect);
+				sound(6001);
+				gStop=TRUE;
+			}
+		else if ((itemHit == 6) || (itemHit == 1)) sound(6000);
+	}    
+	
+	DisposeDialog(gGeneration);
 }

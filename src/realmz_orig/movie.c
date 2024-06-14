@@ -1,91 +1,148 @@
-/* Realmz 6.1.2 -- movie.c */
-
-/****************************** movie (0xA005CDE0, 774B) ***********************************/
-/* Offscreen GWorld styled-TEXT scrolling viewer (CWindow 133) with drag-scroll & double-click exit. */
-void movie(short textid, short patid, short align)
+#include "variables.h"
+#include "prototypes.h"
+/************************ movie ************************/
+void movie(short textID,short dataid,short justify)		//¥ 'About...' dialog box.
 {
-	Rect r;
-	GWorldPtr gw;
-	TEHandle te;
-	WindowPtr win;
-	Handle textH;
-	StScrpHandle stylH;
-	PixPatHandle ppat;
-	PixMapHandle pm;
-	long doubletime = 0;
-	long t0;
-	short gotEvent;
-
-	r = box;
-	GetGWorld(&savedPort33, &savedDevice33);
-
-	win = GetNewCWindow(133, 0L, (WindowPtr)-1L);
-	SetPort(win);
+	long mouseuptime = 0;
+	long newcount;
+	TEHandle textHand;
+	Rect txtRect = lookrect;
+	WindowRef about;			//¥ Pointer to dialog.
+	short x;
+	Handle handle;
+	StScrpHandle styleHdl;
+	GWorldPtr backdrop;
+	PixMapHandle backdroppix;
+	PixPatHandle backpat;
+			
+	GetGWorld( &savedPort, &savedDevice );	//¥ Save the old port info.
+	
+	
+	//lookrect.right = lookrect.bottom = 320;
+	//lookrect.left = lookrect.top = 0;
+		
+	
+	//¥ Setup scrolling window for text.
+	about = GetNewWindow(133, nil, (WindowPtr)-1);
+	SetPort(GetWindowPort(about));
 	ForeColor(blackColor);
 	BackColor(whiteColor);
-	ppat = GetPixPat(patid);
-	BackPixPat(ppat);
+	backpat = GetPixPat(dataid);
+	BackPixPat(backpat);
 	TextSize(10);
-	TextFont(10);
-	TextMode(srcOr);
-	if (FrontWindow() != (WindowPtr)background)
-		MoveWindow(win, GlobalLeft, GlobalTop, TRUE);
-	ShowWindow(win);
-	EraseRect(&box);
+	TextFont(genevafont);
+	TextMode(1);
+	if (FrontWindow() != GetDialogWindow(background))
+        MoveWindow(about ,GlobalLeft ,GlobalTop,TRUE);
+	ShowWindow(about);
+	EraseRect(&lookrect);
+	
 
-	GetGWorld(&savedPort33, &savedDevice33);
-	NewGWorld(&gw, 8, &box, 0L, 0L, 0L);
-	SetGWorld(gw, 0L);
-	pm = gw->portPixMap;
-	LockPixels(pm);
-	BackPixPat(ppat);
+	GetGWorld( &savedPort, &savedDevice );/**** create offworld text area *****/	
+	NewGWorld( &backdrop, 8, &lookrect, 0L, 0L, 0L );
+	SetGWorld( backdrop, NIL );
+	#ifndef PC // Myriad
+		backdroppix = GetPortPixMap(backdrop);
+		LockPixels(backdroppix);
+	#endif
+	BackPixPat(backpat);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
-	TextMode(srcOr);
-	EraseRect(&box);
+	TextMode(1);
+	
+	EraseRect(&lookrect);
+		
 
-	te = TEStylNew(&r, &r);
-	textH = GetResource('TEXT', textid);
-	HLock(textH);
-	stylH = (StScrpHandle)GetResource('styl', textid);
-	TEStylInsert(*textH, SizeResource(textH), stylH, te);
-	TESetJust(align, te);
-	HUnlock(textH);
-	TEUpdate(&r, te);
-	InsetRect(&r, -5, -1);
-	ShowWindow(win);
+	//¥ Create styled TERecord.
+	textHand = TEStyleNew(&txtRect, &txtRect);
 
-	for (;;) {
-		while (Button()) ;
-		t0 = TickCount();
-		TEScroll(0, -1, te);
-		EraseRect(&box);
-		TEUpdate(&r, te);
-		CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
-		while (TickCount() < t0 + 3) ;
-		SystemTask();
-		gotEvent = GetNextEvent(everyEvent, &gTheEvent);
-		if (gTheEvent.what == mouseDown) {
-			if (doubletime >= gTheEvent.when) goto done;
-		} else if (gTheEvent.what == mouseUp) {
-			doubletime = gTheEvent.when + GetDblTime();
-		}
-		while (StillDown()) {
-			GetMouse(&point);
-			if (point.v < gTheEvent.where.v) TEScroll(0, -25, te);
-			else if (point.v > gTheEvent.where.v) TEScroll(0, 25, te);
-			gTheEvent.where.v = point.v;
-			EraseRect(&box);
-			TEUpdate(&r, te);
-			CopyBits((BitMap *)*pm, &win->portBits, &box, &box, srcCopy, 0L);
-		}
-	}
+	//¥ Read the TEXT resource.
+	handle = GetResource('TEXT', textID);	
+	HLock(handle);					//¥ Lock handle.
 
-done:
-	UnlockPixels(pm);
-	DisposeGWorld(gw);
-	DisposPixPat(ppat);
-	TEDispose(te);
-	DisposeWindow(win);
-	SetGWorld(savedPort33, savedDevice33);
+	//¥ Get the style handle.
+	styleHdl = (StScrpHandle)(GetResource('styl', textID));
+	#ifdef PC
+		    	AcamCvtStScrpHandle(styleHdl);
+	#endif
+
+	TEStyleInsert(*handle, GetResourceSizeOnDisk(handle), styleHdl, textHand);	//¥ move text into text record.
+	
+	TESetAlignment (justify, textHand);
+	HUnlock(handle);					//¥ Unlock handle.
+	ReleaseResource((Handle)handle);    // Myriad : more clean...
+	ReleaseResource((Handle)styleHdl);  // Myriad : more clean...
+
+	TEUpdate(&txtRect, textHand);		//¥ Draw text in viewRect.
+	InsetRect(&txtRect, -5, -1);		//¥ Leave margins for text.
+
+	ShowWindow(about);				    //¥ Show dialog box now.
+
+	backtoit:
+	
+
+				if (!Button ())
+				{
+                    BitMap *src = GetPortBitMapForCopyBits(backdrop);
+                    BitMap *dst = GetPortBitMapForCopyBits(GetWindowPort(about));
+				
+					newcount = TickCount();
+					//¥ scroll up a pixel
+					TEScroll(0, -1, textHand);
+					EraseRect(&lookrect);
+					TEUpdate(&txtRect, textHand);		//¥ Draw text in viewRect.
+					CopyBits(src,dst,&lookrect,&lookrect,0,NIL);
+					do
+					{
+					
+					}
+					while (TickCount() < newcount+3);
+					
+					SystemTask();
+					x=GetNextEvent (everyEvent,&gTheEvent);
+ 				MyrCheckMemory(2);
+        	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+			#endif
+					
+				 switch (gTheEvent.what)
+					{
+						case mouseDown:
+							if (gTheEvent.when <= mouseuptime) goto out;
+						break;
+						
+						case mouseUp:
+							mouseuptime = gTheEvent.when + GetDblTime();
+						break;
+					}
+					
+					while(StillDown())
+					{
+                      BitMap *src = GetPortBitMapForCopyBits(backdrop);
+                      BitMap *dst = GetPortBitMapForCopyBits(GetWindowPort(about));
+					 GetMouse(&point);
+					 if (point.v < gTheEvent.where.v) TEScroll(0, -25, textHand);
+					 else if (point.v > gTheEvent.where.v) TEScroll(0, 25, textHand);
+					 
+					  gTheEvent.where.v = point.v;
+					  EraseRect(&lookrect);
+					  TEUpdate(&txtRect, textHand);		//¥ Draw text in viewRect.
+					  CopyBits(src,dst,&lookrect,&lookrect,0,NIL);
+					}
+					
+				}
+				else{}
+				
+				
+				goto backtoit;
+				
+	out:
+	#ifndef PC
+	UnlockPixels(backdroppix);
+	#endif
+	DisposeGWorld(backdrop);
+	DisposePixPat(backpat);
+	TEDispose(textHand);			//¥ Reclaim heap space.
+	DisposeWindow(about);		//¥ Get rid of dialog box.
+	SetGWorld( savedPort, savedDevice );	//¥ Restore the old port.
 }

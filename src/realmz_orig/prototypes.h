@@ -1,710 +1,1 @@
-/*
- * Realmz 3.3 -- Unified cross-segment function prototypes (prototypes.h)
- */
-
-#ifndef REALMZ_PROTOTYPES_H
-#define REALMZ_PROTOTYPES_H
-
-#include <math.h>
-
-/* Inline SoundDispatch / ResourceDispatch traps used by PlayerPRO (CODE 16) */
-pascal void MIDISignOut(short refNum) = { 0x203C, 0x004C, 0x0004, 0xA800 };
-pascal short MIDIWritePacket(short refNum, Ptr packet) = { 0x203C, 0x006C, 0x0004, 0xA800 };
-pascal void Exp1to6Trap(Ptr inBuf, Ptr outBuf, unsigned long cnt, Ptr inState, Ptr outState, unsigned long numChannels, unsigned long whichChannel) = { 0x203C, 0x0008, 0x0010, 0xA800 };
-pascal void ReadPartialResourceTrap(Handle theResource, long offset, Ptr buffer, long count) = { 0x7001, 0xA822 };
-pascal OSErr SndManagerStatusTrap(short theLength, Ptr theStatus) = { 0x203C, 0x0014, 0x0008, 0xA800 };
-pascal OSErr SndPlayDoubleBufferTrap(SndChannelPtr sndChan, SndDoubleBufferHeaderPtr theParams) = { 0x203C, 0x0020, 0x0008, 0xA800 };
-pascal OSErr SndOpenOutput(long sig, short id, long *ref, void *params) = { 0x203C, 0x001C, 0x0004, 0xA800 };
-
-extern void ASCSoundClear(); /* ASCSoundClear.c */
-extern void ASCSoundEnable(); /* ASCSoundEnable.c */
-extern void ASCSoundWait(); /* ASCSoundWait.c */
-extern void AWACInterrupt(); /* AWACInterrupt.c */
-extern void AWACReset(); /* AWACReset.c */
-extern short CharacterGen(); /* newcharacter_seg12.c */
-extern void CheckPeriod(); /* CheckPeriod.c */
-extern void CleanDriver(); /* CleanDriver.c */
-extern void ClearSoundVector(); /* ClearSoundVector.c */
-extern void CloseMixBuf(); /* CloseMixBuf.c */
-extern short CloseSndChannel(); /* CloseSndChannel.c */
-extern Ptr ConvertMADToMOD(); /* ConvertMADToMOD.c */
-extern short ConvertMODToMAD(); /* ConvertMODToMAD.c */
-extern void CopyASCMono(); /* CopyASCMono.c */
-extern void CopyASCStereo(); /* CopyASCStereo.c */
-extern void Copy_Part_Of_String(); /* orderform.c */
-extern unsigned char * CtoPstr_glue(); /* CtoPstr_glue.c */
-extern void DialogNum(); /* share-movecost-dialog_seg09.c */
-extern void DialogNumLong(); /* share-movecost-dialog_seg09.c */
-extern void DialogStr(); /* share-movecost-dialog_seg09.c */
-extern void DirectSaveStereo16(); /* DirectSaveStereo16.c */
-extern void DirectSaveStereo8(); /* DirectSaveStereo8.c */
-extern void Display(); /* Display.c */
-extern void DoEffect(); /* DoEffect.c */
-extern void DoVolSlide(); /* DoVolSlide.c */
-extern OSErr FSClose_glue(); /* FSClose_glue.c */
-extern OSErr FSOpen_glue(); /* FSOpen_glue.c */
-extern OSErr FSRead_glue(); /* FSRead_glue.c */
-extern OSErr FindFolder_glue(); /* FindFolder_glue.c */
-extern short FindNoteFromPeriod(); /* FindNoteFromPeriod.c */
-extern void GWorldInit(); /* GWorldInit_seg14_2.c */
-extern void Gender(); /* getword-gender.c */
-extern OSErr Gestalt_glue(); /* Gestalt_glue.c */
-extern short GetDialogNum(); /* misc_seg11.c */
-extern OSErr GetEOF_glue(); /* GetEOF_glue.c */
-extern OSErr GetFInfo_glue(); /* GetFInfo_glue.c */
-extern void GetIndString_glue(); /* GetIndString_glue.c */
-extern long * GetMADCommand(); /* GetMADCommand.c */
-extern Size GetPtrSize_glue(); /* GetPtrSize_glue.c */
-extern short GetSoundHeaderLen(); /* GetSoundHeaderLen.c */
-extern void GetSoundVol_glue(); /* GetSoundVol_glue.c */
-extern OSErr GetVInfo_glue(); /* GetVInfo_glue.c */
-extern OSErr GetVol_glue(); /* GetVol_glue.c */
-extern OSErr HandToHand_glue(); /* HandToHand_glue.c */
-extern void HandleEvent(); /* centercursor.c */
-extern short HandleMenuChoice(); /* handlemenuchoice.c */
-extern void HideMenuBar(); /* showlogo.c */
-extern short InitFreqTable(); /* InitFreqTable.c */
-extern void InitMixBuf(); /* InitMixBuf.c */
-extern void InitVBLTask(); /* InitVBLTask.c */
-extern short InitVBLTask0(); /* InitVBLTask0.c */
-extern short InitVolTable(); /* InitVolTable.c */
-extern void InstallVBLTask(); /* InstallVBLTask.c */
-extern void Interpolate16Stereo(); /* Interpolate16Stereo.c */
-extern void Interpolate8Mono(); /* Interpolate8Mono.c */
-extern void Interpolate8Stereo(); /* Interpolate8Stereo.c */
-extern void KillFreqTable(); /* KillFreqTable.c */
-extern void KillVBLTask(); /* KillVBLTask.c */
-extern void KillVolTable(); /* KillVolTable.c */
-extern void LoadMODFile(); /* LoadMODFile.c */
-extern short LoadPeriodTable(); /* LoadPeriodTable.c */
-extern Ptr MACEExpand(); /* MACEExpand.c */
-extern short MADAttachDriver(); /* MADAttachDriver.c */
-extern void MADChangeTracks(); /* MADChangeTracks.c */
-extern Boolean MADDirectSave(); /* MADDirectSave.c */
-extern short MADDisposeDriver(); /* playerpro_seg16.c */
-extern short MADDisposeMusic(); /* playerpro_seg16.c */
-extern long MADIdentity(); /* MADIdentity.c */
-extern short MADLoadMusic(); /* MADIdentity.c */
-extern short MADLoadMusicFile(); /* playerpro_seg16.c */
-extern short MADLoadMusicPtr(); /* playerpro_seg16.c */
-extern short MADLoadMusicRsrc(); /* playerpro_seg16.c */
-extern short MADPlaySoundData(); /* MADPlaySoundData.c */
-extern void MADReadNote(); /* MADPlaySoundData.c */
-extern short MADReset(); /* playerpro_seg16.c */
-extern short MADStartDriver(); /* playerpro_seg16.c */
-extern short MADStopDriver(); /* playerpro_seg16.c */
-extern short MADStubZero(); /* MADStubZero.c */
-extern void MIDINoteOff(); /* MIDINoteOff.c */
-extern void MIDINoteOn(); /* MIDINoteOn.c */
-extern void MainLoop(); /* centercursor.c */
-extern void MenuInit(); /* menuinit.c */
-extern pascal void MyDoubleBackProc(SndChannelPtr ch, SndDoubleBufferPtr buf); /* MyDoubleBackProc.c */
-extern long NGetTrapAddress_glue(); /* NGetTrapAddress_glue.c */
-extern short Name(); /* name.c */
-extern void NoteTickUpdate(); /* NoteTickUpdate.c */
-extern void NumToString_glue(); /* NumToString_glue.c */
-extern short OpenSndChannel(); /* OpenSndChannel.c */
-extern OSErr PBControl_glue(); /* PBControl_glue.c */
-extern OSErr PBStatus_glue(); /* PBStatus_glue.c */
-extern char * PtoCstr_glue(); /* PtoCstr_glue.c */
-extern short RInitMusic(); /* playerpro.c */
-extern short Rand(); /* share-movecost-dialog_seg09.c */
-extern void RemoveVBLDummy(); /* RemoveVBLDummy.c */
-extern void Render(); /* GWorldInit_seg14.c */
-extern void RestartDoubleBuffer(); /* RestartDoubleBuffer.c */
-extern void SampleInt16(); /* SampleInt16.c */
-extern void SampleInt16Multi(); /* SampleInt16Multi.c */
-extern void SampleInt16Multi_16(); /* SampleInt16Multi_16.c */
-extern void SampleInt16Multi_8(); /* SampleInt16Multi_8.c */
-extern void SampleInt16Stereo16(); /* SampleInt16Stereo16.c */
-extern void SampleInt16Stereo8(); /* SampleInt16Stereo8.c */
-extern void SampleInt16_16(); /* SampleInt16_16.c */
-extern void SampleInt16_8(); /* SampleInt16_8.c */
-extern void SampleInt8(); /* SampleInt8.c */
-extern void SampleInt8Multi(); /* SampleInt8Multi.c */
-extern void SampleInt8Multi_16(); /* SampleInt8Multi_16.c */
-extern void SampleInt8Multi_8(); /* SampleInt8Multi_8.c */
-extern void SampleInt8Stereo16(); /* SampleInt8Stereo16.c */
-extern void SampleInt8Stereo8(); /* SampleInt8Stereo8.c */
-extern void SampleInt8_16(); /* SampleInt8_16.c */
-extern void SampleInt8_8(); /* SampleInt8_8.c */
-extern void SampleStereo16(); /* SampleStereo16.c */
-extern void SampleStereo8(); /* SampleStereo8.c */
-extern void Sampler16Mono(); /* Sampler16Mono.c */
-extern void Sampler16Multi(); /* Sampler16Multi.c */
-extern void Sampler16Stereo(); /* Sampler16Stereo.c */
-extern void Sampler8Mono(); /* Sampler8Mono.c */
-extern void Sampler8Multi(); /* Sampler8Multi.c */
-extern void Sampler8Stereo(); /* Sampler8Stereo.c */
-extern OSErr SetFInfo_glue(); /* SetFInfo_glue.c */
-extern OSErr SetFPos_glue(); /* SetFPos_glue.c */
-extern void SetSoundVector(); /* SetSoundVector.c */
-extern void SetSoundVol_glue(); /* SetSoundVol_glue.c */
-extern void SetUpEffect(); /* SetUpEffect.c */
-extern void SetViewVariables(); /* MacrocosmMain_seg14.c */
-extern OSErr SetVol_glue(); /* SetVol_glue.c */
-extern void ShowMenuBar(); /* showlogo.c */
-extern void ShowStats(); /* showstats.c */
-extern short Spellselect(); /* spellselect.c */
-extern short StartDoubleBuffer(); /* StartDoubleBuffer.c */
-extern void StopDoubleBuffer(); /* StopDoubleBuffer.c */
-extern void StringToNum_glue(); /* StringToNum_glue.c */
-extern void TestMODFormat(); /* TestMODFormat.c */
-extern void ToolBoxInit(); /* centercursor.c */
-extern void UpdateWindow(); /* MacrocosmMain.c */
-extern void VBLSoundProc(); /* VBLSoundProc.c */
-extern short actionpicker(); /* actionpicker.c */
-extern void addcharlist(); /* addcharlist.c */
-extern short allocbuffers(); /* GWorldInit_seg12.c */
-extern short attack(); /* attack_seg02.c */
-extern short attack2(); /* attack.c */
-extern void beast(); /* beast.c */
-extern void bodycount(); /* bodycount.c */
-extern short bodyfield(); /* bodyfield.c */
-#ifdef DEFINING_BODYGROUND
-extern short bodyground(); /* bodyground.c */
-#else
-extern short bodyground(short who, ...); /* bodyground.c */
-#endif
-extern void booty(); /* booty.c */
-extern void buildmonster(); /* buildmonster.c */
-extern short buttonchoice(); /* buttonchoice.c */
-extern void calcw(); /* calcw.c */
-extern short cancast(); /* modify-cancast.c */
-extern short cansee(); /* cansee.c */
-extern void cansee2(); /* cansee.c */
-extern short castspell(); /* castspell.c */
-extern void centercursor(); /* centercursor.c */
-extern void centerfield(); /* centerfield.c */
-extern void centeronwho(); /* centeronwho.c */
-extern void centerpict(); /* centerpict.c */
-extern void change(); /* change.c */
-extern void checkcomputer(); /* checkcomputer.c */
-extern short checkdelay(); /* combatinfo-combatchoice_seg04.c */
-extern short checkdemo(); /* warn_seg09.c */
-extern short checkforenemy(); /* checkforenemy.c */
-extern short checkforitem(); /* checkrange-checkforitem.c */
-extern short checkforsecret(); /* checkforsecret.c */
-extern short checkfortype(); /* checkfortype.c */
-extern char checkkeypad(); /* checkkeypad.c */
-extern short checkmoney(); /* checkmoneypool.c */
-extern void checkpirate(); /* checkpirate.c */
-extern void checkpiratename(); /* checkpiratename.c */
-extern Boolean checkrange(); /* checkrange-checkforitem.c */
-extern short checksave(); /* files_seg11.c */
-extern short checkscenarios(); /* checkscenarios.c */
-extern void checkserial(); /* checkserial.c */
-extern short checkstat(); /* checkstat.c */
-extern short choice2(); /* question.c */
-extern void chooseclass(); /* class.c */
-extern void cleargoldboxes(); /* cleargoldboxes.c */
-extern void clearshoptext(); /* clearshoptext.c */
-extern void cleartarget(); /* misc_seg11.c */
-extern short collide(); /* collide.c */
-extern void combat(); /* combat.c */
-extern void combatchoice(); /* combatinfo-combatchoice.c */
-extern void combaterror(); /* combaterrors.c */
-extern void combatinfo(); /* combatinfo-combatchoice_seg04.c */
-extern void combatmap(); /* combatmap.c */
-extern short combatsetup(); /* combatsetup.c */
-extern void combatupdate(); /* combatupdate-2.c */
-extern void combatupdate2(); /* combatupdate-2.c */
-extern void compactitems(); /* compactitems.c */
-extern short createpref(); /* pref_seg14.c */
-extern void delay(); /* delay.c */
-extern void delay_seg16(); /* delay_seg16.c */
-extern void deletechar(); /* addcharlist.c */
-extern void destroymonster(); /* destroymonster.c */
-extern short direction(); /* save-direction-order.c */
-extern void dividemoney(); /* save-direction-order_seg09.c */
-extern void convertchars(); /* charconvert_412.c */
-extern short editracenames(); /* charconvert_412.c */
-extern short editspellnames(); /* charconvert_412.c */
-extern void downbutton(); /* misc_seg10.c */
-extern void drawbody(); /* drawbody.c */
-extern short drawline(); /* GWorldInit.c */
-extern void drawparty(); /* drawparty.c */
-extern void drawquickslot(); /* drawquickslot.c */
-extern void drawspellfields(); /* showitems-showspecial.c */
-extern void dropitem(); /* dropitem.c */
-extern void emptyque(); /* emptyque.c */
-extern short encounter(); /* encounters_seg16.c */
-extern short encounter2(); /* encounters.c */
-extern void fade_gamma(); /* fade.c */
-extern short fastplot(); /* fastplot.c */
-extern short fastplotmap(); /* mapstuff.c */
-extern short fileprep(); /* fileprep.c */
-extern void finddxdy(); /* tomissle-weap.c */
-extern short flashmessage(); /* flashmessage.c */
-extern void flashrange(); /* flashrange-loaddoor.c */
-extern void getappname(); /* getappname.c */
-extern void getbattleorder(); /* getbattleorder.c */
-extern void getcharrange(); /* misc_seg11.c */
-extern short getchoice(); /* getchoice.c */
-extern void getexp(); /* misc_seg11.c */
-extern short getnumspells(); /* getnumspells.c */
-extern void getpref(); /* pref.c */
-extern short getrange(); /* getrange.c */
-extern short getscroll(); /* getscroll.c */
-extern short getselection(); /* getselection.c */
-extern short getup(); /* getup.c */
-extern short getversion(); /* GetVersStr.c */
-extern void getword(); /* getword-gender.c */
-extern void heal(); /* heal.c */
-extern void iconselect(); /* partyselect.c */
-extern void initbuffers(); /* initbuffers.c */
-extern void initscenario(); /* setupnewgame.c */
-extern short inwindow(); /* inwindow.c */
-extern void itemcost(); /* items_seg07.c */
-extern void showiteminfo(); /* items_seg09.c */
-extern short items(); /* items.c */
-extern void killbody(); /* killbody.c */
-extern short levelup(); /* levelup.c */
-extern void loaddoor(); /* flashrange-loaddoor.c */
-extern void loaddoor2(); /* flashrange-loaddoor.c */
-extern void loadextracode(); /* misc_seg11.c */
-extern void loaditem(); /* loaditem.c */
-extern void loadland(); /* loadland-loadpixmap.c */
-extern void loadlog(); /* loadsavedgame.c */
-extern short loadpixmap(); /* loadland-loadpixmap.c */
-extern short loadsavedgame(); /* loadsavedgame_seg06.c */
-extern void loadspell(); /* loadspell.c */
-extern void loadspell2(); /* loadspell.c */
-extern short lookupicon(); /* lookupicon.c */
-extern void mainloop2(); /* openmain.c */
-extern void makepath(); /* makepath.c */
-extern void makescroll(); /* makescroll.c */
-extern void memout(); /* misc_seg12.c */
-extern void missileset(); /* tomissle-weap.c */
-extern short modify(); /* modify-cancast.c */
-extern short monsterupdate(); /* bodycount.c */
-extern void movecalc(); /* misc_seg11.c */
-extern short moveicon(); /* moveicon.c */
-extern short movemonster(); /* movemonster.c */
-extern void moveparty(); /* moveparty.c */
-extern void music(); /* music.c */
-extern void newcharacter(); /* newcharacter.c */
-extern short newland(); /* newland.c */
-extern short nexttarget(); /* centerpict.c */
-extern void number(); /* number.c */
-extern void openmain(); /* openmain.c */
-extern short openpref(); /* pref_seg14.c */
-extern short openscenario(); /* openscenario.c */
-extern short openshop(); /* saveshop.c */
-extern short order(); /* save-direction-order.c */
-extern void orderform(); /* orderform.c */
-extern short partyloss(); /* partyloss.c */
-extern void partyselect(); /* partyselect_seg08.c */
-extern short pickclass(); /* class_seg08.c */
-extern short picklock(); /* portrait-picklock.c */
-extern void pickportrait(); /* portrait-picklock.c */
-extern void pickrace(); /* race.c */
-extern void pict(); /* misc_seg11.c */
-extern void placemonster(); /* placemonster.c */
-extern void ploticon(); /* ploticon.c */
-extern void ploticon3(); /* ploticon.c */
-extern void plotitem(); /* ploticon.c */
-extern void plotportrait(); /* ploticon.c */
-extern short plotwall(); /* threed.c */
-extern void poolmoney(); /* pool.c */
-extern void preferences(); /* preferences.c */
-extern void printstat(); /* orderform.c */
-extern void quiet(); /* quiet.c */
-extern void quitgame(); /* quitgame.c */
-extern short randrange(); /* misc_seg11.c */
-extern void realmz_main(); /* centercursor.c */
-extern void reduce(); /* reduce.c */
-extern short registergame(); /* registergame.c */
-extern short removeitem(); /* removeitem.c */
-extern short resist(); /* resist.c */
-extern short resolvespell(); /* resolvespell.c */
-extern short restoreback(); /* GWorldInit_seg11.c */
-extern void save_0b38(); /* save-direction-order.c */
-extern short saveback(); /* GWorldInit_seg11.c */
-extern void savechar(); /* files.c */
-extern void savedoor2(); /* flashrange-loaddoor.c */
-extern void savegame(); /* save-direction-order.c */
-extern short saveland(); /* save-direction-order.c */
-extern void savelog(); /* loadsavedgame.c */
-extern void savepref(); /* pref.c */
-extern void scatter(); /* share-movecost-dialog_seg09.c */
-extern void scratch(); /* misc_seg11.c */
-extern void scratch2(); /* misc_seg11.c */
-extern pascal void scrollitems(ControlHandle dummycontrol, short theCode); /* main_seg11.c */
-extern void scrolltext(); /* scrolltext.c */
-extern short seg09_15ae(); /* share-movecost-dialog_seg09.c */
-extern void seg09_2396(); /* showresults_seg09.c */
-extern void selectmusic(); /* selectmusic.c */
-extern short selectportrait(); /* partyselect_seg12.c */
-extern void setfilekind(); /* files.c */
-extern void setfiletype(); /* files.c */
-extern void setspellsmenu(); /* mapstuff.c */
-extern void shareware(); /* share-movecost-dialog.c */
-extern short shopchoice(); /* main.c */
-extern short shoploop(); /* shoploop.c */
-extern void show_splash(); /* show_splash.c */
-extern void showcharge2(); /* showcharge.c */
-extern void showgold(); /* showgold.c */
-extern void showitemstats(); /* showitems-showspecial_seg12.c */
-extern void showmap(); /* mapstuff.c */
-extern void showmoninfo(); /* showresults_seg09.c */
-extern short showpartyinfo(); /* showresults.c */
-extern void showresult(); /* showresults_seg09.c */
-extern void showresults(); /* showresults_seg10.c */
-extern void showspecial(); /* showitems-showspecial.c */
-extern void showspellinfo(); /* showspellinfo.c */
-extern short showspelllist(); /* showspelllist.c */
-extern void showtargets(); /* showtargets.c */
-extern short showtargets_10(); /* showtargets_seg10.c */
-extern short sound(); /* sound.c */
-extern void spellanim(); /* spellanim.c */
-extern short spelleffect(); /* spelleffect.c */
-extern void spellinfoupdate(); /* showspellinfo.c */
-extern short spelllist(); /* spelllist.c */
-extern short spelltargets(); /* spelltargets.c */
-extern short strength(); /* misc_seg11.c */
-extern void string(); /* misc_seg11.c */
-extern short swap(); /* swap.c */
-extern short takegold(); /* takegold.c */
-extern short temple(); /* temple.c */
-#ifdef DEFINING_TEXTBOX
-extern void textbox(); /* textbox-time.c */
-#else
-extern void textbox(short a, short b, ...); /* textbox-time.c */
-#endif
-extern short thiefenc(); /* encounters_seg16.c */
-extern short threed(); /* threed.c */
-extern void tickcheck(); /* tickcheck.c-updatetorch_seg10.c */
-extern short timeclick(); /* textbox-time.c */
-extern short tomissle(); /* tomissle-weap.c */
-extern short toweap(); /* tomissle-weap.c */
-extern short tween(); /* misc_seg11.c */
-extern short twixt(); /* misc_seg11.c */
-extern short upbutton(); /* upbutton.c */
-extern void updatearrow(); /* updatearrow.c */
-extern void updatebooty(); /* updatebooty.c */
-extern void updatebootymoney(); /* booty.c */
-extern void updatechar(); /* updatechar.c */
-extern void updatecharinfo(); /* updatecharinfo.c */
-extern void updatecharshort(); /* updatecharshort.c */
-extern void updatecompass(); /* MacrocosmMain.c */
-extern void updatecontrols(); /* updatecontrols.c */
-extern void updatefat(); /* updatefat.c */
-extern void updateitems(); /* updateitems.c */
-extern void updatelight(); /* updatelight.c */
-extern void updatemain(); /* main_seg12.c */
-extern void updatemoney(); /* updatemoney.c */
-extern void updatemonstermenu(); /* menuinit.c */
-extern void updatenpcmenu(); /* bodycount.c */
-extern void updatepartyselect(); /* partyselect_seg11.c */
-extern void updatepictbox(); /* updatepictbox.c */
-extern void updateport(); /* ploticon.c */
-extern void updateprep(); /* misc_seg11.c */
-extern void updatespec(); /* updatespec.c */
-extern void updatespell(); /* updatespell.c */
-extern void updatetorch(); /* tickcheck.c-updatetorch_seg10.c */
-extern void updatewalls(); /* threed.c */
-extern void viewcharacter(); /* viewcharacter.c */
-extern void warn(); /* warn.c */
-extern short wear(); /* wear.c */
-extern void xy(); /* misc_seg11.c */
-extern short yesno(); /* question.c */
-
-/* Cross-segment symbol aliases verified against Realmz 3.3 A5 jump table & CODE reloc JSRs */
-#define CheckSoundManager LoadPeriodTable
-#define CreateNoteTable(a, b) InitFreqTable((long)(a), (long)(b))
-#define CreateVolumeTable(a, b, c) InitVolTable((long)(a), (long)(b), (Boolean)(c))
-#define CtoPstr_s CtoPstr_glue
-#define DoMenu HandleMenuChoice
-#define GetVersStr getversion
-#define InitCase8 InitVBLTask
-#define InitDirectSound OpenSndChannel
-#define InstallDBRoutine InitVBLTask
-#define MADClearChannels CleanDriver
-#define MADConvertMOD ConvertMODToMAD
-#define MADDoEffect SetUpEffect
-#define MADDoTickEffect DoEffect
-#define MADInitDriver(a, b) RInitMusic((a), (b), 0)
-#define MADLoadMADF MADLoadMusicFile
-#define MADLoadSpec MADAttachDriver
-#define MADSetPeriod CheckPeriod
-#define MADSetTracks MADChangeTracks
-#define MADStart MADStartDriver
-#define MADStop MADStopDriver
-#define PtoCstr_s PtoCstr_glue
-#define Sampler16StereoInterp DirectSaveStereo16
-#define Sampler8StereoInterp DirectSaveStereo8
-#define ScrollProc(step) scrollitems(0L, (step))
-#define Showitems openshop
-#define UpdateWindow3D UpdateWindow
-#define _GetIndString GetIndString_glue
-#define _GetVInfo GetVInfo_glue
-#define addspells getnumspells
-#define buttonchoice204 buttonchoice
-#define canuse canuseitem
-#define cast spellanim
-#define castspell_anim spellanim
-#define center centeronwho
-#define center_who centeronwho
-#define centermap centerfield
-#define centerpict_2 centerpict
-#define centerstage nexttarget
-#define check_067_seg03 checkmoney
-#define check_43a twixt
-#define check_combat_hook emptyque
-#define check_registered checkdemo
-#define checkdead() (killparty > charnum)
-#define checkmoneypool checkmoney
-#define checkparty partyloss
-#define checkpref_flag openpref
-#define checkpref_path getappname
-#define checkscenario_file openscenario
-#define checksolid twixt
-#define combaterrors combaterror
-#define confirm yesno
-#define countaoe showtargets_10
-#define dispose_handle_idx quiet
-#define do_enc_macro(a, b, c, d) newland((a), (b), (c), (d), 0)
-#define do_equip swap
-#define do_order order
-#define doreg checkdemo
-#define draw_dungeon updatewalls
-#define drawbody1(b) drawbody((b), 0, 0)
-#define drawmap UpdateWindow
-#define drawspell drawspellfields
-#define drawstr flashmessage
-#define enc1_dialog encounter
-#define enc2_dialog encounter2
-#define eraseshopname clearshoptext
-#define eraseshopstats cleargoldboxes
-#define fatalerr scratch2
-#define flashmessage5 flashmessage
-#define flee_helper combaterror
-#define gama_fade fade_gamma
-#define getfilename makepath
-#define getitemicon lookupicon
-#define getitemstr getselection
-#define getmovecost seg09_15ae
-#define getnumber getword
-#define getorder getchoice
-#define getup0() getup(0)
-#define hide_menubar HideMenuBar
-#define highlightbox downbutton
-#define iconpicture iconselect
-#define in() saveback()
-#define in_func saveback
-#define init_summon_mon buildmonster
-#define inrange twixt
-#define inview twixt
-#define item_icon_lookup lookupicon
-#define items_func items
-#define kill_monster_33 destroymonster
-#define killchar(x) partyloss(0)
-#define loaddark seg09_2396
-#define loadpref_aux getpref
-#define loadspell3 loadspell2
-#define mainscreeninit openmain
-#define monhasatt twixt
-#define moveparty_hook selectmusic
-#define music_init() ((void)0)
-#define music_play() music(-2, 0)
-#define music_start() ((void)0)
-#define myexit ExitToShell
-#define out() restoreback()
-#define out_func restoreback
-#define pan_before centercursor
-#define pickchar partyselect
-#define playmusic music
-#define ploticon2 ploticon
-#define pool poolmoney
-#define portrait(x) pickportrait(x)
-#define post_combatchoice emptyque
-#define pre_combatchoice checkcomputer
-#define preference preferences
-#define prep_spell updateprep
-#define question yesno
-#define question2 choice2
-/* Realmz 7.1.2: File->Quit delegates directly to DoQuitRealmz() */
-#define redraw_splash centerpict
-#define register_dlg shareware
-#define register_scenario registergame
-#define regmenu checkscenarios
-#define resolvespell_combat resolvespell
-#define runencounter newland
-#define save_game_prompt() openpref(0)
-#define save_prefs_a savepref
-#define save_prefs_b openpref
-#define savecharacter savechar
-#define saveprefs savepref
-#define saveshop openshop
-#define savevs checksave
-#define seeshop shoploop
-#define seg17_219 SetViewVariables
-#define seg17_220 UpdateWindow
-#define seg17_221 Render
-#define seg17_222 updatecompass
-#define selectscenario openscenario
-#define set_sound_vol SetSoundVol_glue
-#define setftype setfiletype
-#define setupnewgame initscenario
-#define share dividemoney
-#define shift scatter
-#define shop_choice shopchoice
-#define shortupdate drawparty
-#define show_help orderform
-#define show_menubar ShowMenuBar
-#define show_shop_name_pos clearshoptext
-#define showcondition2 showmoninfo
-#define showlogo show_splash
-#define showresults2(a, b) showresults((a), (b), 0)
-#define stop_music MADStopDriver
-#define stopmusic music
-#define stopsound quiet
-#define swap_func swap
-#define swap_money dividemoney
-#define swapmoney swap
-#define takedamage reduce
-#define textmsg(a, b, c, d) textbox((a), (b), (c), (d), textrect)
-#define unequip_check(a, b, c) removeitem((a), (b), (c), 0)
-#define upbutton_1 upbutton
-#define update_light updatelight
-#define update_npcs updatenpcmenu
-/* Realmz 7.1.2: updatecanlist() is now a dedicated function in updatecanlist.c */
-#define updatechar3 updatefat
-#define updatecharshort2 updatecharshort
-#define updatenpcs updatenpcmenu
-#define updateshop showgold
-#define viewchar viewcharacter
-#define update_cond1 spelleffect
-#define update_cond2 showresults
-#define check_52_4 checkstat
-#define check_52_5 checksave
-#define lookup_mon_weapon toweap
-#define strip_done updatechar
-#define disarm_update combatupdate2
-#define MADDriverInitMode MADStubZero
-
-/* Realmz 5.1.5 new cross-segment prototypes & canonical aliases */
-extern short getmovecost_515(); /* new_515_seg09.c */
-extern short popup_strlist(); /* new_515_seg09.c */
-extern short canuseitem(); /* new_515_seg09.c */
-extern short showiteminfo_515(); /* new_515_seg09.c */
-extern short clamp_515(); /* new_515_seg08.c */
-extern void equip_start_items_515(); /* new_515_seg08.c */
-extern void pickrace_515(); /* new_515_seg08.c */
-extern short NEW_515_seg08_36C6(); /* code08_b_segment.c */
-extern short NEW_515_seg02_0C4E(); /* new_515_seg02.c */
-extern short NEW_515_seg02_1348(); /* new_515_seg02.c */
-extern short NEW_515_seg02_3256(); /* new_515_seg02.c */
-extern void NEW_515_seg02_329C(); /* new_515_seg02.c */
-extern short NEW_515_seg02_3320(); /* new_515_seg02.c */
-extern short NEW_515_seg02_3472(); /* new_515_seg02.c */
-extern short NEW_515_seg02_3502(); /* new_515_seg02.c */
-extern short NEW_515_seg02_355C(); /* new_515_seg02.c */
-extern short NEW_515_seg02_35F4(); /* new_515_seg02.c */
-extern short NEW_515_seg02_373A(); /* new_515_seg02.c */
-extern short NEW_515_seg02_388C(); /* new_515_seg02.c */
-extern void NEW_515_seg02_3F00(); /* new_515_seg02.c */
-extern short NEW_515_seg02_4D1A(); /* new_515_seg02.c */
-extern short NEW_515_seg02_4D58(); /* new_515_seg02.c */
-extern short NEW_515_seg03_2748(); /* new_515_seg03.c */
-extern short NEW_515_seg03_3472(); /* new_515_seg03.c */
-extern short NEW_515_seg03_4598(); /* new_515_seg03.c */
-extern short NEW_515_seg03_4FC4(); /* new_515_seg03.c */
-extern short NEW_515_seg03_506C(); /* new_515_seg03.c */
-extern short NEW_515_seg03_535A(); /* new_515_seg03.c */
-extern void NEW_515_seg06_6478(); /* loadland-loadpixmap.c */
-extern short loadtileset_515(); /* new_515_seg06.c */
-extern short NEW_515_seg14_28A6(); /* new_515_seg14.c */
-#define checkreg_515 NEW_515_seg02_3256
-#define selectmusic NEW_515_seg02_3F00
-#define DialogSignedNum NEW_515_seg02_329C
-#define load_race_caste_515 NEW_515_seg02_355C
-#define open_data_races_515 NEW_515_seg02_4D1A
-#define loaditem_515 NEW_515_seg06_6478
-#define NEW_515_seg05_2710 getnumspells
-#define NEW_515_seg08_0A96 clamp_515
-#define NEW_515_seg08_0ABC equip_start_items_515
-#define NEW_515_seg08_3F56 plotportrait
-#define NEW_515_seg08_5A9E pickrace_515
-#define NEW_515_seg09_566C getmovecost_515
-#define NEW_515_seg09_5E56 popup_strlist
-#define NEW_515_seg09_6950 canuseitem
-#define NEW_515_seg09_6B16 showiteminfo_515
-#undef getmovecost
-#define getmovecost getmovecost_515
-#define NEW_515_seg06_6798 loadtileset_515
-#define NEW_515_seg11_3E34 viewcharacter
-
-/* Realmz 6.1.2 new cross-segment prototypes */
-extern short showcondition(); /* showcondition.c */
-extern void showque(); /* showque.c */
-extern void movie(); /* movie.c */
-extern void setfree(); /* setfree.c */
-extern void updatescenarioavail(); /* misc.c */
-extern short loadcontact(); /* contactinfo.c */
-extern void showcontact(); /* contactinfo.c */
-extern void showcontactinfo(); /* contactinfo.c */
-extern short checkforcharge(); /* checkrange-checkforitem.c */
-extern void loaditemnotype(); /* loaditem.c */
-extern short checkformismatch(); /* portrait-picklock.c */
-extern short usercheck2(); /* misc.c */
-extern void editracecaste(); /* editspellnames.c */
-extern void viewrestrictions(); /* viewrestrictions */
-extern short age(); /* age.c */
-extern void showageupdate(); /* age.c */
-extern void applyage(); /* age.c */
-extern pascal Boolean IsColorGammaAvailable(void); /* gammafade.c */
-extern void updatemusic(); /* centerpict.c */
-extern short load(); /* loadsavedgame.c */
-extern short checkforerrors(); /* main.c */
-extern long compactheap(); /* main.c */
-extern void fadeinout(); /* main.c */
-extern short regscen(); /* main.c */
-/* Realmz 7.1.2 additions (MyrRealmz.c, stack.c, updatecanlist.c, main.c, quitgame.c) */
-extern void MyrInitCheckMemory(); /* main.c */
-extern void MyrCheckMemory(); /* main.c */
-extern short regscen_pc_custom(); /* main.c */
-extern void RedrawAllRealmz(); /* quitgame.c */
-extern void DoFreeBeforeQuit(); /* quitgame.c */
-extern short DoQuitRealmz(); /* quitgame.c */
-extern void MyrCopyScreen(); /* MyrRealmz.c */
-extern void MyrCopyMask(); /* MyrRealmz.c */
-extern void MyrCopyIconMask(); /* MyrRealmz.c */
-extern void MyrPreserveScreen(); /* MyrRealmz.c */
-extern void MyrRestoreScreen(); /* MyrRealmz.c */
-extern void MyrScreenToScreen(); /* MyrRealmz.c */
-extern void MyrStrPtoC(); /* MyrRealmz.c */
-extern void MyrStrCtoP(); /* MyrRealmz.c */
-extern void MyrParamText(); /* MyrRealmz.c */
-extern void MyrAppendMenu(); /* MyrRealmz.c */
-extern FILE *MyrFopen(); /* MyrRealmz.c */
-extern short MyrOpenResFile(); /* MyrRealmz.c */
-extern short MyrRemove(); /* MyrRealmz.c */
-extern void MyrDrawCString(); /* MyrRealmz.c */
-extern void MyrPascalDiStr(); /* MyrRealmz.c */
-extern void MyrCDiStr(); /* MyrRealmz.c */
-extern void MyrNumToString(); /* MyrRealmz.c */
-extern void MyrDump(); /* MyrRealmz.c */
-extern void pushonstack(); /* stack.c */
-extern short pulloffstack(); /* stack.c */
-extern void updatecanlist(); /* updatecanlist.c */
-extern void aboutrealmz(); /* main.c */
-extern void setfree2(); /* setfree.c */
-extern OSErr SetIndString();
-extern void plus(); /* plus-minus.c */
-extern void minus(); /* plus-minus.c */
-extern void showrange(); /* showrange.c */
-extern short checklayout(); /* checkkeypad.c */
-extern short question3(); /* question.c */
-extern void fixup_char_read_612(); /* files.c */
-extern void fixup_char_write_612(); /* files.c */
-/* Realmz 8r1 (8.0.7) new functions (K&R empty-paren declarations for THINK C compatibility) */
-extern short quickinfo(); /* new_8r1.c */
-extern short stringnozero(); /* new_8r1.c */
-extern short stringnozeronoplus(); /* new_8r1.c */
-extern short updateshopwings(); /* new_8r1.c */
-#define Caste chooseclass
-
-
-#endif /* REALMZ_PROTOTYPES_H */
+/********************* list o prototypes *************/#include "RealmzCocoa.h"#include "files.h"void showtag(Str255 message,short data1, short data2);void showdamage(short body,short how,short damage);void loaditemnotype(short id);void updatemonstermenu(short currentload);void centercursor(void);void order(void);short direction(float dx,float dy);void spellinfoupdate(void);short seeshop(short mode);void loaddark(short lightlevel);//short abs(short);void GetVersStr(short id, short refnum );void loadland(long id, short mode );void compactheap(void);short actionpicker(void);short age(long age, short raceid, short currentagegroup);void showageupdate(short who,short agegroup, short backup);void applyage(short raceid, short agegroup, short direction);short attack(short chare,short mon);short attack2(short mon,short chare,short attacknum);void beast(short who,short mode,short specific);void bodycount(void);void bodyground(short body,short where);void monsterupdate(short who,Rect where);void updatenpcmenu(void);void bodyfield(short mon);void updatebootymoney(Rect icon,Rect swapicon);void booty(short mode);void updateshop(void);void eraseshopstats(short mode);void eraseshopname(short mode);void shortupdate(short mode);void selectupdate(void);void center(short mon);void in(void);void out(void);void downbutton(short newport);void checkfordoauto(void);short doreg(void);void DialogNumNZ(short theItem,short theNum);void buildmonster(short traiter);short buttonchoice(short skipin);short cansee(short fromx,short fromy,short tox,short toy);short cansee2(long fromx,long fromy);short castspell(void);void showspelllist(void);void updatetier(short mode);void cast(short targetnum,short who);void centerfield(short x,short y);void centerpict(void);void centerstage(short way);void change(short play,short mode);short checkforenemy(short code);short checkforsecret(short force);short checkfortype(short who,short type,short aliveonly);short checklayout(long currentlevel);short checkkeypad(short mode);void checkmoneypool(void);short checkrange(short body,short targetx,short targety);short checkforitem(short id,short usecharge,short who);short checkforcharge(short id);short choice(short key);void Caste(short mode);void collide(short who,short checkcontrol);void combat(short suprise,short mode);void combaterrors(short error);void combatinfo(short tempold);short checkdelay(short scale);void combatchoice(void);void combatmap(void);short combatsetup(short mode,short suprise,short combatmode);void combatupdate(short body);void combatupdate2(short body);void compactitems(short who);void showcontactinfo(void);void showcontact(void);short loadcontact(void);void delay(short timedelay);void destroymonster(short tt);void Display(short mode);void drawbody(short body,short force,short where);void dropitem(short who,short itemid,short itemnum,short dropsound,short force);OSErr SetIndString(StringPtr theStr,short resID,short strIndex);void editspellnames(void);void editracecaste(void);void downbutton2(void);void makestring(short id);void getstring(void);void warp(void);void editstring(void);void emptyque(void);short thiefenc(void);short encounter(short id,short mode);short encounter2(void);void fastplot(short id,Rect destrect,short mode,short where);short fileprep(short mode);void flashrange(short which,short who);void loaddoor(long id,short index);void loaddoor2(short id);void flashmessage(Str255 string,short x,short y,short duration,short toplay);void getbattleorder(short suprise);short getchoice(short number,short initems,short candead);short getnumspells(short spellcastertype,short casteid,short level);short getrange(short body,short side,short flip);short getscroll(void);short getselection(short tempid);void getup(short skip);void GetVersStr(short id, short refnum);void getword(void);void Gender(void);void GWorldInit(void);short HandleMenuChoice(void);void heal(short who,short howmuch,short show);void iconpicture(short mode);short inwindow(short who);short items(void);void killbody(short mon,short performque);short levelup(short character,short mode);short load(void);void loadshop(short mode);void saveshop(short mode,char filename[256]);void loaditem(short id);void loadland(long id,short mode);void loadpixmap(short id);void loadspell2(short id);void loadspell(short castcaste,short castlevel,short castnum);short lookupicon(short iconid, short ident);void updatecompass(void);void UpdateWindow(short titleonly);void SetViewVariables(void);void makescroll(void);void fastplotmap(short id,Rect destrect);void showmap(short mapnumber);void MenuInit(void);short doreg5(void);short doreg4(void);short regscen(void);short regscen_pc(void);// Fantasoft v7.1short regscen_pc_custom(void);// Fantasoft v7.1void drawspell(void);void movecalc(short charselect);void mainscreeninit(short mode,short dostart);void getexp(short level,short casteid,short who);void cleartarget(void);void pict(short id,Rect frame);void string(short number);void loadextracode(short id);short tween(short tween,short left,short right);short twixt(short tween,short left,short right);short randrange(short low,short high);void updateprep(void);void strength(short st);void getcharrange(short body);long GetDialogNum(short number);void xy(short mode);void scratch(short location);void scratch2(short location);void savecharacter(short who);void setfileinfo(char type[4],char filename[256]);void calcw(short who);pascal void ScrollProc(ControlHandle dummycontrol,short theCode);short editportraits(short fromid,short mode);void shortupdate(short mode);void selectupdate(void);void center(short mon);short savevs(short which,short who);short savevsattr(short which,short who);void adddelscen(short mode);void getfilename(char tempfilename[256]);void copyresource(short fromrefnum, short torefnum, ResType res_type, short toid, short fromid);void quitgame(void);void removeresource(short fromrefnum, ResType res_type, short fromid);void loadprofile(short raceid, short casteid);void bandaid(void);void setverify(short who);short checkverify(short who);void updatemapmenu(void);short Startlevel(void);void memout(void);void quiet(short id);void updatemusic(void);void sound(short id);	void updatemain(short center,short who);void mainscreen(short who);void openrace(void);void opencaste(void);short usercheck2(void);void getdivineuser(void);void updatescenarioavail(void);short selectscenario(char tempfilename[256],short mode);void modify(short mode);short cancast(short who,short silentmode);void itemcost(short mode);void moveicon(void);short movemonster(void);void moveparty(short forward);void movie(short textID,short dataid,short justify);void music(short playlist);short Name(short mode);short pin(short data,short low,short high);void addinitialitems(void);void NewCharacter(short level);void HandleEvent(void);void CharacterGen(void);short newland(long x,long y,short mode,short modecode,short data);void number(void);short doreg3(void);void Copy_Part_Of_String(Str255 dst, Str255 src, short start_char, short end_char);void printstat(short dlog_item, short text_y);void orderform(void);void partyselect(short mode);void viewrestrictions(void);void partyloss(short mode);void placemonster(short x,short y,short monsterup);void ploticon2(short tempid);void ploticon3(short tempid,Rect therect);void ploticon(short tempid,short showcurse);void updateport(void);void plotportrait(short tempid,Rect where,short class,short who);void plus(char charactername[30],short level);void minus(char name[30],short mode);void pool(void);void portrait(short mode);short picklock(short who,short type);void getappname(void);void quickinfo(int who, int itemnumber, int itemid, int where);void savepref(void);void getpref(void);short checkformismatch(void);short createpref( FSSpec pref_FSSpec, short mode );short openpref(short mode);void preference(void);short question(short stringnum);short question2(short prompt1,short prompt2);short question3(Str255 prompt1,Str255 prompt2);void Race(short mode);void reduce(void);short removeitem(short character,short itemnum,short play,short force);short resist(short who);void resolvespell(void);void save(short mode);void saveland(long id);void saveencounter(short id,short type);void setfree(long templong);void setfree2(short force);void setupnewgame(void);void share(void);short Rand(short range);void DialogNumLong(short theItem,long theNum);void DialogNum(short theItem,short theNum);void MyrPascalDiStr(short theItem,Str255 thestring);void MyrCDiStr(short theItem,Str255 thestring);void MyrNumToString(long value,Str255 thestring);short getmovecost(short hit);void shift(short curx,short cury,short target);short regdiv(void);void aboutrealmz(void);void showcharge2(short charge,short ident);short showcondition(short start,short stop,short type,short showonly,short who);short popupchoice(short stringid);void showcondition2(short who,short type);void Showitems(short mode);void showitemstats(short ident);void showspecial(void);short canuse(short itemid, short raceid, short casteid);short showiteminfo(short id,short ident,short charge,short showcurse);void showlogo(short howlong);void delay2(short timedelay);void hideMenuBar(void);void showMenuBar(void);void showque(void);void showrange(short edgemode);void showresults(short tar,short special,short from);void showspellinfo(void);void ShowStats(short showprestige);void showtargets(short where);void Spellselect(void);void spelleffect(short t,short mode);short spelllist(short who,short special);short spelltargets(short targetnum,short who,short mode,short noreflect);void swap(void);short takegold(short gold,short type);void temple(void);void textbox(short class,short index,short click,short different, Rect newrect);short timeclick(unsigned char number,short checkforrandom);void threed(long id,short gox,short goy,short dir);void Render(void);void updatewalls(long x,long y);void plotwall(short id);void tickcheck(void);void updatetorch(void);void upbutton(short newport);void finddxdy(short from,short to);short toweap(short who);short tomissle(short who);void missileset(float dx,float dy);void updatemoney(short mode);void updatearrow(short mode);void updatebooty(short charnum);void updatechar(short who,short mode);void updatecharinfo(void);void updatecharshort(short who,short forcebox);void updatecontrols(void);void updatefat(short show,short num,short erase);void updateitems(short top,short bottom);void updatelight(short who,short offpict);void updatepictbox(short who,short mode,short noplotmode);void updateshopwings(int cl, int cr);void updatespec(short mode);void updatespell(short force);void viewcharacter(short view,short mode);void warn(short string);short wear(short character,short itemnum,short play);void ToolBoxInit(void);int main(void);void MainLoop(void);short checkforerrors(void);void aboutrealmz(void);void compactheap(void);void fadeinout(short steps, short fadedirection);void updatecanlist(void);void pushonstack(struct door pushdoor, short counter);short pulloffstack(void);void MyrDrawCString(Ptr strc);void RedrawAllRealmz(void);void DoFreeBeforeQuit(void);void MyrCopyScreen(CGrafPtr portSource,CGrafPtr portTest,Rect * rectSource,Rect * rectDest,short mode);void MyrParamText(Ptr p1,Ptr p2,Ptr p3,Ptr p4);void MyrPreserveScreen(CGrafPtr portDest,Rect * rectSource,Rect * rectDest);void MyrRestoreScreen(CGrafPtr portDest,Rect * rectSource,Rect * rectDest);void MyrCopyMask(CGrafPtr portSource,CGrafPtr masque,CGrafPtr portDest,Rect * rectSource,Rect *rectMask,Rect * rectDest);void MyrScreenToScreen(Rect * rectSource,Rect * rectDest,short mode);void MyrCopyIconMask(CIconHandle icon,CGrafPtr portDest,Rect * rectDest);void MyrStrPtoC(char * str);void MyrAppendMenu(MenuHandle menu, Ptr str);void MyrStrCtoP(char * str);//void PauseMadMusic(void);short MyrRemove(char * nomMac);short MyrOpenResFile(char * nomMac);FILE * MyrFopen(char * nomMac,char * type);void MyrCheckMemory(short mode);void MyrDump( char * format,...);void MyrInitCheckMemory(void);

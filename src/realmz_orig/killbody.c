@@ -1,153 +1,1 @@
-/* Realmz 5.1.5 -- killbody.c */
-/****************************** killbody (CODE 06 + 0x4558, 1782B) ***************************/
-/* Handle a party member (mon <= 9) or monster (mon > 9) falling unconscious or dying. */
-/* Changed in 3.3: takes defer_idx for monster death events, queues nested death events, draws pict 207. */
-void killbody(short mon, short defer_idx)
-{
-	short save_a[8];
-	short save_b[8];
-	Rect iconrect;
-	short tempstamina;
-	short t, escape;
-
-	escape = 0;
-
-	if (incombat_w) {
-		if (!defer_idx) {
-			if (mon > 9) {
-				/********** monster killed in combat **********/
-				tempstamina = monster33[mon - 10].stamina;
-				monster33[mon - 10].stamina = 1;
-				center(mon);
-				monster33[mon - 10].stamina = tempstamina;
-				size = monster33[mon - 10].size;
-				iconrect.top = monpos[mon - 10][1] * 32;
-				iconrect.left = monpos[mon - 10][0] * 32;
-				if (monster33[mon - 10].traiter) killmon++;
-				monster33[mon - 10].movement = 0;
-				for (t = 0; t < 40; t++) monster33[mon - 10].condition[t] = 0;
-			} else {
-				/********** party character downed in combat **********/
-				/* Added in 6.1.2: bounds check party index */
-				if (mon < 0 || mon > charnum) return;
-				temp = c[mon].stamina;
-				c[mon].stamina = 1;
-				iconrect.top = pos[mon][1] * 32;
-				iconrect.left = pos[mon][0] * 32;
-				c[mon].stamina = temp;
-				char_extra6[mon] = 0;
-				size = c[mon].inbattle = 0;
-				/* Added in 5.1.5: track career deaths / unconscious counts */
-				if (temp < -9) {
-					c[mon].stat_deaths++;
-				} else {
-					c[mon].bleeding = 1;
-					c[mon].stat_unconscious++;
-				}
-				c[mon].position = -1;
-				updatelight(mon, 0);
-				if (c[mon].traiter) killmon++;
-				else if (!c[mon].traiter && c[mon].condition[25] < 1) killparty++;
-				c[mon].condition[25] = 0;
-				for (t = 0; t < 40; t++) if (c[mon].condition[t] > 0) c[mon].condition[t] = 0;
-			}
-
-			iconrect.bottom = iconrect.top + 32;
-			iconrect.right = iconrect.left + 32;
-			if (size == 1 || size == 3) iconrect.top -= 32;
-			if (size > 1) iconrect.left -= 32;
-
-			SetPort(look);
-			iconhand = 0L;
-			iconhand = GetCIcon(2015 + size);
-			if (iconhand) {
-				PlotCIcon(&iconrect, iconhand);
-				DisposeCIcon(iconhand);
-			}
-
-			/* Changed in 3.3: queue size expanded from 57 to 110 */
-			for (t = 1; t < 110; t++) if (q[t] == mon) q[t] = -1;
-			if (mon < 9) {
-				if (c[mon].stamina > -10) showresults(mon, -11);
-				else showresults(mon, -2);
-			} else {
-				if (monster33[mon - 10].type1) showresults(mon, -14);
-				else if (monster33[mon - 10].stamina > -10) showresults(mon, -11);
-				else showresults(mon, -2);
-
-				/* Added in 3.3: monster death-event trigger / queue */
-				if (monster33[mon - 10].deathevent) {
-					if (!indeathevent && !inspell_w) goto dodeathevent;
-					deathq[deathq_count].monnum = mon - 10;
-					deathq[deathq_count].pict = monster33[mon - 10].pict;
-					deathq[deathq_count].traiter = monster33[mon - 10].traiter;
-					deathq[deathq_count].eventid = monster33[mon - 10].deathevent;
-					deathq[deathq_count].x = fieldx + monpos[mon - 10][0];
-					deathq[deathq_count].y = fieldy + monpos[mon - 10][1];
-					deathq_count++;
-				}
-			}
-
-			bodyground(mon, 0);
-			bodyfield(mon);
-		} else {
-		dodeathevent:
-			/* Added in 3.3: execute monster death event */
-			indeathevent = 1;
-			for (t = 0; t < 8; t++) {
-				save_a[t] = saved_a[t];
-				save_b[t] = saved_b[t];
-			}
-			if (!defer_idx) {
-				loaddoor2(monster33[mon - 10].deathevent);
-				bodyground(mon, 0);
-				bodyfield(mon);
-				deathq_mon = mon - 10;
-				newland(0, 0, 0, 0, -1, monster33[mon - 10].deathevent, mon);
-				deathq_mon = 0;
-			} else {
-				loaddoor2(deathq[defer_idx - 1].eventid);
-				if (deathq[defer_idx - 1].monnum)
-					deathq_mon = deathq[defer_idx - 1].monnum;
-				newland(0, 0, 0, 0, -1, deathq[defer_idx - 1].eventid, -defer_idx);
-			}
-			monster33[mon - 10].traiter = 0;
-			if (q[q_idx] != -1) combatupdate2(q[q_idx]);
-			for (t = 0; t < 8; t++) {
-				saved_a[t] = save_a[t];
-				saved_b[t] = save_b[t];
-			}
-			deathq_flag = 0;
-			indeathevent = 0;
-		}
-		pict(207, spellrect);
-	} else {
-		killparty++;
-		sound(132);
-		updatecharshort(mon, 1);
-		MoveTo(30, 400);
-		if (c[mon].stamina < -9) DrawString("\pDeath!");
-		else DrawString("\pUnconscious!");
-		delay(0);
-		if (mon == charselectnew) updatecontrols();
-		EraseRect(&textrect);
-	}
-
-	if (killparty > charnum) partyloss(0);
-
-	if (incombat_w) {
-		if (!defer_idx) {
-			for (t = 0; t <= charnum; t++) {
-				if (c[t].position == -1 || c[t].stamina < 1 || c[t].traiter || c[t].condition[25] < 0)
-					escape++;
-			}
-			if (escape > charnum) {
-				killmon = numenemy;
-				party_fled = 1;
-				getup(0);
-			}
-		}
-		for (escape = 0; escape <= charnum; escape++) if (c[escape].target == mon) c[escape].target = -1;
-		for (escape = 0; escape < nummon_w; escape++) if (monster33[escape].target == mon) monster33[escape].target = -1;
-	}
-}
+#include "variables.h"/**************** killbody *******************/void killbody(short mon,short performque){ struct door holddoor; Rect iconrect; short temp,t,tempstamina,escape = 0; if (incombat){ if (performque) goto doquenow;  if (mon > 9) {  tempstamina = monster[mon-10].stamina;  monster[mon-10].stamina = 1;  center(mon);  monster[mon-10].stamina = tempstamina;  size = monster[mon-10].size;  iconrect.top =  monpos[mon-10][1] *32;  iconrect.left =  monpos[mon-10][0] *32;  if (monster[mon-10].traiter) killmon++;  monster[mon-10].movement = 0;  for(t=0;t<40;t++) monster[mon-10].condition[t] = 0; }  else if ((mon > -1) && (mon <= charnum))	{   	   temp = c[mon].stamina;   	   c[mon].stamina = 1;       iconrect.top =  pos[mon][1] *32;       iconrect.left =  pos[mon][0] *32;       c[mon].stamina = temp;       size = c[mon].inbattle = doauto[mon] = 0;       if (temp > -10)       {        c[mon].bleeding = TRUE;        c[mon].knockouts++;       }       else c[mon].deaths++;       c[mon].position = -1;/**** turn light red ****/       updatelight(mon,FALSE);              if (c[mon].traiter) killmon++;        else if ((!c[mon].traiter) && (c[mon].condition[25] < 1)) killparty++;        	   c[mon].condition[25] = c[mon].attacks = 0;       for(t=0;t<40;t++) if (c[mon].condition[t] > 0) c[mon].condition[t] = 0;      }	  else return;       iconrect.bottom =iconrect.top +32; iconrect.right = iconrect.left +32;  if ((size == 1) || (size == 3)) iconrect.top -=32; if (size >1) iconrect.left -=32;     SetPort(GetWindowPort(look));    iconhand = NIL;    iconhand = GetCIcon(2015 + size);  if (iconhand)  {   PlotCIcon(&iconrect,iconhand);   DisposeCIcon(iconhand);  }     for(t=1;t<maxloop;t++) if (q[t] == mon) q[t] = -1;    if (mon < 9)    {     if (c[mon].stamina > -10) showresults(mon,-11,0);      else showresults(mon,-2,0);/********** -2 = Killed **************/    }    else     {     if (monster[mon-10].type[1]) showresults(mon,-14,0);/****** destroyed *****/     else if (monster[mon-10].stamina > -10) showresults(mon,-11,0);      else showresults(mon,-2,0);/********** -2 = Killed **************/      		  if (monster[mon-10].todoondeath)/***** Monster Macro *****/		  {		   if ((macro) || (inspell))		   {		    todoque[todoqueindex].monsterpostion = mon-10;		    todoque[todoqueindex].frommonid = monster[mon-10].name;		    todoque[todoqueindex].traiter = monster[mon-10].traiter;		    todoque[todoqueindex].doorid = monster[mon-10].todoondeath;		    todoque[todoqueindex].x = monpos[mon-10][0]+fieldx;		    todoque[todoqueindex].y = monpos[mon-10][1]+fieldy;		    todoqueindex++;		    goto skipmacro;		   }doquenow:	   macro = TRUE;	   		  for(t=0;t<8;t++)/**** save old door codes ****/		  {		   holddoor.code[t] = infodoor.code[t];		   holddoor.id[t] = infodoor.id[t];		  }		  		  for(t=0;t<5;t++) holdcode[t] = extracode[t];// Fantasoft v7.1 **** save old E-Codes ****/		  		   /*** perform macro codes here ****/		   		   if (!performque)		   {		     loaddoor2(monster[mon-10].todoondeath);/**** load codes to be executed ****/			 bodyground(mon,0);			 bodyfield(mon);			 macromonster = mon-10;		     newland(0L,0L,-1,monster[mon-10].todoondeath,mon);		     macromonster = 0;		   	 monster[mon-10].traiter = 0;		   }		   else		     {		      loaddoor2(todoque[performque-1].doorid);/**** load qued macro codes to be executed ****/		      if (todoque[performque-1].monsterpostion) macromonster = todoque[performque-1].monsterpostion;		      newland(0L,0L,-1,todoque[performque-1].doorid,-(performque));			 }			 		   if (q[up] != -1) combatupdate2(q[up]);		  		   /*** return from macro codes here ****/	   		  for(t=0;t<8;t++)/**** restore old door codes ****/		  {		   infodoor.code[t] = holddoor.code[t];		   infodoor.id[t] = holddoor.id[t];		  }		  		  for(t=0;t<5;t++) extracode[t] = holdcode[t];// Fantasoft v7.1 **** restore old E-Codes ****/		macro = physical = FALSE;		goto skipfield;	  }}skipmacro:      bodyground(mon,0);   bodyfield(mon);   skipfield:   pict(207,spellrect);  }   else     {     if (incombat) spelleffect(mon,0);     killparty++;     sound(132);     updatecharshort(mon,TRUE);	 MoveTo(30,400);	 if (c[mon].stamina < -9) MyrDrawCString("Death!");	  else  MyrDrawCString("Unconscious!");	  delay(0);	  if (mon == charselectnew) updatecontrols();	  EraseRect(&textrect);    }       if (killparty > charnum) partyloss(0);      if (incombat)   {     if (!performque)     {	   for(t=0;t<=charnum;t++)	   {	    if ((c[t].position == -1) || (c[t].stamina < 1) || (c[t].traiter) || (c[t].condition[25] < 0)) escape++;	   }	   	   if (escape > charnum)	    {	      killmon = numenemy;	      coward = TRUE;	      getup(FALSE);	    }	   }   		for(t=0;t<=charnum;t++) if (c[t].target == mon) c[t].target = -1;   		for(t=0;t<nummon;t++) if (monster[t].target == mon) monster[t].target = -1;	}}

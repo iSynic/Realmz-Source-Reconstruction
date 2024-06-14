@@ -1,67 +1,1 @@
-/* Realmz 4.1.2 -- resist.c */
-
-/****************************** resist (CODE 8 + 0x5358, 1090B) ******************************/
-/* Check spell resistance / DRV / magic screen / missile dodge. Returns 0, 1, or 2 (DRV). */
-short resist(short who)
-{
-	short chance;
-
-	reply = 0;
-	if (who < 0) return 0;
-	/* Changed in 3.3: exclude damagetype == -9 from DRV check */
-	if ((spellinfo[26] < 0 && abs(spellinfo[26]) != 9) || spellinfo[27] == 0) {
-		chance = 35;
-		if (spellinfo[27] == 0) {
-			if (who < 9) {
-				chance = c[who].save[0];
-			} else {
-				chance = 35 + 4 * monster[who - 10].pad0_0;
-				if ((&monster[who - 10].pad1)[0]) chance += 5;
-				if ((&monster[who - 10].pad1)[5]) chance += 5;
-			}
-		} else {
-			if (who < 9) chance += 5 * c[who].level;
-			else chance += 5 * monster[who - 10].pad0_0;
-			if (q[lightthresh] < 9) chance -= 5 * c[charup].level;
-			else chance -= 5 * monster[monsterup].pad0_0;
-		}
-		if (spellinfo[7]) chance += powerlevel * spellinfo[7];
-		if (Rand(100) <= chance) {
-			showresults2(who, -25);
-			delay(0);
-			return 2;
-		}
-	}
-	/* Added in 3.3: monster immunity or magres >= 101 immediately resists */
-	if (who > 9 && spellinfo[27] <= 6 &&
-	    (monster[who - 10].immune[spellinfo[27]] || monster[who - 10].pad0_4[2] >= 101)) {
-		return 1;
-	}
-	if ((spellinfo[8] == 1 || spellinfo[8] > 2) && abs(spellinfo[27]) != 9) return 0;
-	if (who < 9) {
-		for (ttt = castlevel; ttt < 5; ttt++) {
-			if (c[who].condition[ttt + 16]) reply = 1;
-		}
-		if ((spellinfo[27] == 0 || spellinfo[27] == 5) && c[who].condition[25]) return 1;
-		if (abs(spellinfo[27]) == 9 && inspell) {
-			reply = 0;
-			if (c[who].condition[8]) return 1;
-			if (Rand(100) <= c[who].dodge - spellinfo[3]) return 1;
-		} else if (Rand(100) <= (unsigned char)c[who].magres + powerlevel * spellinfo[9]) {
-			return 0;
-		}
-	} else {
-		for (ttt = castlevel; ttt < 5; ttt++) {
-			if (monster[who - 10].condition[ttt + 16]) reply = 1;
-		}
-		if ((spellinfo[27] == 0 || spellinfo[27] == 5) && monster[who - 10].condition[25]) return 1;
-		if (abs(spellinfo[27]) == 9 && inspell) {
-			reply = 0;
-			if (monster[who - 10].condition[8]) return 1;
-			if (Rand(100) <= 5 * (unsigned char)monster[who - 10].pad0_2 + 10 - c[charup].missile - spellinfo[3]) return 1;
-		} else if (Rand(100) <= monster[who - 10].pad0_4[2] + powerlevel * spellinfo[9]) {
-			reply = 1;
-		}
-	}
-	return reply;
-}
+#include "variables.h"#include "prototypes.h"/************************ resist ***************************/short resist(short who){ short ttt,chance; reply = FALSE; if (who < 0) return(NIL);   if (((spellinfo.damagetype < 0) && (abs(spellinfo.damagetype) != 9)) || (spellinfo.spellclass == 0)) /*** DRVs. caster **********/  {   chance = 35;      if (spellinfo.spellclass == 0)/********* charming ******/   {    if (who < 9) chance = c[who].save[0];     else     {      chance = 35 + 4*monster[who-10].hd;      if (monster[who-10].type[0]) chance += 5;/*** magic using ***/      if (monster[who-10].type[5]) chance += 5;/*** intelligent ***/     }   }   else   {    if (who < 9) chance += 5*c[who].level;     else chance += 5*monster[who-10].hd;          if (q[up] < 9) chance -= 5*c[charup].level;      else chance -= 5*monster[monsterup].hd;   }      if (spellinfo.saveadjust) chance += (powerlevel*spellinfo.saveadjust);      if (Rand(100) <= chance)   {    showresults(who,-25,0);    delay(0);    return(2);   }  }   if ((who > 9) && (spellinfo.spellclass < 7)) {  if ((monster[who-10].spellimmune[spellinfo.spellclass]) || (monster[who-10].magres > 100)) return(TRUE); }  if (((spellinfo.cannot == 1) || (spellinfo.cannot > 2)) && (spellinfo.spellclass != 9) && (spellinfo.spellclass != -9)) return (FALSE);  if (who < 9) {  for(ttt=castlevel;ttt<5;ttt++) if (c[who].condition[ttt+16]) reply = TRUE;/*********** magic screen *********/ /************* annimated immune to charm and mental spells **********/  if (((spellinfo.spellclass == 0) || (spellinfo.spellclass == 5)) && (c[who].condition[25])) return (TRUE);  if ((abs(spellinfo.spellclass) == 9) && (inspell))   {    reply = FALSE;    if (c[who].condition[8]) return(TRUE);/**** missle shield ****/    if (Rand(100)  <= (c[who].dodge - (spellinfo.tohitbonus))) return (TRUE); /**** Missile dodge ****/   }   else if (Rand(100) <= c[who].magres + (powerlevel*spellinfo.resistadjust)) return (FALSE); }  else      {      for(ttt=castlevel;ttt<5;ttt++) if (monster[who-10].condition[ttt+16]) reply = TRUE;/*********** magic screen *********/      /************* annimated immune to charm and mental spells **********/      if (((spellinfo.spellclass == 0) || (spellinfo.spellclass == 5)) && (monster[who-10].condition[25])) return (TRUE);      if ((abs(spellinfo.spellclass) == 9) && (inspell))       {         reply = FALSE;         if (monster[who-10].condition[8]) return(TRUE);/***** missle shield ***/         chance = 10+5*monster[who-10].dx - c[charup].missile - spellinfo.tohitbonus;         if (Rand(100)  <= chance) return (TRUE); /**** missile dodge ****/       }       else if (Rand(100) <= monster[who-10].magres + (powerlevel*spellinfo.resistadjust)) reply = TRUE;     }   return (reply); }

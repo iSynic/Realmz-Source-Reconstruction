@@ -1,542 +1,1109 @@
-/* Realmz 6.1.2 -- gammafade.c (ColorGammaLib by Drew Thaler / Matt Slot) */
+// --------------------------------------------------------------------
+//      *       ColorGamma.c
+// --------------------------------------------------------------------
+//
+//      ColorGammaLib
+//
+//              by Drew Thaler (athaler@umich.edu)
+//              with help and technical advice from Matt Slot (fprefect@AmbrosiaSW.com)
+//              based in part on Matt Slot's Gamma Fader lib v1.2.
+//
+//      See the corresponding header file (ColorGamma.h) for details,
+//      redistribution information, and miscellaneous documentation.
 
-#ifndef __COLORGAMMA_TYPES__
-#define __COLORGAMMA_TYPES__
 
-typedef struct CG_GammaTbl {
-	short gVersion;
-	short gType;
-	short gFormulaSize;
-	short gChanCnt;
-	short gDataCnt;
-	short gDataWidth;
-	short gFormulaData[1];
-} CG_GammaTbl, *CG_GammaTblPtr, **CG_GammaTblHandle;
+
+// --------------------------------------------------
+//      *       Preprocessor flags
+// --------------------------------------------------
+
+        // extern functions:    true == call externally-linked function
+        //                                              false == define it ourselves (good for standalone libs)
+#define EXTERN_MEMSET                   1
+
+#define EXTERN_TRAPAVAILABLE            0
+
+#ifdef CARBON
+#define TrapAvailable(x) 1
+#endif
+
+        // should internal functions be static (local to this file) ?
+        //      if so, symbols for these functions are never exported.
+#define INTERNAL_FUNCTIONS_ARE_STATIC           false
+
+        // export symbols for global functions?
+#pragma export on
+
+
+
+// --------------------------------------------------
+//      *       Includes
+// --------------------------------------------------
+
+#ifndef CARBON
+#include <Gestalt.h>
+#include <Quickdraw.h>
+#include <Traps.h>
+#include <Video.h>
+#endif
+
+#include "ColorGamma.h"
+
+// ----------------------------------------------------------------------------------
+//      *       Typedefs, enums, and #defines
+// ----------------------------------------------------------------------------------
+
+#if PRAGMA_ALIGN_SUPPORTED
+#pragma options align=mac68k
+#endif
+
 
 typedef struct OpaqueGammaInfo GammaInfo, *GammaInfoPtr, **GammaInfoHdl;
-typedef GammaInfoHdl GammaRef;
-
 struct OpaqueGammaInfo {
-	GammaInfoHdl next;
-	GDHandle cgDevice;
-	CG_GammaTblHandle original;
-	CG_GammaTblHandle unmodified;
-	CG_GammaTblHandle hacked;
-	unsigned short size;
-	Boolean canDoColor;
+        GammaInfoHdl    next;
+        
+        GDHandle                screenDevice;
+        GammaTblHandle  original;
+        GammaTblHandle  unmodified;
+        GammaTblHandle  hacked;
+        UInt16                  size;
+        Boolean                 canDoColor;
 };
 
-typedef unsigned short FadeType;
 
-#define cgInverseFade         1
-#define cgLinearFade          2
-#define cgQuadraticFade       4
-#define cgInverseQuadraticFade (cgQuadraticFade | cgInverseFade)
+typedef enum { fadeToColor, fadeToGamma } XFadeCommand;
 
-#define cgNoMonitorsCanFade       (-19400)
-#define cgInvalidFadeType         (-19401)
-#define cgMonitorCantDoColorGamma (-19402)
-#define cgNotEnoughHardwareErr    (-201)
-#define cgCDevErr                 (-153)
+typedef UInt16 *XRGBChannels;
 
-#define cgFadeToColor 0
-#define cgFadeToGamma 1
 
-#define cgCscGetGamma         4
-#define cgCscSetGamma         4
-#define cgScreenDeviceAttr    13
-#define cgNoDriverAttr        12
-#define cgFixedType           2
-#ifndef _GetDeviceList
-#define _GetDeviceList 0xAA29
-#endif
-#ifndef _Unimplemented
-#define _Unimplemented 0xA89F
-#endif
-#ifndef ToolTrap
-#define ToolTrap 1
-#endif
-#ifndef OSTrap
-#define OSTrap 0
+#if PRAGMA_ALIGN_SUPPORTED
+#pragma options align=reset
 #endif
 
-#endif /* __COLORGAMMA_TYPES__ */
+// ----------------------------------------------------------------------------------
+//      *       Prototypes for internal functions
+// ----------------------------------------------------------------------------------
 
-static unsigned long colorGammaState = 0;
-#define cgNotAvailable 1
-#define cgAvailable    2
 
-static OSErr cgLastErr = noErr;
+#if (INTERNAL_FUNCTIONS_ARE_STATIC)
+ #define internal_              static
+#else
+ #define internal_
+#endif
 
-/* Forward declarations for internal ColorGamma helpers */
-static Boolean ColorGamma_TrapAvailable(short trap);
-static void *ColorGamma_memset(void *ptr, unsigned char val, long len);
-static OSErr GetDeviceGammaTable(GDHandle theGDevice, CG_GammaTblPtr *theTable);
-static OSErr SetDeviceGammaTable(GDHandle theGDevice, CG_GammaTblHandle theTable);
-static OSErr XCalcFadeToColor(GammaInfoHdl from, const RGBColor *color,
-                              unsigned short whichStep, unsigned short numSteps);
-static OSErr XCalcFadeToGamma(GammaInfoHdl from, GammaInfoHdl to,
-                              unsigned short whichStep, unsigned short numSteps);
-static OSErr XHighLevelFade(GDHandle theDevice, short command, void *to,
-                            unsigned short numSteps, FadeType typeOfFade);
 
-pascal GammaInfoHdl GetMonitorState(void);
-pascal GammaInfoHdl Get1MonitorState(GDHandle theDevice);
-pascal OSErr SetMonitorState(GammaInfoHdl state);
-pascal OSErr DisposeGammaRef(GammaInfoHdl state);
-pascal OSErr FadeFromGammaToColor(GammaInfoHdl from, const RGBColor *color,
-                                  unsigned short whichStep, unsigned short numSteps);
-pascal OSErr FadeFromGammaToGamma(GammaInfoHdl from, GammaInfoHdl to,
-                                  unsigned short whichStep, unsigned short numSteps);
+#if (EXTERN_MEMSET)
+ #include <string.h>
+#else
+ #define memset(a,b,c)  ColorGamma_memset(a,b,c)
+ internal_ void *ColorGamma_memset( void *, UInt8 val, Size len );
+#endif
 
-/****************************** IsColorGammaAvailable (0xA0043FCC, 70B) **********************/
-pascal Boolean IsColorGammaAvailable(void)
+
+#if (EXTERN_TRAPAVAILABLE) 
+ Boolean TrapAvailable( short trap );
+#elif !defined(TrapAvailable)
+ internal_ Boolean TrapAvailable( short trap );
+#endif
+
+
+
+internal_ OSErr GetDeviceGammaTable( GDHandle theDevice, GammaTblPtr *oldTable );
+internal_ OSErr SetDeviceGammaTable( GDHandle theDevice, GammaTblPtr *newTable );
+
+internal_ OSErr XHighLevelFade( GDHandle theDevice, XFadeCommand command, void *to,
+                                UInt16 numSteps, FadeType typeOfFade );
+
+internal_ OSErr XCalcFadeToColor( GammaInfoHdl from, const RGBColor *color,
+                                UInt16 whichStep, UInt16 numSteps );
+
+internal_ OSErr XCalcFadeToGamma( GammaInfoHdl from, GammaInfoHdl to,
+                                UInt16 whichStep, UInt16 numSteps );
+
+
+// --------------------------------------------------------------------
+//      *       Globals
+// --------------------------------------------------------------------
+
+UInt32  colorGammaState = 0;
+enum {
+        cgNotAvailable = 1,
+        cgAvailable = 2
+};
+
+OSErr   cgLastErr = noErr;
+
+
+
+
+
+
+#if 0
+#pragma mark === Availability ===
+#endif
+
+
+// --------------------------------------------------------------------
+//      *       IsColorGammaAvailable
+// --------------------------------------------------------------------
+//      Checks for necessary traps, etc, and returns TRUE if color
+//      gamma fading is available.  Note that a true result from
+//      here does not necessarily mean that a given monitor will
+//      be able to do a color fade, just that the hardware appears
+//      to be capable of it.
+
+pascal Boolean
+IsColorGammaAvailable()
 {
-	if (colorGammaState)
-		return (Boolean)(colorGammaState == cgAvailable);
-
-	if (!ColorGamma_TrapAvailable((short)_GetDeviceList)) {
-		colorGammaState = cgNotAvailable;
-		return FALSE;
-	}
-
-	colorGammaState = cgAvailable;
-	return TRUE;
+                // if we checked already, use that result
+        if (colorGammaState)
+                return colorGammaState;
+        
+                // need GetDeviceList
+        if ( !TrapAvailable(_GetDeviceList) )
+        {
+                colorGammaState = cgNotAvailable;
+                return false;
+        }
+        
+                // sure, why not?
+        colorGammaState = cgAvailable;
+        return true;
 }
 
-/****************************** StartFading (0xA004402A, 34B) ********************************/
-pascal OSErr StartFading(GammaInfoHdl *returnedState)
+
+
+
+
+#if 0
+#pragma mark -
+#pragma mark === Begin/end fading ===
+#endif
+
+
+// --------------------------------------------------------------------
+//      *       StartFading
+// --------------------------------------------------------------------
+//      Obtains the initial gamma state of all monitors, and returns the state
+//      as a reference in the returnedState param.  If an error occurs,
+//      returnedState is nil and the result is the error code.
+
+pascal OSErr
+StartFading( GammaInfoHdl *returnedState )
 {
-	*returnedState = GetMonitorState();
-	return cgLastErr;
+                // implementation is the same as GetMonitorState... just do that.
+        *returnedState = GetMonitorState();
+        return cgLastErr;
 }
 
-/****************************** StopFading (0xA004405A, 44B) *********************************/
-pascal void StopFading(GammaInfoHdl initialState, Boolean restore)
+
+
+// --------------------------------------------------------------------
+//      *       Start1Fading
+// --------------------------------------------------------------------
+//      Single monitor version of StartFading.
+
+pascal OSErr
+Start1Fading( GDHandle theDevice, GammaInfoHdl *returnedState )
 {
-	if (restore) SetMonitorState(initialState);
-	DisposeGammaRef(initialState);
+        *returnedState = Get1MonitorState( theDevice );
+        return cgLastErr;
 }
 
-/****************************** GetMonitorState (0xA0044094, 122B) ***************************/
-pascal GammaInfoHdl GetMonitorState(void)
+
+
+
+
+
+// --------------------------------------------------------------------
+//      *       StopFading
+// --------------------------------------------------------------------
+//      Called to finish fading -- disposes memory allocated for initialState,
+//      and optionally restores the gamma states of the monitors to the
+//      specified state.
+
+pascal void
+StopFading( GammaInfoHdl initialState, Boolean restore )
 {
-	GDHandle theDevice;
-	GammaInfoHdl tmp, state = 0L;
-
-	if (colorGammaState == 0)
-		IsColorGammaAvailable();
-	if (colorGammaState == cgNotAvailable) {
-		cgLastErr = cgNotEnoughHardwareErr;
-		return 0L;
-	}
-
-	for (theDevice = GetDeviceList(); theDevice; theDevice = GetNextDevice(theDevice)) {
-		tmp = Get1MonitorState(theDevice);
-		if (!tmp) continue;
-		(**tmp).next = state;
-		state = tmp;
-	}
-
-	if (state == 0L)
-		cgLastErr = cgNoMonitorsCanFade;
-
-	return state;
+        if (restore) SetMonitorState( initialState );
+        DisposeGammaRef( initialState );
 }
 
-/****************************** Get1MonitorState (0xA0044120, 602B) **************************/
-pascal GammaInfoHdl Get1MonitorState(GDHandle theDevice)
+
+
+
+
+#if 0
+#pragma mark -
+#pragma mark === State functions ===
+#endif
+
+
+// --------------------------------------------------------------------
+//      *       GetMonitorState
+// --------------------------------------------------------------------
+//      Returns a GammaRef representing the current state of all monitors,
+//      or nil if no monitors can fade.
+
+pascal GammaInfoHdl
+GetMonitorState( void )
 {
-	GammaInfoHdl state = 0L;
-	CG_GammaTblPtr masterGTable;
-	CG_GammaTblHandle original = 0L, hacked = 0L, unmodified = 0L;
-	unsigned short sz;
-	OSErr err;
-
-	if (colorGammaState == 0)
-		IsColorGammaAvailable();
-	if (colorGammaState == cgNotAvailable) {
-		cgLastErr = cgNotEnoughHardwareErr;
-		return 0L;
-	}
-
-	if (!TestDeviceAttribute(theDevice, cgScreenDeviceAttr) ||
-	    TestDeviceAttribute(theDevice, cgNoDriverAttr) ||
-	    (**theDevice).gdType == cgFixedType) {
-		cgLastErr = cgCDevErr;
-		return 0L;
-	}
-
-	err = GetDeviceGammaTable(theDevice, &masterGTable);
-	if (err) {
-		cgLastErr = err;
-		return 0L;
-	}
-
-	sz = (unsigned short)(sizeof(CG_GammaTbl) + masterGTable->gFormulaSize +
-	     (masterGTable->gChanCnt * masterGTable->gDataCnt * masterGTable->gDataWidth / 8));
-
-	state = (GammaInfoHdl)NewHandle((long)sizeof(GammaInfo));
-	original = (CG_GammaTblHandle)NewHandle((long)sz);
-	hacked = (CG_GammaTblHandle)NewHandle((long)sz);
-	if (!state || !original || !hacked) {
-		cgLastErr = MemError();
-		if (cgLastErr == noErr) cgLastErr = memFullErr;
-		if (state) DisposHandle((Handle)state);
-		if (original) DisposHandle((Handle)original);
-		if (hacked) DisposHandle((Handle)hacked);
-		return 0L;
-	}
-
-	BlockMove((Ptr)masterGTable, (Ptr)*original, (long)sz);
-
-	if ((**original).gChanCnt == 1) {
-		Ptr data;
-		unsigned long dataSize;
-
-		BlockMove((Ptr)*original, (Ptr)*hacked, (long)sz);
-		dataSize = (unsigned long)((**original).gDataCnt * (**original).gDataWidth / 8);
-		SetHandleSize((Handle)hacked,
-		              (long)(sizeof(CG_GammaTbl) + (**original).gFormulaSize + dataSize * 3));
-		data = (Ptr)(**hacked).gFormulaData + (**hacked).gFormulaSize;
-		BlockMove(data, data + dataSize, (long)dataSize);
-		BlockMove(data, data + dataSize * 2, (long)dataSize);
-		(**hacked).gChanCnt = 3;
-		err = SetDeviceGammaTable(theDevice, hacked);
-		if (err == noErr) {
-			unmodified = original;
-			original = hacked;
-			HandToHand((Handle *)&original);
-			sz = (unsigned short)(sz + dataSize * 2);
-		}
-	}
-
-	(**state).next = 0L;
-	(**state).cgDevice = theDevice;
-	(**state).original = original;
-	(**state).unmodified = unmodified;
-	(**state).hacked = hacked;
-	(**state).size = sz;
-	(**state).canDoColor = ((**original).gChanCnt == 3) ? TRUE : FALSE;
-
-	return state;
+        GDHandle                theDevice;
+        GammaInfoHdl    temp, state = nil;
+        
+                // check for availability first
+        if (colorGammaState == 0)
+                IsColorGammaAvailable();
+        if (colorGammaState == cgNotAvailable)
+        {
+                cgLastErr = notEnoughHardwareErr;
+                return nil;
+        }
+        
+                // walk device list
+        for (theDevice = GetDeviceList(); theDevice; theDevice = GetNextDevice(theDevice) )
+        {
+                temp = Get1MonitorState( theDevice );
+                if (!temp) continue;
+                
+                (**temp).next = state;
+                state = temp;
+        }
+        
+                // check and see if we found anything
+        if (state == nil)
+                cgLastErr = noMonitorsCanFade;
+        
+        return state;
 }
 
-/****************************** SetMonitorState (0xA004438E, 68B) ****************************/
-pascal OSErr SetMonitorState(GammaInfoHdl state)
-{
-	CG_GammaTblHandle table;
 
-	for (; state; state = (**state).next) {
-		table = (**state).unmodified;
-		if (!table) table = (**state).original;
-		SetDeviceGammaTable((**state).cgDevice, table);
-	}
-	return noErr;
+
+
+// --------------------------------------------------------------------
+//      *       Get1MonitorState
+// --------------------------------------------------------------------
+//      Returns a GammaRef representing the current state of
+//      the specified monitor, or nil if the monitor isn't capable
+//      of gamma fading.
+
+pascal GammaInfoHdl
+Get1MonitorState( GDHandle theDevice )
+{
+        GammaInfoHdl    state = nil;
+        GammaTblPtr             masterGTable;
+        GammaTblHandle  original = nil, hacked = nil, unmodified = nil;
+        UInt16                  size;
+        OSErr                   err;
+        Boolean                 canDoColor = false;
+        
+                // check for availability first
+        if (colorGammaState == 0)
+                IsColorGammaAvailable();
+        if (colorGammaState == cgNotAvailable)
+        {
+                cgLastErr = notEnoughHardwareErr;
+                return nil;
+        }
+        
+                // device must be a screen, with a driver, and can't be
+                //      a fixed-clut device such as a PowerBook.
+        if ( ! TestDeviceAttribute(theDevice,screenDevice) ||
+                 TestDeviceAttribute(theDevice,noDriver) ||
+                 (**theDevice).gdType == fixedType )
+        {
+                cgLastErr = cDevErr;
+                return nil;
+        }
+        
+                // get the device's gamma table
+        err = GetDeviceGammaTable( theDevice, &masterGTable );
+        if (err) { cgLastErr = err; return nil; }
+        
+        size = sizeof(GammaTbl) + masterGTable->gFormulaSize +
+                                                (masterGTable->gChanCnt * masterGTable->gDataCnt *
+                                                masterGTable->gDataWidth / 8);
+        
+                // allocate memory for the state record
+        state = (GammaInfoHdl) NewHandle( sizeof(GammaInfo) );
+        original = (GammaTblHandle) NewHandle( size );
+        hacked = (GammaTblHandle) NewHandle( size );
+        if (!state || !original || !hacked)
+        {
+                cgLastErr = MemError();
+                if (cgLastErr == noErr)
+                        cgLastErr = memFullErr;
+                
+                        // failed? free allocated memory
+                if (state) DisposeHandle((Handle)state);
+                if (original) DisposeHandle((Handle)original);
+                if (hacked) DisposeHandle((Handle)hacked);
+                
+                return nil;
+        }
+        
+        BlockMoveData( masterGTable, *original, size );
+        
+                // additional work here... make sure the device is happy
+                //      with a three-channel gamma table
+        if ((**original).gChanCnt == 1)
+        {
+                Ptr             data;
+                UInt32  dataSize;
+                BlockMoveData( *original, *hacked, size );
+                
+                        // copy original -> hacked
+                BlockMoveData( *original, *hacked, size );
+                
+                        // modify hacked from 1 channel -> 3 channels
+                dataSize = (**original).gDataCnt * (**original).gDataWidth / 8;
+                SetHandleSize( (Handle)hacked, sizeof(GammaTbl) + (**original).gFormulaSize
+                                                                                                        + dataSize * 3 );
+                
+                data = (Ptr) (**hacked).gFormulaData + (**hacked).gFormulaSize;
+                BlockMoveData( data, data+dataSize, dataSize );
+                BlockMoveData( data, data+dataSize*2, dataSize );
+                
+                        // try installing it
+                (**hacked).gChanCnt = 3;
+                err = SetDeviceGammaTable( theDevice, hacked );
+                if (err == noErr)
+                {
+                                // it worked? then remember the unmodified original
+                                //      and copy 3-channel version to "original".
+                        
+                        unmodified = original;
+                        original = hacked;
+                        HandToHand((Handle*)&original);
+                        size += dataSize * 2;
+                }
+        }
+        
+        (**state).next                  = nil;
+        (**state).screenDevice  = theDevice;
+        (**state).original              = original;
+        (**state).unmodified    = unmodified;
+        (**state).hacked                = hacked;
+        (**state).size                  = size;
+        (**state).canDoColor    = ((**original).gChanCnt == 3) ? true:false;
+        
+        return state;
 }
 
-/****************************** DisposeGammaRef (0xA00443E4, 84B) ****************************/
-pascal OSErr DisposeGammaRef(GammaInfoHdl state)
+
+
+// --------------------------------------------------------------------
+//      *       SetMonitorState
+// --------------------------------------------------------------------
+
+pascal OSErr
+SetMonitorState( GammaRef state )
 {
-	GammaInfoHdl tmp;
-
-	if (!state) return nilHandleErr;
-
-	while (state) {
-		tmp = (**state).next;
-		if ((**state).unmodified)
-			DisposHandle((Handle)(**state).unmodified);
-		DisposHandle((Handle)(**state).original);
-		DisposHandle((Handle)(**state).hacked);
-		DisposHandle((Handle)state);
-		state = tmp;
-	}
-	return noErr;
+        for ( ; state; state = (**state).next )
+        {
+                GammaTblHandle  table = (**state).unmodified;
+                if (!table) table = (**state).original;
+                
+                SetDeviceGammaTable( (**state).screenDevice, table );
+        }
+        
+        return noErr;
 }
 
-/****************************** FadeToGamma (0xA004444A, 38B) ********************************/
-pascal OSErr FadeToGamma(GammaInfoHdl to, unsigned short numSteps, FadeType typeOfFade)
+
+
+// --------------------------------------------------------------------
+//      *       Set1MonitorState
+// --------------------------------------------------------------------
+
+pascal OSErr
+Set1MonitorState( GDHandle theDevice, GammaRef state )
 {
-	return XHighLevelFade(0L, cgFadeToGamma, (void *)to, numSteps, typeOfFade);
+        GammaTblHandle  table;
+        
+        for ( ; state && (**state).screenDevice != theDevice; state = (**state).next )
+                ;
+        
+        if (state)
+        {
+                table = (**state).unmodified;
+                if (!table) table = (**state).original;
+                
+                SetDeviceGammaTable( theDevice, table );
+        }
+        
+        return state ? noErr:fnfErr;
 }
 
-/****************************** FadeToBlack (0xA004447E, 52B) ********************************/
-pascal OSErr FadeToBlack(unsigned short numSteps, FadeType typeOfFade)
-{
-	RGBColor black;
 
-	black.red = 0;
-	black.green = 0;
-	black.blue = 0;
-	return XHighLevelFade(0L, cgFadeToColor, (void *)&black, numSteps, typeOfFade);
+
+
+
+
+
+// --------------------------------------------------------------------
+//      *       DisposeGammaRef
+// --------------------------------------------------------------------
+
+//      Disposes of the memory associated with a GammaRef.
+
+pascal OSErr
+DisposeGammaRef( GammaInfoHdl state )
+{
+        GammaInfoHdl    temp;
+        
+                // reality check
+        if (!state) return nilHandleErr;
+        
+        while (state)
+        {
+                temp = (**state).next;
+                
+                if ((**state).unmodified)
+                        DisposeHandle((Handle)(**state).unmodified);
+                
+                DisposeHandle((Handle)(**state).original);
+                DisposeHandle((Handle)(**state).hacked);
+                DisposeHandle((Handle)state);
+                state = temp;
+        }
+        
+        return noErr;
 }
 
-/****************************** XHighLevelFade (0xA00444C0, 274B) ****************************/
-static OSErr XHighLevelFade(GDHandle theDevice, short command, void *to,
-                            unsigned short numSteps, FadeType typeOfFade)
+
+
+
+
+
+#if 0
+#pragma mark -
+#pragma mark === High-level fading functions ===
+#endif
+
+
+// --------------------------------------------------------------------
+//      *       FadeToColor, Fade1ToColor, FadeToGamma, Fade1ToGamma
+// --------------------------------------------------------------------
+//      High-level routines to fade all monitors or a single monitor
+//      to a specified color or a specified gamma.  Since the procedures
+//      are nearly identical, all of these are mapped to a single internal
+//      function, XHighLevelFade.
+
+pascal OSErr
+FadeToColor( const RGBColor *color, UInt16 numSteps, FadeType typeOfFade )
 {
-	register GammaInfoHdl currentState;
-	register unsigned long i, which, total;
-	register OSErr err = cgInvalidFadeType;
-
-	if (typeOfFade & cgQuadraticFade) {
-		while (numSteps > 256)
-			numSteps >>= 1;
-	}
-
-	switch (typeOfFade) {
-		case cgLinearFade:
-			total = numSteps;
-			break;
-		case cgQuadraticFade:
-		case cgInverseQuadraticFade:
-			total = (unsigned long)numSteps * (unsigned long)numSteps;
-			break;
-		default:
-			return cgInvalidFadeType;
-	}
-
-	HideCursor();
-	if (theDevice)
-		currentState = Get1MonitorState(theDevice);
-	else
-		currentState = GetMonitorState();
-	if (!currentState) {
-		ShowCursor();
-		return cgLastErr;
-	}
-
-	for (i = 0; i <= numSteps; ++i) {
-		switch (typeOfFade) {
-			case cgLinearFade:
-				which = i;
-				break;
-			case cgQuadraticFade:
-				which = i * i;
-				break;
-			case cgInverseQuadraticFade:
-				which = total - (numSteps - i) * (numSteps - i);
-				break;
-			default:
-				which = i;
-				break;
-		}
-		if (command == cgFadeToColor)
-			err = FadeFromGammaToColor(currentState, (const RGBColor *)to,
-			                           (unsigned short)which, (unsigned short)total);
-		else
-			err = FadeFromGammaToGamma(currentState, (GammaInfoHdl)to,
-			                           (unsigned short)which, (unsigned short)total);
-		if (err) break;
-	}
-
-	DisposeGammaRef(currentState);
-	ShowCursor();
-	cgLastErr = err;
-	return err;
+        return XHighLevelFade( nil, fadeToColor, (void*)color, numSteps, typeOfFade );
 }
 
-/****************************** FadeFromGammaToColor (0xA00445E4, 122B) **********************/
-pascal OSErr FadeFromGammaToColor(GammaInfoHdl from, const RGBColor *color,
-                                  unsigned short whichStep, unsigned short numSteps)
-{
-	OSErr err;
 
-	cgLastErr = noErr;
-	for (; from; from = (**from).next) {
-		err = XCalcFadeToColor(from, color, whichStep, numSteps);
-		if (err) {
-			cgLastErr = err;
-			continue;
-		}
-		err = SetDeviceGammaTable((**from).cgDevice, (**from).hacked);
-		if (err) cgLastErr = err;
-	}
-	return cgLastErr;
+pascal OSErr
+Fade1ToColor( GDHandle theDevice, const RGBColor *color, UInt16 numSteps, FadeType typeOfFade )
+{
+        return XHighLevelFade( theDevice, fadeToColor, (void*)color, numSteps, typeOfFade );
 }
 
-/****************************** FadeFromGammaToGamma (0xA0044676, 122B) **********************/
-pascal OSErr FadeFromGammaToGamma(GammaInfoHdl from, GammaInfoHdl to,
-                                  unsigned short whichStep, unsigned short numSteps)
-{
-	OSErr err;
 
-	cgLastErr = noErr;
-	for (; from; from = (**from).next) {
-		err = XCalcFadeToGamma(from, to, whichStep, numSteps);
-		if (err) {
-			cgLastErr = err;
-			continue;
-		}
-		err = SetDeviceGammaTable((**from).cgDevice, (**from).hacked);
-		if (err) cgLastErr = err;
-	}
-	return cgLastErr;
+pascal OSErr
+FadeToGamma( GammaInfoHdl to, UInt16 numSteps, FadeType typeOfFade )
+{
+        return XHighLevelFade( nil, fadeToGamma, (void*)to, numSteps, typeOfFade );
 }
 
-/****************************** XCalcFadeToColor (0xA0044708, 320B) **************************/
-static OSErr XCalcFadeToColor(GammaInfoHdl from, const RGBColor *color,
-                              unsigned short whichStep, unsigned short numSteps)
+
+pascal OSErr
+Fade1ToGamma( GDHandle theDevice, GammaInfoHdl to, UInt16 numSteps, FadeType typeOfFade )
 {
-	CG_GammaTblHandle original = (**from).original;
-	CG_GammaTblHandle hacked = (**from).hacked;
-	register unsigned long maxval, i, sz, chan;
-	register unsigned char *srcptr, *dstptr;
-	unsigned long chanindex;
-	long channelDestination;
-	const unsigned short *rgb;
-
-	if ((**from).canDoColor == FALSE)
-		return cgMonitorCantDoColorGamma;
-
-	BlockMove((Ptr)*original, (Ptr)*hacked,
-	          (long)(sizeof(CG_GammaTbl) + (**original).gFormulaSize));
-
-	maxval = (1UL << (**hacked).gDataWidth) - 1UL;
-	if (numSteps > 256) {
-		whichStep = (unsigned short)(((long)whichStep) * 256L / numSteps);
-		numSteps = 256;
-	}
-
-	srcptr = (unsigned char *)(**original).gFormulaData + (**original).gFormulaSize;
-	dstptr = (unsigned char *)(**hacked).gFormulaData + (**hacked).gFormulaSize;
-	rgb = (const unsigned short *)color;
-
-	sz = (unsigned long)(**hacked).gDataCnt;
-	for (chan = 0; chan < (unsigned long)(**hacked).gChanCnt; ++chan) {
-		chanindex = (chan < 3) ? chan : 2;
-		channelDestination = (long)(((unsigned long)rgb[chanindex] * maxval) / 0xFFFFUL);
-		for (i = 0; i < sz; i++) {
-			dstptr[i] = (unsigned char)(srcptr[i] -
-			            ((long)srcptr[i] - channelDestination) * whichStep / numSteps);
-		}
-		srcptr += sz;
-		dstptr += sz;
-	}
-	return noErr;
+        return XHighLevelFade( theDevice, fadeToGamma, (void*)to, numSteps, typeOfFade );
 }
 
-/****************************** XCalcFadeToGamma (0xA004485C, 354B) **************************/
-static OSErr XCalcFadeToGamma(GammaInfoHdl from, GammaInfoHdl to,
-                              unsigned short whichStep, unsigned short numSteps)
+pascal OSErr
+FadeToBlack( UInt16 numSteps, FadeType typeOfFade )
 {
-	GDHandle theDevice = (**from).cgDevice;
-	CG_GammaTblHandle original = (**from).original;
-	CG_GammaTblHandle hacked = (**from).hacked;
-	CG_GammaTblHandle src2;
-	GammaInfoHdl src2Info;
-	register unsigned long i, sz;
-	register unsigned char *src1ptr, *src2ptr, *dstptr;
-
-	for (src2Info = to; src2Info; src2Info = (**src2Info).next) {
-		if ((**src2Info).cgDevice == theDevice)
-			break;
-	}
-	if (!src2Info) return fnfErr;
-
-	src2 = (**src2Info).original;
-	if (((**src2).gChanCnt != (**original).gChanCnt) ||
-	    ((**src2).gDataCnt != (**original).gDataCnt))
-		return cgCDevErr;
-
-	BlockMove((Ptr)*original, (Ptr)*hacked,
-	          (long)(sizeof(CG_GammaTbl) + (**original).gFormulaSize));
-
-	if (numSteps > 256) {
-		whichStep = (unsigned short)(((long)whichStep) * 256L / numSteps);
-		numSteps = 256;
-	}
-
-	src1ptr = (unsigned char *)(**original).gFormulaData + (**original).gFormulaSize;
-	src2ptr = (unsigned char *)(**src2).gFormulaData + (**src2).gFormulaSize;
-	dstptr = (unsigned char *)(**hacked).gFormulaData + (**hacked).gFormulaSize;
-
-	sz = (unsigned long)(**hacked).gDataCnt * (unsigned long)(**hacked).gChanCnt;
-	for (i = 0; i < sz; i++) {
-		dstptr[i] = (unsigned char)(src1ptr[i] -
-		            (((long)src1ptr[i] - (long)src2ptr[i]) * whichStep / numSteps));
-	}
-	return noErr;
+        RGBColor        black = {0,0,0};
+        return XHighLevelFade( nil, fadeToColor, (void*)&black, numSteps, typeOfFade );
 }
 
-/****************************** GetDeviceGammaTable (0xA00449D2, 72B) ************************/
-static OSErr GetDeviceGammaTable(GDHandle theGDevice, CG_GammaTblPtr *theTable)
+pascal OSErr
+Fade1ToBlack( GDHandle theDevice, UInt16 numSteps, FadeType typeOfFade )
 {
-	OSErr err = noErr;
-	CntrlParam cpb;
-
-	*theTable = 0L;
-	ColorGamma_memset(&cpb, 0, (long)sizeof(cpb));
-	cpb.csCode = cgCscGetGamma;
-	cpb.ioCRefNum = (**theGDevice).gdRefNum;
-	*((CG_GammaTblPtr **)cpb.csParam) = theTable;
-
-	err = PBStatus_glue((ParmBlkPtr)&cpb, FALSE);
-	return err;
+        RGBColor        black = {0,0,0};
+        return XHighLevelFade( theDevice, fadeToColor, (void*)&black, numSteps, typeOfFade );
 }
 
-/****************************** SetDeviceGammaTable (0xA0044A30, 116B) ***********************/
-static OSErr SetDeviceGammaTable(GDHandle theGDevice, CG_GammaTblHandle theTable)
+
+
+// --------------------------------------------------------------------
+//      *       XHighLevelFade [internal]
+// --------------------------------------------------------------------
+//      Wrapper function for high-level fades that maps to the appropriate
+//      low-level calls.
+
+internal_ OSErr
+XHighLevelFade( GDHandle theDevice, XFadeCommand command, void *to,
+                                UInt16 numSteps, FadeType typeOfFade )
 {
-	register OSErr err = noErr;
-	CntrlParam cpb;
-
-	ColorGamma_memset(&cpb, 0, (long)sizeof(cpb));
-	cpb.csCode = cgCscSetGamma;
-	cpb.ioCRefNum = (**theGDevice).gdRefNum;
-	((CG_GammaTblPtr **)cpb.csParam)[0] = (CG_GammaTblPtr *)theTable;
-
-	err = PBControl_glue((ParmBlkPtr)&cpb, FALSE);
-	if (err == noErr) {
-		register CTabPtr cTab;
-		register GDHandle saveGDevice;
-
-		saveGDevice = GetGDevice();
-		SetGDevice(theGDevice);
-		cTab = *((**(**theGDevice).gdPMap).pmTable);
-		SetEntries(0, cTab->ctSize, cTab->ctTable);
-		SetGDevice(saveGDevice);
-	}
-	return err;
+        register GammaInfoHdl   currentState;
+        register UInt32 i, which, total;
+        register OSErr  err = invalidFadeType;
+        
+                // pin numSteps to appropriate ranges for nonlinear fades
+        if (typeOfFade & quadraticFade)
+                while (numSteps > 256)
+                        numSteps >>= 1;
+        
+                // set up total number of steps
+        switch (typeOfFade)
+        {
+                case linearFade:
+                        total = numSteps;
+                        break;
+                
+                case quadraticFade:
+                case inverseQuadraticFade:
+                        total = numSteps * numSteps;
+                        break;
+                
+                default:
+                        return invalidFadeType;
+        }
+        
+                // retrieve current state
+        HideCursor();
+        if (theDevice)
+                currentState = Get1MonitorState(theDevice);
+        else
+                currentState = GetMonitorState();
+        if (!currentState) return cgLastErr;
+        
+                // loop and do the fade
+        for (i=0;i<=numSteps;++i)
+        {
+                switch (typeOfFade)
+                {
+                        case linearFade:                        which = i;                              break;
+                        case quadraticFade:                     which = i*i;                    break;
+                        
+                        case inverseQuadraticFade:
+                                which = total - (numSteps-i) * (numSteps-i);
+                                break;
+                }
+                
+                
+                
+                        // call appropriate low-level command
+                if (command == fadeToColor)
+                        err = FadeFromGammaToColor( currentState, (RGBColor*)to, which, total );
+                else
+                        err = FadeFromGammaToGamma( currentState, (GammaInfoHdl)to, which, total );
+                
+                if (err) break;
+        }
+        
+        DisposeGammaRef( currentState );
+        ShowCursor();
+        cgLastErr = err;
+        return err;
 }
 
-/****************************** ColorGamma_TrapAvailable (0xA0044ABA, 70B) *******************/
-static Boolean ColorGamma_TrapAvailable(short trap)
+
+
+
+
+
+
+#if 0
+#pragma mark -
+#pragma mark === Low-level fading functions ===
+#endif
+
+
+
+// --------------------------------------------------------------------
+//      *       FadeFromGammaToColor
+// --------------------------------------------------------------------
+//      Low-level routine to fade from the given gamma to a specified color.
+
+pascal OSErr
+FadeFromGammaToColor( GammaInfoHdl from, const RGBColor *color,
+                                                UInt16 whichStep, UInt16 numSteps )
 {
-	return (Boolean)(NGetTrapAddress(trap, (trap & 0x0800) ? ToolTrap : OSTrap) !=
-	                 NGetTrapAddress((short)_Unimplemented, ToolTrap));
+        cgLastErr = noErr;
+        
+                // walk the list of screens in the GammaRef
+        for ( ; from; from = (**from).next )
+        {
+                OSErr   err;
+                
+                        // calculate the fade
+                err = XCalcFadeToColor( from, color, whichStep, numSteps );
+                if (err)
+                {
+                        cgLastErr = err;
+                        continue;
+                }
+                
+                        // and install the hacked table
+                err = SetDeviceGammaTable( (**from).screenDevice, (**from).hacked );
+                if (err) cgLastErr = err;
+        }
+        
+        return cgLastErr;
 }
 
-/****************************** ColorGamma_memset (0xA0044B1C, 134B) *************************/
-static void *ColorGamma_memset(void *ptr, unsigned char val, long len)
+
+
+
+// --------------------------------------------------------------------
+//      *       FadeFromGammaToGamma
+// --------------------------------------------------------------------
+//      Low-level routine to fade from the given gamma to a specified gamma.
+
+pascal OSErr
+FadeFromGammaToGamma( GammaInfoHdl from, GammaInfoHdl to,
+                                                UInt16 whichStep, UInt16 numSteps )
 {
-	register unsigned char *charp = (unsigned char *)ptr;
-
-	if (len & 3) {
-		register long len3 = len & 3;
-		len -= len3;
-		charp--;
-		for (; len3 > 0; --len3)
-			(*++charp) = val;
-	}
-	if (len > 4) {
-		register unsigned long *longp = (unsigned long *)charp;
-		register unsigned long longval = 0;
-		register long len4;
-
-		if (val) {
-			longval = (unsigned long)val | ((unsigned long)val << 8);
-			longval |= longval << 16;
-		}
-		longp--;
-		for (len4 = len >> 2; len4 > 0; --len4)
-			(*++longp) = longval;
-		charp = (unsigned char *)longp;
-		len = len & 3;
-	}
-	charp--;
-	for (; len > 0; --len)
-		(*++charp) = val;
-
-	return ptr;
+        cgLastErr = noErr;
+        
+                // walk the list of screens in the GammaRef
+        for ( ; from; from = (**from).next )
+        {
+                OSErr   err;
+                
+                        // calculate the fade
+                err = XCalcFadeToGamma( from, to, whichStep, numSteps );
+                if (err)
+                {
+                        cgLastErr = err;
+                        continue;
+                }
+                
+                        // and install the hacked table
+                err = SetDeviceGammaTable( (**from).screenDevice, (**from).hacked );
+                if (err) cgLastErr = err;
+        }
+        
+        return cgLastErr;
 }
+
+
+
+
+
+
+
+// --------------------------------------------------------------------
+//      *       CalcFadeToColor
+// --------------------------------------------------------------------
+//      Calculates an intermediate gamma value between a specified gamma
+//      and a color, without actually doing the fade.  Allocates and returns
+//      a new GammaRef, which caller is responsible for disposing of.
+
+pascal GammaInfoHdl
+CalcFadeToColor( GammaInfoHdl from, const RGBColor *color,
+                                                        UInt16 whichStep, UInt16 numSteps )
+{
+        GammaInfoHdl    result = nil, temp = nil;
+
+        cgLastErr = noErr;
+        
+                // walk list of devices
+        for ( ; from; from = (**from).next )
+        {
+                GammaInfoHdl    temp;
+                GammaInfoPtr    fromPtr, tempPtr;
+                GammaTblHandle  original, hacked;
+                UInt16                  size = (**from).size;
+                OSErr   err;
+                
+                        // calculate fade
+                err = XCalcFadeToColor( from, color, whichStep, numSteps );
+                
+                        // and copy the hacked table to the new 
+                temp = (GammaInfoHdl) NewHandle( sizeof(GammaInfo) );
+                original = (GammaTblHandle) NewHandle( size );
+                hacked = (GammaTblHandle) NewHandle( size );
+                if (!temp || !original || !hacked)
+                {
+                        cgLastErr = MemError();
+                        if (cgLastErr == noErr)
+                                cgLastErr = memFullErr;
+                        
+                                // failed? free allocated memory
+                        if (temp) DisposeHandle((Handle)temp);
+                        if (original) DisposeHandle((Handle)original);
+                        if (hacked) DisposeHandle((Handle)hacked);
+                        
+                        return result;
+                }
+                
+                        // copy the hacked table
+                fromPtr = *from;
+                tempPtr = *temp;
+                BlockMoveData( *(fromPtr->hacked), *original, size );
+                
+                tempPtr->next                   = result;
+                tempPtr->screenDevice   = fromPtr->screenDevice;
+                tempPtr->original               = original;
+                tempPtr->hacked                 = hacked;
+                tempPtr->unmodified             = nil;
+                tempPtr->size                   = size;
+                tempPtr->canDoColor             = fromPtr->canDoColor;
+                result = temp;
+        }
+        
+        return result;
+}
+
+
+
+
+
+
+
+
+
+// --------------------------------------------------------------------
+//      *       CalcFadeToGamma
+// --------------------------------------------------------------------
+//      Calculates an intermediate gamma value between two specified gammas,
+//      without actually doing the fade.  Allocates and returns a new GammaRef,
+//      which caller is responsible for disposing of.
+
+pascal GammaInfoHdl
+CalcFadeToGamma( GammaInfoHdl from, GammaInfoHdl to,
+                                                        UInt16 whichStep, UInt16 numSteps )
+{
+        GammaInfoHdl    result = nil, temp = nil;
+
+        cgLastErr = noErr;
+        
+                // walk list of devices
+        for ( ; from; from = (**from).next )
+        {
+                GammaInfoHdl    temp;
+                GammaInfoPtr    fromPtr, tempPtr;
+                GammaTblHandle  original, hacked;
+                UInt16                  size = (**from).size;
+                OSErr   err;
+                
+                        // calculate fade
+                err = XCalcFadeToGamma( from, to, whichStep, numSteps );
+                
+                        // and copy the hacked table to the new 
+                temp = (GammaInfoHdl) NewHandle( sizeof(GammaInfo) );
+                original = (GammaTblHandle) NewHandle( size );
+                hacked = (GammaTblHandle) NewHandle( size );
+                if (!temp || !original || !hacked)
+                {
+                        cgLastErr = MemError();
+                        if (cgLastErr == noErr)
+                                cgLastErr = memFullErr;
+                        
+                                // failed? free allocated memory
+                        if (temp) DisposeHandle((Handle)temp);
+                        if (original) DisposeHandle((Handle)original);
+                        if (hacked) DisposeHandle((Handle)hacked);
+                        
+                        return result;
+                }
+                
+                        // copy the hacked table
+                fromPtr = *from;
+                tempPtr = *temp;
+                BlockMoveData( *(fromPtr->hacked), *original, size );
+                
+                tempPtr->next                   = result;
+                tempPtr->screenDevice   = fromPtr->screenDevice;
+                tempPtr->original               = original;
+                tempPtr->hacked                 = hacked;
+                tempPtr->unmodified             = nil;
+                tempPtr->size                   = size;
+                tempPtr->canDoColor             = fromPtr->canDoColor;
+                result = temp;
+        }
+        
+        return result;
+}
+
+
+
+// -----------------------------------------------------------------------------------
+//      *       XCalcFadeToColor [internal]
+// -----------------------------------------------------------------------------------
+//      Calculates a color fade between (**from).original and (*color), and places the
+//      result in (**from).hacked.
+
+internal_ OSErr
+XCalcFadeToColor( GammaInfoHdl from, const RGBColor *color, UInt16 whichStep, UInt16 numSteps )
+{
+        GDHandle        theDevice = (**from).screenDevice;
+        GammaTblHandle  original = (**from).original;
+        GammaTblHandle  hacked = (**from).hacked;
+        
+        register UInt32 maxval, i, size, chan;
+        register unsigned char  *srcptr, *dstptr;
+        
+                // reality check, monitor must be able to do 3-channel gamma
+        if ( (**from).canDoColor == false )
+                return monitorCantDoColorGamma;
+        
+                // copy start of original -> hacked
+        BlockMoveData( *original, *hacked, sizeof(GammaTbl) + (**original).gFormulaSize );
+        
+                // some preliminary setup before the fade
+        maxval = (1 << (**hacked).gDataWidth) - 1;
+        
+        if (numSteps > 256)
+        {
+                whichStep = ((long)whichStep) * 256 / numSteps;
+                numSteps = 256;
+        }
+        
+                // hack the table -- this is a bit more compute-intensive than
+                //      a simple percentage fade, since the values aren't all being faded
+                //      at the same rate...
+        
+        srcptr = (unsigned char *) (**original).gFormulaData + (**original).gFormulaSize;
+        dstptr = (unsigned char *) (**hacked).gFormulaData + (**hacked).gFormulaSize;
+        
+        size = (**hacked).gDataCnt;
+        for (chan = 0; chan < (**hacked).gChanCnt; ++chan)
+        {
+                        // for safety, don't index outside the color array's range [0-2]
+                UInt32 chanindex = (chan<3) ? chan : 2;
+
+                        // calculate values we're fading to
+                register SInt32 channelDestination =
+                                                        ((XRGBChannels) color) [chanindex] * maxval / 0xFFFF;
+                
+                        // modify towards the given values
+                for(i=0; i < size; i++)
+                {
+                        dstptr[i] = srcptr[i] - ((long)srcptr[i] - (long)channelDestination)
+                                                                                * whichStep / numSteps;
+                }
+                srcptr += size;
+                dstptr += size;
+        }
+        
+        return noErr;
+}
+
+
+
+// -----------------------------------------------------------------------------------
+//      *       XCalcFadeToGamma [internal]
+// -----------------------------------------------------------------------------------
+//      Calculates a gamma fade between (**from).original and (**to).original, and places
+//      the result in (**from).hacked. 
+
+internal_ OSErr
+XCalcFadeToGamma( GammaInfoHdl from, GammaInfoHdl to, UInt16 whichStep, UInt16 numSteps )
+{
+        GDHandle        theDevice = (**from).screenDevice;
+        GammaTblHandle  original = (**from).original;
+        GammaTblHandle  hacked = (**from).hacked;
+        GammaTblHandle  src2;
+        GammaInfoHdl    src2Info;
+        
+        register UInt32 i, size;
+        register unsigned char  *src1ptr, *src2ptr, *dstptr;
+        
+                // find the right gamma entry in the "to" table for this device
+        for (src2Info = to; src2Info; src2Info = (**src2Info).next)
+                if ( (**src2Info).screenDevice == theDevice )
+                        break;
+        if (!src2Info) return fnfErr;
+        
+                // tables must have same # of entries
+        src2 = (**src2Info).original;
+        if ( ((**src2).gChanCnt != (**original).gChanCnt) ||
+                 ((**src2).gDataCnt != (**original).gDataCnt) )
+                 return cDevErr;
+        
+                // copy start of original -> hacked
+        BlockMoveData( *original, *hacked, sizeof(GammaTbl) + (**original).gFormulaSize );
+        
+                // hack the table
+        
+        if (numSteps > 256)
+        {
+                whichStep = ((long)whichStep) * 256 / numSteps;
+                numSteps = 256;
+        }
+
+        src1ptr = (unsigned char *) (**original).gFormulaData + (**original).gFormulaSize;
+        src2ptr = (unsigned char *) (**src2).gFormulaData + (**src2).gFormulaSize;
+        dstptr = (unsigned char *) (**hacked).gFormulaData + (**hacked).gFormulaSize;
+        
+        size = (**hacked).gDataCnt * (**hacked).gChanCnt;
+        for(i=0; i < size; i++)
+        {
+                dstptr[i] = src1ptr[i] - (long)(((long)src1ptr[i] -
+                                                        (long)src2ptr[i]) * whichStep / numSteps);
+        }
+        
+        return noErr;
+}
+
+
+
+
+
+
+
+#if 0
+#pragma mark -
+#pragma mark === Utility functions ===
+#endif
+
+
+
+
+
+// ----------------------------------------------------------------------------------
+//      *       GetDeviceGammaTable [internal]
+// ----------------------------------------------------------------------------------
+//      Returns a pointer to the specified device's gamma table.
+
+internal_ OSErr
+GetDeviceGammaTable(GDHandle theGDevice, GammaTblPtr *theTable)
+{
+        OSErr           err = noErr;
+        CntrlParam  cpb;
+        
+        *theTable = nil;
+        
+        memset( &cpb, 0, sizeof(cpb) );
+        cpb.csCode = cscGetGamma;
+        cpb.ioCRefNum = (**theGDevice).gdRefNum;
+        
+        *((GammaTblPtr**)cpb.csParam) = theTable;
+        
+        err = PBStatusSync( (ParmBlkPtr) &cpb );
+        return err;
+}
+
+
+
+
+
+// ----------------------------------------------------------------------------------
+//      *       SetDeviceGammaTable [internal]
+// ----------------------------------------------------------------------------------
+//      Sets the device's gamma table to the specified table.
+
+internal_ OSErr
+SetDeviceGammaTable(GDHandle theGDevice, GammaTblPtr *theTable)
+{
+        register OSErr          err = noErr;
+        CntrlParam      cpb;    
+        
+        memset( &cpb, 0, sizeof(cpb) );
+        cpb.csCode = cscSetGamma;
+        cpb.ioCRefNum = (**theGDevice).gdRefNum;
+        ((GammaTblPtr **) cpb.csParam)[0] = theTable;
+        
+        err = PBControlSync( (ParmBlkPtr) &cpb );
+        
+        if (err == noErr)
+        {
+                register CTabPtr        cTab;
+                register GDHandle       saveGDevice;
+                
+                saveGDevice = GetGDevice();
+                SetGDevice(theGDevice);
+                cTab = *((**(**theGDevice).gdPMap).pmTable);
+                SetEntries (0, cTab->ctSize, cTab->ctTable);
+                SetGDevice(saveGDevice);
+        }
+        
+        return err;
+}
+
+
+
+
+
+// -----------------------------------------------------------------------
+//      *       TrapAvailable [internal]
+// -----------------------------------------------------------------------
+//      Returns true if the given trap is available on the machine.
+
+#if ! EXTERN_TRAPAVAILABLE && !defined(TrapAvailable)
+internal_ Boolean
+TrapAvailable( short trap )
+{
+        return NGetTrapAddress(trap, (trap & 0x0800) ? ToolTrap:OSTrap) !=
+                        NGetTrapAddress(_Unimplemented, ToolTrap);
+}
+
+
+#endif
+
+
+
+
+
+// ---------------------------------------------------------------------------------
+//      *       memset [internal]
+// ---------------------------------------------------------------------------------
+//      If you're not linking with the ANSI C libs, modify the preprocessor flags
+//      at the beginning of this file and use this routine.  This is a moderately
+//      optimized implementation of memset that will be fast on PPC and not
+//      too bad on 68k...
+
+#if ! EXTERN_MEMSET
+
+internal_ void *
+memset( void *ptr, UInt8 val, Size len )
+{
+        register UInt8  *charp = (UInt8*) ptr;
+        
+                // round off to 4-byte boundary
+        if ( len & 3 )
+        {
+                register Size   len3 = len & 3;
+                len -= len3;
+                
+                charp--;
+                for ( ; len3 > 0; --len3 )
+                        (*++charp) = val;
+        }
+        
+                // now do four bytes at a time
+        if ( len > 4 )
+        {
+                register UInt32 *longp = (UInt32*) charp;
+                register UInt32 longval = 0;
+                register Size   len4;
+                
+                if (val) 
+                {
+                        longval = val | (val<<8);
+                        longval |= longval << 16;
+                }
+                
+                longp--;
+                for ( len4 = len>>2; len4 > 0; --len4 )
+                {
+                        (*++longp) = longval;
+                }
+                
+                charp = (UInt8*) longp;
+                len = len & 3;
+        }
+                
+                // clean up remainder, one byte at a time
+        charp--;
+        for ( ; len > 0; --len )
+        {
+                (*++charp) = val;
+        }
+        
+        return ptr;
+}
+
+
+#endif

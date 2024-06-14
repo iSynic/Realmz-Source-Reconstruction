@@ -1,121 +1,1 @@
-/* Realmz 6.1.2 -- setfree.c */
-/* <ctype.h> already included by variables.h / unified preamble */
-
-/****************************** setfree (0xA007075C, 178B) **********************************/
-/* Checks serial number against blacklisted pirated serials and resets prefs if matched. */
-void setfree(long ser)
-{
-	Boolean bad = FALSE;
-	short t;
-	long badnum[150] = {
-		11268864L, 9242266L, 9286002L, 29705176L, 13303883L, 31418092L, 1369115096L, 616398176L, 597431732L,
-		13579246L, 13987296L, 11388232L, 274146500L, 13707748L, 14663721L, 10207790L, 12314976L, 16305547L,
-		2098622237L, 9093615L, 31143576L, 78901234L, -1285303689L, 1859939640L, 8633048L, 14663721L, 11405349L,
-		9969539L, 8467396L, 26059396L, 8850411L, 11194050L, 1717142171L, -988475062L, -431334868L, 7716135L,
-		27920139L, 1749344L, 4009640L, 1805236L, 12345678L, 13987297L, 30951344L, 13392474L, 28743159L,
-		25552665L, 18640472L, 13039308L, 45678901L, 11603111L, 7252048L, 7252020L, 40928L, 17564L, 139028L,
-		319316L, 14427945L, 9922849L, 26542635L, 1563960L, 10010630L, 11113461L, 740408L, 14982945L, 164372L,
-		1697495L, 11403250L, 7376L, 17663L, 25524992L, 307806044L, 8740286L, 14058072L, 10589232L, 26542635L,
-		1238331947L, 11201520L, 28596362L, 27040295L, 13612749L, 13063202L, 1888300270L, 14067615L, 15101166L,
-		11161613L, 1778147749L, 26738246L, 1859106100L, 350263228L, 1658791322L, 8558380L, 11562676L, 15388924L,
-		999999999L, 10563993L, 25503980L, 11094306L, 28384679L, 9722181L, 10315382L, 11635675L, 9576823L, 11115049L,
-		0L
-	};
-
-	for (t = 0; t < 150; t++) {
-		if ((ser == badnum[t]) && (ser != 0L) && (badnum[t] != 0L)) {
-			openpref(10);
-			bad = TRUE;
-		}
-	}
-
-	if (bad) {
-		openpref(10);
-		BitSet(&reg_serial_33, 8L);
-		BitSet(&reg_serial_33, 6L);
-		reg_serial_33 += (32000 + Rand(32000));
-		reg_check_33 = reg_serial_33;
-		Name_String[0] = 0;
-		savepref();
-	}
-}
-
-/****************************** setfree2 (0xA0070818, 1624B) ********************************/
-/* Checks gotword against blacklisted pirate names and resets registration if matched. */
-void setfree2(short force)
-{
-	short t, bad = 0;
-
-	PtoCstr((unsigned char *)gotword);
-	for (t = 0; t < 40; t++)
-		gotword[t] = (char)tolower((unsigned char)gotword[t]);
-
-	if (!strcmp(gotword, "<Sharing Owner Name>")) bad = TRUE;
-	if (!strcmp(gotword, "<Sharing Machine Name>")) bad = TRUE;
-	if (!strcmp(gotword, "Jonathan Bryce")) bad = TRUE;
-	if (!strcmp(gotword, "John Bennett")) bad = TRUE;
-	if (!strcmp(gotword, "Nigel Davies")) bad = TRUE;
-	if (!strcmp(gotword, "Stuart Amelio")) bad = TRUE;
-	if (!strcmp(gotword, "Kevin Williams")) bad = TRUE;
-	if (!strcmp(gotword, "Hugh Banks")) bad = TRUE;
-	if (!strcmp(gotword, "Terry Oyston")) bad = TRUE;
-	if (!strcmp(gotword, "Ethel Gibson")) bad = TRUE;
-	if (!strcmp(gotword, "Matthew Thompson")) bad = TRUE;
-	if (!strcmp(gotword, "Cliff Keegan")) bad = TRUE;
-	if (!strcmp(gotword, "Lee Heseltine")) bad = TRUE;
-	if (!strcmp(gotword, "Nuouoldopvwq")) bad = TRUE;
-	if (!strcmp(gotword, "Tomdvrvvuayiynsu Wphvd")) bad = TRUE;
-	if (!strcmp(gotword, "Nf Krq Ptx")) bad = TRUE;
-	if (!strcmp(gotword, "mihailescuv")) bad = TRUE;
-	if (!strcmp(gotword, "victor mihailescu")) bad = TRUE;
-	if (!strcmp(gotword, "moondark")) bad = TRUE;
-	if (!strcmp(gotword, "moon dark")) bad = TRUE;
-	if (!strcmp(gotword, "anonymouse")) bad = TRUE;
-	if (!strcmp(gotword, "anonymous")) bad = TRUE;
-	if (!strcmp(gotword, "reverse engineering")) bad = TRUE;
-	if (!strcmp(gotword, "doom")) bad = TRUE;
-	if (!strcmp(gotword, "fieldr")) bad = TRUE;
-	if (!strcmp(gotword, "waldmanb")) bad = TRUE;
-	if (!strcmp(gotword, "no one")) bad = TRUE;
-	if (!strcmp(gotword, "everyone")) bad = TRUE;
-	if (!strcmp(gotword, "beta testers")) bad = TRUE;
-	if (!strcmp(gotword, "beta tester")) bad = TRUE;
-	if (!strcmp(gotword, "mac users")) bad = TRUE;
-	if (!strcmp(gotword, "unregistered")) bad = TRUE;
-	if (!strcmp(gotword, "macattic")) bad = TRUE;
-	if (!strcmp(gotword, "macuser")) bad = TRUE;
-	if (!strcmp(gotword, "macworld")) bad = TRUE;
-	if (!strcmp(gotword, "macweek")) bad = TRUE;
-	if (!strcmp(gotword, "hacker")) bad = TRUE;
-	if (!strcmp(gotword, "pirate")) bad = TRUE;
-	if (!strcmp(gotword, "mactech")) bad = TRUE;
-	if (!strcmp(gotword, "copland")) bad = TRUE;
-	if (!strcmp(gotword, "gershwin")) bad = TRUE;
-	if (!strcmp(gotword, "microsoft")) bad = TRUE;
-	if (!strcmp(gotword, "bill gates")) bad = TRUE;
-	if (!strcmp(gotword, "the devil")) bad = TRUE;
-	if (!strcmp(gotword, "rupert murdoch")) bad = TRUE;
-	if (!strcmp(gotword, "the shadows")) bad = TRUE;
-	if (!strcmp(gotword, "fantasoft")) bad = TRUE;
-	if (!strcmp(gotword, "apple")) bad = TRUE;
-	if (!strcmp(gotword, "sean sayrs")) bad = TRUE;
-	if (!strcmp(gotword, "tim phillips")) bad = TRUE;
-	if (!strcmp(gotword, "jim foley")) bad = TRUE;
-	if (!strcmp(gotword, "realmz")) bad = TRUE;
-	if (!strcmp(gotword, "bratburdr")) bad = TRUE;
-
-	if ((bad == TRUE) || (force == TRUE)) {
-		openpref(10);
-		BitSet(&reg_serial_33, 8L);
-		BitSet(&reg_serial_33, 6L);
-		reg_check_33 = reg_serial_33;
-		Name_String[0] = 0;
-		quest[127] = 0;
-		savepref();
-		rename(":Data Files:Data S", ":Data Files:Data Spell");
-		if (force) scratch(451);
-		else scratch(453);
-	}
-
-	CtoPstr(gotword);
-}
+#include "variables.h"#include "prototypes.h"#include "realmzbuild.h"/********************************** setfree **************************/void setfree(long templong){ Boolean bad = FALSE; short t;  long badnum[150] = {11268864,9242266,9286002,29705176,13303883,31418092,1369115096,616398176,597431732, 				  13579246,13987296,11388232,274146500,13707748,14663721,10207790,12314976,16305547, 				  2098622237,9093615,31143576,78901234,3009663607,1859939640,8633048,14663721,11405349, 				  9969539,8467396,26059396,8850411,11194050,1717142171,3306492234,3863632428,7716135, 				  27920139,1749344,4009640,1805236,12345678,13987297,30951344,13392474,28743159, 				  25552665,18640472,13039308,45678901,11603111,7252048,7252020,40928,17564,139028, 				  319316,14427945,9922849,26542635,1563960,10010630,11113461,740408,14982945,164372, 				  1697495,11403250,7376,17663,25524992,307806044,8740286,14058072,10589232,26542635, 				  1238331947,11201520,28596362,27040295,13612749,13063202,1888300270,14067615,15101166,11161613, 				  1778147749,26738246,1859106100,350263228,1658791322,8558380,11562676,15388924,999999999,10563993, 				  25503980,11094306,28384679,9722181,10315382,11635675,9576823,11115049,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 				  }; 				  	for(t=0;t<150;t++)	{	 if ((templong == badnum[t]) && (templong) && (badnum[t]))	 {	  openpref(10);// erase current preferences file	  bad = TRUE;	 }	}		  if (bad == TRUE)	{		openpref(10);// erase current preferences file 		MyrBitSetLong(&serial,8); 		MyrBitSetLong(&serial,6+divine);		serial += (32000+Rand(32000));		showserial = serial;		Name_String[0] = 0;		savepref();	 }}/**************** setfree2 ********************/void setfree2(short force){ short t,bad = 0; PtoCstr((StringPtr)gotword); for(t=0;t<40;t++) gotword[t] = tolower(gotword[t]); if (!strcmp(gotword,(StringPtr)"<Sharing Owner Name>")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"<Sharing Machine Name>")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Jonathan Bryce")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"John Bennett")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Nigel Davies")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Stuart Amelio")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Kevin Williams")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Hugh Banks")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Terry Oyston")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Ethel Gibson")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Matthew Thompson")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Cliff Keegan")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Lee Heseltine")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Nuouoldopvwq")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Tomdvrvvuayiynsu Wphvd")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"Nf Krq Ptx")) bad = TRUE;  if (!strcmp(gotword,(StringPtr)"mihailescuv")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"victor mihailescu")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"moondark")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"moon dark")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"anonymouse")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"anonymous")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"reverse engineering")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"doom")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"fieldr")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"waldmanb")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"no one")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"everyone")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"beta testers")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"beta tester")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"mac users")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"unregistered")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"macattic")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"macuser")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"macworld")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"macweek")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"hacker")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"pirate")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"mactech")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"macattic")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"copland")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"gershwin")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"microsoft")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"bill gates")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"the devil")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"rupert murdoch")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"the shadows")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"fantasoft")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"apple")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"sean sayrs")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"tim phillips")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"jim foley")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"realmz")) bad = TRUE; if (!strcmp(gotword,(StringPtr)"bratburdr")) bad = TRUE; if ((bad == TRUE) || (force == TRUE))/********* erase registration and trash files! **************/ {  openpref(10);// erase current preferences file  MyrBitSetLong(&serial,8);  MyrBitSetLong(&serial,6+divine);  showserial = serial;  Name_String[0] = 0;  quest[127] = 0;  savepref();  rename(":Data Files:Data S",":Data Files:Data Spell");  if (force) scratch(451);   else scratch(453); }  CtoPstr(gotword);}

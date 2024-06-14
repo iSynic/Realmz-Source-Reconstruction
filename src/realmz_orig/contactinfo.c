@@ -1,88 +1,1 @@
-/* Realmz 6.1.2 -- contactinfo.c */
-
-typedef struct {
-	Str255 scenarioname;
-	Str255 version;
-	Str255 date;
-	Str255 authorsname;
-	Str255 email;
-	Str255 web;
-	Str255 fee;
-	Str255 payinfo[5];
-	Str255 titles[5];
-	Str255 description;
-} ContactData612;
-
-static ContactData612 *gContactInfo612 = 0L;
-
-/****************************** loadcontact (0xA003F772, 92B) ******************************/
-/* Load 0x1200-byte scenario contact record from "Data CI". */
-short loadcontact(void)
-{
-	FILE *fp;
-
-	getfilename("Data CI");
-	if ((fp = fopen(filename, "rb")) == NULL) return 0;
-	if (!gContactInfo612) {
-		gContactInfo612 = (ContactData612 *)NewPtrClear(sizeof(ContactData612));
-		if (!gContactInfo612) {
-			fclose(fp);
-			return 0;
-		}
-	}
-	fread(gContactInfo612, sizeof(ContactData612), 1, fp);
-	fclose(fp);
-	return 1;
-}
-
-/****************************** showcontact (0xA003F5FA, 362B) *****************************/
-/* Populate contact dialog items 2..19 from loaded ContactData612 record. */
-void showcontact(void)
-{
-	if (!gContactInfo612) return;
-
-	DialogStr(2, gContactInfo612->scenarioname);
-	DialogStr(3, gContactInfo612->authorsname);
-	DialogStr(4, gContactInfo612->version);
-	DialogStr(5, gContactInfo612->date);
-	DialogStr(6, gContactInfo612->authorsname);
-	if (!StringWidth(gContactInfo612->authorsname)) {
-		DialogStr(3, "\pFantasoft");
-		DialogStr(6, "\pFantasoft");
-	}
-	DialogStr(7, gContactInfo612->email);
-	DialogStr(8, gContactInfo612->web);
-	DialogStr(9, gContactInfo612->fee);
-	DialogStr(10, gContactInfo612->payinfo[0]);
-	DialogStr(11, gContactInfo612->payinfo[1]);
-	DialogStr(12, gContactInfo612->payinfo[2]);
-	DialogStr(13, gContactInfo612->payinfo[3]);
-	DialogStr(14, gContactInfo612->titles[0]);
-	DialogStr(15, gContactInfo612->titles[1]);
-	DialogStr(16, gContactInfo612->titles[2]);
-	DialogStr(17, gContactInfo612->titles[3]);
-	DialogStr(18, gContactInfo612->titles[4]);
-	DialogStr(19, gContactInfo612->description);
-}
-
-/****************************** showcontactinfo (0xA003F58E, 90B) **************************/
-/* Display scenario author contact info dialog (DLOG -7930). */
-void showcontactinfo(void)
-{
-	DialogPtr contact;
-
-	if (!loadcontact()) return;
-
-	contact = GetNewDialog(-7930, 0L, (WindowPtr)-1L);
-	SetPort(contact);
-	gCurrent = contact;
-	DrawDialog(contact);
-	showcontact();
-	FlushEvents(everyEvent, 0);
-	ModalDialog(0L, &itemHit);
-	DisposDialog(contact);
-	if (gContactInfo612) {
-		DisposPtr((Ptr)gContactInfo612);
-		gContactInfo612 = 0L;
-	}
-}
+#include "variables.h"#include "prototypes.h"/********************************* showcontactinfo ***********************/void showcontactinfo(void){	DialogRef contact;	if (!loadcontact()) return;	contact = GetNewDialog(-7930,NIL,(WindowPtr)-1L);	SetPortDialogPort(contact);	gCurrent = contact;	showzero = 0;	DrawDialog(contact);	showcontact();	FlushEvents(everyEvent,0);	ModalDialog(0L,&itemHit); 						DisposeDialog(contact);}/************************ showcontact ****************/void showcontact(void){ /************struct contactdata {  Str255 scenarioname;  Str255 version;  Str255 date;  Str255 authorsname;  Str255 email;  Str255 web;  Str255 fee;  Str255 payinfo[5];  Str255 titles[5];  Str255 description; };*******************/       MyrPascalDiStr(2,contactinfo.scenarioname);  MyrPascalDiStr(3,contactinfo.authorsname);  MyrPascalDiStr(4,contactinfo.version);  MyrPascalDiStr(5,contactinfo.date);  MyrPascalDiStr(6,contactinfo.authorsname);  if (!StringWidth(contactinfo.authorsname)) MyrCDiStr(3,(StringPtr)"Fantasoft");  if (!StringWidth(contactinfo.authorsname)) MyrCDiStr(6,(StringPtr)"Fantasoft");  MyrPascalDiStr(7,contactinfo.email);  MyrPascalDiStr(8,contactinfo.web);  MyrPascalDiStr(9,contactinfo.fee);  MyrPascalDiStr(10,contactinfo.payinfo[0]);  MyrPascalDiStr(11,contactinfo.payinfo[1]);  MyrPascalDiStr(12,contactinfo.payinfo[2]);  MyrPascalDiStr(13,contactinfo.payinfo[3]);  MyrPascalDiStr(14,contactinfo.titles[0]);  MyrPascalDiStr(15,contactinfo.titles[1]);  MyrPascalDiStr(16,contactinfo.titles[2]);  MyrPascalDiStr(17,contactinfo.titles[3]);  MyrPascalDiStr(18,contactinfo.titles[4]);  MyrPascalDiStr(19,contactinfo.description);}/************************ loadcontact ****************/short loadcontact(void){ FILE *fp;  	getfilename("Data CI");	if ((fp = MyrFopen(filename,"rb")) == NULL) return(0);	fread(&contactinfo,sizeof contactinfo,1,fp);	CvtContactToPc(&contactinfo);	fclose(fp);	return(1);}

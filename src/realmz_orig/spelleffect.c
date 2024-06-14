@@ -1,101 +1,138 @@
-/* Realmz 5.1.5 -- spelleffect.c */
-
-/****************************** spelleffect (CODE 10 + 0x2BE4, 1174B) ****************************/
-/* Updated in 5.1.5: simultaneous multi-target spell animation when multi != 0 && simspell_515 */
-short spelleffect(short t, short multi)
+#include "variables.h"
+#include "prototypes.h"
+/******************* spelleffect ***************/
+void spelleffect(short t,short mode)/*** mode 0 = normal, 1 = quickshow ****/
 {
-	short start, tt, end, t2;
-	Rect store, temprect;
-	Boolean plotted;
+ short tt,start,body;
+ Rect store,temprect;
+ Boolean plotflag = FALSE;
+ BitMap *src, *dst;
+ 
+ store.top = store.left = 0;
+ store.bottom = store.right = 64;
+ 
+ if (!spellinfo.spelllook2) start = 12032;
+  else start = (spellinfo.spelllook2*8)+11992;
+ if (!incombat)
+ {
+  bodyrect.top = 50*t +9;
+  bodyrect.bottom = bodyrect.top +32;
+  bodyrect.left = 339;
+  bodyrect.right = bodyrect.left +32;
+  if ((itemused) && (initems)) SetPort(GetWindowPort(itemswindow));
+   else SetPort(GetWindowPort(screen));
+   ForeColor(blackColor);
+   BackColor(whiteColor);
+   src = GetPortBitMapForCopyBits(GetQDGlobalsThePort());
+   dst = GetPortBitMapForCopyBits(gbuff2);
+  CopyBits(src,dst,&bodyrect,&store,0,NIL);
+for(tt=start;tt<start+8;tt++)
+   {
+    CopyBits(dst,src,&store,&bodyrect,0,NIL);
+	ploticon3(tt,bodyrect);
+    delay(1+delayspeed/30);
+   }
+   updatechar(t,3);
+   RGBBackColor(&greycolor);
+ }      
+  else if ((!mode) || (!usequickshow))/**** dont use quickshow ******/
+  {
+   SetPort(GetWindowPort(look));
+   bodyground(t,0);
+   drawbody(t,0,0);
+      
+   if ((spellinfo.targettype == 9) || (spellinfo.targettype == 10))
+   {
+    drawbody(t,TRUE,0);
+    delay(10);
+    drawbody(t,0,0);
+    return;
+   }
+   
+   src = GetPortBitMapForCopyBits(GetWindowPort(look));
+   dst = GetPortBitMapForCopyBits(gbuff2);
+   CopyBits(src,dst,&bodyrect,&store,0,NIL);
 
-	store.top = store.left = 0;
-	store.bottom = store.right = 64;
-
-	if (!spellinfo[20])
-		start = 12032;
-	else
-		start = (spellinfo[20] * 8) + 11992;
-
-	if (!incombat) {
-		bodyrect.top = 50 * t + 9;
-		bodyrect.bottom = bodyrect.top + 32;
-		bodyrect.left = 339;
-		bodyrect.right = bodyrect.left + 32;
-		if ((itemused) && (initems))
-			SetPort(itemswindow);
-		else
-			SetPort(mainwin);
-		ForeColor(blackColor);
-		BackColor(whiteColor);
-		CopyBits(&thePort->portBits, *gbuff2, &bodyrect, &store, 0, 0L);
-		tt = start;
-		end = start + 8;
-		for (; tt < end; tt++) {
-			CopyBits(*gbuff2, &thePort->portBits, &store, &bodyrect, 0, 0L);
-			ploticon3(tt, bodyrect);
-			delay(1 + delayspeed / 30);
-		}
-		updatechar(t, 3);
-		RGBBackColor(&greycolor);
-	} else if ((!multi) || (!simspell_515)) {
-		SetPort(look);
-		bodyground(t, 0);
-		drawbody(t, 0, 0);
-		if ((spellinfo[23] == 9) || (spellinfo[23] == 10)) {
-			drawbody(t, TRUE, 0);
-			delay(10);
-			drawbody(t, 0, 0);
-			return (0);
-		}
-		CopyBits(&look->portBits, *gbuff2, &bodyrect, &store, 0, 0L);
-		for (tt = start; tt < start + 8; tt++) {
-			if (SectRect(&bodyrect, &lookrect, &temprect))
-				CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
-			ploticon3(tt, bodyrect);
-			delay(1 + delayspeed / 30);
-		}
-		if (SectRect(&bodyrect, &lookrect, &temprect))
-			CopyBits(*gbuff2, &look->portBits, &store, &bodyrect, 0, 0L);
-	} else {
-		SetPort(look);
-		ForeColor(blackColor);
-		BackColor(whiteColor);
-		CopyBits(&look->portBits, *gbuff1, &lookrect, &lookrect, 0, 0L);
-		end = start + 8;
-		for (tt = start; tt < end; tt++) {
-			plotted = FALSE;
-			iconhand = GetCIcon(tt);
-			CopyBits(*gbuff1, *gbuff2, &lookrect, &lookrect, 0, 0L);
-			for (t2 = 0; t2 < 110; t2++) {
-				if (track[t2] && (t2 > 9 || (t2 >= 0 && t2 <= charnum))) {
-					if (t2 < 10) {
-						size = 0;
-						bodyrect.top = pos[t2][1] * 32;
-						bodyrect.left = pos[t2][0] * 32;
-					} else {
-						size = monster33[t2 - 10].size;
-						bodyrect.top = monpos[t2 - 10][1] * 32;
-						bodyrect.left = monpos[t2 - 10][0] * 32;
-					}
-					bodyrect.bottom = bodyrect.top + 32;
-					bodyrect.right = bodyrect.left + 32;
-					if (size == 1 || size == 3) bodyrect.top -= 32;
-					if (size > 1) bodyrect.left -= 32;
-					if (SectRect(&bodyrect, &lookrect, &temprect)) {
-						if (!plotted) {
-							PlotCIcon(&bodyrect, iconhand);
-							plotted = TRUE;
-						}
-						CopyBits((BitMap *)&(**iconhand).iconPMap, *gbuff2,
-							&(**iconhand).iconPMap.bounds, &bodyrect, transparent, 0L);
-					}
+          for(tt=start;tt < start + 8;tt++)
+           {
+			if (SectRect(&bodyrect,&lookrect,&temprect)) 
+				{
+				CopyBits(dst,src,&store,&bodyrect,0,NIL);
 				}
+            ploticon3(tt,bodyrect);
+            delay(1+delayspeed/30);
+           }
+           if (SectRect(&bodyrect,&lookrect,&temprect)) 
+           	{
+           	CopyBits(dst,src,&store,&bodyrect,0,NIL);
+         	}
+  }
+  else if ((mode) || (usequickshow))/**** use quickshow ****/
+  {
+  	SetPort(GetWindowPort(look));
+    ForeColor(blackColor);
+    BackColor(whiteColor);
+    src = GetPortBitMapForCopyBits(GetWindowPort(look));
+    dst = GetPortBitMapForCopyBits(gbuff);
+    CopyBits(src,dst,&lookrect,&lookrect,0,NIL);
+
+   for(tt=start;tt < start + 8;tt++)
+   {
+    iconhand = GetCIcon(tt);
+    src = GetPortBitMapForCopyBits(gbuff2);
+    CopyBits(dst,src,&lookrect,&lookrect,0,NIL);
+
+    for(loop=0;loop<110;loop++)
+		{
+		 if (track[loop])
+		 {
+		   body = loop;
+			
+		   if ((body > 9) || ((body > -1) && (body <= charnum)))
+			{
+				if (body > 9)
+					{
+						size = monster[body-10].size;
+						bodyrect.top = 32*monpos[body-10][1];
+						bodyrect.left = 32*monpos[body-10][0];
+					}
+					else
+					{
+						size = 0;
+						bodyrect.top = 32*pos[body][1];
+						bodyrect.left = 32*pos[body][0];
+					}
+				
+					 bodyrect.bottom = bodyrect.top+32;
+					 bodyrect.right = bodyrect.left+32;
+				
+					if ((size == 1) || (size == 3)) bodyrect.top -=32;
+					if (size > 1) bodyrect.left -=32;
+
+			if (SectRect(&bodyrect,&lookrect,&temprect))
+			{
+			 if (!plotflag)
+			 {
+			  PlotCIcon(&bodyrect,iconhand);
+			  plotflag = TRUE;
+			 }
+	  		 GetGWorld( &savedPort, &savedDevice );/********* get current drawing port info ****/
+			 SetGWorld( gbuff2, NIL );/******** prepare to place icon in offscreen GWorld ******/
+	         PlotCIcon(&bodyrect,iconhand);
+		  	 SetGWorld( savedPort, savedDevice );/********* reset drawing port to what it was before ****/
 			}
-			CopyBits(*gbuff2, &look->portBits, &lookrect, &lookrect, 0, 0L);
-			if (iconhand) DisposCIcon(iconhand);
-			if (!fastspell_515) delay(4);
+		   }
+		 }
 		}
-		CopyBits(*gbuff1, &look->portBits, &lookrect, &lookrect, 0, 0L);
-	}
-	return (0);
+		plotflag = FALSE;
+        src = GetPortBitMapForCopyBits(gbuff2);
+        dst = GetPortBitMapForCopyBits(GetWindowPort(look));
+		CopyBits(src,dst,&lookrect,&lookrect,0,NIL);
+		if (iconhand) DisposeCIcon(iconhand);
+		if (!collideflag) delay(4);
+     }
+     src = GetPortBitMapForCopyBits(gbuff);
+     dst = GetPortBitMapForCopyBits(GetWindowPort(look));
+     CopyBits(src,dst,&lookrect,&lookrect,0,NIL);
+ }
 }

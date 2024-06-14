@@ -1,6 +1,6 @@
-/* Realmz 3.3 -- actionpicker.c */
-/******************************** actionpicker (CODE 2 + 0x0004, 940B) ****************/
-/* Complex encounter multi-action selection dialog (DLOG 148) */
+#include "variables.h"
+#include "prototypes.h"
+/**************************************** actionpicker ********************************/
 short actionpicker(void)
 {
 	FILE *fp = NULL;
@@ -11,102 +11,116 @@ short actionpicker(void)
 
 	in();
 	for (t = 0; t < 8; t++)
-		if (enc2_group[t])
+		if (enc2.group[t])
 			countmax++;
 	if (!count)
 		count = 1;
 	count = countmax;
 	counter = GetCCursor(147 + count);
 	SetCCursor(counter);
-	DisposCCursor(counter);
+	DisposeCCursor(counter);
 
 	gGeneration = GetNewDialog(148, 0L, (WindowPtr)-1L);
 	gCurrent = gGeneration;
-	SetPort(gGeneration);
-	/* Added in 3.3: custom PixPat background */
-	BackPixPat(myPixPat);
-	TextFont(font);
+	SetPortDialogPort(gGeneration);
+	BackPixPat(base);
+	TextFont(defaultfont);
 	ForeColor(blackColor);
 	BackColor(whiteColor);
-	MoveWindow(gGeneration, GlobalLeft + 407 + gHOffset, GlobalTop + 4, 0);
-	ShowWindow(gGeneration);
-	/* Added in 3.3: erase dialog rect with background pattern */
-	EraseRect(&gGeneration->portRect);
-	DrawDialog(gGeneration);
 
-	GetDItem(gGeneration, 9, &itemType, &itemHandle, &temp);
+	MoveWindow(GetDialogWindow(gGeneration), GlobalLeft + 407 + leftshift, GlobalTop + 4, FALSE);
+	ShowWindow(GetDialogWindow(gGeneration));
+	ErasePortRect();
+
+	GetDialogItem(gGeneration, 9, &itemType, &itemHandle, &temp);
 	pict(156, temp);
-	GetDItem(gGeneration, 1, &itemType, &itemHandle, &itemRect);
+	GetDialogItem(gGeneration, 1, &itemType, &itemHandle, &itemRect);
 	pict(179, itemRect);
 
 	itemRect = temp;
-	for (t = 1; t < 8; t++) {
+
+	for (t = 1; t < 8; t++)
+	{
+		BitMapPtr src = GetPortBitMapForCopyBits(GetDialogPort(gGeneration));
 		itemRect.top += 50;
 		itemRect.bottom += 50;
-		CopyBits(&gGeneration->portBits, &gGeneration->portBits, &temp, &itemRect, 0, 0L);
+		CopyBits(src, src, &temp, &itemRect, 0, NIL);
 	}
 	itemRect = temp;
 	ForeColor(yellowColor);
 	RGBBackColor(&greycolor);
-	for (t = 0; t < 8; t++) {
+	for (t = 0; t < 8; t++)
+	{
 		actiontaken[t] = 0;
 		MoveTo(itemRect.left + 30, itemRect.top + 30);
 		itemRect.top += 50;
-		DialogStr(19 + t, (StringPtr)str_buf[t]);
+		MyrPascalDiStr(19 + t, buffer[t]);
 	}
 
-	for (;;) {
+	for (;;)
+	{
 	over:
+
 		if (count < 0)
 			counter = GetCCursor(147);
 		else
 			counter = GetCCursor(147 + count);
 		SetCCursor(counter);
-		DisposCCursor(counter);
+		DisposeCCursor(counter);
 
 		FlushEvents(everyEvent, 0);
 		ModalDialog(0L, &itemHit);
-		GetDItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
+		GetDialogItem(gGeneration, itemHit, &itemType, &itemHandle, &buttonrect);
 
-		if (itemHit == 17) {
-			if (count) {
-				SetPort(look);
+		if (itemHit == 17)
+		{
+			if (count)
+			{
+				SetPort(GetWindowPort(look));
 				warn(58);
-				SetPort(gGeneration);
+				SetPortDialogPort(gGeneration);
 				goto over;
-			} else {
+			}
+			else
+			{
 				ploticon3(129, buttonrect);
-				reply = 1;
+				reply = TRUE;
 				goto out;
 			}
 		}
 
-		if (itemHit == 18) {
+		if (itemHit == 18)
+		{
 			ploticon3(129, buttonrect);
-			reply = 0;
+			reply = FALSE;
 			goto out;
-		} else {
-			GetDItem(gGeneration, itemHit - 8, &itemType, &itemHandle, &itemRect);
+		}
+		else
+		{
+			GetDialogItem(gGeneration, itemHit - 8, &itemType, &itemHandle, &itemRect);
 			itemRect.top += 2;
 			itemRect.left += 2;
 			itemRect.right -= 2;
 			itemRect.bottom -= 2;
-			if (actiontaken[itemHit - 9]) {
-				DrawPicture(picLightYellow, &itemRect);
+			if (actiontaken[itemHit - 9])
+			{
+				DrawPicture(non, &itemRect);
 				sound(144);
-				actiontaken[itemHit - 9] = 0;
+				actiontaken[itemHit - 9] = FALSE;
 				count++;
-			} else {
-				DrawPicture(picLightGreen, &itemRect);
+			}
+			else
+			{
+				DrawPicture(on, &itemRect);
 				sound(145);
-				actiontaken[itemHit - 9] = 1;
+				actiontaken[itemHit - 9] = TRUE;
 				count--;
 			}
 		}
 	}
 out:
-	DisposDialog(gGeneration);
+	DisposeDialog(gGeneration);
 	SetCCursor(sword);
 	out();
-	return reply;
+	return (reply);
 }

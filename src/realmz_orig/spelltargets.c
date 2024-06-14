@@ -1,125 +1,1 @@
-/* Realmz 3.3 -- spelltargets.c */
-
-/****************************** spelltargets (CODE 10 + 0x372E, 1428B) ****************************/
-short spelltargets(short tnum, short who, short mode, short bypass)
-{
-	register short t, tt;
-	short targetcount = 0;
-	short startx, starty, temptraiter, miss, hit, spellsize = 1, tempval;
-
-	hit = miss = 0;
-	for (t = 0; t < 110; t++)
-		track[t] = 0;
-
-	if (spellinfo[23] == 4)
-		spellsize = powerlevel;
-	if (spellinfo[23] == 3)
-		spellsize = spellinfo[24];
-	if (spellinfo[25] == 58)
-		spellsize = spellinfo[24] + 8199;
-	if (spellinfo[6])
-		spellsize += rotate;
-
-	if ((spellinfo[2]) && (!mode)) {
-		for (t = 0; t < 60; t++) {
-			if (!spellfield[t].active) {
-				spellfield[t].phase = lightthresh;
-				spellfield[t].powerlevel = powerlevel;
-				spellfield[t].castlevel = castlevel;
-				spellfield[t].rotate = 0;
-				if (spellinfo[6])
-					spellfield[t].rotate = rotate;
-				spellfield[t].shape = spellsize;
-				spellfield[t].x = target[0][0] - 3;
-				spellfield[t].y = target[0][1] - 3;
-				((short *)&spellfield[t])[0] = spellfield[t].y;
-				((short *)&spellfield[t])[1] = spellfield[t].x;
-				((short *)&spellfield[t])[3] = ((short *)&spellfield[t])[1] + 7;
-				((short *)&spellfield[t])[2] = ((short *)&spellfield[t])[0] + 7;
-				((short *)&spellfield[t])[4] = 1000 * castcaste + 100 * castlevel + castnum + 1101;
-				spellfield[t].active = randrange(spellinfo[16], spellinfo[17]);
-				for (tt = 0; tt < powerlevel; tt++)
-					spellfield[t].active += randrange(spellinfo[18], spellinfo[19]);
-				spellfield[t].icon = spellinfo[2];
-				centerfield(7, 6);
-				goto passout;
-			}
-		}
-	}
-passout:
-
-	if (spellinfo[23] > 1) {
-		startx = target[0][0] - 3;
-		starty = target[0][1] - 3;
-	} else {
-		if (target[tnum][1] == 2) {
-			startx = monpos[target[tnum][0] - 10][0] - 3 + fieldx;
-			starty = monpos[target[tnum][0] - 10][1] - 3 + fieldy;
-		} else {
-			startx = pos[target[tnum][0]][0] - 3 + fieldx;
-			starty = pos[target[tnum][0]][1] - 3 + fieldy;
-		}
-	}
-
-	for (tt = 0; tt < 7; tt++) {
-		for (t = 0; t < 7; t++) {
-			if (area_data[spellsize - 1][tt][t]) {
-				tempval = abs(field[t + startx][tt + starty]);
-				if (((tempval < 110) && (who == -1)) || (tempval == who)) {
-					if (spellinfo[27] != 9) {
-						if ((tempval < 9) && (c[tempval].condition[30]) && (Rand(100) < 34) && (!bypass))
-							track[q[lightthresh]] = TRUE;
-						else if ((tempval > 9) && (monster[tempval - 10].condition[30]) && (Rand(100) < 34) && (!bypass))
-							track[q[lightthresh]] = TRUE;
-						else if ((tempval > 9) && (monster[tempval - 10].pad0_4[2] > 100))
-							track[tempval] = FALSE;
-						else
-							track[tempval] = TRUE;
-					} else {
-						if ((tempval > 9) && (monster[tempval - 10].pad0_4[2] > 100))
-							track[tempval] = FALSE;
-						else
-							track[tempval] = TRUE;
-					}
-				}
-			}
-		}
-	}
-
-	if (mode) {
-		temptraiter = monster[monsterup].traiter;
-		for (t = 0; t <= charnum; t++) {
-			if (track[t]) {
-				if (c[t].traiter != temptraiter) {
-					hit++;
-					if (c[t].spellpoints)
-						hit++;
-				} else {
-					miss++;
-				}
-			}
-		}
-		for (t = 10; t < 60; t++) {
-			if (track[t]) {
-				if (monster[t - 10].traiter != temptraiter)
-					hit += 1 + monster[t - 10].type0;
-				else
-					miss++;
-			}
-		}
-		if (spellinfo[8] == 4) {
-			tempval = hit;
-			hit = miss;
-			miss = tempval;
-		}
-		for (t = 0; t < 60; t++)
-			track[t] = 0;
-		return (hit - miss);
-	}
-
-	inspell = TRUE;
-	resolvespell();
-	inspell = FALSE;
-	if (q[lightthresh] < 10) centerfield(7, 6);
-	return (0);
-}
+#include "variables.h"#include "prototypes.h"/******************* spelltargets **********************/short spelltargets(short targetnum,short who,short mode,short noreflect){ register short t,tt; short targetcount = 0; short startx,starty,temptraiter,miss,hit,temp,spellsize = 1;  redo:  hit = miss = 0;  for(t=0;t<maxloop;t++) track[t] = 0;    if (spellinfo.targettype == 4) spellsize = powerlevel;   if (spellinfo.targettype == 3) spellsize = spellinfo.size;   if (spellinfo.canrotate) spellsize += rotate;      if ((spellinfo.queicon) && (!mode)) /******** add que spell ***********/   {    for(t=0;t<60;t++)    {     if (!que[t].duration)     {      que[t].phase = up;      que[t].powerlevel = powerlevel;      que[t].castlevel = castlevel;      que[t].rotate = 0;      if (spellinfo.canrotate) que[t].rotate = rotate;      que[t].size = spellsize;      que[t].x = target[0][0]-3;      que[t].y = target[0][1]-3;      que[t].bounds.top = que[t].y;       que[t].bounds.left = que[t].x;       que[t].bounds.right = que[t].bounds.left +7;       que[t].bounds.bottom = que[t].bounds.top +7;       que[t].spellnum = 1000*castcaste + 100*castlevel + castnum + 1101;      que[t].duration = randrange(spellinfo.duration1,spellinfo.duration2);      for(tt=0;tt<powerlevel;tt++) que[t].duration += randrange(spellinfo.powerdur1,spellinfo.powerdur2);      que[t].icon = spellinfo.queicon;      centerfield(5+(2*screensize),5+screensize);      goto passout;     }    }   }        passout:       if (spellinfo.targettype > 1){ startx = target[0][0] - 3; starty = target[0][1] - 3;} else	{	 if (target[targetnum][1] == 2)	  {	   startx = monpos[target[targetnum][0]-10][0] - 3+fieldx;	   starty = monpos[target[targetnum][0]-10][1] - 3+fieldy;	  }	   else{	        startx = pos[target[targetnum][0]][0] - 3+fieldx;	        starty = pos[target[targetnum][0]][1] - 3+fieldy;	       }	}	/*********  Adds ability to use type 9 and 10 and 12 spells for monster macros ***/if (spellinfo.targettype == 9)/****** all friendly ******/{	for(t=0;t<=charnum;t++) if ((!c[t].traiter) && (c[t].inbattle)) track[t] = TRUE;	for(t=0;t<nummon;t++) if ((!monster[t].traiter) && (monster[t].stamina > 0)) track[t+10] = TRUE;}else if (spellinfo.targettype == 10)/****** all enemy ******/{	for(t=0;t<=charnum;t++) if ((c[t].traiter) && (c[t].inbattle)) track[t] = TRUE;	for(t=0;t<nummon;t++) if ((monster[t].traiter) && (monster[t].stamina > 0)) track[t+10] = TRUE;}else if (spellinfo.targettype == 12)/**** everybody *****/{	for(t=0;t<=charnum;t++) if (c[t].inbattle) track[t] = TRUE;	for(t=0;t<nummon;t++) if (monster[t].stamina > 0) track[t+10] = TRUE;}else{for(tt=0;tt<7;tt++){ for(t=0;t<7;t++) {  if (spellarea[spellsize-1][tt][t])   {    temp = abs(field[t+startx][tt+starty]);       if (((temp < maxloop) && (who == -1)) || (temp == who))    {     if (spellinfo.spellclass != 9)     {      if ((temp < 9) && (c[temp].condition[30]) && (Rand(100) < 34) && (!noreflect)) track[q[up]] = TRUE;       else if ((temp > 9) && (monster[temp-10].condition[30]) && (Rand(100) < 34) && (!noreflect)) track[q[up]] = TRUE;        else if ((temp > 9) && (monster[temp-10].magres > 100)) track[temp] = FALSE;/*** immune to ALL magic ***/         else track[temp] = TRUE;     }      else if ((temp > 9) && (monster[temp-10].magres > 100)) track[temp] = FALSE;/*** immune to ALL magic ***/       else track[temp] = TRUE;    }   }  } }}    if (mode) {  temptraiter = monster[monsterup].traiter;    for (t=0;t<=charnum;t++)  {   if (track[t])   {    if (c[t].traiter != temptraiter)    {     hit++;     if (c[t].spellpoints) hit++;    }     else miss++;   }  }      for (t=10;t<60;t++)  {   if (track[t])   {    if (monster[t-10].traiter != temptraiter)    {     hit += (1 + monster[t-10].type[0]);    }     else miss++;   }  }      if (spellinfo.cannot == 4)/**** good spell, flip results *******/  {   temp = hit;   hit = miss;   miss = temp;  }      for(t=0;t<60;t++) track[t] = 0;  return (hit-miss); } inspell = TRUE; resolvespell(); inspell = FALSE; if (q[up] < 10) centerfield(5+(2*screensize),5+screensize); return(0);}

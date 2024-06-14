@@ -1,123 +1,1 @@
-/* Realmz 5.1.5 -- cansee.c */
-
-/**************************** cansee (CODE 15 + 0x213A, 602B) ****************************/
-short cansee(short fromx, short fromy, short tox, short toy)
-{
-	register short t;
-	short newhit;
-	Rect orig, dest;
-	float deltx, delty, stepx, stepy, partx, party, steps;
-
-	orig.top = fromy * 32;
-	orig.left = fromx * 32;
-
-	dest.top = toy * 32;
-	dest.left = tox * 32;
-
-	deltx = dest.left - orig.left;
-	delty = dest.top - orig.top;
-
-	steps = delayspeed + 128;
-	stepx = deltx / steps;
-	stepy = delty / steps;
-
-	partx = orig.left;
-	party = orig.top;
-
-	for (t = 0; t < 128; t++) {
-		newhit = field[fieldx + (orig.left + 16) / 32][fieldy + (orig.top + 16) / 32];
-		/* Updated in 7.1.2: clear fog/secret bits 1 & 2 and multi-thousand offset */
-		BitClr(&newhit, 1);
-		BitClr(&newhit, 2);
-		if (newhit > 999) {
-			newhit -= 1000;
-			if (newhit > 999) newhit -= 1000;
-			if (newhit > 999) newhit -= 1000;
-			if ((newhit > 0) && (tiledef_515[newhit].opaque != 0))
-				return 0;
-		}
-
-		party += stepy;
-		partx += stepx;
-
-		orig.top = party;
-		orig.left = partx;
-	}
-	return 1;
-}
-
-/*************************** cansee2 (CODE 15 + 0x2394, 608B) ****************************/
-void cansee2(long fromx, long fromy)
-{
-	short t, tt, curx, cury, dx, dy, hit;
-
-	for (dy = -1; dy < 2; dy += 2) {
-		for (t = 0; t < 10; t++) {
-			cury = fromy;
-			curx = fromx;
-			if (t < 5) dx = -1;
-			else if (t < 6) dx = 0;
-			else dx = 1;
-
-			for (tt = 0; tt < 6; tt++) {
-				if (curx == t) dx = 0;
-				/* Updated in 6.1.2: bounds-check before reading field[][] */
-				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
-					(partyy + cury >= 0) && (partyy + cury < 90)) {
-					hit = field[partyx + curx][partyy + cury];
-					/* Updated in 7.1.2: clear bits 1 & 2 before decoding tile ID */
-					BitClr(&hit, 1);
-					BitClr(&hit, 2);
-					if (hit > 999) {
-						hit -= 1000;
-						if (hit > 999) hit -= 1000;
-						if (hit > 999) hit -= 1000;
-					}
-					if (hit > 399) hit = tile_base_515[land_type_515];
-					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
-						(hit > 0) && (cury != fromy)) {
-						tt = 10;
-					}
-					site_buf[partyx + curx][partyy + cury] = 1;
-				}
-				curx += dx;
-				cury += dy;
-			}
-		}
-	}
-
-	for (dx = -1; dx < 2; dx += 2) {
-		for (t = 0; t < 10; t++) {
-			cury = fromy;
-			curx = fromx;
-			if (t < 5) dy = -1;
-			else if (t < 6) dy = 0;
-			else dy = 1;
-
-			for (tt = 0; tt < 6; tt++) {
-				if (cury == t) dy = 0;
-				/* Updated in 6.1.2: bounds-check before reading field[][] */
-				if ((partyx + curx >= 0) && (partyx + curx < 90) &&
-					(partyy + cury >= 0) && (partyy + cury < 90)) {
-					hit = field[partyx + curx][partyy + cury];
-					/* Updated in 7.1.2: clear bits 1 & 2 before decoding tile ID */
-					BitClr(&hit, 1);
-					BitClr(&hit, 2);
-					if (hit > 999) {
-						hit -= 1000;
-						if (hit > 999) hit -= 1000;
-						if (hit > 999) hit -= 1000;
-					}
-					if (hit > 399) hit = tile_base_515[land_type_515];
-					if ((!partycondition[4]) && (tiledef_515[hit].opaque == 1) &&
-						(hit > 0) && (curx != fromx)) {
-						tt = 10;
-					}
-					site_buf[partyx + curx][partyy + cury] = 1;
-				}
-				curx += dx;
-				cury += dy;
-			}
-		}
-	}
-}
+#include "variables.h"#include "prototypes.h"/******************************** cansee *******************/short cansee(short fromx,short fromy,short tox,short toy){	short newhit,t;	Rect orig,dest;	float deltx,delty,stepx,stepy,partx,party;	orig.top = fromy*32;	orig.left = fromx*32;	dest.top = toy*32;	dest.left = tox*32;	deltx =  dest.left - orig.left;	delty =  dest.top  - orig.top;	stepx = deltx/(128+delayspeed);	stepy = delty/(128+delayspeed);	partx = orig.left;	party = orig.top;	for(t = 0;t<128;t++)	{	 newhit = field[fieldx+(orig.left+16)/32][fieldy+(orig.top+16)/32];	 	 MyrBitClrShort(&newhit,1);//**** removes note marker	 MyrBitClrShort(&newhit,2);//**** removes path marker	 if (newhit > 999)		{		 newhit -= 1000;		 if (newhit > 999) newhit -= 1000;		 if (newhit > 999) newhit -= 1000;		 if (newhit > 0)		 {		  if (mapstats[newhit].los) return(FALSE);		 }		}	if (newhit > 399) newhit = basetile[lastpix];// Myriad 	 party += stepy;	 partx += stepx;	 orig.top  = party;	 orig.left = partx;	}	return(TRUE);}/******************************** cansee2 *******************/short cansee2(long fromx,long fromy){	short t,tt,curx,cury,deltax,deltay,stopx,stopy,hit;				stopx = -5;	for(deltay = -1;deltay < 2;deltay += 2)	{		for(t=0;t<10;t++)/**** top / bottom section ****/		{			 cury = fromy;			 curx = fromx;			 stopx++;			 			 if (t < 5) deltax = -1;			  else if (t > 5) deltax = 1;			   else deltax = 0;			for(tt=0;tt<6;tt++)/**** top / bottom section ****/			{			 if (curx == t) deltax = 0;			 			  if ((lookx+curx > -1) && (lookx+curx < 90) && (looky+cury > -1) && (looky+cury < 90))				{			 	   hit = field[lookx+curx][looky+cury];			 	   				 	   	 MyrBitClrShort(&hit,1);//**** removes note marker					 MyrBitClrShort(&hit,2);//**** removes path marker				 	   if (hit > 999)			 	   {			 	    hit -=1000;			 	    if (hit > 999) hit -=1000;			 	    if (hit > 999) hit -=1000;			 	   }			 	  if (hit > 399) hit = basetile[lastpix];// Myriad			 	   				   if (!(partycondition[4]) && (hit > 0))				   {				   #if CHECK_ILLEGAL_ACCESS>0				   if(hit>=402 ||hit<0)				   		AcamErreur("cansee2");				    #endif				    if ((mapstats[hit].los == 1) && (cury != fromy)) tt = 10;				   }					#if CHECK_ILLEGAL_ACCESS>0					if(lookx+curx<0 || lookx+curx>=90 || looky+cury<0 || looky+cury>=90)						AcamErreur("cansee : site overflow");							#endif				    site[lookx+curx][looky+cury] = TRUE;				 }				   			   				   curx += deltax;				   cury += deltay;			}		}	}	for(deltax=-1;deltax<2;deltax+=2)	{	stopy = -5;	for(t=0;t<10;t++)/**** right/left section ****/	{		 cury = fromy;		 curx = fromx;		 stopy++;		 		 if (t < 5) deltay = -1;		  else if (t > 5) deltay = 1;		   else deltay = 0;		for(tt=0;tt<6;tt++)/**** right/left section ****/		{		  if (cury == t) deltay = 0;			if ((lookx+curx > -1) && (lookx+curx < 90) && (looky+cury > -1) && (looky+cury < 90))			{		 	   hit = field[lookx+curx][looky+cury];		 	   	MyrBitClrShort(&hit,1);//**** removes note marker	 			MyrBitClrShort(&hit,2);//**** removes path marker			if (hit > 999)		 	   {		 	    hit -=1000;		 	    if (hit > 999) hit -=1000;		 	    if (hit > 999) hit -=1000;		 	   }		 	    if (hit > 399) hit = basetile[lastpix];// Myriad			   if ((!partycondition[4]) && (hit > 0))			   {			   	if ((mapstats[hit].los == 1) && (curx != fromx)) tt = 10;			   }					#if CHECK_ILLEGAL_ACCESS>0					if(lookx+curx<0 || lookx+curx>=90 || looky+cury<0 || looky+cury>=90)						AcamErreur("cansee : site overflow");							#endif			   site[lookx+curx][looky+cury] = TRUE;			 }	   			   curx += deltax;			   cury += deltay;	  }	}	}	return(NIL);	}

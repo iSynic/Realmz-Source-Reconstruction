@@ -1,79 +1,119 @@
-/* Realmz 3.3 -- flashmessage.c */
-
-/************ flashmessage (CODE 05 + 0x0B22, 484B) **************************/
-/* Display timed, toggleable (-duration), or click-to-dismiss (0) message banner. */
-short flashmessage(Str255 strc, short x, short y, short duration, short toplay)
+#include "variables.h"
+#include "prototypes.h"
+//
+// Myriad : As the /p don't work on the PC side, i change
+// the first parameter to a C string (6-7-99)
+//
+/************ flashmessage ***********************/
+void flashmessage(Str255 strc,short x,short y,short duration,short toplay)/********** - duration = putup toggle ***** 0 duration = Wait for click *****/
 {
-	long oldtick;
-	char pad[20];
-	Rect blit, locRect;
+long oldtick;
+Rect blit,itemRect;
+char string[255];
+	
+BlockMove(strc,string,255);
+CtoPstr(string);
+	
+blit.top = 0;
+blit.bottom = 62;
+blit.left = 0;
+blit.right = 260;
 
-	(void)pad;
-	blit.top = 0;
-	blit.bottom = 62;
-	blit.left = 0;
-	blit.right = 260;
+itemRect.top = y-1;
+itemRect.left = x-1;
+itemRect.right = x + 261;
+itemRect.bottom = y + 61;
 
-	locRect.top = y - 1;
-	locRect.left = x - 1;
-	locRect.right = x + 261;
-	locRect.bottom = y + 61;
+OffsetRect(&itemRect,GlobalLeft,GlobalTop);
 
-	OffsetRect(&locRect, GlobalLeft, GlobalTop);
+if (look != NIL) SetPort(GetWindowPort(look));
 
-	if (look) SetPort(look);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
+ ForeColor(blackColor);
+ BackColor(whiteColor);
 
-	if (toplay) sound(toplay);
+if (toplay) sound(toplay);
 
-	if (!putup) {
-		if (!StringWidth(strc)) return 0;
-		CopyBits(&screenBits, *gbuff2, &locRect, &blit, 0, 0L);
-		ParamText("\p", strc, "\p", "\p");
-		flashwindow = GetNewDialog(156, 0L, (WindowPtr)-1L);
-		SetPort(flashwindow);
-		BackPixPat(greyPat);
-		TextFont(defaultfont);
-		ForeColor(yellowColor);
-		MoveWindow(flashwindow, x + GlobalLeft, y + GlobalTop, FALSE);
-		ShowWindow(flashwindow);
-		EraseRect(&thePort->portRect);
-		DrawDialog(flashwindow);
+if (!putup)
+  {
+	BitMap *src = GetPortBitMapForCopyBits(GetQDGlobalsThePort());
+    //GetQDGlobalsScreenBits(&src);
+    BitMap *dst = GetPortBitMapForCopyBits(gbuff2);
+	CopyBits(src,dst,&itemRect,&blit,0,NIL);
+    
+	ParamText((StringPtr)"",(StringPtr)string,(StringPtr)"",(StringPtr)"");
+
+	flashwindow = GetNewDialog(156,0L,(WindowPtr)-1L);
+	
+	SetPortDialogPort(flashwindow);
+	BackPixPat(base);
+	TextFont(defaultfont);
+	ForeColor(yellowColor);
+	MoveWindow(GetDialogWindow(flashwindow),x+GlobalLeft,y+GlobalTop,FALSE);
+	ShowWindow(GetDialogWindow(flashwindow));
+	ErasePortRect();
+	DrawDialog(flashwindow);
+   }
+
+ if (duration > 0)
+ {
+	oldtick = TickCount();
+
+	while (oldtick + duration != TickCount())
+	{
 	}
-
-	if (duration > 0) {
-		oldtick = TickCount();
-		while (oldtick + duration != TickCount()) ;
-	} else if (duration < 0) {
-		if (putup) {
-			putup = FALSE;
-			goto out;
-		} else {
-			putup = TRUE;
-			return (0);
-		}
-	} else {
-		SetCCursor(mouse);
-		delay(15);
-		FlushEvents(everyEvent, 0);
-		for (;;) {
-			WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-			if (gTheEvent.what == mouseDown || gTheEvent.what == keyDown) break;
-		}
-		FlushEvents(everyEvent, 0);
-		SetCCursor(sword);
-	}
+ }
+ else if (duration < 0)
+ {
+  if (putup)
+  {
+   putup = FALSE;
+   goto out;
+  }
+  else
+  {
+   putup = TRUE;
+   return;
+  }
+ }
+ else
+ {
+  SetCCursor(mouse);
+  delay(15);
+  FlushEvents(everyEvent,0);
+	 for(;;)
+	 {
+	  WaitNextEvent(everyEvent,&gTheEvent, 0L,0L);
+      	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+		#endif
+	  
+	  if ((gTheEvent.what == mouseDown) || (gTheEvent.what == keyDown)) break;
+	 }
+  FlushEvents(everyEvent,0);
+  SetCCursor(sword);
+ }
 
 out:
-	if (flashwindow) {
-		DisposDialog(flashwindow);
-		flashwindow = 0L;
+
+	if (flashwindow != NIL)
+	{
+	 DisposeDialog(flashwindow);
+	 flashwindow = NIL;
 	}
-	if (look) {
-		SetPort(look);
-		ForeColor(blackColor);
-		BackColor(whiteColor);
+
+	if (look != NIL)
+	{
+	 SetPort(GetWindowPort(look));
+	 ForeColor(blackColor);
+	 BackColor(whiteColor);
 	}
-	CopyBits(*gbuff2, &screenBits, &blit, &locRect, 0, 0L);
+	// Myriad : the qd.thePort is closed
+	if (background != NIL) SetPortDialogPort(background);
+
+    {
+        BitMap *src = GetPortBitMapForCopyBits(gbuff2);
+        BitMap *dst = GetPortBitMapForCopyBits(GetQDGlobalsThePort());
+        //GetQDGlobalsScreenBits(&dst);
+    	CopyBits(src,dst,&blit,&itemRect,0,NIL);
+    }
 }

@@ -1,32 +1,1 @@
-/* Realmz 5.1.5 -- getnumspells.c */
-
-/********************************** getnumspells (CODE 05 + 0x2710, 152B) ****/
-/* Rewritten in 5.1.5 (NEW_515_seg05_2710): loads caste record via load_race_caste_515(0, caste)
- * and computes total spell picks using caste min-level offsets and characterl.in / characterl.wi. */
-short getnumspells(short spelltype, short caste, short level)
-{
-	short num;
-	short t;
-	short minlvl;
-
-	num = 0;
-	load_race_caste_515(0, caste);
-	/* caste_rec_515 offsets: 0x7fff4258 (+0x56), 0x7fff425e (+0x5C), 0x7fff4264 (+0x62) */
-	minlvl = *(short *)(caste_rec_515 + 0x5C) +
-	         *(short *)(caste_rec_515 + 0x56) +
-	         *(short *)(caste_rec_515 + 0x62) - 1;
-	level -= minlvl;
-	if (level < 1) return 0;
-
-	if (spelltype < 0 || spelltype != 2) {
-		if (characterl.in > 15) num += (characterl.in - 15) * level;
-	} else {
-		if (characterl.wi > 15) num += (characterl.wi - 15) * level;
-	}
-
-	num += level * 3;
-	for (t = 1; t < level; t++) {
-		num += t;
-	}
-	return num;
-}
+#include "variables.h"#include "prototypes.h"/********************************** getnumspells ***********************************/short getnumspells(short spellcastertype,short casteid,short level){	short spellselectpoints = 0;	short t;	short baselevel = 1;		loadprofile(0,casteid);		baselevel = caste.spellcasters[0][1] + caste.spellcasters[1][1] + caste.spellcasters[2][1];		baselevel--;		level -= baselevel;		if (level < 1) return(0);		switch (spellcastertype)	{		default:/********** Sorcerer / Enchanter **************/			if (characterl.in > 15) spellselectpoints += (level * (characterl.in - 15));		break;		case 2:/********** Priest **************/			if (characterl.wi > 15) spellselectpoints += (level * (characterl.wi - 15));		break;	}		spellselectpoints += (3*level);	for(t=1;t<level;t++) spellselectpoints += t;	out:		return(spellselectpoints);}

@@ -1,23 +1,1 @@
-/* Realmz 3.3 -- checkfortype.c */
-
-/****************************** checkfortype (CODE 3 + 0x400C, 128B) *************************/
-/* Check whether character `who` (or any party member if who == -1) has armor/equip slot `type`. */
-short checkfortype(who, type, alive)
-char who, type, alive;
-{
-	Boolean found = false;
-	char start, end;
-
-	start = end = who;
-	if (who == -1) {
-		start = 0;
-		end = charnum;
-	}
-	for (t = start; t <= end; t++) {
-		if (c[t].armor[type]) {
-			if (!alive) found = true;
-			else if (c[t].stamina > 0) found = true;
-		}
-	}
-	return found;
-}
+#include "variables.h"#include "prototypes.h"/**************************** checkfortype **********************/short checkfortype(short who,short type,short aliveonly) /******** who = -1 = everyone **********/{ short start,stop,reply = 0;  start = stop = who;  if (who == -1) {  start = 0;  stop = charnum; }  for(t=start;t<=stop;t++)  {   if (c[t].armor[type])   {     if (!aliveonly) reply = TRUE;      else if (c[t].stamina > 0) reply = TRUE;   }  }return(reply);}

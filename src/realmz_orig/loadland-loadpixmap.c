@@ -1,63 +1,1 @@
-/* Realmz 5.1.5 -- loadland-loadpixmap.c */
-
-/****************************** NEW_515_seg06_6478 (CODE 06 + 0x6478, 270B) ******************/
-/* Fast in-memory item lookup (5.1.5): copies 100B ItemRecord from cached banks & abs(type). */
-void NEW_515_seg06_6478(short id)
-{
-	short bank;
-
-	id = abs(id);
-	bank = (id / 200) * 200;
-	switch (bank) {
-		case 0:
-			item = allweapons[id - bank];
-			break;
-		case 200:
-			item = allarmor[id - bank];
-			break;
-		case 400:
-			item = allhelms[id - bank];
-			break;
-		case 600:
-			item = allmagic[id - bank];
-			break;
-		case 800:
-			item = allsupply[id - bank];
-			break;
-	}
-	item.type = abs(item.type);
-}
-
-/****************************** loadland (CODE 06 + 0x6682, 278B) ****************************/
-/* Load land (:Data Files:CL) or dungeon (:Data Files:CD) level `id` and optional tileset. */
-/* Changed in 5.1.5: only loads tileset when !indung (dropped else loadpixmap(1)). */
-void loadland(id, mode)
-long id;
-Boolean mode;
-{
-	FILE *fp = NULL;
-
-	if (indung) {
-		if ((fp = fopen(":Data Files:CD", "rb")) == NULL) scratch(106);
-		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel)), SEEK_SET);
-	} else {
-		if ((fp = fopen(":Data Files:CL", "rb")) == NULL) scratch(107);
-		fseek(fp, id * (sizeof(door) + sizeof(field) + sizeof(randlevel) + 0x1FA4L), SEEK_SET);
-	}
-	fread(door, sizeof(door), 1, fp);
-	fread(&field, sizeof(field), 1, fp);
-	fread(&randlevel, sizeof(randlevel), 1, fp);
-	if (!indung) fread(landmap, 0x1FA4, 1, fp);
-	fclose(fp);
-	if (mode && !indung) {
-		loadpixmap(randlevel.landlook);
-	}
-}
-
-/****************************** loadpixmap (0xA0050282, 756B) ********************************/
-/* Updated in 6.1.2: supports all 11 tilesets (0..10) including Custom 1..3, Swamp, Snow. */
-short loadpixmap(short id)
-{
-	if (lastpix == id) return 0;
-	return loadtileset_515(id);
-}
+#include "variables.h"#include "prototypes.h"/****************************** loadland ****************************/void loadland(long id,short mode){short i;FILE *fp = NULL;if (indung) {  if ((fp = MyrFopen(":Data Files:CD","rb")) == NULL) scratch(106);  fseek(fp,id * (sizeof field + sizeof door + sizeof randlevel),SEEK_SET); }	 else	 {	  if ((fp = MyrFopen(":Data Files:CL","rb")) == NULL) scratch(107); 	  fseek(fp,id * (sizeof field + sizeof door + sizeof randlevel + sizeof site),SEEK_SET); 	 } 	 fread(door,sizeof(door),1,fp);CvtTabDoorToPc(door,100); fread(&field,sizeof field,1,fp); CvtFieldToPc(&field); fread(&randlevel,sizeof randlevel,1,fp); CvtRandLevelToPc(&randlevel);if (!indung) 	{	fread(&site,sizeof site,1,fp);		} fclose(fp); if ((mode) && (!indung)) loadpixmap(randlevel.landlook);}/****************************** loadpixmap ****************************/void loadpixmap(short id){ PicHandle picture; FILE *fp = NULL; Boolean usecustom = FALSE; Rect aire; // Myriad if (lastpix == id) return;/***** only load in new tile set if it is different than the last loaded ***/ retry:  if ((id >= 6) && (id <= 8)) {  getfilename("");/******** loads in prefix to file path for custom land files ***/  usecustom = TRUE; }  else strcpy((StringPtr)filename,":Data Files:");/**** use standard graphics file ***/  switch (id) { 	case 0:       strcat((StringPtr)filename,"Data P BD");    break;     	case 1: 		flashmessage((StringPtr)"Outdated files or scenario. Please udpate.",50,50,0,5000);    break;     	case 2: 		flashmessage((StringPtr)"Outdated files or scenario. Please udpate.",50,50,0,5000);    break;     	case 3: 		strcat((StringPtr)filename,"Data SUB BD");    break; 	case 4: 		strcat((StringPtr)filename,"Data Castle BD");    break; 	case 5: 		strcat((StringPtr)filename,"Data Desert BD");    break; 	case 6: 		strcat((StringPtr)filename,"Data Custom 1");    break; 	case 7: 		strcat((StringPtr)filename,"Data Custom 2");    break; 	case 8: 		strcat((StringPtr)filename,"Data Custom 3");    break; 	case 9: 		strcat((StringPtr)filename,"Data Swamp BD");    break; 	case 10: 		strcat((StringPtr)filename,"Data Snow BD");    break; }				picture = NIL;		picture = GetPicture( 300 + id );/****** load tile set graphics into offscreen GWorld ***/				if (picture != NIL)/*** check to see if there is a corresponding pict for the custom tile set ****/		{			SetRect(&itemRect,0,0,640,320);			GetGWorld( &savedPort, &savedDevice );/********* get current drawing port info ****/			SetGWorld( gthePixels, NIL );			aire=((**picture).picFrame);			rintel2moto(&aire);			DrawPicture( picture, &aire);		  	SetGWorld( savedPort, savedDevice );/********* reset drawing port to what it was before ****/		}		else		{		    flashmessage((StringPtr)"Could not locate required map data.",50,50,0,5000);		    flashmessage((StringPtr)"You need to update your copy of Realmz or this scenario.",50,50,0,5000);		    scratch(412);		}      if (usecustom) strcat((StringPtr)filename," BD");   if ((fp = MyrFopen(filename,"rb")) == NIL)   {    flashmessage((StringPtr)"Could not locate required map data.",50,50,0,5000);    flashmessage((StringPtr)"You need to update your copy of Realmz or this scenario.",50,50,0,5000);    scratch(412);   }   else   {	  fread(&mapstats,(sizeof mapstats)/2,1,fp);/****** load in combat tile build data ***/	  CvtTabMapStatToPc(&mapstats,402/2);	  fread(&basetile[id],sizeof basetile[id],1,fp);	  CvtShortToPc(&basetile[id]);	  fread(&basescale[id],sizeof basescale[id],1,fp);	  CvtShortToPc(&basescale[id]);	  fclose (fp);   }	     lastpix = id;}

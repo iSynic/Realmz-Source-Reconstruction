@@ -1,152 +1,191 @@
-/* Realmz 5.1.5 -- levelup.c */
-
-/****************************** levelup (CODE 06 + 0x4C4E, 1412B) ***************************/
-/* Advance `character` by one level. Data-driven in 5.1.5 via load_race_caste_515(). */
-short levelup(character, mode)
-char character;
-char mode;
+#include "variables.h"
+#include "prototypes.h"
+/************************** levelup *****************************/
+short levelup(short character,short mode)
 {
-	DialogPtr levelup;
-	short tohit, spellpoints, stamina, co_bonus, magres;
-	short i;
-	short *c_cond_lvl;
+short stamina,magres,spellpoints,tohit,temp,tempdice,t;
 
-	if (!mode) sound(3002);
-	if (c[character].level > 6) {
-		if (!checkreg_515()) {
-			warn(40);
-			return 0;
-		}
-	}
-	c[character].level++;
-	characterl = c[character];
-	spellpoints = 0;
-	needupdate = 1;
+DialogRef levelup;
+if (!mode) sound(3002);
 
-	/* Added in 6.1.2: unregistered piracy check on level-up */
-	if (Rand(100) < 15) {
-		if (!checkreg_515() && currentscenario > 10) scratch(452);
-	}
+if ((c[character].level > 6) && (!doreg()))
+{
+ warn(40);
+ return(0);
+}
 
-	load_race_caste_515(c[character].race, c[character].caste);
+c[character].level++;
+characterl = c[character];
 
-	characterl.normattacks = *(short *)(caste_rec_515 + 0x104) + *(short *)(race_rec_515 + 0xCC);
-	for (i = 0; i < 10; i++) {
-		if (caste_rec_515[0x1AA + i] != 0 && (char)caste_rec_515[0x1AA + i] <= characterl.level) {
-			characterl.normattacks++;
-		}
-	}
+stamina = spellpoints = tohit = magres = 0;
 
-	c_cond_lvl = (short *)(caste_rec_515 + 0x84);
-	for (i = 0; i < 40; i++) {
-		if (c_cond_lvl[i] == characterl.level) {
-			if (characterl.condition[i] < 0) characterl.condition[i]--;
-			else characterl.condition[i] = -1;
-		}
-	}
+needupdate = TRUE;
 
-	if (characterl.normattacks > *(short *)(race_rec_515 + 0xCE) * 2) {
-		characterl.normattacks = *(short *)(race_rec_515 + 0xCE) * 2;
+ if (Rand(100) < 15)
+ {
+  if ((!doreg3()) && (currentscenario > 10)) scratch(452);
+ }
+
+loadprofile(c[character].race,c[character].caste);
+
+/********** recalc number of attacks each time ***************/
+characterl.normattacks = races.numofattacks[0] + caste.bonusattacks;
+for(t=0;t<10;t++) if ((caste.attacks[t] <= characterl.level) && (caste.attacks[t])) characterl.normattacks++;
+
+/********** check for new conditions for caste due to new level ***************/
+	for(t=0;t<40;t++)
+	{
+	 if (caste.conditions[t] == characterl.level)
+	 {
+	  if (characterl.condition[t] > -1) characterl.condition[t] = -1;
+	   else characterl.condition[t] --;
+	 }
 	}
 
-	tohit = *(short *)(caste_rec_515 + 0xE6);
-	characterl.tohit += tohit;
-	characterl.dodge += *(short *)(caste_rec_515 + 0xE2);
-	characterl.pad6a2 += *(short *)(caste_rec_515 + 0xEE);
-	if (*(short *)(caste_rec_515 + 0xEA) != 0) {
-		characterl.missile += Rand(*(short *)(caste_rec_515 + 0xEA));
-	}
+ /************** check race limitation on max attacks **************/
+  
+if (characterl.normattacks > (2*races.numofattacks[1])) characterl.normattacks = (2*races.numofattacks[1]);
 
-	/* Added in 6.1.2: ensure spellcaste is populated from caste record */
-	if (*(short *)(caste_rec_515 + 0x56) != 0)
-		characterl.spellcaste = 1;
-	else if (*(short *)(caste_rec_515 + 0x5C) != 0)
-		characterl.spellcaste = 2;
-	else if (*(short *)(caste_rec_515 + 0x62) != 0)
-		characterl.spellcaste = 3;
+tohit = caste.tohit[1];
+characterl.tohit += caste.tohit[1];
+characterl.dodge += caste.dodge[1];
+characterl.handtohand += caste.hand2hand[1];
+if (caste.missile[1]) characterl.missile += Rand(caste.missile[1]);
 
-	if (characterl.spellcaste == 1) {
-		if (characterl.level >= *(short *)(caste_rec_515 + 0x56) && characterl.level > 1) {
-			spellpoints = characterl.level + Rand(characterl.in + (characterl.wi / 2));
-		}
-	} else if (characterl.spellcaste == 2) {
-		if (characterl.level >= *(short *)(caste_rec_515 + 0x5C) && characterl.level > 1) {
-			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
-		}
-	} else if (characterl.spellcaste == 3) {
-		if (characterl.level >= *(short *)(caste_rec_515 + 0x62) && characterl.level > 1) {
-			spellpoints = characterl.level + Rand(characterl.wi + (characterl.in / 2));
-		}
-	}
-	characterl.spellpoints += spellpoints;
-	characterl.spellpointsmax += spellpoints;
 
-	stamina = Rand(*(short *)(caste_rec_515 + 0xDA));
-	co_bonus = 0;
-	if (characterl.co > 16) {
-		co_bonus = characterl.co - 16;
-		if (co_bonus > *(short *)(caste_rec_515 + 0x102)) {
-			co_bonus = *(short *)(caste_rec_515 + 0x102);
-		}
-	}
-	characterl.stamina += stamina + co_bonus;
-	characterl.staminamax += stamina + co_bonus;
+/*********** set spellcastertype for level up for higher starters ************/
+if (caste.spellcasters[0][1])  characterl.spellcastertype = 1;
+else if (caste.spellcasters[1][1]) characterl.spellcastertype = 2;
+else if (caste.spellcasters[2][1]) characterl.spellcastertype = 3;
 
-	magres = (Rand(100) <= (characterl.wi + characterl.in + characterl.co)) ? 1 : 0;
-	characterl.magres += magres;
 
-	/********** display level-up summary dialog (DLOG 150) **********/
-	if (!mode) {
-		levelup = GetNewDialog(150, 0L, (WindowPtr)-1L);
-		SetPort(levelup);
-		BackPixPat(gBackPat);
-		MoveWindow(levelup, GlobalLeft + 18, GlobalTop + 44, 0);
-		ShowWindow(levelup);
-		EraseRect(&thePort->portRect);
-		gCurrent = levelup;
-		TextFace(bold);
-		TextFont(font);
-		TextSize(16);
-		ForeColor(yellowColor);
-		DrawDialog(levelup);
-		BeginUpdate(levelup);
-		EndUpdate(levelup);
-		GetDItem(levelup, 2, &itemType, &itemHandle, &itemRect);
-		plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
-		ForeColor(yellowColor);
-		CtoPstr(characterl.name);
-		DialogStr(4, characterl.name);
-		PtoCstr((StringPtr)characterl.name);
-		DialogNum(5, stamina + co_bonus);
-		DialogNum(6, spellpoints);
-		DialogNum(7, magres);
-		DialogNum(8, tohit);
-		if (characterl.normattacks > 12) characterl.normattacks = 12;
-		switch (characterl.normattacks) {
-			case 0: DialogStr(9, "0   1"); break;
-			case 1: DialogStr(9, "1   2"); break;
-			case 2: DialogStr(9, "1   1"); break;
-			case 3: DialogStr(9, "3   2"); break;
-			case 4: DialogStr(9, "2   1"); break;
-			case 5: DialogStr(9, "5   2"); break;
-			case 6: DialogStr(9, "3   1"); break;
-			case 7: DialogStr(9, "7   2"); break;
-			case 8: DialogStr(9, "4   1"); break;
-			case 9: DialogStr(9, "9   2"); break;
-			case 10: DialogStr(9, "5   1"); break;
-			case 11: DialogStr(9, "11  2"); break;
-			case 12: DialogStr(9, "6   1"); break;
-		}
-	}
+switch(characterl.spellcastertype)/********** only award spell points if they are above neccesary level but not 1st level *********/
+{
+ case 1: /***** Sorcerer ****/
+ 		if ((caste.spellcasters[0][1] <= characterl.level) && (characterl.level > 1)) spellpoints = characterl.level + Rand(characterl.in + (characterl.wi/2));
+ break;
 
-	updatespec(characterl.caste, 0);
+ case 2:/***** Priest ******/
+ 		if ((caste.spellcasters[1][1] <= characterl.level) && (characterl.level > 1)) spellpoints = characterl.level + Rand(characterl.wi + (characterl.in/2));
+ break;
 
-	if (!mode) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		DisposDialog(levelup);
-	}
+ case 3:/***** Enchanter ****/
+ 		if ((caste.spellcasters[2][1] <= characterl.level) && (characterl.level > 1))  spellpoints = characterl.level + Rand(characterl.wi + (characterl.in/2));
+ break;
+}
+ 
+characterl.spellpoints += spellpoints;
+characterl.spellpointsmax += spellpoints;
+ 
+temp = 0;
 
-	c[character] = characterl;
-	return 1;
+tempdice = caste.stamina[1];
+stamina = Rand(tempdice);
+
+
+if (characterl.co > 16)
+{
+ temp = characterl.co - 16;
+ if (temp > caste.maxstaminabonus) temp = caste.maxstaminabonus;
+}
+
+characterl.stamina += (stamina+temp);
+characterl.staminamax += (stamina+temp);
+
+stamina += temp;/******** need to show for levelup ***********/
+
+temp = characterl.wi + characterl.in + characterl.co;
+if (Rand(100) <= temp) magres++;
+characterl.magres += magres;
+
+
+if (!mode)
+{
+ levelup = GetNewDialog(150,0L,(WindowPtr)-1L);
+ SetPortDialogPort(levelup);
+ BackPixPat(base);
+ MoveWindow(GetDialogWindow(levelup),GlobalLeft+18,GlobalTop+44,FALSE);
+ ShowWindow(GetDialogWindow(levelup));
+ ErasePortRect();
+ gCurrent = levelup;
+ TextFace(bold);
+ TextFont(font);
+ TextSize(16);
+ ForeColor(yellowColor);
+ 
+ DrawDialog(levelup);
+ BeginUpdate(GetDialogWindow(levelup));
+ EndUpdate(GetDialogWindow(levelup));
+ 
+ GetDialogItem(levelup,2,&itemType,&itemHandle,&itemRect);
+ plotportrait(characterl.pictid,itemRect,characterl.caste,-1);
+ ForeColor(yellowColor);
+ CtoPstr(characterl.name);
+ MyrPascalDiStr(4,(StringPtr)characterl.name);
+ PtoCstr((StringPtr)characterl.name);
+ DialogNum(5,stamina);
+ DialogNum(6,spellpoints);
+ DialogNum(7,magres);
+ DialogNum(8,tohit);
+ 
+ 
+ 
+ 
+ if (characterl.normattacks > 12) characterl.normattacks = 12;
+ 
+	      switch(characterl.normattacks)
+	      {
+	       case 0:
+	       		MyrCDiStr(9,(StringPtr)"0 / 1");
+	       break;
+	       case 1:
+	       		MyrCDiStr(9,(StringPtr)"1 / 2");
+	       break;
+	       case 2:
+	       		MyrCDiStr(9,(StringPtr)"1 / 1");
+	       break;
+	       case 3:
+	       		MyrCDiStr(9,(StringPtr)"3 / 2");
+	       break;
+	       case 4:
+	       		MyrCDiStr(9,(StringPtr)"2 / 1");
+	       break;
+	       case 5:
+	        	MyrCDiStr(9,(StringPtr)"5 / 2");
+	       break;
+	       case 6:
+	        	MyrCDiStr(9,(StringPtr)"3 / 1");
+	       break;
+	       case 7:
+	        	MyrCDiStr(9,(StringPtr)"7 / 2");
+	       break;
+	       case 8:
+	        	MyrCDiStr(9,(StringPtr)"4 / 1");
+	       break;
+	       case 9:
+	        	MyrCDiStr(9,(StringPtr)"9 / 2");
+	       break;
+	       case 10:
+	        	MyrCDiStr(9,(StringPtr)"5 / 1");
+	       break;
+	       case 11:
+	        	MyrCDiStr(9,(StringPtr)"11 / 2");
+	       break;
+	       case 12:
+	        	MyrCDiStr(9,(StringPtr)"6 / 1");
+	       break;
+	   }
+}
+	   
+updatespec(0);/****** 0 = Levelup ******/
+
+if (!mode)
+{
+  FlushEvents(everyEvent,0);
+  ModalDialog(0L,&itemHit);
+  DisposeDialog(levelup);
+}
+ 
+c[character] = characterl;
+return(1);
 }

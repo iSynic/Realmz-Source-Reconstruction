@@ -1,35 +1,38 @@
-/* Realmz 5.1.5 -- showspelllist.c */
-
-/************************** showspelllist (CODE 6 + 0x1AFA, 314B) ***************************/
-/* Draws the 12 spell slots for the active caster and spell level */
-/* Changed in 5.1.5: uses c[charselectnew].spellcaste directly (no hardcoded caste-6). */
-short showspelllist(void)
+#include "variables.h"
+#include "prototypes.h"
+/************************** showspelllist ****************/
+void showspelllist(void)
 {
-	short caste, t, base;
-
-	caste = c[charselectnew].spellcaste;
-
-	for (t = 0, base = 1000 * caste; t < 12; t++) {
-		GetDItem(gCurrent, t + 1, &itemType, &itemHandle, &buttonrect);
-		buttonrect.left -= 2;
-		buttonrect.right += 2;
-		buttonrect.top--;
-		if (c[charselectnew].spellbook[castlevel][t]) {
-			loadspell(caste - 1, castlevel, t);
-			GetIndString(tempstr, base + castlevel, t + 1);
-			if (((incombat_s) && (spellinfo[22])) || ((!incombat_s) && (spellinfo[23])) ||
-				(scribing_s == 2) || (encountflag)) {
-				upbutton(0);
-				ForeColor(yellowColor);
-				DialogStr(t + 1, tempstr);
-			} else {
-				downbutton(0);
-				DialogStr(t + 1, tempstr);
-			}
-		} else {
-			downbutton(0);
-			DialogStr(t + 1, (StringPtr)"\p");
+register short t,class;
+ 
+ class = c[charselectnew].spellcastertype-1;
+  
+ 	for(t=0;t<12;t++)
+	{
+		GetDialogItem(gCurrent,t+1,&itemType,&itemHandle,&buttonrect);
+		buttonrect.left -=2;
+		buttonrect.right +=2;
+		buttonrect.top --;
+		if (c[charselectnew].cspells[castlevel][t])
+		{
+		 loadspell(class,castlevel,t);
+			GetIndString(myString,1000*(class+1) + castlevel,t+1);
+			if (((incombat) && (spellinfo.incombat)) || ((!incombat) && (spellinfo.incamp)) || (scribing == 2) || (encountflag))
+			 {
+			  upbutton(FALSE);
+			  ForeColor(yellowColor);
+			  MyrPascalDiStr(t+1,myString);
+			 }
+				else 
+				{
+				 downbutton(FALSE);
+			     MyrPascalDiStr(t+1,myString);
+			    }
+		}
+		else
+		{
+		 downbutton(FALSE);
+		 MyrCDiStr(t+1,(StringPtr)"");
 		}
 	}
-	return 0;
 }

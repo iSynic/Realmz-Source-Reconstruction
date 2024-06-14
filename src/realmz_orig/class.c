@@ -1,272 +1,1 @@
-/* Realmz 6.1.2 -- class.c */
-
-/****************************** chooseclass / Caste (0xA0033510, 2048B) **********************/
-/* Updated in 6.1.2: full 30-caste DLOG 131 viewer/selector reading Data Caste profiles. */
-void chooseclass(short mode)
-{
-	DialogPtr dlg;
-	short conditionindex;
-	short popupcons[30];
-	MenuHandle popup;
-	short *c_spec;
-	short *c_drv;
-	short *c_att;
-	short *c_spell;
-	short *c_minmax;
-	short *c_cond;
-	short minage, bonusatt;
-
-	dlg = GetNewDialog(131, 0L, (WindowPtr)-1L);
-	SetPort(dlg);
-	gCurrent = dlg;
-	MoveWindow(dlg, GlobalLeft + gHOffset / 2, GlobalTop + gVOffset / 2, FALSE);
-	ShowWindow(dlg);
-	DrawDialog(dlg);
-	BeginUpdate(dlg);
-	EndUpdate(dlg);
-
-	if (!mode) {
-		characterl.caste = 1;
-		characterl.portrait = 257;
-	}
-
-	for (t = 0; t < 30; t++) {
-		load_race_caste_515(0, t + 1);
-		popupcons[t] = *(short *)(caste_rec_515 + 0x1BC);
-	}
-
-update:
-	GetDItem(dlg, 74, &itemType, &itemHandle, &itemRect);
-	plotportrait(characterl.portrait, itemRect, characterl.caste, -1);
-
-	TextFace(bold);
-	TextFont(font);
-	ForeColor(yellowColor);
-	BackPixPat(base);
-	TextSize(20);
-
-	load_race_caste_515(0, characterl.caste);
-	c_spec = (short *)(caste_rec_515 + 0x00);
-	c_drv = (short *)(caste_rec_515 + 0x38);
-	c_att = (short *)(caste_rec_515 + 0x48);
-	c_spell = (short *)(caste_rec_515 + 0x54);
-	c_minmax = (short *)(caste_rec_515 + 0x6C);
-	c_cond = (short *)(caste_rec_515 + 0x84);
-
-	for (t = 2; t <= 13; t++) DialogNum(t, c_minmax[t - 2]);
-	for (t = 14; t <= 19; t++) DialogSignedNum(t, c_att[t - 14]);
-
-	GetIndString(tempstr, 131, characterl.caste);
-	DialogStr(58, (char *)tempstr);
-
-	conditionindex = 0;
-
-	DialogSignedNum(44, *(short *)(caste_rec_515 + 0xFC));
-	DialogNum(45, *(short *)(caste_rec_515 + 0xFE));
-	DialogSignedNum(46, *(short *)(caste_rec_515 + 0x100));
-
-	TextSize(16);
-
-	minage = *(short *)(caste_rec_515 + 0xFA);
-	switch (minage) {
-		case 2:  DialogStr(47, "\pYoung");  break;
-		case 3:  DialogStr(47, "\pPrime");  break;
-		case 4:  DialogStr(47, "\pAdult");  break;
-		case 5:  DialogStr(47, "\pSenior"); break;
-		default: DialogStr(47, "\pYouth");  break;
-	}
-
-	bonusatt = *(short *)(caste_rec_515 + 0x104);
-	switch (bonusatt) {
-		case 1:  DialogStr(49, "\p1/2");   break;
-		case 2:  DialogStr(49, "\p1");     break;
-		case 3:  DialogStr(49, "\p1 1/2"); break;
-		case 4:  DialogStr(49, "\p2");     break;
-		default: DialogStr(49, "\p0");     break;
-	}
-
-	TextSize(20);
-	DialogNum(50, *(short *)(caste_rec_515 + 0x106));
-	DialogNum(51, *(short *)(caste_rec_515 + 0x102));
-
-	if (*(short *)(caste_rec_515 + 0xD4)) DialogStr(37, "\pYes");
-	else DialogStr(37, "\pNo");
-	if (*(short *)(caste_rec_515 + 0xD6)) DialogStr(38, "\pYes");
-	else DialogStr(38, "\pNo");
-
-	DialogNum(39, *(short *)(caste_rec_515 + 0xD8));
-	DialogNum(89, *(short *)(caste_rec_515 + 0xDA));
-	DialogNum(40, *(short *)(caste_rec_515 + 0xE4));
-	DialogNum(90, *(short *)(caste_rec_515 + 0xE6));
-	DialogNum(41, *(short *)(caste_rec_515 + 0xE8));
-	DialogNum(91, *(short *)(caste_rec_515 + 0xEA));
-	DialogNum(42, *(short *)(caste_rec_515 + 0xE0));
-	DialogNum(92, *(short *)(caste_rec_515 + 0xE2));
-	DialogNum(43, *(short *)(caste_rec_515 + 0xEC));
-	DialogNum(93, *(short *)(caste_rec_515 + 0xEE));
-
-	if (c_spell[0]) {
-		DialogNum(94, c_spell[1]);
-		DialogNum(97, c_spell[2]);
-	} else {
-		DialogStr(94, "\p");
-		DialogStr(97, "\p");
-	}
-
-	if (c_spell[3]) {
-		DialogNum(95, c_spell[4]);
-		DialogNum(98, c_spell[5]);
-	} else {
-		DialogStr(95, "\p");
-		DialogStr(98, "\p");
-	}
-
-	if (c_spell[6]) {
-		DialogNum(96, c_spell[7]);
-		DialogNum(99, c_spell[8]);
-	} else {
-		DialogStr(96, "\p");
-		DialogStr(99, "\p");
-	}
-
-	for (t = 59; t <= 72; t++) {
-		DialogNum(t, c_spec[t - 59]);
-		DialogSignedNum(t + 16, c_spec[14 + (t - 59)]);
-	}
-
-	TextSize(16);
-	for (t = 28; t <= 35; t++) DialogSignedNum(t, c_drv[t - 28]);
-
-	TextSize(14);
-	for (t = 0; t < 4; t++) {
-		DialogStr(52 + t, "\p");
-		DialogStr(100 + t, "\p");
-	}
-
-	for (t = 0; t < 40; t++) {
-		if (c_cond[t]) {
-			GetIndString(tempstr, 133, t + 1);
-			DialogStr(52 + conditionindex, (char *)tempstr);
-			DialogNum(100 + conditionindex, c_cond[t]);
-			conditionindex++;
-			if (conditionindex == 4) goto moveon;
-		}
-	}
-
-moveon:
-	for (;;) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-
-		if ((itemHit == 57) || (itemHit == 74)) {
-			popup = GetMenu(131);
-			InsertMenu(popup, -1);
-
-			for (t = 1; t <= 30; t++) {
-				GetIndString(tempstr, 131, t);
-				if (StringWidth(tempstr)) {
-					AppendMenu(popup, tempstr);
-					SetItemIcon(popup, t, popupcons[t - 1]);
-				}
-			}
-
-			GetMouse(&point);
-			LocalToGlobal(&point);
-			itemHit = (short)PopUpMenuSelect(popup, point.v, point.h, 0);
-			if (itemHit) characterl.portrait = popupcons[itemHit - 1];
-			DeleteMenu(131);
-			ReleaseResource((Handle)popup);
-
-			if (itemHit) {
-				characterl.caste = itemHit;
-				goto update;
-			}
-		}
-
-		if ((itemHit == 56) || (itemHit == 1)) {
-			GetDItem(dlg, 56, &itemType, &itemHandle, &buttonrect);
-			ploticon3(133, buttonrect);
-			sound(6001);
-			goto out;
-		}
-	}
-
-out:
-	if (background != NIL) SetPort(background);
-	DisposDialog(dlg);
-	if (background != NIL) DrawDialog(background);
-}
-
-/* Realmz 4.1.2 -- class_seg08.c */
-
-/****************************** pickclass (CODE 8 + 0x4726, 460B) ****************************/
-/* Changed in 4.1.2: 3.3 pickclass() was removed from CharacterGen; this CODE 8 / jt_099_seg08
- * slot is repurposed as a 2-option Pascal-string choice dialog (DLOG 136/200) with keyboard
- * shortcuts (ESC -> 0, s2[1] -> 1, s1[1] -> 2). Returns itemHit (0, 1, or 2). */
-short pickclass(StringPtr s1, StringPtr s2)
-{
-	long grow;
-	short dlog = 200;
-	GrafPtr oldport;
-	char keyhit = 0;
-	char key1 = 0, key2 = 0;
-	DialogPtr dlg, unused;
-
-	templong = MaxMem(&grow);
-	sound(20005);
-	GetPort(&oldport);
-	SetCCursor(mouse);
-	if (s1) {
-		ParamText(s1, s2, "\p", "\p");
-		dlog = 136;
-	}
-	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
-	SetPort(dlg);
-	BackPixPat(gBackPat);
-	TextFont(font);
-	ForeColor(yellowColor);
-	MoveWindow(dlg, GlobalLeft + 322, GlobalTop + 301, FALSE);
-	ShowWindow(dlg);
-	EraseRect(&thePort->portRect);
-	if (s1) key1 = tolower(s1[1]);
-	if (s2) key2 = tolower(s2[1]);
-	FlushEvents(everyEvent, 0);
-	for (;;) {
-		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-		if (IsDialogEvent(&gTheEvent) && DialogSelect(&gTheEvent, &unused, &itemHit)) goto done;
-		if (gTheEvent.what == keyDown) {
-			keyhit = BitAnd(gTheEvent.message, charCodeMask);
-			if (keyhit == 0x1b) {
-				itemHit = 1;
-				goto done;
-			}
-			if (keyhit == key2) {
-				itemHit = 2;
-				goto done;
-			}
-			if (keyhit == key1) {
-				itemHit = 3;
-				goto done;
-			}
-		}
-	}
-done:
-	SetCCursor(sword);
-	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
-	downbutton(0);
-	itemRect = thePort->portRect;
-	DisposDialog(dlg);
-	SetPort(oldport);
-	if (!incombat) updatechar3(1, 0, 0);
-	else updatechar3(0, 0, 1);
-	if (keyhit == 0) {
-		if (itemHit == 1) {
-			itemHit = 2;
-			return 1;
-		} else {
-			itemHit = 3;
-			return 2;
-		}
-	}
-	return itemHit - 1;
-}
+#include "variables.h"#include "prototypes.h"/***************************** Caste ********************************/void Caste(short mode)/********** if mode == 1 then view only **********/{  DialogRef gGeneration;  short conditionindex;  short popupcons[30];  gGeneration = GetNewDialog(131,0L,(WindowPtr)-1L);  SetPortDialogPort(gGeneration);  gCurrent = gGeneration;  MoveWindow(GetDialogWindow(gGeneration),GlobalLeft+(leftshift/2),GlobalTop+(downshift/2),FALSE);  ShowWindow(GetDialogWindow(gGeneration));  DrawDialog(gGeneration);  BeginUpdate(GetDialogWindow(gGeneration));  EndUpdate(GetDialogWindow(gGeneration));    if (!mode)  {   characterl.caste = 1;   characterl.pictid = 257;  }    for(t=0;t<30;t++)  {   loadprofile(0,t+1);/**************** popup icon values ***************/   popupcons[t] = caste.defaulticon;  }update:		GetDialogItem(gGeneration,74,&itemType,&itemHandle,&itemRect);	plotportrait(characterl.pictid,itemRect,characterl.caste,-1);	    TextFace(bold);    TextFont(font);    ForeColor(yellowColor);    BackPixPat(base);	TextSize(20);		loadprofile(0,characterl.caste);/**************** load caste profile ***************/		for(t=2;t<=13;t++) DialogNum(t,caste.minmax[t-2]);	for(t=14;t<=19;t++) DialogNumNZ(t,caste.attbonus[t-14]);		GetIndString(myString,131,characterl.caste);	MyrPascalDiStr(58,myString);	conditionindex = 0;			DialogNumNZ(44,caste.movebonus);	DialogNum(45,caste.magres);	DialogNumNZ(46,caste.twohand);		TextSize(16);		switch(caste.minimumagegroup)	{	 default:	 	MyrCDiStr(47,(StringPtr)"Youth");	 break;		 case 2:	 	MyrCDiStr(47,(StringPtr)"Young");	 break;		 case 3:	 	MyrCDiStr(47,(StringPtr)"Prime");	 break;		 case 4:	 	MyrCDiStr(47,(StringPtr)"Adult");	 break;		 case 5:	 	MyrCDiStr(47,(StringPtr)"Senior");	 break;		}		switch(caste.bonusattacks)	{	 default:	 	MyrCDiStr(49,(StringPtr)"0");	 break;		 case 1:	 	MyrCDiStr(49,(StringPtr)"1/2");	 break;		 case 2:	 	MyrCDiStr(49,(StringPtr)"1");	 break;		 case 3:	 	MyrCDiStr(49,(StringPtr)"1 1/2");	 break;		 case 4:	 	MyrCDiStr(49,(StringPtr)"2");	 break;		}		TextSize(20);	DialogNum(50,caste.maxattacks);	DialogNum(51,caste.maxstaminabonus);		if (caste.canusemissile) MyrCDiStr(37,(StringPtr)"Yes");	 else MyrCDiStr(37,(StringPtr)"No");	if (caste.getsmissilebonus) MyrCDiStr(38,(StringPtr)"Yes");	 else MyrCDiStr(38,(StringPtr)"No");	 	DialogNum(39,caste.stamina[0]);	DialogNum(89,caste.stamina[1]);	DialogNum(40,caste.tohit[0]);	DialogNum(90,caste.tohit[1]);	DialogNum(41,caste.missile[0]);	DialogNum(91,caste.missile[1]);	DialogNum(42,caste.dodge[0]);	DialogNum(92,caste.dodge[1]);	DialogNum(43,caste.hand2hand[0]);	DialogNum(93,caste.hand2hand[1]);		if (caste.spellcasters[0][0])	{	 DialogNum(94,caste.spellcasters[0][1]);	 DialogNum(97,caste.spellcasters[0][2]);	}	else	{	 MyrCDiStr(94,(StringPtr)"");	 MyrCDiStr(97,(StringPtr)"");	}	if (caste.spellcasters[1][0])	{	 DialogNum(95,caste.spellcasters[1][1]);	 DialogNum(98,caste.spellcasters[1][2]);	}	else	{	 MyrCDiStr(95,(StringPtr)"");	 MyrCDiStr(98,(StringPtr)"");	}	if (caste.spellcasters[2][0])	{	 DialogNum(96,caste.spellcasters[2][1]);	 DialogNum(99,caste.spellcasters[2][2]);	}	else	{	 MyrCDiStr(96,(StringPtr)"");	 MyrCDiStr(99,(StringPtr)"");	}				for(t=59;t<=72;t++)	{	 DialogNum(t,caste.specialability[0][t-59]);	 DialogNumNZ(t+16,caste.specialability[1][t-59]);	}		TextSize(16);	for(t=28;t<=35;t++) DialogNumNZ(t,caste.drvbonus[t-28]);	TextSize(14);    for(t=0;t<4;t++)    {     MyrCDiStr(52+t,(StringPtr)"");     MyrCDiStr(100+t,(StringPtr)"");    }        for(t=0;t<40;t++)    {     if (caste.conditions[t])     {	  GetIndString(myString,133,t+1);	  MyrPascalDiStr(52+conditionindex,myString);	  DialogNum(100+conditionindex++,caste.conditions[t]);	  if (conditionindex == 4) goto moveon;	 }	}		moveon:	for (;;)	{		FlushEvents(everyEvent,0);		ModalDialog(0L,&itemHit);							if ((itemHit == 57) || (itemHit == 74))			{			 popup = GetMenu(131);			 InsertMenu(popup,-1);			 			 for(t=1;t<=30;t++)			  {				 GetIndString(myString,131,t);				 				 if (StringWidth(myString))				 {					 AppendMenu(popup,myString); 					 SetItemIcon(popup,t,popupcons[t-1]);				 }			  }			 			 GetMouse(&point);			 LocalToGlobal(&point);			 itemHit = PopUpMenuSelect(popup,point.v,point.h,0);			 if (itemHit) characterl.pictid = popupcons[itemHit-1];			 DeleteMenu(131);			 ReleaseResource((Handle)popup);			 			 if (itemHit)			 {			  characterl.caste = itemHit;			  goto update;			 }			}					if ((itemHit == 56) || (itemHit == 1))		{		 GetDialogItem(gGeneration,56,&itemType,&itemHandle,&buttonrect);		 ploticon3(133,buttonrect);		 sound(6001);		 goto out;		}     }out:    if (background != NIL) SetPortDialogPort(background);	DisposeDialog(gGeneration);	if (background != NIL) DrawDialog(background);}

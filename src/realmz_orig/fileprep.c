@@ -1,164 +1,249 @@
-/* Realmz 3.3 -- fileprep.c */
-
-/************************************* fileprep (CODE 05 + 0x00DC, 1996B) ****/
-/* Save/Load slot selector dialog (DLOG 139, slots A..K with descriptions). */
+#include "variables.h"
+#include "prototypes.h"
+/************************************* fileprep ***********************/
 short fileprep(short mode)
 {
-	FILE *fp = NULL;
-	DialogPtr savewindow;
-	char oldchoice;
+	short oldchoice;
 	Str255 descript;
+	FILE *fp = NULL;
 	char hold[80];
 	short savedscenario;
-
+	DialogRef savewindow;
+	
 	if (lastgame < 4) lastgame = 4;
+	
 	oldchoice = lastgame;
 	needdungeonupdate = TRUE;
 
-	if (mode == -1) return (lastgame);
-
+	if (mode == -1) return(lastgame);
+		
 	SetCCursor(sword);
-	savewindow = GetNewDialog(139, 0L, (WindowPtr)-1L);
-	SetPort(savewindow);
-	BackPixPat(greyPat);
+	savewindow = GetNewDialog(139,0L,(WindowPtr)-1L);
+	SetPortDialogPort(savewindow);
+	BackPixPat(base);
 	TextFont(defaultfont);
 	ForeColor(yellowColor);
 	gCurrent = savewindow;
-	MoveWindow(savewindow, GlobalLeft + 40 + gHOffset / 2, GlobalTop + 20 + gVOffset / 2, FALSE);
-	ShowWindow(savewindow);
-	EraseRect(&thePort->portRect);
+	
+	MoveWindow(GetDialogWindow(savewindow),GlobalLeft+40+(leftshift/2),GlobalTop+20+(downshift/2),FALSE);
+	ShowWindow(GetDialogWindow(savewindow));
+	ErasePortRect();
 	DrawDialog(savewindow);
-	BeginUpdate(savewindow);
-	EndUpdate(savewindow);
-
+	BeginUpdate(GetDialogWindow(savewindow));
+	EndUpdate(GetDialogWindow(savewindow));
+	
 	if (!reducesound) sound(10004);
-	gStop204 = FALSE;
-
-	GetDItem(savewindow, 3, &itemType, &itemHandle, &itemRect);
-	pict(185 + mode, itemRect);
-	GetDItem(savewindow, lastgame, &itemType, &itemHandle, &itemRect);
-	InsetRect(&itemRect, 2, 2);
-	DrawPicture(on, &itemRect);
-
+	gStop=FALSE;
+		
+	GetDialogItem(savewindow,3,&itemType,&itemHandle,&itemRect);
+	pict(185+mode,itemRect);
+	GetDialogItem(savewindow,lastgame,&itemType,&itemHandle,&itemRect);
+	InsetRect(&itemRect,2,2);
+	DrawPicture(on,&itemRect);
+	
 update:
-	if ((fp = fopen(":Data Files:Save Game Descriptions", "rb")) != NULL) {
-		fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
-		if (fread(&descript, sizeof(descript), 1, fp))
-			DialogStr(41, descript);
-		else
-			DialogStr(41, "\pNo Game Description");
-		fclose(fp);
-	} else {
-		DialogStr(41, "\pNo Game Description");
-		if ((fp = fopen(":Data Files:Save Game Descriptions", "wb")) != NULL) {
-			fclose(fp);
-			setfiletype(":Data Files:Save Game Descriptions", "save");
-			goto update;
+
+		if ((fp = MyrFopen(":Save:Game Descriptions","rb")) != NULL)
+		{
+		 fseek(fp,((oldchoice -4) * sizeof descript) + 40,SEEK_SET);
+		 if (fread(&descript,sizeof descript,1,fp)) 
+		 		{
+		 		MyrStrPtoC((Ptr)descript);
+		 		MyrPascalDiStr(41,descript);
+		 		}
+		  else MyrCDiStr(41,(StringPtr)"No Game Description");
+		 fclose (fp);
 		}
-	}
+		else
+		{
+		 MyrCDiStr(41,(StringPtr)"No Game Description");
+		 if ((fp = MyrFopen(":Save:Game Descriptions","w+b")) != NULL)
+		 {
+		  fclose(fp);
+		  setfileinfo("save",":Save:Game Descriptions");
+		  goto update;
+		 }
+		}
 
-	strcpy(hold, ":Save:Game ");
-	switch (oldchoice) {
-	case 4:  strcat(hold, "A:"); break;
-	case 5:  strcat(hold, "B:"); break;
-	case 6:  strcat(hold, "C:"); break;
-	case 7:  strcat(hold, "D:"); break;
-	case 8:  strcat(hold, "E:"); break;
-	case 9:  strcat(hold, "F:"); break;
-	case 10: strcat(hold, "G:"); break;
-	case 11: strcat(hold, "H:"); break;
-	case 12: strcat(hold, "I:"); break;
-	case 13: strcat(hold, "J:"); break;
-	case 14: strcat(hold, "K:"); break;
-	}
-	strcpy(filename, hold);
-	strcat(filename, "Data I1");
+	strcpy((StringPtr)hold,(StringPtr)":Save:Game ");
+	
+	 switch(oldchoice)
+	 {
+	  case 4:
+	       strcat((StringPtr)hold,(StringPtr)"A:");
+	  break;
+	  case 5:
+	       strcat((StringPtr)hold,(StringPtr)"B:");
+	  break;
+	  case 6:
+	       strcat((StringPtr)hold,(StringPtr)"C:");
+	  break;
+	  case 7:
+	       strcat((StringPtr)hold,(StringPtr)"D:");
+	  break;
+	  case 8:
+	       strcat((StringPtr)hold,(StringPtr)"E:");
+	  break;
+	  case 9:
+	       strcat((StringPtr)hold,(StringPtr)"F:");
+	  break;
+	  case 10:
+	       strcat((StringPtr)hold,(StringPtr)"G:");
+	  break;
+	  case 11:
+	       strcat((StringPtr)hold,(StringPtr)"H:");
+	  break;
+	  case 12:
+	       strcat((StringPtr)hold,(StringPtr)"I:");
+	  break;
+	  case 13:
+	       strcat((StringPtr)hold,(StringPtr)"J:");
+	  break;
+	  case 14:
+	       strcat((StringPtr)hold,(StringPtr)"K:");
+	  break;
+	 }
+	 strcpy((StringPtr)filename,(StringPtr)hold);
+	 strcat((StringPtr)filename,"Data I1");
+	 
+	 fp = NULL;
+	 
+	 if ((fp = MyrFopen(filename,"rb")) == NULL)
+	 {
+	  strcpy(myString,(StringPtr)"No saved game here.");
+	  CtoPstr((Ptr)myString);
+	 }
+	 else
+	 {
+	  fseek(fp,sizeof c,SEEK_SET);
+	  fread(&savedscenario,sizeof savedscenario,1,fp);
+	  CvtShortToPc(&savedscenario);
+	  fclose(fp);
+	  GetMenuItemText(gGame,savedscenario,myString);
+	 }
+	
+	MyrPascalDiStr(43,myString);
 
-	fp = NULL;
-	if ((fp = fopen(filename, "rb")) == NULL) {
-		strcpy((char *)tempstr, "No saved game here.");
-		CtoPstr((char *)tempstr);
-	} else {
-		fseek(fp, 0x1470L, SEEK_SET);
-		fread(&savedscenario, sizeof(savedscenario), 1, fp);
-		fclose(fp);
-		GetItem(gGame, savedscenario, tempstr);
-	}
-	DialogStr(43, tempstr);
+	while (gStop == FALSE)
+	{
+		FlushEvents(everyEvent,0);
+		ModalDialog(0L,&itemHit);
+		GetDialogItem(savewindow,itemHit,&itemType,&itemHandle,&buttonrect);
 
-	while (gStop204 == FALSE) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &itemHit);
-		GetDItem(savewindow, itemHit, &itemType, &itemHandle, &buttonrect);
-
-		if (itemHit == 2) {
-			ploticon3(129, buttonrect);
+		if (itemHit == 2)
+		{
+			ploticon3(129,buttonrect);
 			sound(141);
 			oldchoice = 0;
 			goto cancel;
 		}
+		
 
-		if (((itemHit > 2) && (itemHit < 14)) || (itemHit == 1)) {
-			GetDItem(savewindow, 41, &itemType, &itemHandle, &itemRect);
-			GetIText(itemHandle, descript);
-			if ((fp = fopen(":Data Files:Save Game Descriptions", "r+b")) != NULL) {
-				fseek(fp, ((oldchoice - 4) * sizeof(descript)) + 40, SEEK_SET);
-				fwrite(&descript, sizeof(descript), 1, fp);
-				fclose(fp);
+		if (((itemHit > 2) && (itemHit < 14)) || (itemHit == 1))
+		{
+			GetDialogItem(savewindow,41,&itemType,&itemHandle,&itemRect);
+			GetDialogItemText(itemHandle,descript);
+		
+			if ((fp = MyrFopen(":Save:Game Descriptions","r+b")) != NULL)
+			{
+			 fseek(fp,((oldchoice -4) * sizeof descript) + 40,SEEK_SET);
+			 MyrStrCtoP((Ptr)descript);//Myriad: write in pascal format
+			 fwrite(&descript,sizeof descript,1,fp);
+			 fclose (fp);
 			}
 		}
+		
+		
+		if (itemHit == 14)/**** erase files ****/
+		{
+		 ploticon3(129,buttonrect);
+		 if (question(12))
+		 {
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data A1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data B1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data C1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data D1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data E1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data F1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data G1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data H1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data I1");
+			 MyrRemove(filename);
+			
+			 strcpy((StringPtr)filename,(StringPtr)hold);
+		 	 strcat((StringPtr)filename,"Data TD3");
+			 MyrRemove(filename);
+		  }
+		  	 SetPortDialogPort(savewindow);
+		  	 gCurrent = savewindow;
+		  	 GetDialogItem(savewindow,14,&itemType,&itemHandle,&buttonrect);
+		  	 ploticon3(130,buttonrect);
+			 goto update;
+		}
 
-		if (itemHit == 14) {
-			ploticon3(129, buttonrect);
-			if (question(12)) {
-				strcpy(filename, hold); strcat(filename, "Data A1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data B1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data C1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data D1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data E1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data F1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data G1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data H1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data I1"); remove(filename);
-				strcpy(filename, hold); strcat(filename, "Data TD3"); remove(filename);
-			}
-			SetPort(savewindow);
-			gCurrent = savewindow;
-			GetDItem(savewindow, 14, &itemType, &itemHandle, &buttonrect);
-			ploticon3(130, buttonrect);
-			goto update;
-		} else if ((itemHit > 3) && (itemHit < 14)) {
-			GetDItem(savewindow, oldchoice, &itemType, &itemHandle, &itemRect);
-			pict(179, itemRect);
+		if ((itemHit > 3) && (itemHit < 14))
+		{		
+			GetDialogItem(savewindow,oldchoice,&itemType,&itemHandle,&itemRect);
+			pict(179,itemRect);
 			sound(-144);
-			GetDItem(savewindow, itemHit, &itemType, &itemHandle, &itemRect);
-			InsetRect(&itemRect, 2, 2);
-			DrawPicture(on, &itemRect);
+		
+			GetDialogItem(savewindow,itemHit,&itemType,&itemHandle,&itemRect);
+			InsetRect(&itemRect,2,2);
+			DrawPicture(on,&itemRect);
 			oldchoice = itemHit;
 			sound(145);
 			goto update;
-		} else if ((itemHit == 3) || (itemHit == 1)) {
-			GetDItem(savewindow, 3, &itemType, &itemHandle, &itemRect);
-			ploticon3(129, itemRect);
-			sound(141);
-			goto out;
+		}
+		
+		if ((itemHit == 3)  || (itemHit == 1))
+		{
+		 GetDialogItem(savewindow,3,&itemType,&itemHandle,&itemRect);
+		 ploticon3(129,itemRect);
+		 sound(141);
+		 goto out;
 		}
 	}
-
 out:
 	lastgame = oldchoice;
-	saveprefs();
-
+	savepref();
 cancel:
 	if (!reducesound) sound(3000);
-	DisposDialog(savewindow);
-	if (FrontWindow() == background) {
-		SetPort(background);
-		gCurrent = background;
-		BackColor(blackColor);
+	
+	DisposeDialog(savewindow);
+	
+	if (FrontWindow() == GetDialogWindow(background))
+	{
+	 SetPortDialogPort(background);
+	 gCurrent = background;
+	 BackColor(blackColor);
 	}
-	FlushEvents(everyEvent, 0);
-	itemHit = 0;
-	gTheEvent.message = 0;
-	return (oldchoice);
+	
+	itemHit = key = gTheEvent.message = 0;
+	FlushEvents(everyEvent,0);
+	return(oldchoice);
 }

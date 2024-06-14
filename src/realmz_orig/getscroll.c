@@ -1,197 +1,227 @@
-/* Realmz 5.1.5 -- getscroll.c */
-
-/************************ getscroll (CODE 05 + 0x2ADC, 1980B) ****************/
-/* Scroll-case dialog (DLOG 154) allowing a character to cast from a scroll. */
-/* Changed in 5.1.5: 4-arg plotportrait(..., -1). */
+#include "variables.h"
+#include "prototypes.h"
+/************************ getscroll *************************/
 short getscroll(void)
 {
 	GrafPtr oldport;
-	short loc_hit;
-	short loc_t;
-	long grow;
-	Boolean first;
-
-	first = TRUE;
+	short itemHit;
+	short t;
+    Rect r;
+	Boolean first = TRUE;
 	GetPort(&oldport);
+	
+	for (t=0;t<=numchannel;t++) quiet(t);
 
-	for (loc_t = 0; loc_t <= numchannel; loc_t++) quiet(loc_t);
-	freemem = MaxMem(&grow);
-
+	compactheap();
+	
 	if (!reducesound) sound(647);
 	inscroll = TRUE;
-	if (!initems) in_func();
-
-	scroll = GetNewDialog(154, 0L, (WindowPtr)-1L);
-	SetPort(scroll);
-	BackPixPat(greyPat);
-	gStop204 = FALSE;
+	
+	if (!initems) in();
+	scroll=GetNewDialog(154,0L,(WindowPtr)-1L);
+	SetPortDialogPort(scroll);
+	BackPixPat(base);
+	gStop = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
 	ForeColor(yellowColor);
-	MoveWindow(scroll, GlobalLeft + 358 + gHOffset, GlobalTop + 9, FALSE);
-	ShowWindow(scroll);
-	EraseRect(&thePort->portRect);
-
-	if (incombat204) charselectnew = charup;
-	if (!checkfortype(charselectnew, 13, FALSE)) goto more;
+	
+	MoveWindow(GetDialogWindow(scroll),GlobalLeft+358+leftshift,GlobalTop+9,FALSE);
+	ShowWindow(GetDialogWindow(scroll));
+    
+    GetPortBounds(GetQDGlobalsThePort(), &r);
+	EraseRect(&r);
+	
+	if (incombat) charselectnew = charup;
+	
+	if (!checkfortype(charselectnew,13,FALSE)) goto more;
+	
 	first = FALSE;
-
 over:
-	SetPort(scroll);
+
+	SetPortDialogPort(scroll);
 	RGBBackColor(&greycolor);
-	gStop204 = FALSE;
+	gStop = FALSE;
 	gCurrent = scroll;
 	SetCCursor(sword);
 	TextFont(font);
 	TextFace(bold);
 	TextSize(16);
-	EraseRect(&thePort->portRect);
+    GetPortBounds(GetQDGlobalsThePort(), &r);
+	EraseRect(&r);
 	DrawDialog(scroll);
+over2:
 	ForeColor(yellowColor);
-	CtoPstr(c[charselectnew].name);
-	DialogStr(19, (unsigned char *)c[charselectnew].name);
-	PtoCstr((unsigned char *)c[charselectnew].name);
+	CtoPstr((Ptr)c[charselectnew].name);
+	MyrPascalDiStr(19,(StringPtr)c[charselectnew].name);
+	PtoCstr((StringPtr)c[charselectnew].name);
 
-	DialogStr(13, "\p");
-	pict(0, itemRect);
-	DialogStr(16, "\p");
-	plotportrait(c[charselectnew].portrait, itemRect, c[charselectnew].caste, -1);
+	MyrCDiStr(13,(StringPtr)"");
+	pict(0,itemRect);
+
+	MyrCDiStr(16,(StringPtr)"");
+	
+	plotportrait(c[charselectnew].pictid,itemRect,c[charselectnew].caste,-1);
 	ForeColor(yellowColor);
 	cleartarget();
+	
+	iconhand = NIL;
 
-	iconhand = 0L;
-	for (loc_t = 0; loc_t < 5; loc_t++) {
-		GetDItem(scroll, loc_t + 2, &itemType, &itemHandle, &itemRect);
-		if (c[charselectnew].scrollcase[loc_t].powerlevel)
-			iconhand = GetCIcon(167 + c[charselectnew].scrollcase[loc_t].powerlevel);
-		else
-			iconhand = GetCIcon(176);
+	for(t=0;t<5;t++)
+	{
+		GetDialogItem(scroll,t+2,&itemType,&itemHandle,&itemRect);
+		if (c[charselectnew].scrollcase[t].powerlevel)
+		{
+			iconhand = GetCIcon(167+c[charselectnew].scrollcase[t].powerlevel);
+		}
+		else iconhand = GetCIcon(176);
 
-		if (iconhand) {
-			PlotCIcon(&itemRect, iconhand);
-			DisposeCIcon(iconhand);
+		if (iconhand)
+		{
+		 PlotCIcon(&itemRect,iconhand);
+		 DisposeCIcon(iconhand);
 		}
 
-		if (c[charselectnew].scrollcase[loc_t].powerlevel) {
-			GetIndString(tempstr,
-			             1000 * c[charselectnew].scrollcase[loc_t].castcaste +
-			             c[charselectnew].scrollcase[loc_t].castlevel,
-			             c[charselectnew].scrollcase[loc_t].castnum);
-			DialogStr(loc_t + 20, tempstr);
-		} else {
-			DialogStr(loc_t + 20, "\p");
+		if (c[charselectnew].scrollcase[t].powerlevel)
+		{
+			GetIndString(myString,1000*c[charselectnew].scrollcase[t].castcaste + c[charselectnew].scrollcase[t].castlevel,c[charselectnew].scrollcase[t].castnum);
+			MyrPascalDiStr(t+20,myString);
 		}
+		else MyrCDiStr(t+20,(StringPtr)"");
 	}
 
 backup:
-	SetPort(scroll);
-	for (;;) {
-		FlushEvents(everyEvent, 0);
-		ModalDialog(0L, &loc_hit);
-		GetDItem(scroll, loc_hit, &itemType, &itemHandle, &buttonrect);
+SetPortDialogPort(scroll);
 
-		if (loc_hit == 13) {
-			ploticon3(129, buttonrect);
-			sound(141);
-			viewcharacter(charselectnew);
-			updatemain(FALSE, 0);
-			if (incombat204) {
-				centerstage(0);
-				combatupdate2(charup);
-				updatecontrols();
+	for(;;)
+	{
+		FlushEvents(everyEvent,0);
+		ModalDialog(0L,&itemHit);
+		GetDialogItem(scroll,itemHit,&itemType,&itemHandle,&buttonrect);
+
+		if (itemHit == 13)
+		{
+			ploticon3(129,buttonrect);
+		 	sound(141);
+			viewcharacter(charselectnew,0);
+			updatemain(FALSE,0);
+			
+			if (incombat)
+			{
+			 centerstage(0);
+     		 combatupdate2(charup);
+      		 updatecontrols();
 			}
 			needupdate = TRUE;
-			SelectWindow(scroll);
+			SelectWindow(GetDialogWindow(scroll));
 			goto over;
 		}
 
-		if (loc_hit == 12 || loc_hit == 1) {
-			ploticon3(129, buttonrect);
-			sound(141);
-			inspell204 = 0;
-			goto out;
+		if ((itemHit == 12) || (itemHit == 1))
+		{
+		 ploticon3(129,buttonrect);
+		 sound(141);
+		 inspell = 0;
+		 goto out;
 		}
 
-		if (loc_hit == 14 || loc_hit == 15) {
-			ploticon3(135, buttonrect);
+		if ((itemHit == 14) || (itemHit == 15))
+		{
+			ploticon3(135,buttonrect);
 			sound(141);
-		more:
+more:
 			charselectnew++;
-			if (loc_hit == 14) charselectnew -= 2;
+			if (itemHit == 14) charselectnew -=2;
 			if (charselectnew > charnum) charselectnew = 0;
 			if (charselectnew < 0) charselectnew = charnum;
-			if (!checkfortype(charselectnew, 13, FALSE)) goto more;
-			if (!first) {
-				ploticon3(136, buttonrect);
-				first = FALSE;
+			if (!checkfortype(charselectnew,13,FALSE)) goto more;
+			if (!first)
+			{
+			 ploticon3(136,buttonrect);
+			 first = FALSE;
 			}
-			goto over;
+			goto over2;
 		}
 
-		if (c[charselectnew].stamina < 1) {
-			if (!initems) SetPort(look);
-			else SetPort(itemswindow);
-			ForeColor(blackColor);
-			BackColor(whiteColor);
-			warn(27);
-			goto over;
-		}
-
-		if (c[charselectnew].condition[25]) {
-			if (!initems) SetPort(look);
-			else SetPort(itemswindow);
-			ForeColor(blackColor);
-			BackColor(whiteColor);
-			warn(25);
-			goto over;
-		}
-
-		if (c[charselectnew].scrollcase[loc_hit - 7].powerlevel) {
-			if (incombat204 && charselectnew != charup) {
-				if (!initems) SetPort(look);
-				else SetPort(itemswindow);
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(10);
+		if (c[charselectnew].stamina < 1)
+		{
+			if (!initems) SetPort(GetWindowPort(look));
+			 else SetPort(GetWindowPort(itemswindow));
+			 
+			    ForeColor(blackColor);
+			    BackColor(whiteColor);
+				warn(27);
 				goto over;
-			}
+		}
 
-			castnum = c[charselectnew].scrollcase[loc_hit - 7].castnum - 1;
-			powerlevel = c[charselectnew].scrollcase[loc_hit - 7].powerlevel;
-			castcaste = c[charselectnew].scrollcase[loc_hit - 7].castcaste - 1;
-			castlevel = c[charselectnew].scrollcase[loc_hit - 7].castlevel;
-			loadspell(castcaste, castlevel, castnum);
+		if (c[charselectnew].condition[25])
+		{
+			if (!initems) SetPort(GetWindowPort(look));
+			 else SetPort(GetWindowPort(itemswindow));
+			 
+			    ForeColor(blackColor);
+			    BackColor(whiteColor);
+				warn(25);
+				goto over;
+		}
+
+		if (c[charselectnew].scrollcase[itemHit-7].powerlevel)
+		{
+			 if ((incombat) && (charselectnew != charup))
+			 {
+				if (!initems) SetPort(GetWindowPort(look));
+				 else SetPort(GetWindowPort(itemswindow));
+				 
+				    ForeColor(blackColor);
+				    BackColor(whiteColor);
+					warn(10);
+					goto over;
+			 }
+		 
+			castnum = c[charselectnew].scrollcase[itemHit-7].castnum-1;
+			powerlevel = c[charselectnew].scrollcase[itemHit-7].powerlevel;
+			castcaste = c[charselectnew].scrollcase[itemHit-7].castcaste-1;
+			castlevel = c[charselectnew].scrollcase[itemHit-7].castlevel;
+
+			loadspell (castcaste,castlevel,castnum);
+			
 			usescroll = TRUE;
 
-			if (!incombat204 && !spellinfo[29] && !encountflag) {
-				if (question(-5)) c[charselectnew].scrollcase[loc_hit - 7].powerlevel = 0;
-				goto over;
-			}
-			if (incombat204 && !spellinfo[28]) {
-				if (!initems) SetPort(look);
-				else SetPort(itemswindow);
-				ForeColor(blackColor);
-				BackColor(whiteColor);
-				warn(23);
-				goto over;
+			if ((!incombat) && (!spellinfo.incamp) && (!encountflag))
+			{
+			 if (question(-5)) c[charselectnew].scrollcase[itemHit-7].powerlevel = 0;
+			 goto over;
 			}
 
-			c[charselectnew].scrollcase[loc_hit - 7].powerlevel = 0;
+			if ((incombat) && (!spellinfo.incombat))
+			{
+				if (!initems) SetPort(GetWindowPort(look));
+				 else SetPort(GetWindowPort(itemswindow));
+				 
+				    ForeColor(blackColor);
+				    BackColor(whiteColor);
+					warn(23);
+					goto over;
+			}
+			
+			c[charselectnew].scrollcase[itemHit-7].powerlevel = 0;/**** erase scroll used ****/
 			if (!powerlevel) goto backup;
-			inspell204 = TRUE;
+
+			inspell = TRUE;
 			goto out;
 		}
 	}
 
 out:
-	DisposDialog(scroll);
-	if (!initems) updatemain(TRUE, -1);
+
+	DisposeDialog(scroll);
+	if (!initems) updatemain(TRUE,-1);
 	SetPort(oldport);
 	inscroll = FALSE;
-	scroll = 0L;
-	if (incombat204) charselectnew = charup;
-	return (inspell204);
+	scroll = NIL;
+	if (incombat) charselectnew = charup;
+	return(inspell);
 }

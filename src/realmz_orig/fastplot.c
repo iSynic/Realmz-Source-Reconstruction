@@ -1,28 +1,35 @@
-/* Realmz 5.1.5 -- fastplot.c */
-/********************************* fastplot (CODE 05 + 0x12D6, 232B) *********/
-/* Changed in 5.1.5: removed 5th param (set / gthePixels2); always draws from gthePixels. */
-short fastplot(id, destrect, mode, where)
-short id;
-Rect destrect;
-char mode;
-char where;
+#include "variables.h"
+#include "prototypes.h"
+/********************************* fastplot ***************/
+void fastplot(short id,Rect destrect,short mode,short where)/***** 0 = look, 1 = buff:  From 0 =thePixesl, 1 = Combatpict ******/
 {
-	if (id < 0) return (0);
-	SetPort(look);
-	ForeColor(blackColor);
-	BackColor(whiteColor);
+if (id < 0) return;
+SetPort(GetWindowPort(look));
+ForeColor(blackColor);
+BackColor(whiteColor);
 
-	if (id > 999) id -= 1000;
-	tempid = (id - 1) / 20;
-	temp = id - (tempid * 20) - 1;
-	itemRect.top = 32 * tempid;
-	itemRect.left = 32 * temp;
-	itemRect.right = itemRect.left + 32;
-	itemRect.bottom = itemRect.top + 32;
+if (id > 999) id -= 1000;/***** to account for bumpup ***/
 
-	if (!where) {
-		CopyBits((BitMap *)*gthePixels, &look->portBits, &itemRect, &destrect, mode, 0L);
-	} else if (where == 1) {
-		CopyBits((BitMap *)*gthePixels, *gbuff, &itemRect, &destrect, mode, 0L);
+tempid = (id-1) / 20;
+temp = id - (tempid*20) - 1;
+itemRect.top = 32*tempid;
+itemRect.left = 32 * temp;
+itemRect.right = itemRect.left +32;
+itemRect.bottom = itemRect.top +32;
+
+if (!where) 
+	{
+    BitMap *src = GetPortBitMapForCopyBits(gthePixels);
+    BitMap *dst = GetPortBitMapForCopyBits(GetWindowPort(look));
+	CopyBits(src,dst,&itemRect,&destrect,mode,NIL);
+	}
+ else 
+ 	{
+ 	if (where == 1) 
+ 		{
+        BitMap *src = GetPortBitMapForCopyBits(gthePixels);
+        BitMap *dst = GetPortBitMapForCopyBits(gbuff);
+ 		CopyBits(src,dst,&itemRect,&destrect,mode,NIL);
+		}
 	}
 }

@@ -1,205 +1,318 @@
-/* Realmz 6.1.2 -- question.c */
-
-/****************************** yesno / question (0xA006B918, 502B) ********************************/
-/* Modal Yes/No dialog (DLOG 137, STR# 135) with 'y'/'n' keyboard shortcuts. Returns 0=No, 1=Yes. */
-short yesno(short id)
-{
+#include "variables.h"
+#include "prototypes.h"
+/***************************** question ********************************/
+short question(short stringnum)
+{	
 	GrafPtr oldport;
 	Boolean doin = TRUE;
-	DialogPtr dlg, unused;
-
+	DialogRef question,dummy;
 	GetPort(&oldport);
-	SetCCursor(mouse);
-	for (t = 0; t <= maxsnd; t++) stopsound(t);
-	compactheap();
+	SetCCursor(ask);
+	
+	for (t=0;t<=numchannel;t++) quiet(t); 
+ 	compactheap();
+ 	
 	sound(20005);
-	if (id < 0) doin = FALSE;
-	if (doin) saveback();
-	id = abs(id);
-	dlg = GetNewDialog(137, 0L, (WindowPtr)-1L);
-	SetPort(dlg);
-	/* Added in 3.3: patterned dialog background */
-	BackPixPat(gBackPat);
-	TextFont(font2);
-	ForeColor(yellowColor);
-	GetIndString(tempstr, 135, id);
-	ParamText(tempstr, "\p", "\p", "\p");
-	MoveWindow(dlg, GlobalLeft + 384 + gHOffset, GlobalTop + 182 + gVOffset, FALSE);
-	ShowWindow(dlg);
-	EraseRect(&thePort->portRect);
-	FlushEvents(everyEvent, 0);
-	for (;;) {
-		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-		if (IsDialogEvent(&gTheEvent) && DialogSelect(&gTheEvent, &unused, &itemHit)) goto done;
-		if (gTheEvent.what == keyDown) {
-			switch (gTheEvent.message) {
-				case 0x00021079:
-					itemHit = 3;
-					goto done;
-				case 0x00022D6E:
-					itemHit = 2;
-					goto done;
-			}
+	
+	if (stringnum < 0) doin = FALSE;
+	
+	if (doin) in();
+	
+	stringnum = abs(stringnum);
+	
+    question=GetNewDialog(137,0L,(WindowPtr)-1L);
+    SetPortDialogPort(question);
+    BackPixPat(base);
+    TextFont(defaultfont);
+    ForeColor(yellowColor);
+    
+	    GetIndString(myString,135,stringnum);
+	    ParamText(myString,(StringPtr)"",(StringPtr)"",(StringPtr)"");
+	    
+	    MoveWindow(GetDialogWindow(question),GlobalLeft+384+leftshift,GlobalTop+182+downshift,FALSE);
+		ShowWindow(GetDialogWindow(question));
+		ErasePortRect();
+
+over:
+
+		FlushEvents(everyEvent,0);	
+
+	for(;;)
+	{
+		WaitNextEvent(everyEvent,&gTheEvent, 0L,0L);
+         	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+			#endif
+
+		if (IsDialogEvent(&gTheEvent))
+		{
+			if (DialogSelect(&gTheEvent,&dummy,&itemHit)) goto out;
+		}
+
+		
+		if (gTheEvent.what == keyDown)
+		{
+		 switch(gTheEvent.message&charCodeMask)
+		 {
+		  case 'y': /**** yes ****/
+		  case 'Y': /**** yes ****/
+		  	itemHit = 3;
+		 	goto out;
+		  break;
+		  
+		  case 'n': /**** no ****/
+		  case 'N': /**** no ****/
+		  	itemHit = 2;
+		 	goto out;
+		  break;
+		 
+		 }
 		}
 	}
-done:
-	SetCCursor(sword);
-	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
-	ploticon3(133, buttonrect);
-	delay(2);
-	ploticon3(134, buttonrect);
-	DisposDialog(dlg);
-	SetPort(oldport);
-	if (doin) restoreback();
-	return itemHit - 2;
+	
+ out:
+ 		SetCCursor(sword);
+		GetDialogItem(question,itemHit,&itemType,&itemHandle,&buttonrect);
+		ploticon3(133,buttonrect);
+		delay(2);
+		ploticon3(134,buttonrect);
+	    DisposeDialog(question);
+	    SetPort(oldport);
+	    if (doin) out();
+	    return(itemHit-2);
 }
-
-/****************************** choice2 / question2 (0xA006BB1A, 842B) ******************************/
-/* Two-option encounter choice dialog (DLOG 136/200) loading 25-byte Data OD or 256-byte Data SD2. */
-short choice2(short id1, short id2)
-{
-	FILE *fp = NULL;
-	short dlog = 200;
-	GrafPtr oldport;
-	char keyhit = 0;
-	Str255 s1, s2;
-	char key1 = 'y', key2 = 'n';
-	DialogPtr dlg, unused;
-
-	compactheap();
+/***************************** question2 ********************************/
+short question2(short prompt1,short prompt2)
+{	
+    FILE *fp = NULL;
+    short win = 200;
+    GrafPtr oldPort;
+    char keyhit = 0;
+    Str255 one,two;
+    char onechar = 'y';
+    char twochar = 'n';
+    
+	DialogRef question,dummy;
+	
+ 	compactheap();
 	sound(20005);
-	GetPort(&oldport);
-	SetCCursor(mouse);
-	if (id1) {
-		GetIndString(s1, 3, 1);
-		GetIndString(s2, 3, 1);
-		getfilename("Data OD");
-		if ((fp = fopen(filename, "rb")) == NULL) {
-			/* Added in 5.1.5: fallback to 256-byte records in Data SD2 */
-			getfilename("Data SD2");
-			if ((fp = fopen(filename, "rb")) == NULL) scratch(134);
-			fseek(fp, abs(id1) * 256L, SEEK_SET);
-			fread(s1, 256, 1, fp);
-			fseek(fp, abs(id2) * 256L, SEEK_SET);
-			fread(s2, 256, 1, fp);
-			fclose(fp);
-		} else {
-			fseek(fp, abs(id1) * 25, SEEK_SET);
-			fread(s1, 25, 1, fp);
-			fseek(fp, abs(id2) * 25, SEEK_SET);
-			fread(s2, 25, 1, fp);
-			fclose(fp);
+	GetPort(&oldPort);
+	SetCCursor(ask);
+	if (prompt1)
+	{
+ 	 GetIndString(one,3,1);
+ 	 GetIndString(two,3,1);
+ 	 
+	 getfilename("Data OD");
+	 if ((fp = MyrFopen(filename,"rb")) == NULL)
+	 {
+ 	  getfilename("Data SD2");
+	  if ((fp = MyrFopen(filename,"rb")) == NULL) scratch(134);
+	  
+		 fseek(fp,abs(prompt1) * sizeof myString,SEEK_SET);
+		 fread(&one,sizeof myString,1,fp);
+		 fseek(fp,abs(prompt2) * sizeof myString,SEEK_SET);
+		 fread(&two,sizeof myString,1,fp);
+		 fclose (fp);
+		 PtoCstr(one); // Myriad //**** Fantasoft 7.1  MyrPtoCstr seems to do nothing?
+		 PtoCstr(two); // Myriad //**** Fantasoft 7.1  MyrPtoCstr seems to do nothing?
+		 MyrParamText((Ptr)one,(Ptr)two,(Ptr)"",(Ptr)"");
+		 win = 136;
+	  
+	 }
+	 else
+	 {
+	 
+		 fseek(fp,abs(prompt1) * 25,SEEK_SET);
+		 fread(&one,25,1,fp);
+		 fseek(fp,abs(prompt2) * 25,SEEK_SET);
+		 fread(&two,25,1,fp);
+		 fclose (fp);
+		 PtoCstr(one); // Myriad //**** Fantasoft 7.1  MyrPtoCstr seems to do nothing?
+		 PtoCstr(two); // Myriad //**** Fantasoft 7.1  MyrPtoCstr seems to do nothing?
+		 one[24] = two[24] = 0;// Fantasoft 7.1 Fixes a problem with crashes on Mac
+		 MyrParamText((Ptr)one,(Ptr)two,(Ptr)"",(Ptr)"");
+		 MyrParamText((Ptr)one,(Ptr)two,(Ptr)"",(Ptr)"");
+		 win = 136;
+	 }
+	}
+    question=GetNewDialog(win,0L,(WindowPtr)-1L);
+    SetPortDialogPort(question);
+    BackPixPat(base);
+    TextFont(defaultfont);
+    ForeColor(yellowColor);
+    
+    MoveWindow(GetDialogWindow(question),GlobalLeft+322+leftshift,GlobalTop+301+downshift,FALSE);
+	ShowWindow(GetDialogWindow(question));
+	ErasePortRect();
+	
+			
+	if (prompt1)
+	{
+	 onechar = tolower(one[1]);
+	 twochar = tolower(two[1]);
+	}
+	
+	FlushEvents(everyEvent,0);	
+
+	for(;;)
+	{
+		WaitNextEvent(everyEvent,&gTheEvent, 0L,0L);
+         	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+			#endif
+
+		if (IsDialogEvent(&gTheEvent))
+		{
+			if (DialogSelect(&gTheEvent,&dummy,&itemHit)) goto out;
 		}
-		ParamText(s1, s2, "\p", "\p");
-		dlog = 136;
+
+		
+		if (gTheEvent.what == keyDown)
+		{
+ 		 keyhit = BitAnd(gTheEvent.message,charCodeMask);
+ 		 
+ 		 if (keyhit == twochar)
+ 		 {
+ 		  itemHit = 1;
+ 		  goto out;
+ 		 }
+		
+ 		 if (keyhit == onechar)
+ 		 {
+ 		  itemHit = 2;
+ 		  goto out;
+ 		 }
+	   }
 	}
-	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
-	SetPort(dlg);
-	/* Added in 3.3: patterned dialog background */
-	BackPixPat(gBackPat);
-	TextFont(font2);
-	ForeColor(yellowColor);
-	MoveWindow(dlg, GlobalLeft + 322 + gHOffset, GlobalTop + 301 + gVOffset, FALSE);
-	ShowWindow(dlg);
-	EraseRect(&thePort->portRect);
-	if (id1) {
-		key1 = tolower(s1[1]);
-		key2 = tolower(s2[1]);
-	}
-	FlushEvents(everyEvent, 0);
-	for (;;) {
-		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-		if (IsDialogEvent(&gTheEvent) && DialogSelect(&gTheEvent, &unused, &itemHit)) goto done;
-		if (gTheEvent.what == keyDown) {
-			keyhit = BitAnd(gTheEvent.message, charCodeMask);
-			if (keyhit == key2) {
-				itemHit = 1;
-				goto done;
-			}
-			if (keyhit == key1) {
-				itemHit = 2;
-				goto done;
-			}
-		}
-	}
-done:
-	SetCCursor(sword);
-	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
-	downbutton(0);
-	/* Added in 3.3: save dialog portRect and handle combat update */
-	itemRect = thePort->portRect;
-	DisposDialog(dlg);
-	SetPort(oldport);
-	if (!incombat) updatechar3(1, 0, 0);
-	else updatechar3(0, 0, 1);
-	return itemHit - 1;
+	
+ out:
+ 
+		
+		SetCCursor(sword);
+		GetDialogItem(question,itemHit,&itemType,&itemHandle,&buttonrect);
+		downbutton(FALSE);
+        GetPortBounds(GetQDGlobalsThePort(), &itemRect);
+		//itemRect = qd.thePort->portRect;
+        DisposeDialog(question);
+        SetPort(oldPort);
+        if (!incombat) updatefat(TRUE,0,FALSE);
+         else updatefat(FALSE,0,TRUE);
+        return(itemHit -1);
 }
+/***************************** question3 ********************************/
+short question3(Str255 p1,Str255 p2)
+{	
+    FILE *fp = NULL;
+    short win = 200;
+    GrafPtr oldPort;
+    unsigned char keyhit = 0;
+    unsigned char onechar;
+    unsigned char twochar;
+	DialogRef question,dummy;
+    char prompt1[255];
+    char prompt2[255];
+    
+   // Myriad : C format instead off pascal string
+    BlockMove(p1,prompt1,255);// Myriad
+    BlockMove(p2,prompt2,255);// Myriad
+    onechar = prompt1[0];
+	twochar = prompt2[0];
+    CtoPstr(prompt1);// Myriad
+    CtoPstr(prompt2);  // Myriad
 
-/****************************** question3 (0xA006BE70, 522B) ********************************/
-/* Two-option choice dialog taking two Pascal strings directly (DLOG 136/200). */
-short question3(StringPtr p1, StringPtr p2)
-{
-	short dlog = 200;
-	GrafPtr oldport;
-	unsigned char keyhit = 0;
-	unsigned char key1, key2;
-	DialogPtr dlg, unused;
-
-	compactheap();
+    
+	
+ 	compactheap();
 	sound(20005);
-	GetPort(&oldport);
-	SetCCursor(mouse);
-	if (p1) {
-		ParamText(p1, p2, "\p", "\p");
-		dlog = 136;
+	GetPort(&oldPort);
+	SetCCursor(ask);
+
+	if (prompt1)
+	{
+	 ParamText((StringPtr)prompt1,(StringPtr)prompt2,(StringPtr)"",(StringPtr)"");
+	 win = 136;
 	}
-	dlg = GetNewDialog(dlog, 0L, (WindowPtr)-1L);
-	SetPort(dlg);
-	BackPixPat(gBackPat);
-	TextFont(font2);
-	ForeColor(yellowColor);
-	MoveWindow(dlg, GlobalLeft + 322 + gHOffset, GlobalTop + 301 + gVOffset, FALSE);
-	ShowWindow(dlg);
-	EraseRect(&thePort->portRect);
-	key1 = (unsigned char)tolower(p1[1]);
-	key2 = (unsigned char)tolower(p2[1]);
-	FlushEvents(everyEvent, 0);
-	for (;;) {
-		WaitNextEvent(everyEvent, &gTheEvent, 0L, 0L);
-		if (IsDialogEvent(&gTheEvent) && DialogSelect(&gTheEvent, &unused, &itemHit)) {
-			keyhit = 0;
-			goto done;
+
+    question=GetNewDialog(win,0L,(WindowPtr)-1L);
+    SetPortDialogPort(question);
+    BackPixPat(base);
+    TextFont(defaultfont);
+    ForeColor(yellowColor);
+    
+    MoveWindow(GetDialogWindow(question),GlobalLeft+322+leftshift,GlobalTop+301+downshift,FALSE);
+	ShowWindow(GetDialogWindow(question));
+	ErasePortRect();
+	
+	
+
+	onechar = tolower(onechar);
+	twochar = tolower(twochar);
+	
+	FlushEvents(everyEvent,0);	
+
+	for(;;)
+	{
+		WaitNextEvent(everyEvent,&gTheEvent, 0L,0L);
+         	#ifdef PC // Myriad 
+				DoCorrectBugMADRepeat();
+			#endif
+
+
+		keyhit = 0;
+		if (gTheEvent.what == keyDown)
+		{
+ 		 keyhit = BitAnd(gTheEvent.message,charCodeMask);
+ 		 
+ 		 if (keyhit == 27)/**** esc key ****/
+ 		 {
+ 		  itemHit = 1;
+ 		  goto out;
+ 		 }
+ 		 
+ 		 if (keyhit == twochar)
+ 		 {
+ 		  itemHit = 2;
+ 		  goto out;
+ 		 }
+		
+ 		 if (keyhit == onechar)
+ 		 {
+ 		  itemHit = 3;
+ 		  goto out;
+ 		 }
+	   }
+	if (IsDialogEvent(&gTheEvent))
+		{
+			if (DialogSelect(&gTheEvent,&dummy,&itemHit)) goto out;
 		}
-		if (gTheEvent.what == keyDown) {
-			keyhit = (unsigned char)BitAnd(gTheEvent.message, charCodeMask);
-			if (keyhit == 27) {
-				itemHit = 1;
-				goto done;
-			}
-			if (keyhit == key2) {
-				itemHit = 2;
-				goto done;
-			}
-			if (keyhit == key1) {
-				itemHit = 3;
-				goto done;
-			}
-		}
+
 	}
-done:
-	SetCCursor(sword);
-	GetDItem(dlg, itemHit, &itemType, &itemHandle, &buttonrect);
-	downbutton(0);
-	itemRect = thePort->portRect;
-	DisposDialog(dlg);
-	SetPort(oldport);
-	if (!incombat) updatechar3(1, 0, 0);
-	else updatechar3(0, 0, 1);
-	if (keyhit) return itemHit - 1;
-	if (itemHit == 1) {
-		itemHit = 2;
-		return 1;
-	}
-	itemHit = 3;
-	return 2;
+	
+ out:
+ 
+		
+		SetCCursor(sword);
+		GetDialogItem(question,itemHit,&itemType,&itemHandle,&buttonrect);
+		downbutton(FALSE);
+        GetPortBounds(GetQDGlobalsThePort(), &itemRect);
+		//itemRect = qd.thePort->portRect;
+        DisposeDialog(question);
+        SetPort(oldPort);
+        if (!incombat) updatefat(TRUE,0,FALSE);
+         else updatefat(FALSE,0,TRUE);
+        if (keyhit) return(itemHit-1);
+         else
+         {
+          if (itemHit == 1)
+          {
+           itemHit = 2;
+           return (1);
+          }
+           else
+           {
+            itemHit = 3;
+            return(2);
+           }
+         }
 }
